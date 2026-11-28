@@ -283,7 +283,7 @@ export const EN = {
         },
         common: {
           clone: 'Clone',
-          createBindings: 'Bind properties',
+          editBindings: 'Edit bindings',
           deleteBindings: 'Delete bindings',
           delete: 'Delete',
           flipHorizontal: 'Flip horizontal',
@@ -1062,12 +1062,22 @@ export const EN = {
     },
   },
   dialogs: {
-    createBindings: {
-      title: 'Create bindings',
+    editBindings: {
+      title: 'Edit bindings',
       commonProperties: 'Common properties',
-      alreadyBound: 'This property already belongs to a binding.',
-      affectedModels: (names: string): string => `Affected elements: ${names}.`,
-      positiveAction: (count: number): string => `Create ${count} bindings`,
+      positiveAction: 'Save changes',
+      allActive: 'All selected elements bound together',
+      partiallyActive: 'Partially bound or bound in separate groups',
+      bindingGroup: (number: number): string => `Binding group ${number}`,
+      unboundFields: 'Unbound fields',
+      willBind: 'Bind the selected fields together',
+      willUnbind: 'Disconnect the selected fields',
+      reset: 'Reset',
+      disconnectionCount: (count: number): string => `${count} connections will be removed`,
+      disconnectionExplanation:
+        'Saving will disconnect the selected fields from the fields below. Remaining connections between the listed fields are preserved.',
+      externalDisconnections: 'Fields on unselected elements',
+      internalDisconnections: 'Other fields on selected elements',
     },
     cloneComponent: {
       title: 'Clone component',

@@ -57,12 +57,12 @@ export const FlipVerticalMenuItem: FC<CommonMenuItemProps> = ({ disabled, onSele
   )
 }
 
-export const CreateBindingsMenuItem: FC<CommonMenuItemProps> = ({ disabled, onSelect }) => {
+export const EditBindingsMenuItem: FC<CommonMenuItemProps> = ({ disabled, onSelect }) => {
   const { t } = useTranslation()
   return (
-    <EditorActionMenuItem value="create-bindings" disabled={disabled} onSelect={onSelect}>
+    <EditorActionMenuItem value="edit-bindings" disabled={disabled} onSelect={onSelect}>
       <PiLink />
-      <Menu.ItemText>{t.project.editors.actions.common.createBindings}</Menu.ItemText>
+      <Menu.ItemText>{t.project.editors.actions.common.editBindings}</Menu.ItemText>
     </EditorActionMenuItem>
   )
 }

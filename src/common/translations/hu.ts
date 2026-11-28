@@ -214,7 +214,7 @@ export const HU = {
         },
         common: {
           clone: 'Duplikálás',
-          createBindings: 'Értékkövetések létrehozása',
+          editBindings: 'Értékkövetések szerkesztése',
           deleteBindings: 'Értékkövetések megszüntetése',
           delete: 'Törlés',
           flipHorizontal: 'Vízszintes tükrözés',
@@ -990,12 +990,22 @@ export const HU = {
     },
   },
   dialogs: {
-    createBindings: {
-      title: 'Értékkövetések létrehozása',
+    editBindings: {
+      title: 'Értékkövetések szerkesztése',
       commonProperties: 'Közös mezők',
-      alreadyBound: 'Ez a mező már szerepel egy értékkövetésben.',
-      affectedModels: (names: string): string => `Érintett elemek: ${names}.`,
-      positiveAction: (count: number): string => `${count} értékkövetés létrehozása`,
+      positiveAction: 'Módosítások mentése',
+      allActive: 'Összes kijelölt elem összekötve',
+      partiallyActive: 'Részben vagy külön csoportokban kötött',
+      bindingGroup: (number: number): string => `Kötéscsoport ${number}`,
+      unboundFields: 'Kötés nélküli mezők',
+      willBind: 'A kijelölt mezők összekötése',
+      willUnbind: 'A kijelölt mezők leválasztása',
+      reset: 'Visszaállítás',
+      disconnectionCount: (count: number): string => `${count} kapcsolat megszűnik`,
+      disconnectionExplanation:
+        'Mentéskor a kijelölt mezők kapcsolata megszűnik az alábbi mezőkkel. A felsorolt mezők egymás közötti megmaradó kötéseit megtartjuk.',
+      externalDisconnections: 'Kijelölésen kívüli elemek mezői',
+      internalDisconnections: 'Kijelölt elemek más mezői',
     },
     cloneComponent: {
       title: 'Komponens duplikálása',

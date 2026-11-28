@@ -4,8 +4,8 @@ import type { ModelObjectSchema } from '../schemas/modelObject'
 import type { SubProjectSchema } from '../schemas/subProject'
 import { isDefined } from '../utils/isDefined'
 
-export type CreateBindingsDialogRequestSchema = {
-  type: 'create-bindings'
+export type EditBindingsDialogRequestSchema = {
+  type: 'edit-bindings'
   source: ModelObjectSchema
   subProject: SubProjectSchema
 }
@@ -16,7 +16,7 @@ export type CloneComponentDialogRequestSchema = {
   subProject: SubProjectSchema
 }
 
-export type EditorDialogRequestSchema = CreateBindingsDialogRequestSchema | CloneComponentDialogRequestSchema
+export type EditorDialogRequestSchema = EditBindingsDialogRequestSchema | CloneComponentDialogRequestSchema
 
 export type EditorDialogsContextValue = {
   openDialog: (request: EditorDialogRequestSchema) => void

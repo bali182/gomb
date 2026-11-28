@@ -8,7 +8,7 @@ import { portalRef } from '../../portalRefs'
 import type { PocketOpeningSchema } from '../../schemas/pocketOpening'
 import { noop } from '../../utils/noop'
 import { ActionsMenuSection } from './ActionsMenuSection'
-import { CloneMenuItem, CreateBindingsMenuItem, DeleteBindingsMenuItem, DeleteMenuItem } from './CommonActionsMenuItems'
+import { CloneMenuItem, DeleteBindingsMenuItem, DeleteMenuItem, EditBindingsMenuItem } from './CommonActionsMenuItems'
 import { SetDefaultPocketOpeningMenuItem } from './PocketOpeningActionsMenuItems'
 
 type PocketOpeningActionsMenuProps = {
@@ -43,8 +43,8 @@ export const PocketOpeningActionsMenu: FC<PocketOpeningActionsMenuProps> = ({ op
     deleteModelBindingFields({ modelId: opening.id })
   }, [deleteModelBindingFields, opening.id])
 
-  const handleCreateBindings = useCallback((): void => {
-    openDialog({ type: 'create-bindings', source: opening, subProject })
+  const handleEditBindings = useCallback((): void => {
+    openDialog({ type: 'edit-bindings', source: opening, subProject })
   }, [openDialog, opening, subProject])
 
   const handleClone = useCallback((): void => {
@@ -66,7 +66,7 @@ export const PocketOpeningActionsMenu: FC<PocketOpeningActionsMenuProps> = ({ op
                 <SetDefaultPocketOpeningMenuItem disabled={isDefault} onSelect={handleSetDefault} />
               </ActionsMenuSection>
               <ActionsMenuSection>
-                <CreateBindingsMenuItem onSelect={handleCreateBindings} />
+                <EditBindingsMenuItem onSelect={handleEditBindings} />
                 <DeleteBindingsMenuItem disabled={!hasBindings} onSelect={handleDeleteBindings} />
               </ActionsMenuSection>
               <ActionsMenuSection>
