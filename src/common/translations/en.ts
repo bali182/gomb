@@ -1066,6 +1066,8 @@ export const EN = {
     editBindings: {
       title: 'Edit bindings',
       commonProperties: 'Common properties',
+      bindAll: 'Bind all',
+      unbindAll: 'Unbind all',
       positiveAction: 'Save changes',
       bindingGroup: (number: number): string => `Binding ${number}`,
       unboundFields: 'Unbound selected fields',

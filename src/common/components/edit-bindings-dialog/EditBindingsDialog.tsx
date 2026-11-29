@@ -170,6 +170,24 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, subPro
     [properties],
   )
 
+  const handleToggleAll = useCallback(
+    (action: BindingPropertyActionSchema): void => {
+      setSelection((current: EditBindingsSelection): EditBindingsSelection => {
+        const enabledProperties = properties.filter((property) => property.blockers.length === 0)
+        const changes = current.changes.filter(
+          (change) => !enabledProperties.some((property) => property.field === change.field),
+        )
+        for (const property of enabledProperties) {
+          if (isBindingPropertyChangeEffective(property.fields, property.bindings, action)) {
+            changes.push({ field: property.field, action })
+          }
+        }
+        return { ...current, changes: getValidBindingPropertyChanges(properties, changes) }
+      })
+    },
+    [properties],
+  )
+
   const handlePropertyReset = useCallback((field: BindingFieldNameSchema): void => {
     setSelection(
       (current: EditBindingsSelection): EditBindingsSelection => ({
@@ -246,7 +264,16 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, subPro
           <Splitter.ResizeTriggerSeparator />
           <Splitter.ResizeTriggerIndicator />
         </Splitter.ResizeTrigger>
-        <Splitter.Panel id="properties" minHeight="0" minWidth="0" style={{ overflow: 'auto' }} px="5" py="3">
+        <Splitter.Panel
+          id="properties"
+          minHeight="0"
+          minWidth="0"
+          display="flex"
+          flexDirection="column"
+          style={{ overflow: 'hidden' }}
+          px="5"
+          py="3"
+        >
           {selectedModels.length < 2 ? (
             <CommonEmptyState
               icon={<PiLink />}
@@ -260,6 +287,7 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, subPro
               plan={plan}
               subProject={subProject}
               onSelectionChange={handlePropertySelectionChange}
+              onToggleAll={handleToggleAll}
               onReset={handlePropertyReset}
             />
           )}

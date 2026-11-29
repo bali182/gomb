@@ -1,6 +1,6 @@
-import { Box, Button, Checkbox, Icon, Text, VStack } from '@chakra-ui/react'
-import { useCallback, type FC, type MouseEvent } from 'react'
-import { PiArrowCounterClockwise } from 'react-icons/pi'
+import { Box, Button, Checkbox, HStack, Icon, Text, VStack } from '@chakra-ui/react'
+import { useCallback, useMemo, type FC, type MouseEvent } from 'react'
+import { PiArrowCounterClockwise, PiLink, PiLinkBreak } from 'react-icons/pi'
 import { useTranslation } from '../../hooks/useTranslation'
 import type {
   BindingEditPlanSchema,
@@ -22,22 +22,56 @@ type BindingPropertyListProps = {
   plan: BindingEditPlanSchema | undefined
   subProject: SubProjectSchema
   onSelectionChange: (field: BindingFieldNameSchema, action: BindingPropertyActionSchema) => void
+  onToggleAll: (action: BindingPropertyActionSchema) => void
   onReset: (field: BindingFieldNameSchema) => void
 }
 
-export const BindingPropertyList: FC<BindingPropertyListProps> = ({ properties, changes, ...props }) => {
+export const BindingPropertyList: FC<BindingPropertyListProps> = ({ properties, changes, onToggleAll, ...props }) => {
   const { t } = useTranslation()
+
+  const enabledProperties = useMemo<CommonBindingPropertySchema[]>(
+    () => properties.filter((property) => property.blockers.length === 0),
+    [properties],
+  )
+
+  const allChecked = useMemo<boolean>(
+    () =>
+      enabledProperties.every((property) => {
+        const change = changes.find((change) => change.field === property.field)
+        return isDefined(change) ? change.action === 'bind' : property.checked === true
+      }),
+    [enabledProperties, changes],
+  )
+
+  const handleToggleAll = useCallback((): void => {
+    onToggleAll(allChecked ? 'unbind' : 'bind')
+  }, [allChecked, onToggleAll])
+
   return (
-    <VStack align="stretch" gap="3">
-      <Text fontWeight="semibold">{t.dialogs.editBindings.commonProperties}</Text>
-      {properties.map((property) => (
-        <BindingPropertyItem
-          key={property.field}
-          property={property}
-          change={changes.find((change) => change.field === property.field)}
-          {...props}
-        />
-      ))}
+    <VStack align="stretch" gap="3" flex="1" minHeight="0" minWidth="0">
+      <HStack justifyContent="space-between" flexShrink="0" gap="2">
+        <Text fontWeight="semibold">{t.dialogs.editBindings.commonProperties}</Text>
+        <Button
+          size="2xs"
+          variant="outline"
+          flexShrink="0"
+          disabled={enabledProperties.length === 0}
+          onClick={handleToggleAll}
+        >
+          {allChecked ? <PiLinkBreak /> : <PiLink />}
+          {allChecked ? t.dialogs.editBindings.unbindAll : t.dialogs.editBindings.bindAll}
+        </Button>
+      </HStack>
+      <VStack align="stretch" gap="3" flex="1" minHeight="0" overflowY="auto">
+        {properties.map((property) => (
+          <BindingPropertyItem
+            key={property.field}
+            property={property}
+            change={changes.find((change) => change.field === property.field)}
+            {...props}
+          />
+        ))}
+      </VStack>
     </VStack>
   )
 }
@@ -90,6 +124,7 @@ const BindingPropertyItem: FC<BindingPropertyItemProps> = ({
       alignItems="center"
       gap="2"
       minHeight="16"
+      flexShrink="0"
       minW="0"
       borderWidth="1px"
       borderRadius="md"
