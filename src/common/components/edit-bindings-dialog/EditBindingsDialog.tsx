@@ -1,6 +1,6 @@
-import { Splitter } from '@chakra-ui/react'
-import { useCallback, useMemo, useState, type FC } from 'react'
-import { PiLink } from 'react-icons/pi'
+import { Icon, Splitter } from '@chakra-ui/react'
+import { useCallback, useMemo, useState, type FC, type ReactNode } from 'react'
+import { PiLinkSimpleHorizontal, PiLinkSimpleHorizontalBold } from 'react-icons/pi'
 import { useSubProjectOperations } from '../../hooks/useSubProjectOperations'
 import { useTranslation } from '../../hooks/useTranslation'
 import { createBindingEditPlan } from '../../logic/bindings/createBindingEditPlan'
@@ -17,6 +17,7 @@ import type {
 import type { BindingFieldNameSchema } from '../../schemas/bindings'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
 import type { SubProjectSchema } from '../../schemas/subProject'
+import { accessors } from '../../utils/accessors'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
 import { CommonEmptyState } from '../common/CommonEmptyState'
@@ -27,7 +28,7 @@ import { getComponentNodeId, getHoleNodeId, getStitchLineNodeId } from '../compo
 import { useComponentTreeCollection } from '../component-tree/utils/useComponentTreeCollection'
 import { EditDialog } from '../EditDialog'
 import { PocketOpeningTree } from '../pocket-opening-tree/PocketOpeningTree'
-import type { PocketOpeningTreeNode } from '../pocket-opening-tree/types/nodeTypes'
+import type { PocketOpeningTreeItemNode, PocketOpeningTreeNode } from '../pocket-opening-tree/types/nodeTypes'
 import {
   getPocketOpeningNodeId,
   usePocketOpeningTreeCollection,
@@ -156,6 +157,26 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, subPro
     [selection.treeNodeIds, selectedModels, subProject],
   )
 
+  const renderModelBindingBadge = useCallback(
+    (model: ModelObjectSchema): ReactNode => {
+      const accessor = accessors.subProject(subProject)
+      return accessor.binding.byModel(model.id).length > 0 ? (
+        <Icon as={PiLinkSimpleHorizontalBold} boxSize="full" />
+      ) : null
+    },
+    [subProject],
+  )
+
+  const renderComponentBindingBadge = useCallback(
+    (node: ProjectTreeNode): ReactNode => renderModelBindingBadge(getProjectTreeModel(node)),
+    [renderModelBindingBadge],
+  )
+
+  const renderPocketOpeningBindingBadge = useCallback(
+    (node: PocketOpeningTreeItemNode): ReactNode => renderModelBindingBadge(node.opening),
+    [renderModelBindingBadge],
+  )
+
   const handlePropertySelectionChange = useCallback(
     (field: BindingFieldNameSchema, action: BindingPropertyActionSchema): void => {
       setSelection((current: EditBindingsSelection): EditBindingsSelection => {
@@ -247,16 +268,17 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, subPro
               expandedNodeIds={expandedNodeIds}
               onExpandedChange={setExpandedNodeIds}
               hasDragAndDrop={false}
+              renderIconBadge={renderComponentBindingBadge}
             />
           ) : (
             <PocketOpeningTree
               collection={openingTree}
-              defaultPocketOpeningId={subProject.defaultPocketOpening}
               selection={selection.treeNodeIds}
               onSelectionChange={handleSelectionChange}
               selectionMode="multiple"
               isNodeSelectable={isOpeningNodeSelectable}
               hasDragAndDrop={false}
+              renderIconBadge={renderPocketOpeningBindingBadge}
             />
           )}
         </Splitter.Panel>
@@ -276,7 +298,7 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, subPro
         >
           {selectedModels.length < 2 ? (
             <CommonEmptyState
-              icon={<PiLink />}
+              icon={<PiLinkSimpleHorizontal />}
               title={selectionEmptyState.title}
               description={selectionEmptyState.description}
             />

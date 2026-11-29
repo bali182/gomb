@@ -8,7 +8,13 @@ import {
   type SystemStyleObject,
 } from '@chakra-ui/react'
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
-import { PiArrowLineDown, PiArrowLineLeft, PiArrowLineRight, PiArrowLineUp, PiLink } from 'react-icons/pi'
+import {
+  PiArrowLineDown,
+  PiArrowLineLeft,
+  PiArrowLineRight,
+  PiArrowLineUp,
+  PiLinkSimpleHorizontal,
+} from 'react-icons/pi'
 import { useEditorContext } from '../../../contexts/EditorContext'
 import { useTranslation } from '../../../hooks/useTranslation'
 import type { StretchBindingState } from '../../../logic/bindings/stretchBindingUtils'
@@ -110,7 +116,7 @@ export function StretchSection<T extends HasStretchSchema>({
                     {...STRETCH_BINDER_TRIGGER_STYLE}
                     variant="ghost"
                   >
-                    <Icon as={PiLink} size="sm" />
+                    <Icon as={PiLinkSimpleHorizontal} size="sm" />
                     {t.project.editors.controls.stretchBinder.label}
                   </MiniButton>
                 </Popover.Trigger>

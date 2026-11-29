@@ -1,7 +1,7 @@
 import type { IconType } from 'react-icons'
 import {
   PiCardsThreeDuotone,
-  PiLink,
+  PiLinkSimpleHorizontal,
   PiNeedleDuotone,
   PiRectangleDuotone,
   PiSelection,
@@ -57,7 +57,7 @@ export const getModelIcon = (model: SubProjectItemSchema, subProject: SubProject
 export const getModelIconByType = (type: SubProjectItemSchema['type']): IconType => {
   switch (type) {
     case 'equal-binding':
-      return PiLink
+      return PiLinkSimpleHorizontal
     case 'root-panel-face':
       return PiRectangleDuotone
     case 'root-panel':

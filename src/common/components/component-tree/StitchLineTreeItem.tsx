@@ -18,6 +18,7 @@ export type StitchLineTreeItemProps = {
   controlProps?: StitchLineTreeItemControlProps
   dragHandle?: ReactNode
   dropIndicators?: ReactNode
+  iconBadge?: ReactNode
   renderMenu?: (node: StitchLineTreeNode) => ReactNode
 }
 
@@ -29,6 +30,7 @@ export const StitchLineTreeItem: FC<StitchLineTreeItemProps> = ({
   controlProps,
   dragHandle,
   dropIndicators,
+  iconBadge,
   renderMenu,
 }) => {
   const ModelIcon = getModelIconByType(node.stitchLine.type)
@@ -71,6 +73,7 @@ export const StitchLineTreeItem: FC<StitchLineTreeItemProps> = ({
       {dropIndicators}
       <TreeItemVisual
         icon={<Icon as={ModelIcon} size="sm" />}
+        iconBadge={iconBadge}
         isPositioned={false}
         label={
           <TreeView.ItemText asChild>

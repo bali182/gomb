@@ -11,9 +11,10 @@ type PocketOpeningTreeProps = {
   onSelectionChange: (selection: string[]) => void
   selectionMode: TreeSelectionMode
   isNodeSelectable?: (node: PocketOpeningTreeNode) => boolean
-  defaultPocketOpeningId: string
+  defaultPocketOpeningId?: string
   hasDragAndDrop: boolean
   renderMenu?: (node: PocketOpeningTreeItemNode) => ReactNode
+  renderIconBadge?: (node: PocketOpeningTreeItemNode) => ReactNode
 }
 
 export const PocketOpeningTree: FC<PocketOpeningTreeProps> = ({
@@ -25,6 +26,7 @@ export const PocketOpeningTree: FC<PocketOpeningTreeProps> = ({
   defaultPocketOpeningId,
   hasDragAndDrop,
   renderMenu,
+  renderIconBadge,
 }) => {
   const renderNode = useCallback(
     ({
@@ -51,6 +53,7 @@ export const PocketOpeningTree: FC<PocketOpeningTreeProps> = ({
           ) : (
             <PocketOpeningTreeItem
               node={node}
+              iconBadge={renderIconBadge?.(node)}
               selectionMode={selectionMode}
               isSelectable={isSelectable}
               onSelect={onSelect}
@@ -60,7 +63,7 @@ export const PocketOpeningTree: FC<PocketOpeningTreeProps> = ({
           )
       }
     },
-    [defaultPocketOpeningId, hasDragAndDrop, renderMenu],
+    [defaultPocketOpeningId, hasDragAndDrop, renderMenu, renderIconBadge],
   )
   return (
     <Tree<PocketOpeningTreeNode>

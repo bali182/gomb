@@ -1,6 +1,6 @@
 import { Box, Button, Checkbox, HStack, Icon, Text, VStack } from '@chakra-ui/react'
 import { useCallback, useMemo, type FC, type MouseEvent } from 'react'
-import { PiArrowCounterClockwise, PiLink, PiLinkBreak } from 'react-icons/pi'
+import { PiArrowCounterClockwise, PiLinkSimpleHorizontal, PiLinkSimpleHorizontalBreak } from 'react-icons/pi'
 import { useTranslation } from '../../hooks/useTranslation'
 import type {
   BindingEditPlanSchema,
@@ -58,7 +58,7 @@ export const BindingPropertyList: FC<BindingPropertyListProps> = ({ properties, 
           disabled={enabledProperties.length === 0}
           onClick={handleToggleAll}
         >
-          {allChecked ? <PiLinkBreak /> : <PiLink />}
+          {allChecked ? <PiLinkSimpleHorizontalBreak /> : <PiLinkSimpleHorizontal />}
           {allChecked ? t.dialogs.editBindings.unbindAll : t.dialogs.editBindings.bindAll}
         </Button>
       </HStack>

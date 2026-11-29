@@ -1,6 +1,6 @@
 import { Icon, TreeView } from '@chakra-ui/react'
 import { useCallback, type FC, type MouseEvent, type ReactNode } from 'react'
-import { PiLink } from 'react-icons/pi'
+import { PiLinkSimpleHorizontal } from 'react-icons/pi'
 import { useSubProjectSelectionContext } from '../../contexts/SubProjectSelectionContext'
 import { useTranslation } from '../../hooks/useTranslation'
 import { getBindingLabel } from '../binding-editors/bindingFieldUtils'
@@ -34,7 +34,7 @@ export const BindingTreeItem: FC<BindingTreeItemProps> = ({ node, onSelect, rend
       onPointerLeave={handlePointerLeave}
     >
       <TreeItemVisual
-        icon={<Icon as={PiLink} size="sm" />}
+        icon={<Icon as={PiLinkSimpleHorizontal} size="sm" />}
         isPositioned={false}
         leading={null}
         label={

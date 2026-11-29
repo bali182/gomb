@@ -1,6 +1,6 @@
 import { Box, HStack, Text } from '@chakra-ui/react'
 import type { FC } from 'react'
-import { PiLink, PiLinkBreak, PiTrash, PiWarningCircle } from 'react-icons/pi'
+import { PiLinkSimpleHorizontal, PiLinkSimpleHorizontalBreak, PiTrash, PiWarningCircle } from 'react-icons/pi'
 import { useTranslation } from '../../hooks/useTranslation'
 import type {
   BindingEditPlanSchema,
@@ -95,7 +95,7 @@ const getCurrentBindingTags = (
       {
         ...t.dialogs.editBindings.tags.common,
         colorPalette: 'blue',
-        icon: PiLink,
+        icon: PiLinkSimpleHorizontal,
         tooltip: { description: t.dialogs.editBindings.tags.common.tooltip, sections },
       },
     ]
@@ -109,7 +109,7 @@ const getCurrentBindingTags = (
       {
         ...t.dialogs.editBindings.tags.otherProperty(bindingsToOtherProperties.length),
         colorPalette: 'blue',
-        icon: PiLink,
+        icon: PiLinkSimpleHorizontal,
         tooltip: {
           description: t.dialogs.editBindings.tags.otherProperty(bindingsToOtherProperties.length).tooltip,
           sections,
@@ -123,7 +123,7 @@ const getCurrentBindingTags = (
       {
         ...t.dialogs.editBindings.tags.separate(property.bindings.length),
         colorPalette: 'blue',
-        icon: PiLink,
+        icon: PiLinkSimpleHorizontal,
         tooltip: { description: t.dialogs.editBindings.tags.separate(property.bindings.length).tooltip, sections },
       },
     ]
@@ -133,7 +133,7 @@ const getCurrentBindingTags = (
     {
       ...t.dialogs.editBindings.tags.partial(boundFields.length, unboundFields.length),
       colorPalette: 'blue',
-      icon: PiLink,
+      icon: PiLinkSimpleHorizontal,
       tooltip: {
         description: t.dialogs.editBindings.tags.partial(boundFields.length, unboundFields.length).tooltip,
         sections,
@@ -199,7 +199,7 @@ const getBindingChangeTags = (
         {
           ...t.dialogs.editBindings.tags.created(1),
           colorPalette: 'green',
-          icon: PiLink,
+          icon: PiLinkSimpleHorizontal,
           tooltip: {
             description: t.dialogs.editBindings.tags.created(1).tooltip,
             sections: [createdFieldsSection],
@@ -266,7 +266,7 @@ const getBindingDisconnectionTags = (
     {
       ...t.dialogs.editBindings.tags.disconnections(count),
       colorPalette: 'orange',
-      icon: PiLinkBreak,
+      icon: PiLinkSimpleHorizontalBreak,
       tooltip: { description: t.dialogs.editBindings.tags.disconnections(count).tooltip, sections },
     },
   ]

@@ -1,6 +1,6 @@
 import { Box, Breadcrumb, HStack, Icon, Text, VStack } from '@chakra-ui/react'
 import { Fragment, useCallback, useMemo, type FC, type ReactElement } from 'react'
-import { PiLink, PiTrash } from 'react-icons/pi'
+import { PiLinkSimpleHorizontal, PiTrash } from 'react-icons/pi'
 import { useEditorContext } from '../../contexts/EditorContext'
 import { useSubProject } from '../../hooks/useSubProject'
 import { useSubProjectOperations } from '../../hooks/useSubProjectOperations'
@@ -169,7 +169,7 @@ const BindingLinkedList: FC<BindingLinkedListProps> = ({ children, gap, iconSize
           color="fg.muted"
         >
           <Box display="flex" flexShrink="0" p="0.5" bg="bg.panel">
-            <Icon as={PiLink} boxSize={iconSize} />
+            <Icon as={PiLinkSimpleHorizontal} boxSize={iconSize} />
           </Box>
         </Box>
       )}

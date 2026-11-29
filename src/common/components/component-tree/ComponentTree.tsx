@@ -21,6 +21,7 @@ export type ComponentTreeProps = {
   onExpandedChange: (nodeIds: string[]) => void
   hasDragAndDrop: boolean
   renderMenu?: (node: ProjectTreeNode) => ReactNode
+  renderIconBadge?: (node: ProjectTreeNode) => ReactNode
 }
 
 export const ComponentTree: FC<ComponentTreeProps> = ({
@@ -34,6 +35,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
   onExpandedChange,
   hasDragAndDrop,
   renderMenu,
+  renderIconBadge,
 }) => {
   const renderNode = useCallback(
     ({
@@ -60,6 +62,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
           ) : (
             <ComponentTreeItem
               node={node}
+              iconBadge={renderIconBadge?.(node)}
               subProject={subProject}
               selectionMode={selectionMode}
               isSelectable={isSelectable}
@@ -80,6 +83,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
           ) : (
             <HoleTreeItem
               node={node}
+              iconBadge={renderIconBadge?.(node)}
               selectionMode={selectionMode}
               isSelectable={isSelectable}
               onSelect={onSelect}
@@ -99,6 +103,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
           ) : (
             <StitchLineTreeItem
               node={node}
+              iconBadge={renderIconBadge?.(node)}
               selectionMode={selectionMode}
               isSelectable={isSelectable}
               onSelect={onSelect}
@@ -107,7 +112,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
           )
       }
     },
-    [hasDragAndDrop, renderMenu, subProject],
+    [hasDragAndDrop, renderMenu, renderIconBadge, subProject],
   )
   return (
     <Tree<ProjectTreeNode>

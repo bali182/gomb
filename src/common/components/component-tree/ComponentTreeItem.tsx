@@ -22,6 +22,7 @@ export type ComponentTreeItemProps = {
   dragHandle?: ReactNode
   dropIndicators?: ReactNode
   icon?: ReactNode
+  iconBadge?: ReactNode
   renderMenu?: (node: ComponentTreeNode) => ReactNode
 }
 
@@ -34,6 +35,7 @@ export const ComponentTreeItem: FC<ComponentTreeItemProps> = ({
   dragHandle,
   dropIndicators,
   icon,
+  iconBadge,
   renderMenu,
   subProject,
 }) => {
@@ -81,6 +83,7 @@ export const ComponentTreeItem: FC<ComponentTreeItemProps> = ({
       {dropIndicators}
       <TreeItemVisual
         icon={icon ?? <Icon as={ModelIcon} size="sm" />}
+        iconBadge={iconBadge}
         trigger={<TreeBranchTrigger isExpandable={isExpandable} />}
         isPositioned={true}
         label={

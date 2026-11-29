@@ -1,8 +1,10 @@
 import { Box, Text, type TextProps } from '@chakra-ui/react'
 import type { FC, ReactNode } from 'react'
+import { isDefined } from '../../../utils/isDefined'
 
 type TreeItemVisualProps = {
   icon: ReactNode
+  iconBadge?: ReactNode
   trigger?: ReactNode
   label: ReactNode
   leading: ReactNode
@@ -10,7 +12,15 @@ type TreeItemVisualProps = {
   isPositioned: boolean
 }
 
-export const TreeItemVisual: FC<TreeItemVisualProps> = ({ icon, trigger, label, leading, trailing, isPositioned }) => (
+export const TreeItemVisual: FC<TreeItemVisualProps> = ({
+  icon,
+  iconBadge,
+  trigger,
+  label,
+  leading,
+  trailing,
+  isPositioned,
+}) => (
   <Box
     alignItems="center"
     display="flex"
@@ -24,8 +34,13 @@ export const TreeItemVisual: FC<TreeItemVisualProps> = ({ icon, trigger, label, 
   >
     {trigger}
     {leading}
-    <Box display="inline-flex" flexShrink="0">
+    <Box display="inline-flex" flexShrink="0" position="relative">
       {icon}
+      {isDefined(iconBadge) && (
+        <Box display="flex" position="absolute" bottom="-0.5" right="-1" boxSize="50%">
+          {iconBadge}
+        </Box>
+      )}
     </Box>
     {label}
     <Box flexShrink="0">{trailing}</Box>

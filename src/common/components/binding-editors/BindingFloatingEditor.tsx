@@ -1,6 +1,6 @@
 import { Box, Text, VStack } from '@chakra-ui/react'
 import type { FC } from 'react'
-import { PiLink } from 'react-icons/pi'
+import { PiLinkSimpleHorizontal } from 'react-icons/pi'
 import { useTranslation } from '../../hooks/useTranslation'
 import type { BindingSchema } from '../../schemas/bindings'
 import type { FloatingEditorAnchor } from '../../utils/floatingEditorAnchorUtils'
@@ -22,7 +22,7 @@ export const BindingFloatingEditor: FC<BindingFloatingEditorProps> = ({ binding,
   return (
     <FloatingEditor anchorElement={anchorElement} onClose={onClose} positioning="to-tree" maxHeight="80dvh">
       <FloatingEditorHeader
-        icon={<PiLink />}
+        icon={<PiLinkSimpleHorizontal />}
         menu={<BindingActionsMenu binding={binding} size="xs" onDelete={onClose} />}
         title={
           <Text fontWeight="bold" textStyle="sm" truncate>
@@ -34,7 +34,7 @@ export const BindingFloatingEditor: FC<BindingFloatingEditorProps> = ({ binding,
         <Box minH="0" overflowY="auto">
           {binding.fields.length === 0 ? (
             <CommonEmptyState
-              icon={<PiLink />}
+              icon={<PiLinkSimpleHorizontal />}
               title={t.project.editors.emptyStates.noBindingFields.title}
               description={t.project.editors.emptyStates.noBindingFields.description}
             />
