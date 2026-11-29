@@ -4,6 +4,9 @@ import { required } from '../utils/required'
 import { useOptionalSubProject } from './useOptionalSubProject'
 
 type UseSubProjectResult = {
+  isComputing: boolean
+  editingInputId: string | undefined
+  setEditingInputId: (inputId: string | undefined) => void
   subProject: SubProjectSchema
   computedSubProject: ComputedSubProjectSchema
   accessor: SubProjectAccessorSchema
@@ -11,8 +14,12 @@ type UseSubProjectResult = {
 }
 
 export const useSubProject = (): UseSubProjectResult => {
-  const { subProject, computedSubProject, accessor, computedAccessor } = useOptionalSubProject()
+  const { subProject, computedSubProject, accessor, computedAccessor, isComputing, editingInputId, setEditingInputId } =
+    useOptionalSubProject()
   return {
+    isComputing,
+    editingInputId,
+    setEditingInputId,
     subProject: required(subProject, 'useSubProject requires a valid subproject route'),
     computedSubProject: required(computedSubProject, 'useSubProject requires a valid subproject route'),
     accessor: required(accessor, 'useSubProject requires a subproject accessor'),

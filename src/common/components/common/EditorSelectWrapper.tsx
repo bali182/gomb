@@ -1,14 +1,14 @@
 import { Select } from '@chakra-ui/react'
 import { useCallback, type ReactElement } from 'react'
 
-import { useEditorContext } from '../../contexts/EditorContext'
+import { useOptionalSubProject } from '../../hooks/useOptionalSubProject'
 
 export const EditorSelectWrapper = <T extends string>({
   onValueChange,
   readOnly,
   ...props
 }: Select.RootProps<T>): ReactElement => {
-  const { isComputing, setEditingInputId } = useEditorContext()
+  const { isComputing, setEditingInputId } = useOptionalSubProject()
   const isReadOnly = readOnly || isComputing
 
   const handleChange = useCallback(

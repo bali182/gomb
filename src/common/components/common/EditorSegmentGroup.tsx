@@ -1,10 +1,10 @@
 import { SegmentGroup } from '@chakra-ui/react'
 import { useCallback, type FC } from 'react'
 
-import { useEditorContext } from '../../contexts/EditorContext'
+import { useOptionalSubProject } from '../../hooks/useOptionalSubProject'
 
 export const EditorSegmentGroup: FC<SegmentGroup.RootProps> = ({ onValueChange, ...props }) => {
-  const { isComputing, setEditingInputId } = useEditorContext()
+  const { isComputing, setEditingInputId } = useOptionalSubProject()
 
   const handleChange = useCallback(
     (details: SegmentGroup.ValueChangeDetails): void => {

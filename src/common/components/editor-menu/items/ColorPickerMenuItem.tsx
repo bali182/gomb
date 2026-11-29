@@ -1,8 +1,8 @@
 import { ColorSwatch, Menu, Portal } from '@chakra-ui/react'
 import { FC, useCallback } from 'react'
 import { PiPalette } from 'react-icons/pi'
-import { useEditorContext } from '../../../contexts/EditorContext'
 import { type ColorValue } from '../../../hooks/useColors'
+import { useOptionalSubProject } from '../../../hooks/useOptionalSubProject'
 import { portalRef } from '../../../portalRefs'
 import type { ColorSettingsSchema } from '../../../schemas/settings'
 import { isDefined } from '../../../utils/isDefined'
@@ -25,7 +25,7 @@ export const ColorPickerMenuItem: FC<ColorPickerMenuItemProps> = ({
   onChange,
   value,
 }) => {
-  const { isComputing, editingInputId, setEditingInputId } = useEditorContext()
+  const { isComputing, editingInputId, setEditingInputId } = useOptionalSubProject()
   const inputId = `${modelId}:colorSettings.${field}`
   const readOnly = isComputing && editingInputId !== inputId
   const handleColorChange = useCallback(

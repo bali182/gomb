@@ -15,8 +15,8 @@ import { useCallback, useMemo, useState, type FC } from 'react'
 import type { IconType } from 'react-icons'
 import { PiArrowCounterClockwise, PiCreditCard, PiEmpty, PiMoney } from 'react-icons/pi'
 
-import { useEditorContext } from '../../contexts/EditorContext'
 import { pocketItems } from '../../data/pocketItems'
+import { useOptionalSubProject } from '../../hooks/useOptionalSubProject'
 import { usePocketItems } from '../../hooks/usePocketItems'
 import { useTranslation } from '../../hooks/useTranslation'
 import { portalRef } from '../../portalRefs'
@@ -45,7 +45,7 @@ export const PocketItemCombobox: FC<PocketItemComboboxProps> = ({
   onReset,
   value,
 }) => {
-  const { isComputing, setEditingInputId } = useEditorContext()
+  const { isComputing, setEditingInputId } = useOptionalSubProject()
   const { t } = useTranslation()
   const [searchValue, setSearchValue] = useState<string>('')
   const { contains } = useFilter({ sensitivity: 'base' })

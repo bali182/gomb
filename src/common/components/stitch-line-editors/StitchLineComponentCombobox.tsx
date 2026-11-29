@@ -2,7 +2,6 @@ import { Combobox, HStack, Icon, InputGroup, type InputAddonProps } from '@chakr
 import { useCallback, useMemo, useState, type FC } from 'react'
 import { IconType } from 'react-icons'
 import { PiArrowCounterClockwise, PiSelectionBackground, PiSelectionForeground } from 'react-icons/pi'
-import { useEditorContext } from '../../contexts/EditorContext'
 import { useSubProject } from '../../hooks/useSubProject'
 import { useTranslation } from '../../hooks/useTranslation'
 import {
@@ -37,8 +36,7 @@ export const StitchLineComponentCombobox: FC<StitchLineComponentComboboxProps> =
   componentId,
   onChange,
 }) => {
-  const { subProject, accessor } = useSubProject()
-  const { isComputing, setEditingInputId } = useEditorContext()
+  const { subProject, accessor, isComputing, setEditingInputId } = useSubProject()
   const { t } = useTranslation()
   const [search, setSearch] = useState<string>('')
   const [open, setOpen] = useState<boolean>(false)

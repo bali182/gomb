@@ -73,9 +73,8 @@ type EditorContentProps = {
 
 export const EditorContent: FC<EditorContentProps> = ({ menu, projects, subProjectId }) => {
   const { t } = useTranslation()
-  const { isComputing, setEditingInputId } = useEditorContext()
   const { addBinding, addPocketOpening } = useSubProjectOperations()
-  const { subProject, accessor } = useOptionalSubProject()
+  const { subProject, accessor, isComputing, setEditingInputId } = useOptionalSubProject()
   const { setUISettings, settings } = useGlobalSettings()
   const [treeSections, setTreeSections] = useState<TreeSectionsSettingsSchema>(() => settings.ui.treeSections)
   const accordionRef = useRef<ResizableAccordionHandle>(null)

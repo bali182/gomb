@@ -1,6 +1,5 @@
 import { Box, Text } from '@chakra-ui/react'
 import { useCallback, useMemo, useState, type FC } from 'react'
-import { useEditorContext } from '../../contexts/EditorContext'
 import { bindingFieldCompatibility } from '../../data/bindingFieldCompatibility'
 import { useSubProject } from '../../hooks/useSubProject'
 import { useSubProjectOperations } from '../../hooks/useSubProjectOperations'
@@ -33,8 +32,7 @@ const getBindingTreeModel = (node: ProjectTreeNode): ModelObjectSchema => {
 }
 
 export const BindingFieldAdder: FC<BindingFieldAdderProps> = ({ binding }) => {
-  const { subProject, accessor } = useSubProject()
-  const { isComputing, setEditingInputId } = useEditorContext()
+  const { subProject, accessor, isComputing, setEditingInputId } = useSubProject()
   const { addBindingFields } = useSubProjectOperations()
   const { t } = useTranslation()
   const [selection, setSelection] = useState<BindingFieldAdderState>({ modelId: undefined, property: undefined })

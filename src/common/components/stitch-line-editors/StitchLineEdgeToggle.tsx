@@ -1,6 +1,6 @@
 import { Box, type CssProperties, type SystemStyleObject } from '@chakra-ui/react'
 import { useCallback, useMemo, useRef, type FC } from 'react'
-import { useEditorContext } from '../../contexts/EditorContext'
+import { useOptionalSubProject } from '../../hooks/useOptionalSubProject'
 
 import type { StitchSideSchema } from '../../schemas/stitching'
 import { isDefined } from '../../utils/isDefined'
@@ -49,7 +49,7 @@ export const StitchLineEdgeToggle: FC<StitchLineEdgeToggleProps> = ({
   startMarker,
   endMarker,
 }) => {
-  const { isComputing, setEditingInputId } = useEditorContext()
+  const { isComputing, setEditingInputId } = useOptionalSubProject()
   const visualRef = useRef<HTMLDivElement>(null)
   const handleClick = useCallback((): void => {
     setEditingInputId(undefined)

@@ -10,7 +10,6 @@ import {
 import { useCallback, useMemo, type FC } from 'react'
 import { PiArrowCounterClockwise, PiTarget } from 'react-icons/pi'
 
-import { useEditorContext } from '../../contexts/EditorContext'
 import { useSubProject } from '../../hooks/useSubProject'
 import { portalRef } from '../../portalRefs'
 import type { ComponentSchema } from '../../schemas/components'
@@ -33,8 +32,7 @@ export const TargetComponentComboBox: FC<TargetComponentComboBoxProps> = ({
   onReset,
   resetDisabled,
 }) => {
-  const { isComputing, setEditingInputId } = useEditorContext()
-  const { subProject } = useSubProject()
+  const { subProject, isComputing, setEditingInputId } = useSubProject()
   const collection = useMemo<ListCollection<ComponentSchema>>(
     () =>
       createListCollection<ComponentSchema>({

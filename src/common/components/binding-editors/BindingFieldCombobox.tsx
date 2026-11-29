@@ -10,7 +10,6 @@ import {
 } from '@chakra-ui/react'
 import { useCallback, useId, useMemo, useRef, useState, type FC } from 'react'
 import { PiArrowRight, PiPlus } from 'react-icons/pi'
-import { useEditorContext } from '../../contexts/EditorContext'
 import { useSubProject } from '../../hooks/useSubProject'
 import { useTranslation } from '../../hooks/useTranslation'
 import type { BindingFieldNameSchema } from '../../schemas/bindings'
@@ -64,8 +63,7 @@ export const BindingFieldCombobox: FC<BindingFieldComboboxProps> = ({
   onSelectionChange,
   onAdd,
 }) => {
-  const { subProject } = useSubProject()
-  const { isComputing } = useEditorContext()
+  const { subProject, isComputing } = useSubProject()
   const { t } = useTranslation()
   const [search, setSearch] = useState<string>('')
   const [open, setOpen] = useState<boolean>(false)

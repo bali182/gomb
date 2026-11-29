@@ -4,6 +4,9 @@ import type { ComputedSubProjectAccessorSchema, SubProjectAccessorSchema } from 
 import type { ComputedSubProjectSchema, SubProjectSchema } from '../schemas/subProject'
 
 type UseOptionalSubProjectResult = {
+  isComputing: boolean
+  editingInputId: string | undefined
+  setEditingInputId: (inputId: string | undefined) => void
   subProject: SubProjectSchema | undefined
   computedSubProject: ComputedSubProjectSchema | undefined
   accessor: SubProjectAccessorSchema | undefined
@@ -12,6 +15,9 @@ type UseOptionalSubProjectResult = {
 
 export const useOptionalSubProject = (): UseOptionalSubProjectResult => {
   const {
+    isComputing,
+    editingInputId,
+    setEditingInputId,
     computedSubProject,
     subProject,
     subProjectAccessor: accessor,
@@ -19,6 +25,9 @@ export const useOptionalSubProject = (): UseOptionalSubProjectResult => {
   } = useEditorContext()
 
   return {
+    isComputing,
+    editingInputId,
+    setEditingInputId,
     computedSubProject: Loadable.get(computedSubProject),
     subProject,
     accessor,

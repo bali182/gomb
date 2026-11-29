@@ -15,7 +15,7 @@ import {
   PiArrowLineUp,
   PiLinkSimpleHorizontal,
 } from 'react-icons/pi'
-import { useEditorContext } from '../../../contexts/EditorContext'
+import { useOptionalSubProject } from '../../../hooks/useOptionalSubProject'
 import { useTranslation } from '../../../hooks/useTranslation'
 import type { StretchBindingState } from '../../../logic/bindings/stretchBindingUtils'
 import { getStretchBindingState } from '../../../logic/bindings/stretchBindingUtils'
@@ -44,7 +44,7 @@ export function StretchSection<T extends HasStretchSchema>({
   onChange,
 }: StretchSectionProps<T>): ReactNode {
   const { t } = useTranslation()
-  const { subProject, isComputing, setEditingInputId } = useEditorContext()
+  const { subProject, isComputing, setEditingInputId } = useOptionalSubProject()
   const [stretchBinderOpen, setStretchBinderOpen] = useState<boolean>(false)
   const stretchBindingState = useMemo<StretchBindingState | undefined>(
     () => (isDefined(subProject) ? getStretchBindingState(subProject, modelId) : undefined),

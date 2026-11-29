@@ -1,5 +1,5 @@
 import { ReactElement, useCallback } from 'react'
-import { useEditorContext } from '../../contexts/EditorContext'
+import { useOptionalSubProject } from '../../hooks/useOptionalSubProject'
 import { InputSelect, InputSelectProps } from './InputSelect'
 
 export type EditorSelectProps<T extends string> = InputSelectProps<T>
@@ -9,7 +9,7 @@ export const EditorSelect = <T extends string>({
   readOnly,
   ...props
 }: EditorSelectProps<T>): ReactElement => {
-  const { isComputing, setEditingInputId } = useEditorContext()
+  const { isComputing, setEditingInputId } = useOptionalSubProject()
   const isReadOnly = readOnly || isComputing
 
   const handleChange = useCallback(

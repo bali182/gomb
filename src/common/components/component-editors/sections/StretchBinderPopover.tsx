@@ -1,7 +1,7 @@
 import { Box, Grid, Icon, Popover, Portal, Text, VStack, type SystemStyleObject } from '@chakra-ui/react'
 import { useCallback, useMemo, useState, type FC } from 'react'
 import { PiLinkSimpleHorizontal, PiLinkSimpleHorizontalBreak } from 'react-icons/pi'
-import { useEditorContext } from '../../../contexts/EditorContext'
+import { useOptionalSubProject } from '../../../hooks/useOptionalSubProject'
 import { useSubProjectOperations } from '../../../hooks/useSubProjectOperations'
 import { useTranslation } from '../../../hooks/useTranslation'
 import type { StretchBindingState } from '../../../logic/bindings/stretchBindingUtils'
@@ -25,7 +25,7 @@ type StretchBinderPopoverProps = {
 
 export const StretchBinderPopover: FC<StretchBinderPopoverProps> = ({ modelId, onClose }) => {
   const { t } = useTranslation()
-  const { subProject, isComputing, setEditingInputId } = useEditorContext()
+  const { subProject, isComputing, setEditingInputId } = useOptionalSubProject()
   const { setStretchBinding } = useSubProjectOperations()
   const state = useMemo<StretchBindingState | undefined>(
     () => (isDefined(subProject) ? getStretchBindingState(subProject, modelId) : undefined),

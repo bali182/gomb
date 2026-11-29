@@ -10,7 +10,6 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core'
 import { useCallback, useMemo, useState, type FC, type ReactNode } from 'react'
-import { useEditorContext } from '../../contexts/EditorContext'
 import { useOptionalSubProject } from '../../hooks/useOptionalSubProject'
 import { useSubProjectOperations } from '../../hooks/useSubProjectOperations'
 import { isTreeDragData, isTreeDropData } from '../../typia'
@@ -26,8 +25,7 @@ type EditorTreeDragAndDropProps = {
 }
 
 export const EditorTreeDragAndDrop: FC<EditorTreeDragAndDropProps> = ({ children }) => {
-  const { isComputing, setEditingInputId } = useEditorContext()
-  const { subProject, accessor } = useOptionalSubProject()
+  const { subProject, accessor, isComputing, setEditingInputId } = useOptionalSubProject()
   const operations = useSubProjectOperations()
   const [activeDragData, setActiveDragData] = useState<TreeDragData | undefined>(undefined)
   const { dropTargetRectRef, handleDropAnimation } = useTreeDropAnimation()

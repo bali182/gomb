@@ -4,7 +4,6 @@ import BigNumber from 'bignumber.js'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type AnimationEvent } from 'react'
 import { VIEWBOX_PADDING } from '../constants/drawing'
 import { useDrawAreaContext } from '../contexts/DrawAreaContext'
-import { useEditorContext } from '../contexts/EditorContext'
 import type { ComputedRootPanelSchema } from '../schemas/computed'
 import type { ProjectSchema } from '../schemas/project'
 import type { SubProjectItemSchema } from '../schemas/subProject'
@@ -86,8 +85,7 @@ const DRAW_AREA_TURN_KEYFRAMES: Record<DrawAreaTurnPhase, Record<DrawAreaTurnDir
 export const useDrawAreaTurn = (): UseDrawAreaTurnResult => {
   const { rootPanelFaceId, selection } = useDrawAreaContext()
   const { project } = useProject()
-  const { subProject, computedSubProject, computedAccessor } = useOptionalSubProject()
-  const { isComputing } = useEditorContext()
+  const { subProject, computedSubProject, computedAccessor, isComputing } = useOptionalSubProject()
   const { isMeasuring } = useMeasurement()
   const { settings } = useGlobalSettings()
   const [reducedMotion] = useMediaQuery(['(prefers-reduced-motion: reduce)'], { ssr: false })

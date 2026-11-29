@@ -5,7 +5,7 @@ import { PiDotsSixVertical, PiEyeBold } from 'react-icons/pi'
 import { narrowers } from '../../utils/narrowers'
 
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
-import { useEditorContext } from '../../contexts/EditorContext'
+import { useOptionalSubProject } from '../../hooks/useOptionalSubProject'
 import { canAddHole, canAddStitchLine, canMoveComponent } from '../../operations/subProject/utils/componentRules'
 import { isDefined } from '../../utils/isDefined'
 import { DropInsideIndicator, ReorderDropIndicator } from './ComponentTreeDropIndicators'
@@ -33,7 +33,7 @@ export const EditorComponentTreeItem: FC<EditorComponentTreeItemProps> = ({
 }) => {
   const { activeDragData } = useTreeDragAndDropContext()
   const { selection, rootPanelFaceId } = useDrawAreaContext()
-  const { isComputing } = useEditorContext()
+  const { isComputing } = useOptionalSubProject()
   const { component } = node
   const ModelIcon = getProjectTreeNodeIcon(node, subProject)
   const isActiveFace = narrowers.is.rootPanelFace(component) && component.id === rootPanelFaceId

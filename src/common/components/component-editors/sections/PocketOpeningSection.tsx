@@ -2,7 +2,6 @@ import { Menu, Portal, type MenuValueChangeDetails } from '@chakra-ui/react'
 import { useCallback, type FC } from 'react'
 import { PiCaretDown, PiPencilSimple } from 'react-icons/pi'
 import { useDrawAreaContext } from '../../../contexts/DrawAreaContext'
-import { useEditorContext } from '../../../contexts/EditorContext'
 import { usePocketOpeningEditorReference } from '../../../hooks/usePocketOpeningEditorReference'
 import { useSubProject } from '../../../hooks/useSubProject'
 import { useTranslation } from '../../../hooks/useTranslation'
@@ -20,9 +19,8 @@ type PocketOpeningSectionProps = {
 }
 
 export const PocketOpeningSection: FC<PocketOpeningSectionProps> = ({ pocketId, openingId, onOpeningIdChange }) => {
-  const { subProject, accessor } = useSubProject()
+  const { subProject, accessor, isComputing, setEditingInputId } = useSubProject()
   const { selection } = useDrawAreaContext()
-  const { isComputing, setEditingInputId } = useEditorContext()
   const { t } = useTranslation()
   const opening = accessor.pocketOpening.byId(openingId)
   const { setPocketReference } = usePocketOpeningEditorReference(openingId)

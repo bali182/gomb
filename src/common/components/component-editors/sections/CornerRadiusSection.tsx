@@ -10,7 +10,6 @@ import {
   type SystemStyleObject,
 } from '@chakra-ui/react'
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
-import { useEditorContext } from '../../../contexts/EditorContext'
 import { useOptionalSubProject } from '../../../hooks/useOptionalSubProject'
 import { isDefined } from '../../../utils/isDefined'
 
@@ -58,8 +57,7 @@ export function CornerRadiusSection<T extends HasCornerRadiusSchema & Partial<Ha
   onChange,
 }: CornerRadiusSectionProps<T>): ReactNode {
   const { t } = useTranslation()
-  const { isComputing, setEditingInputId } = useEditorContext()
-  const { subProject, accessor } = useOptionalSubProject()
+  const { subProject, accessor, isComputing, setEditingInputId } = useOptionalSubProject()
   const [radiusBinderOpen, setRadiusBinderOpen] = useState<boolean>(false)
   const radiusBindingState = useMemo<CornerRadiusBindingState | undefined>(
     () => (isDefined(subProject) ? getCornerRadiusBindingState(subProject, modelId) : undefined),

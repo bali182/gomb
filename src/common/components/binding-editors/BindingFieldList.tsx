@@ -1,7 +1,6 @@
 import { Box, Breadcrumb, HStack, Icon, Text, VStack } from '@chakra-ui/react'
 import { Fragment, useCallback, useMemo, type FC, type ReactElement } from 'react'
 import { PiLinkSimpleHorizontal, PiTrash } from 'react-icons/pi'
-import { useEditorContext } from '../../contexts/EditorContext'
 import { useSubProject } from '../../hooks/useSubProject'
 import { useSubProjectOperations } from '../../hooks/useSubProjectOperations'
 import { useTranslation } from '../../hooks/useTranslation'
@@ -75,8 +74,7 @@ type BindingFieldBindingProps = {
 }
 
 const BindingFieldBinding: FC<BindingFieldBindingProps> = ({ bindingId, field }) => {
-  const { subProject, accessor } = useSubProject()
-  const { isComputing } = useEditorContext()
+  const { subProject, accessor, isComputing } = useSubProject()
   const { deleteBindingField } = useSubProjectOperations()
   const model = accessor.optional.binding.model(field)
   const handleDelete = useCallback(() => {

@@ -1,10 +1,10 @@
 import { Switch } from '@chakra-ui/react'
 import { useCallback, type FC } from 'react'
 
-import { useEditorContext } from '../../contexts/EditorContext'
+import { useOptionalSubProject } from '../../hooks/useOptionalSubProject'
 
 export const EditorSwitch: FC<Switch.RootProps> = ({ onCheckedChange, readOnly, ...props }) => {
-  const { isComputing, setEditingInputId } = useEditorContext()
+  const { isComputing, setEditingInputId } = useOptionalSubProject()
   const isReadOnly = readOnly || isComputing
 
   const handleChange = useCallback(

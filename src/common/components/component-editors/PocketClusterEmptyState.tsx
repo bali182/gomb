@@ -2,7 +2,6 @@ import { Box, Button, EmptyState, HStack } from '@chakra-ui/react'
 import { useCallback, useState, type FC, type SubmitEvent } from 'react'
 import { PiWarningCircle } from 'react-icons/pi'
 
-import { useEditorContext } from '../../contexts/EditorContext'
 import { useGlobalSettings } from '../../hooks/useGlobalSettings'
 import { useProject } from '../../hooks/useProject'
 import { useSubProject } from '../../hooks/useSubProject'
@@ -22,10 +21,9 @@ type PocketClusterEmptyStateProps = {
 
 export const PocketClusterEmptyState: FC<PocketClusterEmptyStateProps> = ({ clusterId }) => {
   const { t, language } = useTranslation()
-  const { isComputing } = useEditorContext()
   const { settings } = useGlobalSettings()
   const { project } = useProject()
-  const { subProject } = useSubProject()
+  const { subProject, isComputing } = useSubProject()
   const { addComponent, addComponents } = useSubProjectOperations()
   const [amount, setAmount] = useState<string>('')
   const amountValidation = validateNumber(

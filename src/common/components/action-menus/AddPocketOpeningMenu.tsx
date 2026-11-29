@@ -1,7 +1,7 @@
 import { Menu, Portal } from '@chakra-ui/react'
 import { useCallback, type FC, type ReactElement } from 'react'
 import { PiPlusCircle } from 'react-icons/pi'
-import { useEditorContext } from '../../contexts/EditorContext'
+import { useOptionalSubProject } from '../../hooks/useOptionalSubProject'
 import { useTranslation } from '../../hooks/useTranslation'
 import { portalRef } from '../../portalRefs'
 import type { PocketOpeningSchema } from '../../schemas/pocketOpening'
@@ -37,7 +37,7 @@ type AddPocketOpeningMenuProps = {
 }
 
 export const AddPocketOpeningMenu: FC<AddPocketOpeningMenuProps> = ({ onAdd }) => {
-  const { subProject, isComputing } = useEditorContext()
+  const { subProject, isComputing } = useOptionalSubProject()
   const { t } = useTranslation()
   return (
     <Menu.Root>
