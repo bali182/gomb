@@ -78,6 +78,7 @@ import type {
   EnumTranslationSchema,
   NativeDialogTranslationSchema,
   SectionTranslationSchema,
+  StatusTagTranslationSchema,
 } from '../schemas/translation'
 
 const language: LanguageSchema = 'en-GB'
@@ -1066,18 +1067,60 @@ export const EN = {
       title: 'Edit bindings',
       commonProperties: 'Common properties',
       positiveAction: 'Save changes',
-      allActive: 'All selected elements bound together',
-      partiallyActive: 'Partially bound or bound in separate groups',
-      bindingGroup: (number: number): string => `Binding group ${number}`,
-      unboundFields: 'Unbound fields',
-      willBind: 'Bind the selected fields together',
-      willUnbind: 'Disconnect the selected fields',
+      bindingGroup: (number: number): string => `Binding ${number}`,
+      unboundFields: 'Unbound selected fields',
       reset: 'Reset',
-      disconnectionCount: (count: number): string => `${count} connections will be removed`,
-      disconnectionExplanation:
-        'Saving will disconnect the selected fields from the fields below. Remaining connections between the listed fields are preserved.',
+      resetExplanation: 'Discard the manual change requested for this property.',
       externalDisconnections: 'Fields on unselected elements',
       internalDisconnections: 'Other fields on selected elements',
+      tags: {
+        common: {
+          label: '1 shared binding',
+          tooltip:
+            'The selected fields already share one value. Changing any field updates the other fields in this binding. The list below includes every field in the binding, including fields outside the selection.',
+        } satisfies StatusTagTranslationSchema,
+        partial: (bound: number, unbound: number): StatusTagTranslationSchema => ({
+          label: `${bound} bound ${bound === 1 ? 'field' : 'fields'}, ${unbound} unbound`,
+          tooltip:
+            'Only some selected fields belong to a binding. Fields in the same binding change together. Unbound fields can be changed independently. The groups and unbound selected fields are listed below.',
+        }),
+        separate: (count: number): StatusTagTranslationSchema => ({
+          label: `${count} separate ${count === 1 ? 'binding' : 'bindings'}`,
+          tooltip:
+            'The selected fields belong to separate bindings. Fields within each group follow each other, but changing one group does not update another. The selected fields do not all share a single binding.',
+        }),
+        otherProperty: (count: number): StatusTagTranslationSchema => ({
+          label: `${count} ${count === 1 ? 'binding' : 'bindings'} to other properties`,
+          tooltip:
+            'Some selected fields are bound to differently named properties, such as width to height. The selected properties do not all share a single binding. The groups below show exactly which fields follow each other, followed by any unbound selected fields.',
+        }),
+        blockers: (count: number): StatusTagTranslationSchema => ({
+          label: `${count} ${count === 1 ? 'blocker' : 'blockers'}`,
+          tooltip:
+            'The fields below are calculated automatically, so their bindings cannot be changed here. Switch them to manual values first. The affected fields and reasons are:',
+        }),
+        created: (count: number): StatusTagTranslationSchema => ({
+          label: `${count} ${count === 1 ? 'binding will' : 'bindings will'} be created`,
+          tooltip:
+            'The selected fields below will share one binding and receive a common value. Changing any of these fields will then update the others. Affected fields:',
+        }),
+        removed: (count: number): StatusTagTranslationSchema => ({
+          label: `${count} ${count === 1 ? 'field will' : 'fields will'} be unbound`,
+          tooltip:
+            'The selected fields below will be removed from their existing bindings. They can then be changed independently of each other and of the other fields in their former bindings. Fields being unbound:',
+        }),
+        disconnections: (count: number): StatusTagTranslationSchema => ({
+          label: `${count} additional ${count === 1 ? 'connection will' : 'connections will'} be removed`,
+          tooltip:
+            'The requested change will also disconnect the selected fields from the former fields below. They will no longer follow each other. Connections between the listed fields that are not affected by the requested changes are preserved.',
+        }),
+      },
+      blockReasons: {
+        'auto-width': 'Width is calculated automatically.',
+        'auto-height': 'Height is calculated automatically.',
+        'auto-layout-gap': 'Gap is calculated automatically.',
+        'auto-corner-radius': 'Corner radius is calculated automatically.',
+      },
     },
     cloneComponent: {
       title: 'Clone component',

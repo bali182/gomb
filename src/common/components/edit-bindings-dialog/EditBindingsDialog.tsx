@@ -1,0 +1,289 @@
+import { Splitter } from '@chakra-ui/react'
+import { useCallback, useMemo, useState, type FC } from 'react'
+import { PiLink } from 'react-icons/pi'
+import { useSubProjectOperations } from '../../hooks/useSubProjectOperations'
+import { useTranslation } from '../../hooks/useTranslation'
+import { createBindingEditPlan } from '../../logic/bindings/createBindingEditPlan'
+import { getCommonBindingProperties } from '../../logic/bindings/getCommonBindingProperties'
+import { getValidBindingPropertyChanges } from '../../logic/bindings/getValidBindingPropertyChanges'
+import type {
+  BindingEditPlanSchema,
+  BindingPropertyActionSchema,
+  BindingPropertyChangeSchema,
+  BindingPropertyEditSchema,
+  CommonBindingPropertySchema,
+} from '../../schemas/bindingEditing'
+import type { BindingFieldNameSchema } from '../../schemas/bindings'
+import type { ModelObjectSchema } from '../../schemas/modelObject'
+import type { SubProjectSchema } from '../../schemas/subProject'
+import { isDefined } from '../../utils/isDefined'
+import { narrowers } from '../../utils/narrowers'
+import { CommonEmptyState } from '../common/CommonEmptyState'
+import { ComponentTree } from '../component-tree/ComponentTree'
+import type { ProjectTreeNode } from '../component-tree/types/nodeTypes'
+import { getNextExpandedNodeIds } from '../component-tree/utils/getNextExpandedNodeIds'
+import { getComponentNodeId, getHoleNodeId, getStitchLineNodeId } from '../component-tree/utils/treeNodeIds'
+import { useComponentTreeCollection } from '../component-tree/utils/useComponentTreeCollection'
+import { EditDialog } from '../EditDialog'
+import { PocketOpeningTree } from '../pocket-opening-tree/PocketOpeningTree'
+import type { PocketOpeningTreeNode } from '../pocket-opening-tree/types/nodeTypes'
+import {
+  getPocketOpeningNodeId,
+  usePocketOpeningTreeCollection,
+} from '../pocket-opening-tree/utils/usePocketOpeningTreeCollection'
+import { BindingPropertyList } from './BindingPropertyList'
+
+type EditBindingsDialogProps = {
+  source: ModelObjectSchema
+  subProject: SubProjectSchema
+  isOpen: boolean
+  onOpenChange: (isOpen: boolean) => void
+}
+
+type EditBindingsSelection = {
+  treeNodeIds: string[]
+  changes: BindingPropertyChangeSchema[]
+}
+
+const panels: Splitter.PanelData[] = [
+  { id: 'models', resizeBehavior: 'preserve-pixel-size', minSize: 15, maxSize: 70 },
+  { id: 'properties', minSize: 30 },
+]
+const defaultSplitterSizes: (number | string)[] = ['300px', 'auto']
+
+export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, subProject, isOpen, onOpenChange }) => {
+  const { t } = useTranslation()
+  const { editBindings } = useSubProjectOperations()
+  const componentTree = useComponentTreeCollection(subProject)
+  const openingTree = usePocketOpeningTreeCollection(subProject.pocketOpenings)
+  const isPocketOpeningSource = narrowers.is.pocketOpening(source)
+  const selectionEmptyState = isPocketOpeningSource
+    ? t.project.editors.emptyStates.selectBindingOpening
+    : t.project.editors.emptyStates.selectBindingComponent
+  const sourceNodeId = getSourceNodeId(source)
+  const [selection, setSelection] = useState<EditBindingsSelection>({ treeNodeIds: [sourceNodeId], changes: [] })
+  const [expandedNodeIds, setExpandedNodeIds] = useState<string[]>(() => getNextExpandedNodeIds(source, subProject, []))
+
+  const modelsByNodeId = useMemo<Map<string, ModelObjectSchema>>(() => {
+    const models = new Map<string, ModelObjectSchema>()
+    if (!isPocketOpeningSource) {
+      for (const node of componentTree.flatten()) {
+        if (!componentTree.isRootNode(node)) {
+          models.set(node.id, getProjectTreeModel(node))
+        }
+      }
+    } else {
+      for (const node of openingTree.flatten()) {
+        if (node.kind === 'pocket-opening') {
+          models.set(node.id, node.opening)
+        }
+      }
+    }
+    return models
+  }, [componentTree, openingTree, isPocketOpeningSource])
+
+  const selectedModels = useMemo<ModelObjectSchema[]>(
+    () => selection.treeNodeIds.map((nodeId) => modelsByNodeId.get(nodeId)).filter(isDefined),
+    [modelsByNodeId, selection.treeNodeIds],
+  )
+  const properties = useMemo<CommonBindingPropertySchema[]>(
+    () => getCommonBindingProperties(subProject, selectedModels),
+    [subProject, selectedModels],
+  )
+  const changes = useMemo<BindingPropertyChangeSchema[]>(
+    () => (selectedModels.length < 2 ? [] : getValidBindingPropertyChanges(properties, selection.changes)),
+    [properties, selection.changes, selectedModels.length],
+  )
+  const edits = useMemo<BindingPropertyEditSchema[]>(
+    () =>
+      changes.flatMap((change): BindingPropertyEditSchema[] => {
+        const property = properties.find((property) => property.field === change.field)
+        return isDefined(property) ? [{ ...change, fields: property.fields }] : []
+      }),
+    [properties, changes],
+  )
+  const plan = useMemo<BindingEditPlanSchema | undefined>(
+    () => createBindingEditPlan(subProject, edits),
+    [subProject, edits],
+  )
+  const canSubmit =
+    selectedModels.length > 1 &&
+    isDefined(plan) &&
+    (plan.bindings !== subProject.bindings || plan.newBindings.length > 0)
+
+  const handleReset = useCallback((): void => {
+    setSelection({ treeNodeIds: [sourceNodeId], changes: [] })
+    setExpandedNodeIds(getNextExpandedNodeIds(source, subProject, []))
+  }, [sourceNodeId, source, subProject])
+
+  const handleSelectionChange = useCallback(
+    (nodeIds: string[]): void => {
+      const models: ModelObjectSchema[] = []
+      const nextNodeIds: string[] = []
+      for (const nodeId of nodeIds) {
+        if (nextNodeIds.includes(nodeId)) {
+          continue
+        }
+        const model = modelsByNodeId.get(nodeId)
+        if (isDefined(model) && getCommonBindingProperties(subProject, [...models, model]).length > 0) {
+          models.push(model)
+          nextNodeIds.push(nodeId)
+        }
+      }
+      const nextProperties = getCommonBindingProperties(subProject, models)
+      setSelection(
+        (current: EditBindingsSelection): EditBindingsSelection => ({
+          treeNodeIds: nextNodeIds,
+          changes: models.length < 2 ? [] : getValidBindingPropertyChanges(nextProperties, current.changes),
+        }),
+      )
+    },
+    [modelsByNodeId, subProject],
+  )
+
+  const isComponentNodeSelectable = useCallback(
+    (node: ProjectTreeNode): boolean =>
+      selection.treeNodeIds.includes(node.id) ||
+      getCommonBindingProperties(subProject, [...selectedModels, getProjectTreeModel(node)]).length > 0,
+    [selection.treeNodeIds, selectedModels, subProject],
+  )
+  const isOpeningNodeSelectable = useCallback(
+    (node: PocketOpeningTreeNode): boolean =>
+      node.kind === 'pocket-opening' &&
+      (selection.treeNodeIds.includes(node.id) ||
+        getCommonBindingProperties(subProject, [...selectedModels, node.opening]).length > 0),
+    [selection.treeNodeIds, selectedModels, subProject],
+  )
+
+  const handlePropertySelectionChange = useCallback(
+    (field: BindingFieldNameSchema, action: BindingPropertyActionSchema): void => {
+      setSelection((current: EditBindingsSelection): EditBindingsSelection => {
+        const changes = [...current.changes.filter((change) => change.field !== field), { field, action }]
+        return { ...current, changes: getValidBindingPropertyChanges(properties, changes) }
+      })
+    },
+    [properties],
+  )
+
+  const handlePropertyReset = useCallback((field: BindingFieldNameSchema): void => {
+    setSelection(
+      (current: EditBindingsSelection): EditBindingsSelection => ({
+        ...current,
+        changes: current.changes.filter((change) => change.field !== field),
+      }),
+    )
+  }, [])
+
+  const handleSubmit = useCallback((): void => {
+    if (!canSubmit) {
+      return
+    }
+    editBindings({ edits })
+    onOpenChange(false)
+  }, [canSubmit, editBindings, edits, onOpenChange])
+
+  return (
+    <EditDialog
+      isOpen={isOpen}
+      title={t.dialogs.editBindings.title}
+      submit={t.dialogs.editBindings.positiveAction}
+      canSubmit={canSubmit}
+      onOpenChange={onOpenChange}
+      onResetData={handleReset}
+      onSubmit={handleSubmit}
+      size="xl"
+      height="2xl"
+      scrollable={false}
+      sectionDividers
+    >
+      <Splitter.Root
+        panels={panels}
+        defaultSize={defaultSplitterSizes}
+        orientation="horizontal"
+        flex="1"
+        minHeight="0"
+        minWidth="0"
+      >
+        <Splitter.Panel
+          id="models"
+          minHeight="0"
+          minWidth="0"
+          style={{ overflow: 'auto' }}
+          bg="bg.subtle"
+          px="3"
+          py="3"
+        >
+          {!isPocketOpeningSource ? (
+            <ComponentTree
+              collection={componentTree}
+              subProject={subProject}
+              selection={selection.treeNodeIds}
+              onSelectionChange={handleSelectionChange}
+              selectionMode="multiple"
+              isNodeSelectable={isComponentNodeSelectable}
+              expandedNodeIds={expandedNodeIds}
+              onExpandedChange={setExpandedNodeIds}
+              hasDragAndDrop={false}
+            />
+          ) : (
+            <PocketOpeningTree
+              collection={openingTree}
+              defaultPocketOpeningId={subProject.defaultPocketOpening}
+              selection={selection.treeNodeIds}
+              onSelectionChange={handleSelectionChange}
+              selectionMode="multiple"
+              isNodeSelectable={isOpeningNodeSelectable}
+              hasDragAndDrop={false}
+            />
+          )}
+        </Splitter.Panel>
+        <Splitter.ResizeTrigger id="models:properties">
+          <Splitter.ResizeTriggerSeparator />
+          <Splitter.ResizeTriggerIndicator />
+        </Splitter.ResizeTrigger>
+        <Splitter.Panel id="properties" minHeight="0" minWidth="0" style={{ overflow: 'auto' }} px="5" py="3">
+          {selectedModels.length < 2 ? (
+            <CommonEmptyState
+              icon={<PiLink />}
+              title={selectionEmptyState.title}
+              description={selectionEmptyState.description}
+            />
+          ) : (
+            <BindingPropertyList
+              properties={properties}
+              changes={changes}
+              plan={plan}
+              subProject={subProject}
+              onSelectionChange={handlePropertySelectionChange}
+              onReset={handlePropertyReset}
+            />
+          )}
+        </Splitter.Panel>
+      </Splitter.Root>
+    </EditDialog>
+  )
+}
+
+const getProjectTreeModel = (node: ProjectTreeNode): ModelObjectSchema => {
+  switch (node.kind) {
+    case 'component':
+      return node.component
+    case 'hole':
+      return node.hole
+    case 'stitch-line':
+      return node.stitchLine
+  }
+}
+
+const getSourceNodeId = (source: ModelObjectSchema): string => {
+  if (narrowers.is.component(source)) {
+    return getComponentNodeId(source.id)
+  }
+  if (narrowers.is.hole(source)) {
+    return getHoleNodeId(source.id)
+  }
+  if (narrowers.is.stitchLine(source)) {
+    return getStitchLineNodeId(source.id)
+  }
+  return getPocketOpeningNodeId(source.id)
+}

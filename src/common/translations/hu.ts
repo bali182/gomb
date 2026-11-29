@@ -4,7 +4,11 @@ import type { BindingFieldAdderState } from '../components/binding-editors/bindi
 import type { BindingFieldBlockReasonSchema } from '../schemas/bindings'
 import type { RootPanelFaceSideSchema } from '../schemas/components'
 import type { HasEntryComponentSchema, HasExitComponentSchema } from '../schemas/stitching'
-import type { EnumTranslationSchema, SectionTranslationSchema } from '../schemas/translation'
+import type {
+  EnumTranslationSchema,
+  SectionTranslationSchema,
+  StatusTagTranslationSchema,
+} from '../schemas/translation'
 
 import { GOMB_EXTENSION } from '../constants/fileExtensions'
 import type { LimitReasonSchema } from '../schemas/limits'
@@ -994,18 +998,60 @@ export const HU = {
       title: 'Értékkövetések szerkesztése',
       commonProperties: 'Közös mezők',
       positiveAction: 'Módosítások mentése',
-      allActive: 'Összes kijelölt elem összekötve',
-      partiallyActive: 'Részben vagy külön csoportokban kötött',
-      bindingGroup: (number: number): string => `Kötéscsoport ${number}`,
-      unboundFields: 'Kötés nélküli mezők',
-      willBind: 'A kijelölt mezők összekötése',
-      willUnbind: 'A kijelölt mezők leválasztása',
+      bindingGroup: (number: number): string => `${number}. értékkövetés`,
+      unboundFields: 'Szabad kijelölt mezők',
       reset: 'Visszaállítás',
-      disconnectionCount: (count: number): string => `${count} kapcsolat megszűnik`,
-      disconnectionExplanation:
-        'Mentéskor a kijelölt mezők kapcsolata megszűnik az alábbi mezőkkel. A felsorolt mezők egymás közötti megmaradó kötéseit megtartjuk.',
+      resetExplanation: 'Elveti az ehhez a mezőhöz megadott kézi módosítást.',
       externalDisconnections: 'Kijelölésen kívüli elemek mezői',
       internalDisconnections: 'Kijelölt elemek más mezői',
+      tags: {
+        common: {
+          label: '1 közös értékkövetés',
+          tooltip:
+            'A kijelölt mezők már közös értéket használnak. Bármelyiküket módosítod, az értékkövetés többi mezője is követi a változást. Az alábbi felsorolás az értékkövetés összes mezőjét tartalmazza, a kijelölésen kívülieket is.',
+        } satisfies StatusTagTranslationSchema,
+        partial: (bound: number, unbound: number): StatusTagTranslationSchema => ({
+          label: `${bound} kötött, ${unbound} szabad mező`,
+          tooltip:
+            'A kijelölt mezők közül csak néhány van értékkövetésben. Az ugyanahhoz az értékkövetéshez tartozó mezők együtt változnak. A szabad mezők tőlük függetlenül módosíthatók. A csoportok és a szabad kijelölt mezők alább láthatók.',
+        }),
+        separate: (count: number): StatusTagTranslationSchema => ({
+          label: `${count} külön értékkövetés`,
+          tooltip:
+            'A kijelölt mezők külön értékkövetésekhez tartoznak. Egy csoporton belül a mezők egymás változásait követik, de az egyik csoport módosítása nem módosítja a másikat. A kijelölt mezők ezért nincsenek mind közös értékkövetésben.',
+        }),
+        otherProperty: (count: number): StatusTagTranslationSchema => ({
+          label: `${count} értékkövetés más mezővel`,
+          tooltip:
+            'A kijelölt mezők között van olyan, amely más nevű mezővel követi egymás változásait, például szélesség magassággal. Ettől a kijelölt, azonos nevű mezők még nincsenek mind közös értékkövetésben. Alább külön csoportokban láthatók a ténylegesen egymást követő mezők és a szabad kijelölt mezők.',
+        }),
+        blockers: (count: number): StatusTagTranslationSchema => ({
+          label: `${count} akadály`,
+          tooltip:
+            'Az alábbi mezők értékét automatikus számítás határozza meg, ezért itt nem módosítható az értékkövetésük. Előbb kézi értékadásra kell állítani őket. Az akadályozó mezők és az okok:',
+        }),
+        created: (count: number): StatusTagTranslationSchema => ({
+          label: `${count} értékkövetés létrejön`,
+          tooltip:
+            'Az alábbi kijelölt mezők közös értékkövetésbe kerülnek. Közös értéket kapnak, és ezután bármelyiküket módosítod, a többi is követi a változást. Érintett mezők:',
+        }),
+        removed: (count: number): StatusTagTranslationSchema => ({
+          label: `${count} mező értékkövetése megszűnik`,
+          tooltip:
+            'Az alábbi kijelölt mezők kikerülnek a meglévő értékkövetéseikből. Ezután egymástól és a korábbi értékkövetéseik többi mezőjétől függetlenül módosíthatók. Leválasztott mezők:',
+        }),
+        disconnections: (count: number): StatusTagTranslationSchema => ({
+          label: `${count} további kapcsolat megszűnik`,
+          tooltip:
+            'A kért módosítás miatt a kijelölt mezők kapcsolata az alábbi korábbi mezőkkel is megszűnik. Ezek többé nem követik egymás változásait. A felsorolt mezők közötti, a módosítások által nem érintett értékkövetések megmaradnak.',
+        }),
+      },
+      blockReasons: {
+        'auto-width': 'Automatikusan számított szélesség.',
+        'auto-height': 'Automatikusan számított magasság.',
+        'auto-layout-gap': 'Automatikusan számított hézag.',
+        'auto-corner-radius': 'Automatikusan számított saroksugár.',
+      },
     },
     cloneComponent: {
       title: 'Komponens duplikálása',
