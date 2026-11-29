@@ -99,19 +99,33 @@ const BindingPropertyItem: FC<BindingPropertyItemProps> = ({
       onClick={handleCardClick}
       _hover={disabled ? undefined : { bg: 'bg.muted' }}
     >
-      <Checkbox.Root checked={checked} disabled={disabled} onCheckedChange={handleCheckedChange} display="contents">
+      <Checkbox.Root
+        checked={checked}
+        disabled={disabled}
+        onCheckedChange={handleCheckedChange}
+        display="contents"
+        cursor="inherit"
+      >
         <Checkbox.HiddenInput />
-        <VStack flex="1" align="stretch" gap="1.5" minW="0">
-          <Checkbox.Label display="flex" alignItems="center" gap="2" flex="1" minW="0" _disabled={{ opacity: 0.5 }}>
-            <Icon as={getBindingFieldIcon(property.field)} size="sm" flexShrink="0" />
-            <Text as="span" truncate>
+        <VStack flex="1" align="stretch" gap="1.5" minW="0" cursor="inherit">
+          <Checkbox.Label
+            display="flex"
+            alignItems="center"
+            gap="2"
+            flex="1"
+            minW="0"
+            cursor="inherit"
+            _disabled={{ opacity: 0.5 }}
+          >
+            <Icon as={getBindingFieldIcon(property.field)} size="sm" flexShrink="0" cursor="inherit" />
+            <Text as="span" truncate cursor="inherit">
               {getBindingFieldLabel(property.field, t)}
             </Text>
           </Checkbox.Label>
           <BindingTags property={property} change={change} plan={plan} subProject={subProject} />
         </VStack>
         <Checkbox.Control order="2" flexShrink="0">
-          <Checkbox.Indicator />
+          <Checkbox.Indicator cursor="inherit" />
         </Checkbox.Control>
       </Checkbox.Root>
       <Tooltip content={t.dialogs.editBindings.resetExplanation}>
@@ -121,7 +135,7 @@ const BindingPropertyItem: FC<BindingPropertyItemProps> = ({
           order="1"
           visibility={modified ? 'visible' : 'hidden'}
           tabIndex={modified ? 0 : -1}
-          disabled={!modified}
+          disabled={disabled || !modified}
           onClick={handleReset}
         >
           <PiArrowCounterClockwise /> {t.dialogs.editBindings.reset}
