@@ -16,6 +16,7 @@ import { accessors } from '../../utils/accessors'
 import { isDefined } from '../../utils/isDefined'
 import { bindingFieldBlockers } from './bindingFieldBlockers'
 import { getBindingFieldInputs } from './getBindingFieldInputs'
+import { isBindingPropertyChangeEffective } from './isBindingPropertyChangeEffective'
 
 export const createBindingEditPlan = (
   subProject: SubProjectSchema,
@@ -104,19 +105,7 @@ const getEffectiveEdits = (
     const bindings = Array.from(
       new Set(edit.fields.flatMap((field) => accessor.binding.byField(field.modelId, field.field))),
     )
-    switch (edit.action) {
-      case 'unbind':
-        return bindings.length > 0
-      case 'bind': {
-        const existing = bindings[0]
-        return !(
-          bindings.length === 1 &&
-          isDefined(existing) &&
-          existing.fields.length === edit.fields.length &&
-          existing.fields.every((member) => edit.fields.some((input) => isSameField(member, input)))
-        )
-      }
-    }
+    return isBindingPropertyChangeEffective(edit.fields, bindings, edit.action)
   })
 }
 

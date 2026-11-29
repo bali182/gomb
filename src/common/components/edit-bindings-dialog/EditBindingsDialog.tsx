@@ -6,6 +6,7 @@ import { useTranslation } from '../../hooks/useTranslation'
 import { createBindingEditPlan } from '../../logic/bindings/createBindingEditPlan'
 import { getCommonBindingProperties } from '../../logic/bindings/getCommonBindingProperties'
 import { getValidBindingPropertyChanges } from '../../logic/bindings/getValidBindingPropertyChanges'
+import { isBindingPropertyChangeEffective } from '../../logic/bindings/isBindingPropertyChangeEffective'
 import type {
   BindingEditPlanSchema,
   BindingPropertyActionSchema,
@@ -158,7 +159,11 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, subPro
   const handlePropertySelectionChange = useCallback(
     (field: BindingFieldNameSchema, action: BindingPropertyActionSchema): void => {
       setSelection((current: EditBindingsSelection): EditBindingsSelection => {
-        const changes = [...current.changes.filter((change) => change.field !== field), { field, action }]
+        const property = properties.find((property) => property.field === field)
+        const changes = current.changes.filter((change) => change.field !== field)
+        if (isDefined(property) && isBindingPropertyChangeEffective(property.fields, property.bindings, action)) {
+          changes.push({ field, action })
+        }
         return { ...current, changes: getValidBindingPropertyChanges(properties, changes) }
       })
     },
