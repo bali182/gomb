@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createBaseOperationParams } from '../../operations/subProject/testUtils'
 import type { SubProjectSchema } from '../../schemas/subProject'
 import { d } from '../../testData'
-import { getCommonBindingProperties, getValidBindingPropertySelection } from './bindingCreationUtils'
+import { getCommonBindingProperties } from './getCommonBindingProperties'
 
 const first = d.panel({ id: 'first', name: 'First', autoWidth: false, autoHeight: false, autoLayoutGap: false })
 const second = d.panel({ id: 'second', name: 'Second', autoWidth: false, autoHeight: false, autoLayoutGap: false })
@@ -77,7 +77,7 @@ describe('getCommonBindingProperties', () => {
     ).toEqual([])
   })
 
-  it('keeps bound and automatic fields and identifies every affected model and reason', () => {
+  it('allows existing bindings and identifies automatic blockers', () => {
     const automatic = { ...first, autoWidth: true, autoLayoutGap: true }
     const bound: SubProjectSchema = {
       ...source,
@@ -94,23 +94,12 @@ describe('getCommonBindingProperties', () => {
     }
     const properties = getCommonBindingProperties(bound, [automatic, second])
     expect(properties.find((property) => property.field === 'width')?.blockers).toEqual([
-      { model: automatic, alreadyBound: true, autoReason: 'auto-width' },
-      { model: second, alreadyBound: true, autoReason: undefined },
+      { model: automatic, autoReason: 'auto-width' },
     ])
     expect(properties.find((property) => property.field === 'layoutGap')?.blockers).toEqual([
-      { model: automatic, alreadyBound: false, autoReason: 'auto-layout-gap' },
+      { model: automatic, autoReason: 'auto-layout-gap' },
     ])
     expect(properties.find((property) => property.field === 'height')?.blockers).toEqual([])
-  })
-})
-
-describe('getValidBindingPropertySelection', () => {
-  it('drops disappeared and disabled properties while preserving valid selections', () => {
-    const automatic = { ...second, autoWidth: true }
-    const properties = getCommonBindingProperties(source, [first, automatic])
-    expect(getValidBindingPropertySelection(properties, ['width', 'height', 'recessDepth'])).toEqual(['height'])
-    expect(getValidBindingPropertySelection([], ['width'])).toEqual([])
-    expect(getValidBindingPropertySelection(properties, [])).toEqual([])
   })
 })
 
@@ -123,7 +112,7 @@ it.each(['width', 'height'] as const)('blocks automatic hole %s and allows stret
   })
   const properties = getCommonBindingProperties(source, [first, hole])
   expect(properties.find((property) => property.field === field)?.blockers).toEqual([
-    { model: hole, alreadyBound: false, autoReason: field === 'width' ? 'auto-width' : 'auto-height' },
+    { model: hole, autoReason: field === 'width' ? 'auto-width' : 'auto-height' },
   ])
   expect(properties.find((property) => property.field === (field === 'width' ? 'height' : 'width'))?.blockers).toEqual(
     [],
@@ -133,4 +122,71 @@ it.each(['width', 'height'] as const)('blocks automatic hole %s and allows stret
     'hole-binding-field',
   ])
   expect(properties.find((property) => property.field === 'leftStretch')?.blockers).toEqual([])
+})
+
+describe('existing binding state', () => {
+  const third = d.panel({ id: 'third', autoWidth: false })
+  const fourth = d.panel({ id: 'fourth', autoWidth: false })
+  const width = (modelId: string) => ({
+    id: `${modelId}-width`,
+    type: 'panel-binding-field' as const,
+    modelId,
+    field: 'width' as const,
+  })
+
+  it('is unchecked when none of the selected fields is bound', () => {
+    expect(getCommonBindingProperties(source, [first, second])[0].checked).toBe(false)
+  })
+
+  it('is checked for a common binding even when it has extra members', () => {
+    const bound: SubProjectSchema = {
+      ...source,
+      bindings: {
+        all: { id: 'all', type: 'equal-binding', fields: [width(first.id), width(second.id), width(third.id)] },
+      },
+    }
+    const property = getCommonBindingProperties(bound, [first, second])[0]
+    expect(property.checked).toBe(true)
+    expect(property.blockers).toEqual([])
+    expect(property.bindings).toEqual([bound.bindings.all])
+  })
+
+  it('is indeterminate when only some fields are bound', () => {
+    const bound: SubProjectSchema = {
+      ...source,
+      bindings: {
+        pair: { id: 'pair', type: 'equal-binding', fields: [width(first.id), width(second.id)] },
+      },
+    }
+    expect(getCommonBindingProperties(bound, [first, second, third])[0].checked).toBe('indeterminate')
+  })
+
+  it('is indeterminate for separate groups even when every selected field is bound', () => {
+    const bound: SubProjectSchema = {
+      ...source,
+      bindings: {
+        pair: { id: 'pair', type: 'equal-binding', fields: [width(first.id), width(second.id)] },
+        other: { id: 'other', type: 'equal-binding', fields: [width(third.id), width(fourth.id)] },
+      },
+    }
+    const property = getCommonBindingProperties(bound, [first, second, third, fourth])[0]
+    expect(property.checked).toBe('indeterminate')
+    expect(property.bindings).toHaveLength(2)
+  })
+
+  it('is indeterminate for a binding to a different property on a selected model', () => {
+    const bound: SubProjectSchema = {
+      ...source,
+      bindings: {
+        mixed: {
+          id: 'mixed',
+          type: 'equal-binding',
+          fields: [width(first.id), { ...width(second.id), field: 'height' }],
+        },
+      },
+    }
+    const property = getCommonBindingProperties(bound, [first, second])[0]
+    expect(property.checked).toBe('indeterminate')
+    expect(property.blockers).toEqual([])
+  })
 })

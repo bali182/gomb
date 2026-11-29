@@ -1,6 +1,13 @@
 import { Menu, type SystemStyleObject } from '@chakra-ui/react'
 import type { FC } from 'react'
-import { PiCopy, PiLink, PiLinkBreak, PiSquareSplitHorizontal, PiSquareSplitVertical, PiTrash } from 'react-icons/pi'
+import {
+  PiCopy,
+  PiLinkSimpleHorizontal,
+  PiLinkSimpleHorizontalBreak,
+  PiSquareSplitHorizontal,
+  PiSquareSplitVertical,
+  PiTrash,
+} from 'react-icons/pi'
 import { useTranslation } from '../../hooks/useTranslation'
 import { EditorActionMenuItem } from '../common/EditorActionMenuItem'
 
@@ -57,12 +64,12 @@ export const FlipVerticalMenuItem: FC<CommonMenuItemProps> = ({ disabled, onSele
   )
 }
 
-export const CreateBindingsMenuItem: FC<CommonMenuItemProps> = ({ disabled, onSelect }) => {
+export const EditBindingsMenuItem: FC<CommonMenuItemProps> = ({ disabled, onSelect }) => {
   const { t } = useTranslation()
   return (
-    <EditorActionMenuItem value="create-bindings" disabled={disabled} onSelect={onSelect}>
-      <PiLink />
-      <Menu.ItemText>{t.project.editors.actions.common.createBindings}</Menu.ItemText>
+    <EditorActionMenuItem value="edit-bindings" disabled={disabled} onSelect={onSelect}>
+      <PiLinkSimpleHorizontal />
+      <Menu.ItemText>{t.project.editors.actions.common.editBindings}</Menu.ItemText>
     </EditorActionMenuItem>
   )
 }
@@ -77,7 +84,7 @@ export const DeleteBindingsMenuItem: FC<CommonMenuItemProps> = ({ disabled, onSe
       color="fg.error"
       _hover={deleteHoverStyle}
     >
-      <PiLinkBreak />
+      <PiLinkSimpleHorizontalBreak />
       <Menu.ItemText>{t.project.editors.actions.common.deleteBindings}</Menu.ItemText>
     </EditorActionMenuItem>
   )

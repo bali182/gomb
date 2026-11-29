@@ -20,6 +20,7 @@ import { deleteHole as deleteHolePure } from '../operations/subProject/deleteHol
 import { deleteModelBindingFields as deleteModelBindingFieldsPure } from '../operations/subProject/deleteModelBindingFields'
 import { deletePocketOpening as deletePocketOpeningPure } from '../operations/subProject/deletePocketOpening'
 import { deleteStitchLine as deleteStitchLinePure } from '../operations/subProject/deleteStitchLine'
+import { editBindings as editBindingsPure } from '../operations/subProject/editBindings'
 import { flip as flipPure } from '../operations/subProject/flip'
 import { moveComponent as moveComponentPure } from '../operations/subProject/moveComponent'
 import { moveHole as moveHolePure } from '../operations/subProject/moveHole'
@@ -55,6 +56,7 @@ import type {
   DeleteModelBindingFieldsParamsSchema,
   DeletePocketOpeningParamsSchema,
   DeleteStitchLineParamsSchema,
+  EditBindingsParamsSchema,
   FlipParamsSchema,
   MoveComponentParamsSchema,
   MoveHoleParamsSchema,
@@ -85,6 +87,7 @@ export type UseSubProjectOperationsOutput = {
   addComponents: (params: AddComponentsParamsSchema) => void
   addBinding: (params: AddBindingParamsSchema) => void
   addBindings: (params: AddBindingsParamsSchema) => void
+  editBindings: (params: EditBindingsParamsSchema) => void
   addBindingFields: (params: AddBindingFieldsParamsSchema) => void
   addHole: (params: AddHoleParamsSchema) => void
   addPocketOpening: (params: AddPocketOpeningParamsSchema) => void
@@ -202,6 +205,13 @@ export const useSubProjectOperations = (): UseSubProjectOperationsOutput => {
   const addBindingFields = useCallback(
     (params: AddBindingFieldsParamsSchema): void => {
       executeOperation(addBindingFieldsPure, params)
+    },
+    [executeOperation],
+  )
+
+  const editBindings = useCallback(
+    (params: EditBindingsParamsSchema): void => {
+      executeOperation(editBindingsPure, params)
     },
     [executeOperation],
   )
@@ -394,6 +404,7 @@ export const useSubProjectOperations = (): UseSubProjectOperationsOutput => {
       addComponents,
       addBinding,
       addBindings,
+      editBindings,
       addBindingFields,
       addHole,
       addPocketOpening,
@@ -427,6 +438,7 @@ export const useSubProjectOperations = (): UseSubProjectOperationsOutput => {
       addComponents,
       addBinding,
       addBindings,
+      editBindings,
       addBindingFields,
       addHole,
       addPocketOpening,

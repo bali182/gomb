@@ -1,5 +1,6 @@
 import type { AccessorOwnerSchema, BindingAccessorSchema, OptionalAccessorSchema } from '../../schemas/accessors'
-import type { BindingFieldNameSchema, BindingFieldSchema, BindingSchema } from '../../schemas/bindings'
+import type { BindingFieldNameSchema, BindingSchema } from '../../schemas/bindings'
+import type { BindingFieldInputSchema } from '../../schemas/factory'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
 import { BaseStrictAccessor } from './BaseStrictAccessor'
 
@@ -23,7 +24,7 @@ export class BindingAccessor extends BaseStrictAccessor implements BindingAccess
   byField(modelId: string, field: BindingFieldNameSchema): BindingSchema[] {
     return this.optional.byField(modelId, field)
   }
-  model(field: BindingFieldSchema): ModelObjectSchema {
+  model(field: BindingFieldInputSchema): ModelObjectSchema {
     return this.requireResult(this.optional.model(field), 'binding field model')
   }
   bindings(): readonly BindingSchema[] {

@@ -4,7 +4,11 @@ import type { BindingFieldAdderState } from '../components/binding-editors/bindi
 import type { BindingFieldBlockReasonSchema } from '../schemas/bindings'
 import type { RootPanelFaceSideSchema } from '../schemas/components'
 import type { HasEntryComponentSchema, HasExitComponentSchema } from '../schemas/stitching'
-import type { EnumTranslationSchema, SectionTranslationSchema } from '../schemas/translation'
+import type {
+  EnumTranslationSchema,
+  SectionTranslationSchema,
+  StatusTagTranslationSchema,
+} from '../schemas/translation'
 
 import { GOMB_EXTENSION } from '../constants/fileExtensions'
 import type { LimitReasonSchema } from '../schemas/limits'
@@ -75,7 +79,7 @@ export const HU = {
       sections: {
         components: 'Elemek',
         pocketOpenings: 'Zsebnyílások',
-        bindings: 'Értékkövetések',
+        bindings: 'Kötések',
       },
       noModuleSelected: {
         title: 'Nincs kiválasztott modul',
@@ -214,8 +218,8 @@ export const HU = {
         },
         common: {
           clone: 'Duplikálás',
-          createBindings: 'Értékkövetések létrehozása',
-          deleteBindings: 'Értékkövetések megszüntetése',
+          editBindings: 'Kötések szerkesztése',
+          deleteBindings: 'Kötések bontása',
           delete: 'Törlés',
           flipHorizontal: 'Vízszintes tükrözés',
           flipVertical: 'Függőleges tükrözés',
@@ -238,7 +242,7 @@ export const HU = {
       },
       sections: {
         bindings: {
-          title: 'Értékkövetések',
+          title: 'Kötések',
           empty: 'Üres',
           addFields: {
             title: 'Mezők hozzáadása',
@@ -251,12 +255,12 @@ export const HU = {
             },
             property: {
               label: 'Tulajdonság',
-              tooltip: 'Csak a megfelelő, más értékkövetésben még nem szereplő mezők jelennek meg.',
+              tooltip: 'Csak a megfelelő, más kötésben még nem szereplő mezők jelennek meg.',
               placeholder: 'Mező…',
             },
             noMatches: 'Nincs megfelelő mező vagy elem',
           } satisfies SectionTranslationSchema<BindingFieldAdderState>,
-          linkedAuto: 'Ez a mező értékkövetésben szerepel. Az automatikus módhoz előbb szüntesd meg az értékkövetést.',
+          linkedAuto: 'Ez a mező kötésben szerepel. Az automatikus módhoz előbb bontsd a mező kötését.',
         },
         globalSettings: {
           app: {
@@ -775,10 +779,10 @@ export const HU = {
       enums: {
         bindings: {
           blockReason: {
-            'auto-width': 'Az értékkövetéshez állítsd manuálisra a szélességet.',
-            'auto-height': 'Az értékkövetéshez állítsd manuálisra a magasságot.',
-            'auto-layout-gap': 'Az értékkövetéshez állítsd manuálisra a hézagot.',
-            'auto-corner-radius': 'Az értékkövetéshez állítsd manuálisra a lekerekítéseket.',
+            'auto-width': 'Az összekötéshez állítsd kézire a szélesség megadását.',
+            'auto-height': 'Az összekötéshez állítsd kézire a magasság megadását.',
+            'auto-layout-gap': 'Az összekötéshez állítsd kézire a hézag megadását.',
+            'auto-corner-radius': 'Az összekötéshez állítsd kézire a lekerekítések megadását.',
           } satisfies EnumTranslationSchema<BindingFieldBlockReasonSchema>,
           fields: {
             width: 'Szélesség',
@@ -910,21 +914,21 @@ export const HU = {
       },
       controls: {
         stretchBinder: {
-          title: 'Méretkorrekciók értékkövetése',
-          label: 'Értékkövetés',
-          multipleBindings: 'Az oldalak több külön értékkövetésben szerepelnek, ezért itt nem szerkeszthetők együtt.',
-          bindAll: 'Mindet összeköt',
-          clear: 'Kötések törlése',
-          selectAnother: 'Válassz még egy oldalt az értékkövetéshez.',
+          title: 'Méretkorrekciók összekötése',
+          label: 'Kötés',
+          multipleBindings: 'Az oldalak több külön kötésben szerepelnek, ezért itt nem szerkeszthetők együtt.',
+          bindAll: 'Összes összekötése',
+          clear: 'Összes kötés bontása',
+          selectAnother: 'Válassz még egy oldalt az összekötéshez.',
           save: 'Mentés',
         },
         radiusBinder: {
-          title: 'Rádiuszok értékkövetése',
-          label: 'Értékkövetés',
-          multipleBindings: 'A sarkok több külön értékkövetésben szerepelnek, ezért itt nem szerkeszthetők együtt.',
-          bindAll: 'Mindet összeköt',
-          clear: 'Kötések törlése',
-          selectAnother: 'Válassz még egy sarkot az értékkövetéshez.',
+          title: 'Rádiuszok összekötése',
+          label: 'Kötés',
+          multipleBindings: 'A sarkok több külön kötésben szerepelnek, ezért itt nem szerkeszthetők együtt.',
+          bindAll: 'Összes összekötése',
+          clear: 'Összes kötés bontása',
+          selectAnother: 'Válassz még egy sarkot az összekötéshez.',
           save: 'Mentés',
         },
         pocketItemCombobox: {
@@ -990,12 +994,66 @@ export const HU = {
     },
   },
   dialogs: {
-    createBindings: {
-      title: 'Értékkövetések létrehozása',
+    editBindings: {
+      title: 'Kötések szerkesztése',
       commonProperties: 'Közös mezők',
-      alreadyBound: 'Ez a mező már szerepel egy értékkövetésben.',
-      affectedModels: (names: string): string => `Érintett elemek: ${names}.`,
-      positiveAction: (count: number): string => `${count} értékkövetés létrehozása`,
+      bindAll: 'Összes összekötése',
+      unbindAll: 'Összes kötés bontása',
+      positiveAction: 'Módosítások mentése',
+      bindingGroup: (number: number): string => `${number}. kötés`,
+      unboundFields: 'Kötetlen kijelölt mezők',
+      reset: 'Visszaállítás',
+      resetExplanation: 'Elveti az ehhez a mezőhöz megadott kézi módosítást.',
+      externalDisconnections: 'Kijelölésen kívüli elemek mezői',
+      internalDisconnections: 'Kijelölt elemek más mezői',
+      tags: {
+        common: {
+          label: '1 közös kötés',
+          tooltip:
+            'A kijelölt mezők már közös kötésben vannak. Az összekötött mezők értéke együtt változik: bármelyiküket módosítod, a többi is ugyanazt az értéket kapja. Az alábbi felsorolás a kötés összes mezőjét tartalmazza, a kijelölésen kívülieket is.',
+        } satisfies StatusTagTranslationSchema,
+        partial: (bound: number, unbound: number): StatusTagTranslationSchema => ({
+          label: `${bound} kötött, ${unbound} kötetlen mező`,
+          tooltip:
+            'A kijelölt mezők közül csak néhány van kötésben. Az ugyanahhoz a kötéshez tartozó mezők értéke együtt változik. A kötetlen mezők tőlük függetlenül módosíthatók. A kötési csoportok és a kötetlen kijelölt mezők alább láthatók.',
+        }),
+        separate: (count: number): StatusTagTranslationSchema => ({
+          label: `${count} külön kötés`,
+          tooltip:
+            'A kijelölt mezők külön kötésekhez tartoznak. Egy kötésen belül a mezők értéke együtt változik, de az egyik kötés mezőinek módosítása nem módosítja a másik kötés mezőit. A kijelölt mezők ezért nincsenek mind közös kötésben.',
+        }),
+        otherProperty: (count: number): StatusTagTranslationSchema => ({
+          label: `${count} kötés más mezővel`,
+          tooltip:
+            'A kijelölt mezők között van olyan, amely más nevű mezővel van összekötve, például szélesség magassággal. Ettől a kijelölt, azonos nevű mezők még nincsenek mind közös kötésben. Alább külön csoportokban láthatók az összekötött mezők és a kötetlen kijelölt mezők.',
+        }),
+        blockers: (count: number): StatusTagTranslationSchema => ({
+          label: `${count} akadály`,
+          tooltip:
+            'Az alábbi mezők értékét automatikus számítás határozza meg, ezért itt nem módosíthatók a kötéseik. Előbb kézi értékadásra kell állítani őket. Az akadályozó mezők és az okok:',
+        }),
+        created: (count: number): StatusTagTranslationSchema => ({
+          label: `${count} kötés létrejön`,
+          tooltip:
+            'Az alábbi kijelölt mezők közös kötésbe kerülnek. Közös értéket kapnak, és ezután bármelyiküket módosítod, a többi is ugyanazt az értéket kapja. Érintett mezők:',
+        }),
+        removed: (count: number): StatusTagTranslationSchema => ({
+          label: `${count} mező kötése megszűnik`,
+          tooltip:
+            'Az alábbi kijelölt mezők kikerülnek a meglévő kötéseikből. Ezután egymástól és a korábbi kötéseik többi mezőjétől függetlenül módosíthatók. Leválasztott mezők:',
+        }),
+        disconnections: (count: number): StatusTagTranslationSchema => ({
+          label: `${count} további mező leválik`,
+          tooltip:
+            'A kért módosítás miatt az alábbi mezők sem maradnak közös kötésben a kijelölt mezőkkel. Az értékük ezután a kijelölt mezőktől függetlenül módosítható. A felsorolt mezők közötti, a módosítások által nem érintett kötések megmaradnak.',
+        }),
+      },
+      blockReasons: {
+        'auto-width': 'Automatikusan számított szélesség.',
+        'auto-height': 'Automatikusan számított magasság.',
+        'auto-layout-gap': 'Automatikusan számított hézag.',
+        'auto-corner-radius': 'Automatikusan számított saroksugár.',
+      },
     },
     cloneComponent: {
       title: 'Komponens duplikálása',
@@ -1071,23 +1129,22 @@ export const HU = {
           },
         },
         bindings: {
-          title: 'Értékkövetések',
+          title: 'Kötések',
           options: {
             ignore: {
               label: 'Kihagyás',
-              tooltip: 'A lemásolt elemek kimaradnak ebből az értékkövetésből.',
-              headerTooltip: 'A lemásolt elemek kimaradnak az értékkövetésekből.',
+              tooltip: 'A lemásolt elemek kimaradnak ebből a kötésből.',
+              headerTooltip: 'A lemásolt elemek kimaradnak a kötésekből.',
             },
             'bind-separately': {
               label: 'Újhoz',
-              tooltip: 'Az értékkövetésről külön másolat készül a lemásolt elemek között.',
-              headerTooltip:
-                'Minden meglévő értékkövetésről külön másolat készül a hozzá tartozó elemek másolatai között.',
+              tooltip: 'A kötésről külön másolat készül a lemásolt elemek között.',
+              headerTooltip: 'Minden meglévő kötésről külön másolat készül a hozzá tartozó elemek másolatai között.',
             },
             'add-to-existing': {
               label: 'Meglévőhöz',
-              tooltip: 'A lemásolt elemek bekerülnek a meglévő értékkövetésbe.',
-              headerTooltip: 'A lemásolt elemek bekerülnek minden alkalmazható meglévő értékkövetésbe.',
+              tooltip: 'A lemásolt elemek bekerülnek a meglévő kötésbe.',
+              headerTooltip: 'A lemásolt elemek bekerülnek minden alkalmazható meglévő kötésbe.',
             },
           },
         },
@@ -1164,7 +1221,6 @@ export const HU = {
     'project': 'Projekt',
     'sub-project': 'Alprojekt',
     'root-panel-face': 'Face',
-    'root-panel-face-binding-field': 'Face binding field',
     'root-panel': 'Modul',
     'panel': 'Panel',
     'guide': 'Pozícionáló',
@@ -1178,8 +1234,9 @@ export const HU = {
     'recessed-pocket-opening': 'Ívelt',
     'slanted-pocket-opening': 'Ferde',
     'optical-illusion-pocket-opening': 'Optikai illúzió',
-    'equal-binding': 'Értékkövetés',
+    'equal-binding': 'Kötés',
     'root-panel-binding-field': 'Mező',
+    'root-panel-face-binding-field': 'Mező',
     'panel-binding-field': 'Mező',
     'guide-binding-field': 'Mező',
     'pocket-cluster-binding-field': 'Mező',

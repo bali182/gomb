@@ -1,3 +1,4 @@
+import type { BindingPropertyEditSchema } from './bindingEditing'
 import { BindingSchema } from './bindings'
 import { FlipAxisSchema, HasCornerRadiusSchema, HasStretchSchema } from './common'
 import { ComponentSchema } from './components'
@@ -62,6 +63,10 @@ export type AddBindingWithFieldsParamsSchema = {
 
 export type AddBindingsParamsSchema = {
   bindings: AddBindingWithFieldsParamsSchema[]
+}
+
+export type EditBindingsParamsSchema = {
+  edits: BindingPropertyEditSchema[]
 }
 
 export type AddBindingFieldsParamsSchema = {

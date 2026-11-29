@@ -19,6 +19,7 @@ export type HoleTreeItemProps = {
   controlProps?: HoleTreeItemControlProps
   dragHandle?: ReactNode
   dropIndicators?: ReactNode
+  iconBadge?: ReactNode
   renderMenu?: (node: HoleTreeNode) => ReactNode
 }
 
@@ -30,6 +31,7 @@ export const HoleTreeItem: FC<HoleTreeItemProps> = ({
   controlProps,
   dragHandle,
   dropIndicators,
+  iconBadge,
   renderMenu,
 }) => {
   const ModelIcon = getModelIconByType(node.hole.type)
@@ -76,6 +78,7 @@ export const HoleTreeItem: FC<HoleTreeItemProps> = ({
       {dropIndicators}
       <TreeItemVisual
         icon={<Icon as={ModelIcon} size="sm" />}
+        iconBadge={iconBadge}
         trigger={<TreeBranchTrigger isExpandable={isExpandable} />}
         isPositioned={true}
         label={

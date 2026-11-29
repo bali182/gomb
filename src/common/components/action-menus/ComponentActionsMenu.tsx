@@ -32,9 +32,9 @@ import { toaster } from '../Toaster'
 import { ActionsMenuSection } from './ActionsMenuSection'
 import {
   CloneMenuItem,
-  CreateBindingsMenuItem,
   DeleteBindingsMenuItem,
   DeleteMenuItem,
+  EditBindingsMenuItem,
   FlipHorizontalMenuItem,
   FlipVerticalMenuItem,
 } from './CommonActionsMenuItems'
@@ -150,8 +150,8 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({
     deleteModelBindingFields({ modelId: component.id })
   }, [deleteModelBindingFields, component.id])
 
-  const handleCreateBindings = useCallback((): void => {
-    openDialog({ type: 'create-bindings', source: component, subProject })
+  const handleEditBindings = useCallback((): void => {
+    openDialog({ type: 'edit-bindings', source: component, subProject })
   }, [openDialog, component, subProject])
 
   const handleClone = useCallback((): void => {
@@ -271,7 +271,7 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({
                 )}
               </ActionsMenuSection>
               <ActionsMenuSection>
-                <CreateBindingsMenuItem onSelect={handleCreateBindings} />
+                <EditBindingsMenuItem onSelect={handleEditBindings} />
                 <DeleteBindingsMenuItem disabled={!hasBindings} onSelect={handleDeleteBindings} />
               </ActionsMenuSection>
               <ActionsMenuSection>

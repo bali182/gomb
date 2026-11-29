@@ -11,13 +11,14 @@ type PocketOpeningTreeItemControlProps = TreeViewItemProps & RefAttributes<HTMLD
 
 export type PocketOpeningTreeItemProps = {
   node: PocketOpeningTreeItemNode
-  defaultPocketOpeningId: string
+  defaultPocketOpeningId?: string
   selectionMode: TreeSelectionMode
   isSelectable: boolean
   onSelect: () => void
   controlProps?: PocketOpeningTreeItemControlProps
   dragHandle?: ReactNode
   dropIndicators?: ReactNode
+  iconBadge?: ReactNode
   renderMenu?: (node: PocketOpeningTreeItemNode) => ReactNode
 }
 
@@ -29,6 +30,7 @@ export const PocketOpeningTreeItem: FC<PocketOpeningTreeItemProps> = ({
   controlProps,
   dragHandle,
   dropIndicators,
+  iconBadge,
   renderMenu,
   defaultPocketOpeningId,
 }) => {
@@ -71,6 +73,7 @@ export const PocketOpeningTreeItem: FC<PocketOpeningTreeItemProps> = ({
       {dropIndicators}
       <TreeItemVisual
         icon={<PocketOpeningIcon type={node.opening.type} isDefault={defaultPocketOpeningId === node.opening.id} />}
+        iconBadge={iconBadge}
         isPositioned={false}
         label={
           <TreeView.ItemText asChild>

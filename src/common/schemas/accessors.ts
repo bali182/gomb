@@ -1,4 +1,4 @@
-import type { BindingFieldNameSchema, BindingFieldSchema, BindingSchema } from './bindings'
+import type { BindingFieldNameSchema, BindingSchema } from './bindings'
 import {
   ComponentSchema,
   FrontPocketSchema,
@@ -24,6 +24,7 @@ import {
   ComputedStitchRouteSchema,
   ComputedTPocketSchema,
 } from './computed'
+import type { BindingFieldInputSchema } from './factory'
 import { HoleSchema } from './hole'
 import { ComponentLimitsSchema, HoleLimitsSchema, StitchLineLimitsSchema } from './limits'
 import type { ModelObjectSchema } from './modelObject'
@@ -143,7 +144,7 @@ export type BindingAccessorSchema = {
   byId(id: string): BindingSchema
   byModel(modelId: string): BindingSchema[]
   byField(modelId: string, field: BindingFieldNameSchema): BindingSchema[]
-  model(field: BindingFieldSchema): ModelObjectSchema
+  model(field: BindingFieldInputSchema): ModelObjectSchema
   bindings(): readonly BindingSchema[]
 }
 

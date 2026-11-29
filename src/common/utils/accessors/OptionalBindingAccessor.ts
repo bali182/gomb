@@ -6,12 +6,8 @@ import type {
   PocketOpeningAccessorSchema,
   StitchLineAccessorSchema,
 } from '../../schemas/accessors'
-import type {
-  BindingFieldNameSchema,
-  BindingFieldSchema,
-  BindingSchema,
-  EqualBindingSchema,
-} from '../../schemas/bindings'
+import type { BindingFieldNameSchema, BindingSchema, EqualBindingSchema } from '../../schemas/bindings'
+import type { BindingFieldInputSchema } from '../../schemas/factory'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
 import type { SubProjectSchema } from '../../schemas/subProject'
 import { has } from '../has'
@@ -65,7 +61,7 @@ export class OptionalBindingAccessor implements OptionalAccessorSchema<BindingAc
     return this.bindingsByField.get(modelId)?.get(field) ?? []
   }
 
-  model(field: BindingFieldSchema): ModelObjectSchema | undefined {
+  model(field: BindingFieldInputSchema): ModelObjectSchema | undefined {
     switch (field.type) {
       case 'root-panel-face-binding-field':
         return this.component.rootPanelFace(field.modelId)

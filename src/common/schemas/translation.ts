@@ -26,6 +26,11 @@ export type EditorFieldTranslationSchema = {
   placeholder?: string
 }
 
+export type StatusTagTranslationSchema = {
+  label: string
+  tooltip: string
+}
+
 export type CloneComponenActionTranslationSchema = {
   label: string
   tooltip: string

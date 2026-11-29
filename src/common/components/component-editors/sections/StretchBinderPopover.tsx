@@ -1,6 +1,6 @@
 import { Box, Grid, Icon, Popover, Portal, Text, VStack, type SystemStyleObject } from '@chakra-ui/react'
 import { useCallback, useMemo, useState, type FC } from 'react'
-import { PiLink, PiLinkBreak } from 'react-icons/pi'
+import { PiLinkSimpleHorizontal, PiLinkSimpleHorizontalBreak } from 'react-icons/pi'
 import { useEditorContext } from '../../../contexts/EditorContext'
 import { useSubProjectOperations } from '../../../hooks/useSubProjectOperations'
 import { useTranslation } from '../../../hooks/useTranslation'
@@ -108,7 +108,7 @@ export const StretchBinderPopover: FC<StretchBinderPopoverProps> = ({ modelId, o
                   readOnly={isComputing}
                   onClick={handleToggleAll}
                 >
-                  <Icon as={allSelected ? PiLinkBreak : PiLink} size="sm" />
+                  <Icon as={allSelected ? PiLinkSimpleHorizontalBreak : PiLinkSimpleHorizontal} size="sm" />
                   {allSelected ? translations.clear : translations.bindAll}
                 </EditorButton>
               </Tooltip>
@@ -187,7 +187,7 @@ const StretchBinderSideButton: FC<StretchBinderSideButtonProps> = ({ side, disab
             borderLeftWidth={side.vertical ? BORDER_WIDTH : undefined}
             borderTopWidth={side.vertical ? undefined : BORDER_WIDTH}
           />
-          <Icon as={selected ? PiLink : PiLinkBreak} size="sm" flexShrink="0" />
+          <Icon as={selected ? PiLinkSimpleHorizontal : PiLinkSimpleHorizontalBreak} size="sm" flexShrink="0" />
           <Box
             flex="1"
             borderColor="currentColor"

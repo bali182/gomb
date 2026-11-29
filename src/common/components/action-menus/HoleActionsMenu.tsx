@@ -11,9 +11,9 @@ import { noop } from '../../utils/noop'
 import { ActionsMenuSection } from './ActionsMenuSection'
 import {
   CloneMenuItem,
-  CreateBindingsMenuItem,
   DeleteBindingsMenuItem,
   DeleteMenuItem,
+  EditBindingsMenuItem,
   FlipHorizontalMenuItem,
   FlipVerticalMenuItem,
 } from './CommonActionsMenuItems'
@@ -46,8 +46,8 @@ export const HoleActionsMenu: FC<HoleActionsMenuProps> = ({ hole, size, onAddSti
     deleteModelBindingFields({ modelId: hole.id })
   }, [deleteModelBindingFields, hole.id])
 
-  const handleCreateBindings = useCallback((): void => {
-    openDialog({ type: 'create-bindings', source: hole, subProject })
+  const handleEditBindings = useCallback((): void => {
+    openDialog({ type: 'edit-bindings', source: hole, subProject })
   }, [openDialog, hole, subProject])
 
   const handleClone = useCallback((): void => {
@@ -85,7 +85,7 @@ export const HoleActionsMenu: FC<HoleActionsMenuProps> = ({ hole, size, onAddSti
                 <FlipVerticalMenuItem onSelect={handleFlipVertical} />
               </ActionsMenuSection>
               <ActionsMenuSection>
-                <CreateBindingsMenuItem onSelect={handleCreateBindings} />
+                <EditBindingsMenuItem onSelect={handleEditBindings} />
                 <DeleteBindingsMenuItem disabled={!hasBindings} onSelect={handleDeleteBindings} />
               </ActionsMenuSection>
               <ActionsMenuSection>

@@ -14,7 +14,7 @@ import { useEditorContext } from '../../../contexts/EditorContext'
 import { useOptionalSubProject } from '../../../hooks/useOptionalSubProject'
 import { isDefined } from '../../../utils/isDefined'
 
-import { PiCar, PiLink, PiPencilLine } from 'react-icons/pi'
+import { PiCar, PiLinkSimpleHorizontal, PiPencilLine } from 'react-icons/pi'
 import { useTranslation } from '../../../hooks/useTranslation'
 import type { CornerRadiusBindingState } from '../../../logic/bindings/cornerRadiusBindingUtils'
 import {
@@ -158,7 +158,7 @@ export function CornerRadiusSection<T extends HasCornerRadiusSchema & Partial<Ha
                     {...RADIUS_BINDER_TRIGGER_STYLE}
                     variant="ghost"
                   >
-                    <Icon as={PiLink} size="sm" />
+                    <Icon as={PiLinkSimpleHorizontal} size="sm" />
                     {t.project.editors.controls.radiusBinder.label}
                   </MiniButton>
                 </Popover.Trigger>

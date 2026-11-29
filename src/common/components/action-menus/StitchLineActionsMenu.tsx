@@ -11,9 +11,9 @@ import { noop } from '../../utils/noop'
 import { ActionsMenuSection } from './ActionsMenuSection'
 import {
   CloneMenuItem,
-  CreateBindingsMenuItem,
   DeleteBindingsMenuItem,
   DeleteMenuItem,
+  EditBindingsMenuItem,
   FlipHorizontalMenuItem,
   FlipVerticalMenuItem,
 } from './CommonActionsMenuItems'
@@ -49,8 +49,8 @@ export const StitchLineActionsMenu: FC<StitchLineActionsMenuProps> = ({ stitchLi
     deleteModelBindingFields({ modelId: stitchLine.id })
   }, [deleteModelBindingFields, stitchLine.id])
 
-  const handleCreateBindings = useCallback((): void => {
-    openDialog({ type: 'create-bindings', source: stitchLine, subProject })
+  const handleEditBindings = useCallback((): void => {
+    openDialog({ type: 'edit-bindings', source: stitchLine, subProject })
   }, [openDialog, stitchLine, subProject])
 
   const handleClone = useCallback((): void => {
@@ -81,7 +81,7 @@ export const StitchLineActionsMenu: FC<StitchLineActionsMenuProps> = ({ stitchLi
                 <FlipVerticalMenuItem onSelect={handleFlipVertical} />
               </ActionsMenuSection>
               <ActionsMenuSection>
-                <CreateBindingsMenuItem onSelect={handleCreateBindings} />
+                <EditBindingsMenuItem onSelect={handleEditBindings} />
                 <DeleteBindingsMenuItem disabled={!hasBindings} onSelect={handleDeleteBindings} />
               </ActionsMenuSection>
               <ActionsMenuSection>
