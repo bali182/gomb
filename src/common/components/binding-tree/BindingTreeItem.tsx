@@ -1,7 +1,7 @@
 import { Icon, TreeView } from '@chakra-ui/react'
 import { useCallback, type FC, type MouseEvent, type ReactNode } from 'react'
 import { PiLinkSimpleHorizontal } from 'react-icons/pi'
-import { useSubProjectSelectionContext } from '../../contexts/SubProjectSelectionContext'
+import { useAssemblySelectionContext } from '../../contexts/AssemblySelectionContext'
 import { useTranslation } from '../../hooks/useTranslation'
 import { getBindingLabel } from '../binding-editors/bindingFieldUtils'
 import { TreeItemLabel, TreeItemVisual } from '../common/tree/TreeItemVisual'
@@ -14,7 +14,7 @@ type BindingTreeItemProps = {
 }
 export const BindingTreeItem: FC<BindingTreeItemProps> = ({ node, onSelect, renderMenu }) => {
   const { t } = useTranslation()
-  const selection = useSubProjectSelectionContext()
+  const selection = useAssemblySelectionContext()
   const handlePointerEnter = useCallback((): void => selection.hover(node.binding), [node.binding, selection])
   const handlePointerLeave = useCallback((): void => selection.clearHover(), [selection])
   const handleClick = useCallback(

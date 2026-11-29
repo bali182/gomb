@@ -15,19 +15,19 @@ import type { DrawAreaContextValue } from '../../schemas/drawArea'
 import type { RectSchema } from '../../schemas/geometry'
 import type { ProjectSchema } from '../../schemas/project'
 import type { GlobalSettingsSchema } from '../../schemas/settings'
-import type { ComputedSubProjectSchema, SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema, ComputedAssemblySchema } from '../../schemas/subProject'
 import type { TranslationSchema } from '../../translations/translationSchema'
 import { accessors } from '../../utils/accessors'
 import { downloadBlob } from '../../utils/downloadBlob'
 import { isDefined } from '../../utils/isDefined'
 import { reflectRectHorizontally } from '../geometryUtils'
-import { getComputedSubProject } from '../getComputedSubProject'
+import { getComputedAssembly } from '../getComputedAssembly'
 import { renderSvgComponentToString } from './renderSvgComponentToString'
 import { renderSvgToPng } from './renderSvgToPng'
 
 type ExportComponentPngParams = {
   project: ProjectSchema
-  subProject: SubProjectSchema
+  assembly: AssemblySchema
   componentId: string
   settings: GlobalSettingsSchema
   context: DrawAreaContextValue
@@ -35,8 +35,8 @@ type ExportComponentPngParams = {
 }
 
 export const exportComponentPng = async (params: ExportComponentPngParams): Promise<void> => {
-  const { project, subProject, componentId, settings, context } = params
-  const accessor = accessors.subProject(subProject)
+  const { project, assembly, componentId, settings, context } = params
+  const accessor = accessors.assembly(assembly)
   const component = accessor.component.byId(componentId)
   const exportComponent = narrowers.is.rootPanelFace(component)
     ? accessor.component.rootPanel(accessor.component.parent(component.id).id)
@@ -44,17 +44,17 @@ export const exportComponentPng = async (params: ExportComponentPngParams): Prom
   const exportContext: DrawAreaContextValue = narrowers.is.rootPanelFace(component)
     ? { ...context, rootPanelFaceId: component.id }
     : context
-  const computedSubProject = getComputedSubProject(subProject, project.stitchingSettings)
-  const computedAccessor = accessors.computedSubProject(computedSubProject)
+  const computedAssembly = getComputedAssembly(assembly, project.stitchingSettings)
+  const computedAccessor = accessors.computedAssembly(computedAssembly)
   const computedRoot = computedAccessor.component.rootPanel()
   const computedComponent = computedAccessor.component.byId(exportComponent.id)
 
-  const nestingLevel = findNestingLevel(computedRoot, exportComponent.id, computedSubProject)
+  const nestingLevel = findNestingLevel(computedRoot, exportComponent.id, computedAssembly)
   if (!isDefined(nestingLevel)) {
     throw new Error(`Component not found in tree: ${exportComponent.id}`)
   }
 
-  const rects = collectBoundingRects(computedComponent, computedSubProject, {
+  const rects = collectBoundingRects(computedComponent, computedAssembly, {
     ...params,
     componentId: exportComponent.id,
     context: exportContext,
@@ -65,7 +65,7 @@ export const exportComponentPng = async (params: ExportComponentPngParams): Prom
   const boundingRect = addShadowPadding(getBoundingRectUnion(rects))
 
   const svg = renderSvgComponentToString({
-    editorValues: { project, subProject, computedSubProject },
+    editorValues: { project, assembly, computedAssembly },
     settings,
     context: exportContext,
     componentId: exportComponent.id,
@@ -79,18 +79,18 @@ export const exportComponentPng = async (params: ExportComponentPngParams): Prom
 const findNestingLevel = (
   component: ComputedComponentSchema,
   componentId: string,
-  computedSubProject: ComputedSubProjectSchema,
+  computedAssembly: ComputedAssemblySchema,
   level: number = 0,
 ): number | undefined => {
   if (component.componentId === componentId) {
     return level
   }
-  const accessor = accessors.computedSubProject(computedSubProject)
+  const accessor = accessors.computedAssembly(computedAssembly)
   for (const child of accessor.component.children(component.componentId)) {
     const childLevel = findNestingLevel(
       child,
       componentId,
-      computedSubProject,
+      computedAssembly,
       narrowers.is.computedGuide(component) ||
         narrowers.is.computedPocketCluster(component) ||
         narrowers.is.computedRootPanel(component)
@@ -113,20 +113,20 @@ const padBoundingRect = (rect: RectSchema, padding: number): RectSchema => ({
 
 const getComponentBoundingRects = (
   component: ComputedComponentSchema,
-  computedSubProject: ComputedSubProjectSchema,
+  computedAssembly: ComputedAssemblySchema,
   params: ExportComponentPngParams,
 ): RectSchema[] => {
   if (narrowers.is.computedGuide(component)) {
     return []
   }
-  const { subProject, context } = params
-  const model = accessors.subProject(subProject).component.byId(component.componentId)
+  const { assembly, context } = params
+  const model = accessors.assembly(assembly).component.byId(component.componentId)
   const styleParams = { component: model }
   const borderPadding = (context.componentStyles.getBorderThickness(styleParams) ?? 0) / 2
   const boundingRects = [padBoundingRect(component.boundingRect, borderPadding)]
 
   if (narrowers.is.computedPocketCluster(component) && narrowers.is.pocketCluster(model)) {
-    const computedAccessor = accessors.computedSubProject(computedSubProject)
+    const computedAccessor = accessors.computedAssembly(computedAssembly)
     for (const pocket of computedAccessor.component.children(component.componentId)) {
       boundingRects.push(padBoundingRect(pocket.boundingRect, borderPadding))
       if (
@@ -134,7 +134,7 @@ const getComponentBoundingRects = (
         (narrowers.is.computedFrontPocket(pocket) || narrowers.is.computedTPocket(pocket)) &&
         isDefined(pocket.item)
       ) {
-        const owner = accessors.subProject(subProject).component.pocket(pocket.componentId)
+        const owner = accessors.assembly(assembly).component.pocket(pocket.componentId)
         boundingRects.push(
           padBoundingRect(pocket.item.boundingRect, (context.pocketItemStyles.getStrokeThickness({ owner }) ?? 0) / 2),
         )
@@ -167,7 +167,7 @@ const getStitchLineBoundingRects = (
   axisX: BigNumber,
   params: ExportComponentPngParams,
 ): RectSchema[] => {
-  const { project, subProject, settings, context } = params
+  const { project, assembly, settings, context } = params
   const { view } = settings
   const { stitchLineStyles } = context
   if (
@@ -177,7 +177,7 @@ const getStitchLineBoundingRects = (
   }
 
   const boundingRects: RectSchema[] = []
-  const accessor = accessors.subProject(subProject)
+  const accessor = accessors.assembly(assembly)
   for (const route of routes) {
     const stitchLine = accessor.optional.stitchLine.byId(route.stitchLineId)
     if (!isDefined(stitchLine)) {
@@ -202,23 +202,21 @@ const getStitchLineBoundingRects = (
 
 const collectBoundingRects = (
   component: ComputedComponentSchema,
-  computedSubProject: ComputedSubProjectSchema,
+  computedAssembly: ComputedAssemblySchema,
   params: ExportComponentPngParams,
   isReversed = false,
 ): RectSchema[] => {
-  const accessor = accessors.computedSubProject(computedSubProject)
+  const accessor = accessors.computedAssembly(computedAssembly)
   const root = accessor.component.rootPanel()
   const axisX = root.boundingRect.x.plus(root.boundingRect.width.dividedBy(2))
-  const componentFace = accessors
-    .subProject(params.subProject)
-    .optional.component.rootPanelFaceOf(component.componentId)
+  const componentFace = accessors.assembly(params.assembly).optional.component.rootPanelFaceOf(component.componentId)
   const faceId = componentFace?.id ?? root.frontFaceId
   const routes = [
     ...accessor.stitchLine.byEntry(component.componentId),
     ...accessor.stitchLine.byExit(component.componentId),
   ]
   const ownRects = [
-    ...getComponentBoundingRects(component, computedSubProject, params),
+    ...getComponentBoundingRects(component, computedAssembly, params),
     ...getStitchLineBoundingRects(routes, faceId, axisX, params),
   ]
   const visibleRects = isReversed ? ownRects.map((rect) => reflectRectHorizontally(rect, axisX)) : ownRects
@@ -228,7 +226,7 @@ const collectBoundingRects = (
     .flatMap((child) =>
       collectBoundingRects(
         child,
-        computedSubProject,
+        computedAssembly,
         params,
         narrowers.is.computedRootPanel(component) ? child.componentId !== activeFaceId : isReversed,
       ),

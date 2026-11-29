@@ -1,6 +1,6 @@
 import type { BindingSchema } from '../../schemas/bindings'
 import type { HasStretchSchema } from '../../schemas/common'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
@@ -18,11 +18,8 @@ export const STRETCH_FIELD_ORDER: readonly (keyof HasStretchSchema)[] = [
   'leftStretch',
 ]
 
-export const getStretchBindingState = (
-  subProject: SubProjectSchema,
-  modelId: string,
-): StretchBindingState | undefined => {
-  const accessor = accessors.subProject(subProject)
+export const getStretchBindingState = (assembly: AssemblySchema, modelId: string): StretchBindingState | undefined => {
+  const accessor = accessors.assembly(assembly)
   const model = accessor.optional.component.byId(modelId) ?? accessor.optional.hole.byId(modelId)
   if (
     !isDefined(model) ||

@@ -1,8 +1,8 @@
 import { Box, Text } from '@chakra-ui/react'
 import { useCallback, useMemo, useState, type FC } from 'react'
 import { bindingFieldCompatibility } from '../../data/bindingFieldCompatibility'
-import { useSubProject } from '../../hooks/useSubProject'
-import { useSubProjectOperations } from '../../hooks/useSubProjectOperations'
+import { useAssembly } from '../../hooks/useAssembly'
+import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
 import { useTranslation } from '../../hooks/useTranslation'
 import { bindingFieldBlockers } from '../../logic/bindings/bindingFieldBlockers'
 import { getBindingFieldInputs } from '../../logic/bindings/getBindingFieldInputs'
@@ -32,11 +32,11 @@ const getBindingTreeModel = (node: ProjectTreeNode): ModelObjectSchema => {
 }
 
 export const BindingFieldAdder: FC<BindingFieldAdderProps> = ({ binding }) => {
-  const { subProject, accessor, isComputing, setEditingInputId } = useSubProject()
-  const { addBindingFields } = useSubProjectOperations()
+  const { assembly, accessor, isComputing, setEditingInputId } = useAssembly()
+  const { addBindingFields } = useAssemblyOperations(assembly.id)
   const { t } = useTranslation()
   const [selection, setSelection] = useState<BindingFieldAdderState>({ modelId: undefined, property: undefined })
-  const componentTree = useComponentTreeCollection(subProject)
+  const componentTree = useComponentTreeCollection(assembly)
 
   const getFields = useCallback(
     (model: ModelObjectSchema): BindingFieldInputSchema[] =>
@@ -71,7 +71,7 @@ export const BindingFieldAdder: FC<BindingFieldAdderProps> = ({ binding }) => {
           disabled: getFields(model).length === 0,
         }
       })
-    const openings = Object.values(subProject.pocketOpenings).map(
+    const openings = Object.values(assembly.pocketOpenings).map(
       (model): BindingModelChoice => ({
         id: model.id,
         model,
@@ -81,7 +81,7 @@ export const BindingFieldAdder: FC<BindingFieldAdderProps> = ({ binding }) => {
       }),
     )
     return [...components, ...openings]
-  }, [componentTree, getFields, subProject])
+  }, [componentTree, getFields, assembly])
 
   const properties = useMemo<BindingPropertyChoice[]>(() => {
     const selected = modelChoices.find((item) => item.id === selection.modelId)

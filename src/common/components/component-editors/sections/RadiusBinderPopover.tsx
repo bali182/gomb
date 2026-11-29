@@ -1,8 +1,8 @@
 import { Box, Grid, Icon, Popover, Portal, Text, VStack, type SystemStyleObject } from '@chakra-ui/react'
 import { useCallback, useMemo, useState, type FC } from 'react'
 import { PiLinkSimpleHorizontal, PiLinkSimpleHorizontalBreak } from 'react-icons/pi'
-import { useOptionalSubProject } from '../../../hooks/useOptionalSubProject'
-import { useSubProjectOperations } from '../../../hooks/useSubProjectOperations'
+import { useAssembly } from '../../../hooks/useAssembly'
+import { useAssemblyOperations } from '../../../hooks/useAssemblyOperations'
 import { useTranslation } from '../../../hooks/useTranslation'
 import type { CornerRadiusBindingState } from '../../../logic/bindings/cornerRadiusBindingUtils'
 import {
@@ -109,11 +109,11 @@ const RadiusBinderPartButton: FC<RadiusBinderPartButtonProps> = ({ part, disable
 
 export const RadiusBinderPopover: FC<RadiusBinderPopoverProps> = ({ modelId, disabledFields, onClose }) => {
   const { t } = useTranslation()
-  const { subProject, isComputing, setEditingInputId } = useOptionalSubProject()
-  const { setCornerRadiusBinding } = useSubProjectOperations()
+  const { assembly, isComputing, setEditingInputId } = useAssembly()
+  const { setCornerRadiusBinding } = useAssemblyOperations(assembly.id)
   const state = useMemo<CornerRadiusBindingState | undefined>(
-    () => (isDefined(subProject) ? getCornerRadiusBindingState(subProject, modelId) : undefined),
-    [subProject, modelId],
+    () => (isDefined(assembly) ? getCornerRadiusBindingState(assembly, modelId) : undefined),
+    [assembly, modelId],
   )
   const availableFields = useMemo<readonly (keyof HasCornerRadiusSchema)[]>(
     () =>

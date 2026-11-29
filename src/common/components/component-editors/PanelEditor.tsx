@@ -1,8 +1,8 @@
 import { FC } from 'react'
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
+import { useAssembly } from '../../hooks/useAssembly'
 import { useCombinedIssues } from '../../hooks/useCombinedIssues'
 import { useComponentLimitIssues } from '../../hooks/useComponentLimitIssues'
-import { useSubProject } from '../../hooks/useSubProject'
 import type { PanelSchema } from '../../schemas/components'
 import type { IssuesSchema } from '../../schemas/issues'
 import { SectionGroup } from '../common/SectionGroup'
@@ -17,7 +17,7 @@ export const PanelEditor: FC = () => {
     useEditableModelsContext<PanelSchema>()
 
   const component = models[selectedModelId]
-  const { accessor } = useSubProject()
+  const { accessor } = useAssembly()
   const parent = accessor.component.parent(component.id)
   const editable = editableModels[selectedModelId]
   const onChange = setModel[selectedModelId]

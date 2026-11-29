@@ -8,7 +8,6 @@ import type {
   SubProjectHistoryDirectionSchema,
   SubProjectHistorySchema,
   SubProjectHistoryStateSchema,
-  SubProjectHistoryThrottleKeySchema,
 } from '../schemas/subProjectHistory'
 import { subProjectHistoryAtom } from '../state/subProjectHistoryAtom'
 import { isDefined } from '../utils/isDefined'
@@ -20,7 +19,7 @@ export type UseSubProjectHistoryOutput = {
   canRedo: boolean
   canUndo: boolean
   recordChange: (subProject: SubProjectSchema) => void
-  recordThrottledChange: (key: SubProjectHistoryThrottleKeySchema, subProject: SubProjectSchema) => void
+  recordThrottledChange: (key: string, subProject: SubProjectSchema) => void
   redo: () => void
   undo: () => void
 }
@@ -37,7 +36,7 @@ export const useSubProjectHistory = (): UseSubProjectHistoryOutput => {
   )
 
   const recordThrottledChange = useCallback(
-    (key: SubProjectHistoryThrottleKeySchema, subProject: SubProjectSchema): void => {
+    (key: string, subProject: SubProjectSchema): void => {
       const now = Date.now()
 
       setHistoryState((currentState) => {
@@ -101,7 +100,7 @@ export const useSubProjectHistory = (): UseSubProjectHistoryOutput => {
 
 const shouldRecordThrottledUpdate = (
   activeThrottle: ActiveSubProjectHistoryThrottleSchema | undefined,
-  key: SubProjectHistoryThrottleKeySchema,
+  key: string,
   now: number,
 ): boolean => {
   if (!isDefined(activeThrottle)) {

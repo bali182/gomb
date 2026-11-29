@@ -1,14 +1,14 @@
 import { normalizeStitchLineSidesAndCorners } from '../logic/stitching/stitchLineSidesAndCorners'
-import type { ComputedSubProjectSchema, SubProjectSchema } from '../schemas/subProject'
+import type { AssemblySchema, ComputedAssemblySchema } from '../schemas/subProject'
 import { narrowers } from '../utils/narrowers'
 
 export const adjustStitchLines = (
-  subProject: SubProjectSchema,
-  _computedProject: ComputedSubProjectSchema,
-): SubProjectSchema => {
-  let stitchLines = subProject.stitchLines
+  assembly: AssemblySchema,
+  _computedProject: ComputedAssemblySchema,
+): AssemblySchema => {
+  let stitchLines = assembly.stitchLines
 
-  subProject.stitchLines.forEach((stitchLine, index) => {
+  assembly.stitchLines.forEach((stitchLine, index) => {
     if (!narrowers.is.componentBoundsStitchLine(stitchLine)) {
       return
     }
@@ -19,12 +19,12 @@ export const adjustStitchLines = (
       return
     }
 
-    if (stitchLines === subProject.stitchLines) {
-      stitchLines = [...subProject.stitchLines]
+    if (stitchLines === assembly.stitchLines) {
+      stitchLines = [...assembly.stitchLines]
     }
 
     stitchLines[index] = adjustedStitchLine
   })
 
-  return stitchLines === subProject.stitchLines ? subProject : { ...subProject, stitchLines }
+  return stitchLines === assembly.stitchLines ? assembly : { ...assembly, stitchLines }
 }

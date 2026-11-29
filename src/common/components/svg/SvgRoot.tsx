@@ -1,8 +1,8 @@
 import { CSSProperties } from 'react'
 import { VIEWBOX_PADDING } from '../../constants/drawing'
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
+import { useAssembly } from '../../hooks/useAssembly'
 import { useMeasurement } from '../../hooks/useMeasurement'
-import { useSubProject } from '../../hooks/useSubProject'
 import { svgLabelsPortalRef, svgSelectionPortalRef } from '../../portalRefs'
 import { getViewBox } from '../../utils/getViewBox'
 import { MeasurementOverlay } from './MeasurementOverlay'
@@ -21,7 +21,7 @@ type SvgRootProps = {
 export const SvgRoot = ({ faceIdAboveRoot, overlaysVisible = true }: SvgRootProps) => {
   const { isShowingPocketItems } = useDrawAreaContext()
   const { isMeasuring } = useMeasurement()
-  const { computedSubProject: computedProject } = useSubProject()
+  const { computedAssembly: computedProject } = useAssembly()
 
   const viewBox = getViewBox(computedProject.viewBox, VIEWBOX_PADDING)
   const svgWidth = computedProject.viewBox.width.plus(VIEWBOX_PADDING * 2)

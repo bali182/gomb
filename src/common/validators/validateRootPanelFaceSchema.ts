@@ -19,7 +19,7 @@ export const validateRootPanelFaceSchema = (
     input.name,
     currentValue.name,
     currentValue.id,
-    accessors.subProject(context.subProject).component.components(),
+    accessors.assembly(context.assembly).component.components(),
     context,
   )
   const color = validateOptionalHexColor(input.color, currentValue.color, context)

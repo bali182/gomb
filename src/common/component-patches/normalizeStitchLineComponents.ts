@@ -3,18 +3,18 @@ import {
   normalizeStitchLineEntryAndExit,
 } from '../logic/stitching/stitchLineComponentValidation'
 import type { StitchLineSchema } from '../schemas/stitching'
-import type { ComputedSubProjectSchema, SubProjectSchema } from '../schemas/subProject'
+import type { AssemblySchema, ComputedAssemblySchema } from '../schemas/subProject'
 import { accessors } from '../utils/accessors'
 import { isDefined } from '../utils/isDefined'
 import { narrowers } from '../utils/narrowers'
 
 export const normalizeStitchLineComponents = (
-  subProject: SubProjectSchema,
-  _computedSubProject: ComputedSubProjectSchema,
-): SubProjectSchema => {
-  const accessor = accessors.subProject(subProject)
+  assembly: AssemblySchema,
+  _computedAssembly: ComputedAssemblySchema,
+): AssemblySchema => {
+  const accessor = accessors.assembly(assembly)
   let changed = false
-  const stitchLines = subProject.stitchLines.map((stitchLine): StitchLineSchema => {
+  const stitchLines = assembly.stitchLines.map((stitchLine): StitchLineSchema => {
     if (narrowers.is.tPocketStitchLine(stitchLine)) {
       if (
         !isDefined(stitchLine.exitComponentId) ||
@@ -36,5 +36,5 @@ export const normalizeStitchLineComponents = (
       exitComponentId: validation.exitComponentValid ? stitchLine.exitComponentId : undefined,
     }
   })
-  return changed ? { ...subProject, stitchLines } : subProject
+  return changed ? { ...assembly, stitchLines } : assembly
 }

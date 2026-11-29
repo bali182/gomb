@@ -1,8 +1,8 @@
 import type { FC } from 'react'
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
+import { useAssembly } from '../../hooks/useAssembly'
 import { useCombinedIssues } from '../../hooks/useCombinedIssues'
 import { useComponentLimitIssues } from '../../hooks/useComponentLimitIssues'
-import { useSubProject } from '../../hooks/useSubProject'
 import type { ComponentSchema, RootPanelFaceSchema, RootPanelSchema } from '../../schemas/components'
 import type { EditableSchema } from '../../schemas/editable'
 import type { IssuesSchema } from '../../schemas/issues'
@@ -24,7 +24,7 @@ export const RootPanelFaceEditor: FC = () => {
     faceLimitIssues as IssuesSchema<RootPanelFaceSchema>,
   )
 
-  const { accessor } = useSubProject()
+  const { accessor } = useAssembly()
   const root = narrowers.assert.rootPanel(accessor.component.parent(component.id))
   const editedRoot = narrowers.assert.rootPanel(models[root.id])
   const rootEditable = editableModels[root.id] as EditableSchema<RootPanelSchema>

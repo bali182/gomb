@@ -1,13 +1,13 @@
 import { createTreeCollection, type TreeCollection } from '@chakra-ui/react'
 import { useMemo } from 'react'
 import { useTranslation } from '../../../hooks/useTranslation'
-import type { SubProjectSchema } from '../../../schemas/subProject'
+import type { AssemblySchema } from '../../../schemas/subProject'
 import { getBindingLabel } from '../../binding-editors/bindingFieldUtils'
 import type { BindingTreeItemNode, BindingTreeNode, BindingTreeRootNode } from '../types/nodeTypes'
 
 export const getBindingNodeId = (bindingId: string): string => `binding:${bindingId}`
 
-export const useBindingTreeCollection = (bindings: SubProjectSchema['bindings']): TreeCollection<BindingTreeNode> => {
+export const useBindingTreeCollection = (bindings: AssemblySchema['bindings']): TreeCollection<BindingTreeNode> => {
   const { t } = useTranslation()
   return useMemo<TreeCollection<BindingTreeNode>>(() => {
     const rootNode: BindingTreeRootNode = {

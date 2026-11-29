@@ -7,7 +7,7 @@ import { EditDialog } from '../../common/components/EditDialog'
 import { LANGUAGE } from '../../common/constants/language'
 import { useEditableModel } from '../../common/hooks/useEditableModel'
 import { useTranslation } from '../../common/hooks/useTranslation'
-import { addSubProject } from '../../common/operations/project/addSubProject'
+import { addAssembly } from '../../common/operations/project/addAssembly'
 import type { ProjectSchema } from '../../common/schemas/project'
 import type { ProjectBasedValidationContextSchema } from '../../common/schemas/validation'
 import { createProject } from '../../common/utils/createProject'
@@ -65,13 +65,13 @@ export const WebCreateProjectDialog: FC<WebCreateProjectDialogProps> = ({ isOpen
       return
     }
 
-    const { project: createdProject, subProject: initialSubProject } = addSubProject(validationResult.value, {
+    const { project: createdProject, assembly: initialAssembly } = addAssembly(validationResult.value, {
       modelFactory: new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(t.defaultNames)),
       faceNames: t.project.editors.enums.components.rootPanelFaceName,
     })
     addProject(createdProject)
     onOpenChange(false)
-    navigate(webAppRoutes.subProject(createdProject.id, initialSubProject.id))
+    navigate(webAppRoutes.subProject(createdProject.id, initialAssembly.id))
   }, [
     addProject,
     context,

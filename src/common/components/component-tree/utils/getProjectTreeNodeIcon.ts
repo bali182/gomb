@@ -1,12 +1,12 @@
 import { IconType } from 'react-icons'
-import type { SubProjectSchema } from '../../../schemas/subProject'
+import type { AssemblySchema } from '../../../schemas/subProject'
 import { getModelIcon, getModelIconByType } from '../../../utils/getModelIcon'
 import { ProjectTreeNode } from '../types/nodeTypes'
 
-export const getProjectTreeNodeIcon = (node: ProjectTreeNode, subProject: SubProjectSchema): IconType => {
+export const getProjectTreeNodeIcon = (node: ProjectTreeNode, assembly: AssemblySchema): IconType => {
   switch (node.kind) {
     case 'component':
-      return getModelIcon(node.component, subProject)
+      return getModelIcon(node.component, assembly)
     case 'hole':
       return getModelIconByType(node.hole.type)
     case 'stitch-line':

@@ -3,11 +3,11 @@ import { normalizeStitchLineComponents } from '../../component-patches/normalize
 import { defaultStitchingSettings } from '../../defaultStates'
 import { d } from '../../testData'
 import { accessors } from '../../utils/accessors'
-import { getComputedSubProject } from '../getComputedSubProject'
+import { getComputedAssembly } from '../getComputedAssembly'
 import { normalizeStitchLineEntryAndExit } from './stitchLineComponentValidation'
 
 const fixture = () =>
-  d.subProject({
+  d.assembly({
     id: 'sub',
     root: d.rootPanel({ id: 'root', width: 100, height: 100 }),
     frontFace: d.rootPanelFace({ id: 'root-front', children: ['lower', 'owner', 'cluster'] }),
@@ -37,7 +37,7 @@ const fixture = () =>
 describe('component layer order', () => {
   it('orders the complete physical stack from either face, without introducing cluster or face material', () => {
     const source = fixture()
-    const accessor = accessors.subProject(source)
+    const accessor = accessors.assembly(source)
     const front = ['rear-child', 'rear', 'root', 'lower', 'owner', 'pocket-a', 'pocket-b', 'front']
     expect(accessor.component.layerIds('root-front')).toEqual(front)
     expect(accessor.component.layerIds('root-back')).toEqual([...front].reverse())
@@ -52,7 +52,7 @@ describe('stitch component resolution', () => {
   it('resolves defaults without persisting them, including cluster, hole and reverse-face owners', () => {
     const source = fixture()
     const before = structuredClone(source)
-    const accessor = accessors.subProject(source)
+    const accessor = accessors.assembly(source)
     expect(accessor.stitchLine.defaultEntryComponentId('face')).toBe('root-front')
     expect(accessor.stitchLine.defaultEntryComponentId('bounds')).toBe('owner')
     expect(accessor.stitchLine.defaultEntryComponentId('hole-line')).toBe('owner')
@@ -85,7 +85,7 @@ describe('stitch component resolution', () => {
         }),
       ],
     }
-    const accessor = accessors.subProject(source)
+    const accessor = accessors.assembly(source)
     expect(accessor.optional.stitchLine.entryComponent('missing')).toBeUndefined()
     expect(accessor.optional.stitchLine.exitComponent('missing')).toBeUndefined()
     expect(() => accessor.stitchLine.entryComponent('missing')).toThrow('Missing entry component')
@@ -98,14 +98,14 @@ describe('stitch component resolution', () => {
 
   it('uses the cluster material parent for T-pocket exit and prevents shallower overrides', () => {
     const base = fixture()
-    const lower = accessors.subProject(base).component.panel('lower')
+    const lower = accessors.assembly(base).component.panel('lower')
     const source = {
       ...base,
       components: {
         ...base.components,
         lower: { ...lower, children: ['cluster'] },
         'root-front': {
-          ...accessors.subProject(base).component.rootPanelFace('root-front'),
+          ...accessors.assembly(base).component.rootPanelFace('root-front'),
           children: ['lower', 'owner'],
         },
       },
@@ -118,14 +118,14 @@ describe('stitch component resolution', () => {
         }),
       ],
     }
-    const accessor = accessors.subProject(source)
+    const accessor = accessors.assembly(source)
     expect(accessor.stitchLine.defaultExitComponentId('shared')).toBe('lower')
     expect(accessor.stitchLine.exitComponent('shared').id).toBe('pocket-a')
     expect(normalizeStitchLineEntryAndExit('shared', accessor, 'pocket-a')).toMatchObject({
       exitComponentValid: false,
       exitComponent: { id: 'lower' },
     })
-    const computed = getComputedSubProject(source, defaultStitchingSettings)
+    const computed = getComputedAssembly(source, defaultStitchingSettings)
     expect(computed.stitchLines.shared.routes.map((route) => route.entryComponentId)).toEqual(['pocket-a', 'pocket-b'])
     expect(computed.stitchLines.shared.routes.every((route) => route.exitComponentId === 'lower')).toBe(true)
   })
@@ -178,9 +178,9 @@ describe('stitch component normalization', () => {
         }),
       ],
     }
-    const computed = getComputedSubProject(source, defaultStitchingSettings)
+    const computed = getComputedAssembly(source, defaultStitchingSettings)
     const patched = normalizeStitchLineComponents(source, computed)
-    const accessor = accessors.subProject(patched)
+    const accessor = accessors.assembly(patched)
     expect(patched.stitchLines[0]).toBe(source.stitchLines[0])
     expect(accessor.stitchLine.bounds('single')).toMatchObject({ entryComponentId: 'lower', exitComponentId: 'lower' })
     expect(accessor.stitchLine.bounds('root-entry').entryComponentId).toBeUndefined()
@@ -198,7 +198,7 @@ describe('stitch component normalization', () => {
 })
 
 it('normalizes an explicit T-pocket exit even when a cluster currently has no T-pockets', () => {
-  const source = d.subProject({
+  const source = d.assembly({
     id: 'sub',
     root: d.rootPanel({ id: 'root' }),
     frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
@@ -207,7 +207,7 @@ it('normalizes an explicit T-pocket exit even when a cluster currently has no T-
       d.tPocketStitchLine({ id: 'shared', targetType: 'component', targetId: 'cluster', exitComponentId: 'root' }),
     ],
   })
-  const computed = getComputedSubProject(source, defaultStitchingSettings)
+  const computed = getComputedAssembly(source, defaultStitchingSettings)
   expect(computed.stitchLines.shared.routes).toEqual([])
   const patched = normalizeStitchLineComponents(source, computed)
   expect(patched.stitchLines[0].exitComponentId).toBeUndefined()

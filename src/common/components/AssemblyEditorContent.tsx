@@ -1,0 +1,37 @@
+import { useAtomValue } from 'jotai'
+import type { FC } from 'react'
+import { AssemblyTreeProvider } from '../contexts/AssemblyTreeContext'
+import { DrawAreaContext } from '../contexts/DrawAreaContext'
+import { useAssemblyDrawArea } from '../hooks/useAssemblyDrawArea'
+import { useMeasurement } from '../hooks/useMeasurement'
+import { floatingEditorTabsAtom } from '../state/floatingEditorTabsAtom'
+import { AssemblyEditorDrawArea } from './AssemblyEditorDrawArea'
+import { AssemblyEditorTree } from './AssemblyEditorTree'
+import { EditorMenu, type EditorMenuProps } from './editor-menu/EditorMenu'
+import { EditorFrame } from './EditorFrame'
+import { EditorSubProjectTabs } from './EditorSubProjectTabs'
+import { GlobalSettingsButton } from './GlobalSettingsButton'
+
+export const AssemblyEditorContent: FC<EditorMenuProps> = ({ menu, projects }) => {
+  const { isMeasuring } = useMeasurement()
+  const editorTabs = useAtomValue(floatingEditorTabsAtom)
+  const drawAreaContext = useAssemblyDrawArea({ isInteractive: !isMeasuring, editorTabs })
+  return (
+    <DrawAreaContext.Provider value={drawAreaContext}>
+      <AssemblyTreeProvider>
+        <EditorFrame
+          toolbar={
+            <>
+              <EditorMenu menu={menu} projects={projects} />
+              <GlobalSettingsButton />
+            </>
+          }
+          onToolbarClickCapture={drawAreaContext.selection.clearSelection}
+          subProjectTabs={<EditorSubProjectTabs />}
+          drawArea={<AssemblyEditorDrawArea />}
+          tree={<AssemblyEditorTree />}
+        />
+      </AssemblyTreeProvider>
+    </DrawAreaContext.Provider>
+  )
+}

@@ -1,16 +1,16 @@
 import { Accordion, Box } from '@chakra-ui/react'
 import { useCallback, useMemo, useState, type FC } from 'react'
-import { useSubProjectOperations } from '../../hooks/useSubProjectOperations'
+import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
 import { useTranslation } from '../../hooks/useTranslation'
 import {
   createCloneComponentParams,
   getCloneComponentSelection,
   normalizeCloneComponentParams,
   type CloneComponentSelection,
-} from '../../operations/subProject/utils/cloneComponentSelection'
+} from '../../operations/assembly/utils/cloneComponentSelection'
 import type { ComponentSchema } from '../../schemas/components'
 import type { CloneComponentParamsSchema } from '../../schemas/operations'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { EditDialog } from '../EditDialog'
 import { CloneSectionContent } from './CloneSectionContent'
 import type { CloneAction, CloneSectionKey } from './types'
@@ -18,40 +18,35 @@ import { useCloneComponentSections } from './useCloneComponentSections'
 
 type CloneComponentDialogProps = {
   component: ComponentSchema
-  subProject: SubProjectSchema
+  assembly: AssemblySchema
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
 }
 
-export const CloneComponentDialog: FC<CloneComponentDialogProps> = ({
-  component,
-  subProject,
-  isOpen,
-  onOpenChange,
-}) => {
+export const CloneComponentDialog: FC<CloneComponentDialogProps> = ({ component, assembly, isOpen, onOpenChange }) => {
   const { t } = useTranslation()
-  const { cloneComponent } = useSubProjectOperations()
+  const { cloneComponent } = useAssemblyOperations(assembly.id)
   const [params, setParams] = useState<CloneComponentParamsSchema>(() =>
-    createCloneComponentParams(subProject, component.id),
+    createCloneComponentParams(assembly, component.id),
   )
   const [expanded, setExpanded] = useState<string[]>([])
 
   const selection = useMemo<CloneComponentSelection>(
-    () => getCloneComponentSelection(subProject, params),
-    [subProject, params],
+    () => getCloneComponentSelection(assembly, params),
+    [assembly, params],
   )
 
-  const sections = useCloneComponentSections(subProject, params, selection)
+  const sections = useCloneComponentSections(assembly, params, selection)
 
   const resetDraft = useCallback((): void => {
-    setParams(createCloneComponentParams(subProject, component.id))
+    setParams(createCloneComponentParams(assembly, component.id))
     setExpanded([])
-  }, [subProject, component.id])
+  }, [assembly, component.id])
 
   const handleSubmit = useCallback((): void => {
-    cloneComponent(normalizeCloneComponentParams(subProject, params))
+    cloneComponent(normalizeCloneComponentParams(assembly, params))
     onOpenChange(false)
-  }, [cloneComponent, subProject, params, onOpenChange])
+  }, [cloneComponent, assembly, params, onOpenChange])
 
   const handleChange = useCallback(
     (key: CloneSectionKey, ids: string[], action: CloneAction): void => {
@@ -60,13 +55,13 @@ export const CloneComponentDialog: FC<CloneComponentDialogProps> = ({
         for (const id of ids) {
           values[id] = { action }
         }
-        return normalizeCloneComponentParams(subProject, {
+        return normalizeCloneComponentParams(assembly, {
           ...previous,
           [key]: values,
         } as CloneComponentParamsSchema)
       })
     },
-    [subProject],
+    [assembly],
   )
 
   const handleHeaderChange = useCallback(

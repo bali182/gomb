@@ -29,7 +29,7 @@ const panel = (id: string, width: number, height: number): ExportPanelSchema => 
     type: 'export-panel',
     id,
     component,
-    subProject: d.subProject({ id: 'sub', root: d.rootPanel({ id: 'root' }), components: [component] }),
+    assembly: d.assembly({ id: 'sub', root: d.rootPanel({ id: 'root' }), components: [component] }),
     boundingRect,
     path: calculateRectPath(boundingRect, ZERO_CORNER_RADIUS),
     childMarkerPaths: [],
@@ -158,7 +158,7 @@ describe('export page layout', () => {
       type: 'export-t-pocket',
       id: source.id,
       component: d.tPocket({ id: source.id }),
-      subProject: source.subProject,
+      assembly: source.assembly,
       pocket: {
         type: 'computed-t-pocket',
         componentId: source.id,

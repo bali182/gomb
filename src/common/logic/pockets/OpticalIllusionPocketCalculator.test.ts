@@ -10,7 +10,7 @@ import type { PathSchema, RectSchema } from '../../schemas/geometry'
 import type { OpticalIllusionPocketOpeningSchema, PocketOpeningSideSchema } from '../../schemas/pocketOpening'
 import { d } from '../../testData'
 import { getExportElementsForComponent } from '../exports/getExportElements'
-import { getComputedSubProject } from '../getComputedSubProject'
+import { getComputedAssembly } from '../getComputedAssembly'
 import { getPathSegmentIntersections } from '../pathSegmentIntersections'
 import { getPathSegments } from '../pathSegments'
 import { getPathSegmentTangent } from '../pathSegmentUtils'
@@ -212,7 +212,7 @@ describe('OpticalIllusionPocketCalculator', () => {
       tPocketTaper: 30,
     })
     const front = d.frontPocket({ id: 'front', openingId: opening.id })
-    const source = d.subProject({
+    const source = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
       id: 'sub',
       root: d.rootPanel({ id: 'root', width: 150, height: 150 }),
@@ -225,7 +225,7 @@ describe('OpticalIllusionPocketCalculator', () => {
       stitchLines: [d.tPocketStitchLine({ id: 'stitch', targetId: 't', targetType: 'component' })],
     })
     const snapshot = structuredClone(source)
-    const computed = getComputedSubProject(source, defaultStitchingSettings)
+    const computed = getComputedAssembly(source, defaultStitchingSettings)
     const exports = applyExportContentSettings(
       getExportElementsForComponent(source, computed, 'cluster', defaultStitchingSettings),
       defaultExportParams,

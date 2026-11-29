@@ -9,7 +9,7 @@ import type {
   CommonBindingPropertySchema,
 } from '../../schemas/bindingEditing'
 import type { BindingFieldNameSchema } from '../../schemas/bindings'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { isDefined } from '../../utils/isDefined'
 import { getBindingFieldLabel } from '../binding-editors/bindingFieldUtils'
 import { getBindingFieldIcon } from '../binding-editors/getBindingFieldIcon'
@@ -20,7 +20,7 @@ type BindingPropertyListProps = {
   properties: CommonBindingPropertySchema[]
   changes: BindingPropertyChangeSchema[]
   plan: BindingEditPlanSchema | undefined
-  subProject: SubProjectSchema
+  assembly: AssemblySchema
   onSelectionChange: (field: BindingFieldNameSchema, action: BindingPropertyActionSchema) => void
   onToggleAll: (action: BindingPropertyActionSchema) => void
   onReset: (field: BindingFieldNameSchema) => void
@@ -80,7 +80,7 @@ type BindingPropertyItemProps = {
   property: CommonBindingPropertySchema
   change: BindingPropertyChangeSchema | undefined
   plan: BindingEditPlanSchema | undefined
-  subProject: SubProjectSchema
+  assembly: AssemblySchema
   onSelectionChange: (field: BindingFieldNameSchema, action: BindingPropertyActionSchema) => void
   onReset: (field: BindingFieldNameSchema) => void
 }
@@ -89,7 +89,7 @@ const BindingPropertyItem: FC<BindingPropertyItemProps> = ({
   property,
   change,
   plan,
-  subProject,
+  assembly,
   onSelectionChange,
   onReset,
 }) => {
@@ -157,7 +157,7 @@ const BindingPropertyItem: FC<BindingPropertyItemProps> = ({
               {getBindingFieldLabel(property.field, t)}
             </Text>
           </Checkbox.Label>
-          <BindingTags property={property} change={change} plan={plan} subProject={subProject} />
+          <BindingTags property={property} change={change} plan={plan} assembly={assembly} />
         </VStack>
         <Checkbox.Control order="2" flexShrink="0">
           <Checkbox.Indicator cursor="inherit" />

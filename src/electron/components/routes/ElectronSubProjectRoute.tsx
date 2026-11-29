@@ -1,12 +1,7 @@
-import { useAtomValue } from 'jotai'
 import { useEffect, type FC } from 'react'
 import { useParams } from 'react-router'
 import { SubProjectComputationState } from '../../../common/components/SubProjectComputationState'
-import { floatingEditorTabsAtom } from '../../../common/state/floatingEditorTabsAtom'
 
-import { DrawAreaContext } from '../../../common/contexts/DrawAreaContext'
-import { useEditorDrawArea } from '../../../common/hooks/useEditorDrawArea'
-import { useMeasurement } from '../../../common/hooks/useMeasurement'
 import { useOptionalProject } from '../../../common/hooks/useOptionalProject'
 import { useOptionalSubProject } from '../../../common/hooks/useOptionalSubProject'
 import { useRecentProjectOperations } from '../../../common/hooks/useRecentProjectOperations'
@@ -31,23 +26,7 @@ export const ElectronSubProjectRoute: FC = () => {
 
   return (
     <SubProjectComputationState>
-      <ExistingElectronSubProjectRoute subProjectId={subProjectId} />
-    </SubProjectComputationState>
-  )
-}
-
-type ExistingElectronSubProjectRouteProps = {
-  subProjectId: string | undefined
-}
-
-const ExistingElectronSubProjectRoute: FC<ExistingElectronSubProjectRouteProps> = ({ subProjectId }) => {
-  const { isMeasuring } = useMeasurement()
-  const editorTabs = useAtomValue(floatingEditorTabsAtom)
-  const drawAreaContext = useEditorDrawArea({ isInteractive: !isMeasuring, editorTabs })
-
-  return (
-    <DrawAreaContext.Provider value={drawAreaContext}>
       <ElectronEditorContent subProjectId={subProjectId} />
-    </DrawAreaContext.Provider>
+    </SubProjectComputationState>
   )
 }

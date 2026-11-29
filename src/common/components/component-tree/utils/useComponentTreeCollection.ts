@@ -1,6 +1,6 @@
 import { createTreeCollection, TreeCollection } from '@chakra-ui/react'
 import { useMemo } from 'react'
-import { SubProjectSchema } from '../../../schemas/subProject'
+import { AssemblySchema } from '../../../schemas/subProject'
 import { ProjectTreeNode } from '../types/nodeTypes'
 import { getProjectTreeNodeLabel } from './getProjectTreeNodeLabel'
 import { createTreeRootNode } from './treeNodeFactories'
@@ -11,7 +11,7 @@ export type UseComponentTreeCollection = {
 }
 
 export const useComponentTreeCollection = (
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   { showHoles = true, showStitchLines = true }: Partial<UseComponentTreeCollection> = {},
 ) => {
   return useMemo<TreeCollection<ProjectTreeNode>>(() => {
@@ -20,7 +20,7 @@ export const useComponentTreeCollection = (
       nodeToChildrenCount: (node) => (node.kind === 'stitch-line' ? undefined : node.children.length),
       nodeToString: (node) => getProjectTreeNodeLabel(node),
       nodeToValue: (node) => node.id,
-      rootNode: createTreeRootNode(subProject, showStitchLines, showHoles),
+      rootNode: createTreeRootNode(assembly, showStitchLines, showHoles),
     })
-  }, [showHoles, showStitchLines, subProject])
+  }, [showHoles, showStitchLines, assembly])
 }

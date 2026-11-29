@@ -8,7 +8,7 @@ import type {
 } from '../../schemas/bindings'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
 import { PocketItemIdSchema } from '../../schemas/pocketItem'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { has } from '../../utils/has'
 import { isDefined } from '../../utils/isDefined'
@@ -122,11 +122,11 @@ const setField = <Model extends ModelObjectSchema, Field extends keyof Model & B
 }
 
 export const setBindingFieldValue = (
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   bindingField: BindingFieldSchema,
   value: BindingValueSchema,
-): SubProjectSchema => {
-  const model = accessors.subProject(subProject).binding.model(bindingField)
+): AssemblySchema => {
+  const model = accessors.assembly(assembly).binding.model(bindingField)
   let updated: ModelObjectSchema
   switch (bindingField.type) {
     case 'root-panel-face-binding-field':
@@ -151,7 +151,7 @@ export const setBindingFieldValue = (
       updated = setField(narrowers.assert.tPocket(model), bindingField.field, value)
       break
     case 'hole-binding-field':
-      updated = setField(accessors.subProject(subProject).hole.byId(bindingField.modelId), bindingField.field, value)
+      updated = setField(accessors.assembly(assembly).hole.byId(bindingField.modelId), bindingField.field, value)
       break
     case 'component-bounds-stitch-line-binding-field':
       updated = setField(narrowers.assert.componentBoundsStitchLine(model), bindingField.field, value)
@@ -179,12 +179,12 @@ export const setBindingFieldValue = (
       break
   }
   if (updated === model) {
-    return subProject
+    return assembly
   }
-  return replaceModel(subProject, updated)
+  return replaceModel(assembly, updated)
 }
 
-const replaceModel = (subProject: SubProjectSchema, updated: ModelObjectSchema): SubProjectSchema => {
+const replaceModel = (assembly: AssemblySchema, updated: ModelObjectSchema): AssemblySchema => {
   switch (updated.type) {
     case 'root-panel-face':
     case 'root-panel':
@@ -194,27 +194,27 @@ const replaceModel = (subProject: SubProjectSchema, updated: ModelObjectSchema):
     case 'front-pocket':
     case 't-pocket':
       return {
-        ...subProject,
-        components: { ...subProject.components, [updated.id]: updated },
+        ...assembly,
+        components: { ...assembly.components, [updated.id]: updated },
       }
     case 'hole':
       return {
-        ...subProject,
-        holes: subProject.holes.map((hole) => (hole.id === updated.id ? updated : hole)),
+        ...assembly,
+        holes: assembly.holes.map((hole) => (hole.id === updated.id ? updated : hole)),
       }
     case 'component-bounds-stitch-line':
     case 't-pocket-stitch-line':
       return {
-        ...subProject,
-        stitchLines: subProject.stitchLines.map((stitchLine) => (stitchLine.id === updated.id ? updated : stitchLine)),
+        ...assembly,
+        stitchLines: assembly.stitchLines.map((stitchLine) => (stitchLine.id === updated.id ? updated : stitchLine)),
       }
     case 'straight':
     case 'recessed':
     case 'slanted':
     case 'optical-illusion':
       return {
-        ...subProject,
-        pocketOpenings: { ...subProject.pocketOpenings, [updated.id]: updated },
+        ...assembly,
+        pocketOpenings: { ...assembly.pocketOpenings, [updated.id]: updated },
       }
   }
 }

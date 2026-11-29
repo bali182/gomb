@@ -1,10 +1,10 @@
 import { useCallback, useMemo, type FC, type MouseEvent } from 'react'
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
 import { useSvgFace } from '../../contexts/SvgFaceContext'
+import { useAssembly } from '../../hooks/useAssembly'
 import { useGlobalSettings } from '../../hooks/useGlobalSettings'
 import { usePath } from '../../hooks/usePath'
 import { usePocketOpeningEditorReference } from '../../hooks/usePocketOpeningEditorReference'
-import { useSubProject } from '../../hooks/useSubProject'
 import type { PocketSchema } from '../../schemas/components'
 import type { DrawAreaComponentBackgroundStyleParams, DrawAreaComponentStyleParams } from '../../schemas/drawArea'
 import { isDefined } from '../../utils/isDefined'
@@ -29,7 +29,7 @@ export const Pocket: FC<PocketProps> = ({ componentId, nestingLevel }) => {
   const { componentStyles, selectionStyles, isInteractive, isShowingPocketItems, selection } = useDrawAreaContext()
   const { hover, clearHover, select, selected, hovered } = selection
   const { settings } = useGlobalSettings()
-  const { accessor, computedAccessor } = useSubProject()
+  const { accessor, computedAccessor } = useAssembly()
   const computed = computedAccessor.component.pocket(componentId)
   const { direction } = useSvgFace()
   const children = narrowers.is.computedFrontPocket(computed) ? computedAccessor.component.children(componentId) : []

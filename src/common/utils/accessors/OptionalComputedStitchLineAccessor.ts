@@ -1,6 +1,6 @@
 import type { ComputedStitchLineAccessorSchema, OptionalAccessorSchema } from '../../schemas/accessors'
 import type { ComputedStitchLineSchema, ComputedStitchRouteSchema } from '../../schemas/computed'
-import type { ComputedSubProjectSchema } from '../../schemas/subProject'
+import type { ComputedAssemblySchema } from '../../schemas/subProject'
 import { isDefined } from '../isDefined'
 
 export class OptionalComputedStitchLineAccessor implements OptionalAccessorSchema<ComputedStitchLineAccessorSchema> {
@@ -8,7 +8,7 @@ export class OptionalComputedStitchLineAccessor implements OptionalAccessorSchem
   private readonly routesByEntry = new Map<string, ComputedStitchRouteSchema[]>()
   private readonly routesByExit = new Map<string, ComputedStitchRouteSchema[]>()
 
-  constructor(private readonly root: ComputedSubProjectSchema) {
+  constructor(private readonly root: ComputedAssemblySchema) {
     for (const stitchLine of Object.values(root.stitchLines)) {
       const ownerId = stitchLine.componentId
       const ownedStitchLines = this.stitchLinesByOwner.get(ownerId) ?? []

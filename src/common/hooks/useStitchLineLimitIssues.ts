@@ -5,12 +5,12 @@ import { getLimitIssues } from '../utils/getLimitIssues'
 import { getResolvedStitchLine } from '../utils/getResolvedStitchLine'
 import { isDefined } from '../utils/isDefined'
 import { noIssues } from '../utils/issueUtils'
+import { useAssembly } from './useAssembly'
 import { useProject } from './useProject'
-import { useSubProject } from './useSubProject'
 import { useTranslation } from './useTranslation'
 
 export const useStitchLineLimitIssues = (stitchLine: StitchLineSchema): IssuesSchema<StitchLineSchema> => {
-  const { computedAccessor } = useSubProject()
+  const { computedAccessor } = useAssembly()
   const { project } = useProject()
   const translation = useTranslation()
   const limits = computedAccessor.optional.limits.stitchLine(stitchLine.id)

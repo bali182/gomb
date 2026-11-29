@@ -4,7 +4,7 @@ import type { ProjectMigration, ProjectMigrationContextSchema, ProjectMigratorSc
 import type { PocketOpeningSchema } from '../schemas/pocketOpening'
 import type { ProjectSchema } from '../schemas/project'
 import type { StitchLineSchema } from '../schemas/stitching'
-import type { SubProjectSchema } from '../schemas/subProject'
+import type { AssemblySchema, SubProjectSchema } from '../schemas/subProject'
 import type { DeepPartialSchema } from '../schemas/utils'
 import { m } from './migrationUtils'
 
@@ -37,30 +37,45 @@ const migrateSubProject = (
   subProject: DeepPartialSchema<SubProjectSchema>,
   context: ProjectMigrationContextSchema,
 ): DeepPartialSchema<SubProjectSchema> => {
-  const migratedSubProject = migrator.subProject(m.requireObject(subProject), context)
+  const migratedSubProject = migrator.subProject(m.requireObject<SubProjectSchema>(subProject), context)
+  switch (migratedSubProject.type) {
+    case 'assembly':
+      return migrateAssembly(migrator, migratedSubProject, context)
+    case 'pattern':
+      return migratedSubProject
+    default:
+      throw new Error('Unknown subproject type')
+  }
+}
+
+const migrateAssembly = (
+  migrator: ProjectMigratorSchema,
+  assembly: DeepPartialSchema<AssemblySchema>,
+  context: ProjectMigrationContextSchema,
+): DeepPartialSchema<AssemblySchema> => {
   const pocketOpenings = Object.fromEntries(
     Object.entries(
-      m.requireObjectField<SubProjectSchema, Record<string, PocketOpeningSchema>>(migratedSubProject, 'pocketOpenings'),
+      m.requireObjectField<AssemblySchema, Record<string, PocketOpeningSchema>>(assembly, 'pocketOpenings'),
     ).map(([id, opening]) => [
       id,
       migratePocketOpening(migrator, m.requireObject<PocketOpeningSchema>(opening), context),
     ]),
   )
   const components = Object.fromEntries(
-    Object.entries(m.requireObject(migratedSubProject.components)).map(([id, component]) => [
+    Object.entries(m.requireObject(assembly.components)).map(([id, component]) => [
       id,
       migrateComponent(migrator, component as DeepPartialSchema<ComponentSchema>, context),
     ]),
   )
   const holes = m
-    .requireArray<SubProjectSchema, HoleSchema>(migratedSubProject, 'holes')
+    .requireArray<AssemblySchema, HoleSchema>(assembly, 'holes')
     .map((hole) => migrator.hole(m.requireObject(hole), context))
   const stitchLines = m
-    .requireArray<SubProjectSchema, StitchLineSchema>(migratedSubProject, 'stitchLines')
+    .requireArray<AssemblySchema, StitchLineSchema>(assembly, 'stitchLines')
     .map((stitchLine) => migrateStitchLine(migrator, stitchLine, context))
 
   return {
-    ...migratedSubProject,
+    ...assembly,
     pocketOpenings,
     components,
     holes,

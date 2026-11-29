@@ -69,6 +69,7 @@ import type {
   HasStitchedSidesSchema,
   StitchLineCommonConfigSchema,
 } from '../schemas/stitching'
+import { SubProjectSchema } from '../schemas/subProject'
 import type { ThemeSchema } from '../schemas/theme'
 import type {
   CloneComponentDialogSectionTranslationSchema,
@@ -137,6 +138,10 @@ export const EN = {
     },
   },
   project: {
+    subProjectTypes: {
+      assembly: 'Assembly',
+      pattern: 'Pattern',
+    } satisfies Record<SubProjectSchema['type'], string>,
     rootPanelFaces: {
       flip: 'Turn over',
     },
@@ -1046,6 +1051,7 @@ export const EN = {
       } satisfies Record<string, EmptyStateTranslationSchema>,
     },
     errors: {
+      patternNotSupported: 'Pattern editing is not available yet.',
       moduleNotFound: {
         title: 'Module not found',
         description: 'The module you want to open does not exist.',
@@ -1288,7 +1294,7 @@ export const EN = {
   } satisfies Record<string, NativeDialogTranslationSchema>,
   defaultNames: {
     'project': 'Project',
-    'sub-project': 'Subproject',
+    'assembly': 'Assembly',
     'root-panel-face': 'Face',
     'root-panel-face-binding-field': 'Face binding field',
     'root-panel': 'Module',

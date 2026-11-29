@@ -71,6 +71,10 @@ export const HU = {
     },
   },
   project: {
+    subProjectTypes: {
+      assembly: 'Összeállítási rajz',
+      pattern: 'Szabásminta',
+    },
     rootPanelFaces: {
       flip: 'Fordítás',
     },
@@ -977,6 +981,7 @@ export const HU = {
       },
     },
     errors: {
+      patternNotSupported: 'A szabásminta szerkesztése még nem érhető el.',
       moduleNotFound: {
         title: 'A modul nem található',
         description: 'A megnyitni kívánt modul nem létezik.',
@@ -1219,7 +1224,7 @@ export const HU = {
   },
   defaultNames: {
     'project': 'Projekt',
-    'sub-project': 'Alprojekt',
+    'assembly': 'Összeállítási rajz',
     'root-panel-face': 'Face',
     'root-panel': 'Modul',
     'panel': 'Panel',

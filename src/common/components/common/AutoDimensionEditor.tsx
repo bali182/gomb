@@ -3,7 +3,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, type FC } from 'react'
 import type { IconType } from 'react-icons'
 
 import { PiHand } from 'react-icons/pi'
-import { useSubProject } from '../../hooks/useSubProject'
+import { useAssembly } from '../../hooks/useAssembly'
 import { useTranslation } from '../../hooks/useTranslation'
 import { portalRef } from '../../portalRefs'
 import type { BindingFieldNameSchema } from '../../schemas/bindings'
@@ -41,7 +41,7 @@ export const AutoDimensionEditor: FC<AutoDimensionEditorProps> = ({
   onAutoChange,
   onValueChange,
 }) => {
-  const { accessor, isComputing } = useSubProject()
+  const { accessor, isComputing } = useAssembly()
   const { t } = useTranslation()
   const inputRef = useRef<HTMLInputElement>(null)
   const groupRef = useRef<HTMLDivElement>(null)

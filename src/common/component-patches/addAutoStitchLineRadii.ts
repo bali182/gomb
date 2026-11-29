@@ -1,18 +1,18 @@
 import { HasCornerRadiusSchema } from '../schemas/common'
 import { ComponentBoundsStitchLineSchema, StitchLineSchema } from '../schemas/stitching'
-import { ComputedSubProjectSchema, SubProjectSchema } from '../schemas/subProject'
+import { AssemblySchema, ComputedAssemblySchema } from '../schemas/subProject'
 import { accessors } from '../utils/accessors'
 import { narrowers } from '../utils/narrowers'
 
 export const addAutoStitchLineRadii = (
-  subProject: SubProjectSchema,
-  computedProject: ComputedSubProjectSchema,
-): SubProjectSchema => {
+  assembly: AssemblySchema,
+  computedProject: ComputedAssemblySchema,
+): AssemblySchema => {
   let modified = false
   const stitchLines: StitchLineSchema[] = []
-  const accessor = accessors.computedSubProject(computedProject)
+  const accessor = accessors.computedAssembly(computedProject)
 
-  for (const stitchLine of subProject.stitchLines) {
+  for (const stitchLine of assembly.stitchLines) {
     if (narrowers.is.tPocketStitchLine(stitchLine) || !stitchLine.autoCornerRadius) {
       stitchLines.push(stitchLine)
       continue
@@ -43,5 +43,5 @@ export const addAutoStitchLineRadii = (
       stitchLines.push(stitchLine)
     }
   }
-  return modified ? { ...subProject, stitchLines } : subProject
+  return modified ? { ...assembly, stitchLines } : assembly
 }

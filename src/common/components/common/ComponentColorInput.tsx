@@ -3,7 +3,7 @@ import { useCallback, useMemo, useRef, type FC } from 'react'
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
 import { leatherColors } from '../../data/colors'
 import { useColors } from '../../hooks/useColors'
-import { useOptionalSubProject } from '../../hooks/useOptionalSubProject'
+import { useOptionalAssembly } from '../../hooks/useOptionalAssembly'
 import { useProject } from '../../hooks/useProject'
 import type { BaseComponentSchema, ComponentSchema } from '../../schemas/components'
 import type { IssueSchema } from '../../schemas/issues'
@@ -57,7 +57,7 @@ type HeaderColorInputProps = {
 }
 
 const HeaderColorInput = ({ modelId, isResetEnabled, issue, onChange, onReset, value }: HeaderColorInputProps) => {
-  const { isComputing, editingInputId, setEditingInputId } = useOptionalSubProject()
+  const { isComputing, editingInputId, setEditingInputId } = useOptionalAssembly()
   const inputId = `${modelId}:color`
   const readOnly = isComputing && editingInputId !== inputId
   const inputRef = useRef<HTMLDivElement>(null)

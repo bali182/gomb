@@ -1,10 +1,10 @@
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from '../../hooks/useTranslation'
-import type { CloneComponentSelection } from '../../operations/subProject/utils/cloneComponentSelection'
+import type { CloneComponentSelection } from '../../operations/assembly/utils/cloneComponentSelection'
 import type { ComponentSchema } from '../../schemas/components'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
 import type { CloneComponentParamsSchema } from '../../schemas/operations'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
@@ -19,7 +19,7 @@ import type {
 } from './types'
 
 export const useCloneComponentSections = (
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   params: CloneComponentParamsSchema,
   selection: CloneComponentSelection,
 ): CloneSection[] => {
@@ -84,26 +84,26 @@ export const useCloneComponentSections = (
       selection.components.map((row) => ({
         id: row.component.id,
         name: row.component.name,
-        components: getBindingModelPath(row.component, subProject).filter(narrowers.is.component),
+        components: getBindingModelPath(row.component, assembly).filter(narrowers.is.component),
         action: row.component.id === params.rootId ? 'clone' : (params.children[row.component.id]?.action ?? 'ignore'),
         disabled: row.disabled,
         disabledActions: [],
       })),
-    [selection.components, subProject, params.rootId, params.children],
+    [selection.components, assembly, params.rootId, params.children],
   )
 
   const createModelRow = useCallback(
     (model: ModelObjectSchema): CloneDialogRow => ({
       id: model.id,
       name: model.name,
-      components: getBindingModelPath(model, subProject).filter(narrowers.is.component),
+      components: getBindingModelPath(model, assembly).filter(narrowers.is.component),
       action: narrowers.is.hole(model)
         ? (params.holes[model.id]?.action ?? 'clone')
         : (params.stitchLines[model.id]?.action ?? 'clone'),
       disabled: false,
       disabledActions: [],
     }),
-    [subProject, params.holes, params.stitchLines],
+    [assembly, params.holes, params.stitchLines],
   )
 
   const sections = useMemo<CloneSection[]>((): CloneSection[] => {
@@ -137,7 +137,7 @@ export const useCloneComponentSections = (
           (opening): CloneDialogRow => ({
             id: opening.id,
             name: opening.name,
-            components: getRelatedComponents(opening, subProject, selection),
+            components: getRelatedComponents(opening, assembly, selection),
             action: params.pocketOpenings[opening.id]?.action ?? 'keep-original',
             disabled: false,
             disabledActions: [],
@@ -159,7 +159,7 @@ export const useCloneComponentSections = (
               new Map(
                 row.fields
                   .flatMap((field) =>
-                    getRelatedComponents(accessors.subProject(subProject).binding.model(field), subProject, selection),
+                    getRelatedComponents(accessors.assembly(assembly).binding.model(field), assembly, selection),
                   )
                   .map((related) => [related.id, related]),
               ).values(),
@@ -173,7 +173,7 @@ export const useCloneComponentSections = (
       ),
     ]
   }, [
-    subProject,
+    assembly,
     params,
     selection,
     t,
@@ -224,7 +224,7 @@ const createSection = (
 
 const getRelatedComponents = (
   model: ModelObjectSchema,
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   selection: CloneComponentSelection,
 ): ComponentSchema[] => {
   if (narrowers.is.pocketOpening(model)) {
@@ -237,7 +237,7 @@ const getRelatedComponents = (
           component.openingId === model.id,
       )
   }
-  const components = getBindingModelPath(model, subProject).filter(narrowers.is.component)
+  const components = getBindingModelPath(model, assembly).filter(narrowers.is.component)
   const owner = components[components.length - 1]
   return isDefined(owner) && selection.clonedModelIds.has(owner.id) ? [owner] : []
 }

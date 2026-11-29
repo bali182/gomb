@@ -1,58 +1,58 @@
-import type { SubProjectItemSchema, SubProjectSchema } from '../../../schemas/subProject'
+import type { AssemblyItemSchema, AssemblySchema } from '../../../schemas/subProject'
 import { accessors } from '../../../utils/accessors'
 import { isDefined } from '../../../utils/isDefined'
 import { narrowers } from '../../../utils/narrowers'
 import { getComponentNodeId, getHoleNodeId } from './treeNodeIds'
 
 export const getNextExpandedNodeIds = (
-  selection: SubProjectItemSchema,
-  subProject: SubProjectSchema,
+  selection: AssemblyItemSchema,
+  assembly: AssemblySchema,
   expandedIds: string[],
 ): string[] => {
   if (narrowers.is.pocketOpening(selection)) {
     return expandedIds
   }
   if (narrowers.is.component(selection)) {
-    return getNextExpandedNodeIdsForComponent(selection.id, subProject, expandedIds)
+    return getNextExpandedNodeIdsForComponent(selection.id, assembly, expandedIds)
   }
   if (narrowers.is.stitchLine(selection)) {
-    return getNextExpandedIdsForStitchLine(selection.id, subProject, expandedIds)
+    return getNextExpandedIdsForStitchLine(selection.id, assembly, expandedIds)
   }
   if (narrowers.is.hole(selection)) {
-    return getNextExpandedIdsForHole(selection.id, subProject, expandedIds)
+    return getNextExpandedIdsForHole(selection.id, assembly, expandedIds)
   }
   return expandedIds
 }
 
 const getNextExpandedNodeIdsForComponent = (
   componentId: string,
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   expandedIds: string[],
 ): string[] => {
-  return uniqueExpandedIds(expandedIds, getComponentRelatedIds(componentId, subProject, false))
+  return uniqueExpandedIds(expandedIds, getComponentRelatedIds(componentId, assembly, false))
 }
 
 const getNextExpandedIdsForStitchLine = (
   stitchLineId: string,
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   expandedIds: string[],
 ): string[] => {
-  const stitchLine = accessors.subProject(subProject).optional.stitchLine.byId(stitchLineId)
+  const stitchLine = accessors.assembly(assembly).optional.stitchLine.byId(stitchLineId)
   if (!isDefined(stitchLine)) {
     return expandedIds
   }
 
   switch (stitchLine.targetType) {
     case 'component': {
-      return uniqueExpandedIds(expandedIds, getComponentRelatedIds(stitchLine.targetId, subProject, true))
+      return uniqueExpandedIds(expandedIds, getComponentRelatedIds(stitchLine.targetId, assembly, true))
     }
     case 'hole': {
-      const hole = accessors.subProject(subProject).optional.hole.byId(stitchLine.targetId)
+      const hole = accessors.assembly(assembly).optional.hole.byId(stitchLine.targetId)
       if (!isDefined(hole)) {
         return expandedIds
       }
       return uniqueExpandedIds(expandedIds, [
-        ...getComponentRelatedIds(hole.componentId, subProject, true),
+        ...getComponentRelatedIds(hole.componentId, assembly, true),
         getHoleNodeId(hole.id),
       ])
     }
@@ -62,22 +62,18 @@ const getNextExpandedIdsForStitchLine = (
   }
 }
 
-const getNextExpandedIdsForHole = (holeId: string, subProject: SubProjectSchema, expandedIds: string[]): string[] => {
-  const hole = accessors.subProject(subProject).optional.hole.byId(holeId)
+const getNextExpandedIdsForHole = (holeId: string, assembly: AssemblySchema, expandedIds: string[]): string[] => {
+  const hole = accessors.assembly(assembly).optional.hole.byId(holeId)
 
   if (!isDefined(hole)) {
     return expandedIds
   }
 
-  return uniqueExpandedIds(expandedIds, getComponentRelatedIds(hole.componentId, subProject, true))
+  return uniqueExpandedIds(expandedIds, getComponentRelatedIds(hole.componentId, assembly, true))
 }
 
-const getComponentRelatedIds = (
-  componentId: string,
-  subProject: SubProjectSchema,
-  includeComponent: boolean,
-): string[] => {
-  const ancestorNodeIds = accessors.subProject(subProject).component.ancestorIds(componentId).map(getComponentNodeId)
+const getComponentRelatedIds = (componentId: string, assembly: AssemblySchema, includeComponent: boolean): string[] => {
+  const ancestorNodeIds = accessors.assembly(assembly).component.ancestorIds(componentId).map(getComponentNodeId)
   return includeComponent ? [...ancestorNodeIds, getComponentNodeId(componentId)] : ancestorNodeIds
 }
 

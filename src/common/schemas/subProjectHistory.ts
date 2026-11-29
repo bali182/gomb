@@ -5,14 +5,10 @@ export type SubProjectHistorySchema = {
   redo: SubProjectSchema[]
 }
 
-export type SubProjectHistoryEntitySchema = 'component' | 'hole' | 'stitch-line' | 'opening'
-
-export type SubProjectHistoryThrottleKeySchema = `${SubProjectHistoryEntitySchema}:${string}`
-
 export type SubProjectHistoryDirectionSchema = 'undo' | 'redo'
 
 export type ActiveSubProjectHistoryThrottleSchema = {
-  key: SubProjectHistoryThrottleKeySchema
+  key: string
   lastSnapshotAt: number
 }
 

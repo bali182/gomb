@@ -5,8 +5,8 @@ import { PiDotsSixVertical, PiEyeBold } from 'react-icons/pi'
 import { narrowers } from '../../utils/narrowers'
 
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
-import { useOptionalSubProject } from '../../hooks/useOptionalSubProject'
-import { canAddHole, canAddStitchLine, canMoveComponent } from '../../operations/subProject/utils/componentRules'
+import { useOptionalAssembly } from '../../hooks/useOptionalAssembly'
+import { canAddHole, canAddStitchLine, canMoveComponent } from '../../operations/assembly/utils/componentRules'
 import { isDefined } from '../../utils/isDefined'
 import { DropInsideIndicator, ReorderDropIndicator } from './ComponentTreeDropIndicators'
 import { useTreeDragAndDropContext } from './TreeDragAndDropContext'
@@ -28,14 +28,14 @@ export const EditorComponentTreeItem: FC<EditorComponentTreeItemProps> = ({
   node,
   indexPath,
   nodeState,
-  subProject,
+  assembly,
   ...props
 }) => {
   const { activeDragData } = useTreeDragAndDropContext()
   const { selection, rootPanelFaceId } = useDrawAreaContext()
-  const { isComputing } = useOptionalSubProject()
+  const { isComputing } = useOptionalAssembly()
   const { component } = node
-  const ModelIcon = getProjectTreeNodeIcon(node, subProject)
+  const ModelIcon = getProjectTreeNodeIcon(node, assembly)
   const isActiveFace = narrowers.is.rootPanelFace(component) && component.id === rootPanelFaceId
   const isActiveComponent = activeDragData?.kind === 'component' && activeDragData.componentId === component.id
   const isDraggable =
@@ -64,11 +64,11 @@ export const EditorComponentTreeItem: FC<EditorComponentTreeItemProps> = ({
       case 'hole':
         return canAddHole(component)
       case 'stitch-line':
-        return canAddStitchLine(component, subProject, activeDragData.stitchLineType)
+        return canAddStitchLine(component, assembly, activeDragData.stitchLineType)
       case 'pocket-opening':
         return node.hasPocketInSubtree
     }
-  }, [activeDragData, component, subProject, node.hasPocketInSubtree])
+  }, [activeDragData, component, assembly, node.hasPocketInSubtree])
 
   const isDisabledForActiveDrag = useMemo<boolean>(() => {
     if (!isDefined(activeDragData) || isActiveComponent) {
@@ -80,11 +80,11 @@ export const EditorComponentTreeItem: FC<EditorComponentTreeItemProps> = ({
       case 'hole':
         return false
       case 'stitch-line':
-        return !canAddStitchLine(component, subProject, activeDragData.stitchLineType)
+        return !canAddStitchLine(component, assembly, activeDragData.stitchLineType)
       case 'pocket-opening':
         return !node.hasPocketInSubtree
     }
-  }, [activeDragData, component, isActiveComponent, subProject, node.hasPocketInSubtree])
+  }, [activeDragData, component, isActiveComponent, assembly, node.hasPocketInSubtree])
 
   const insideBeforeComponentId = useMemo<string | undefined>(() => {
     if (!narrowers.is.pocketCluster(component)) {
@@ -114,7 +114,7 @@ export const EditorComponentTreeItem: FC<EditorComponentTreeItemProps> = ({
       if (position === 'after' && narrowers.is.frontPocket(component)) {
         return false
       }
-      return canMoveComponent(subProject, {
+      return canMoveComponent(assembly, {
         id: activeDragData.componentId,
         targetParentId: position === 'inside' ? component.id : (node.parentId ?? component.id),
         beforeComponentId:
@@ -125,7 +125,7 @@ export const EditorComponentTreeItem: FC<EditorComponentTreeItemProps> = ({
     dropPositionsByType,
     component,
     activeDragData,
-    subProject,
+    assembly,
     node.parentId,
     node.nextSiblingId,
     insideBeforeComponentId,
@@ -251,7 +251,7 @@ export const EditorComponentTreeItem: FC<EditorComponentTreeItemProps> = ({
     <ComponentTreeItem
       {...props}
       node={node}
-      subProject={subProject}
+      assembly={assembly}
       icon={
         <Box display="inline-flex" flexShrink="0" position="relative" verticalAlign="middle">
           <Icon as={ModelIcon} size="sm" />

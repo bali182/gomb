@@ -1,6 +1,6 @@
 import { ZERO_CORNER_RADIUS } from '../../constants/layout'
-import { getComponentStitchLineTypes } from '../../operations/subProject/utils/componentRules'
-import type { SubProjectAccessorSchema } from '../../schemas/accessors'
+import { getComponentStitchLineTypes } from '../../operations/assembly/utils/componentRules'
+import type { AssemblyAccessorSchema } from '../../schemas/accessors'
 import type { ComponentSchema, PocketClusterSchema, PocketOrientationSchema } from '../../schemas/components'
 import type { ComputedComponentSchema, ComputedTPocketSchema } from '../../schemas/computed'
 import type { PointSchema } from '../../schemas/geometry'
@@ -21,7 +21,7 @@ import type { StitchLineGeometry, StitchRouteGeometry } from './helperTypes'
 
 export const calculateStitchLine = (
   stitchLine: ResolvedStitchLineSchema,
-  accessor: SubProjectAccessorSchema,
+  accessor: AssemblyAccessorSchema,
   computedComponents: Record<string, ComputedComponentSchema>,
 ): StitchLineGeometry | undefined => {
   const component = accessor.optional.component.byId(stitchLine.targetId)
@@ -56,7 +56,7 @@ const calculateComputedTPocketStitchLine = (
   component: ComponentSchema,
   computed: ComputedComponentSchema,
   computedComponents: Record<string, ComputedComponentSchema>,
-  accessor: SubProjectAccessorSchema,
+  accessor: AssemblyAccessorSchema,
 ): StitchLineGeometry | undefined => {
   const cluster = narrowers.is.pocketCluster(component) ? component : accessor.optional.component.parent(component.id)
   if (!isDefined(cluster) || !narrowers.is.pocketCluster(cluster)) {

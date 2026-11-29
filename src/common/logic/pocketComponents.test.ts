@@ -1,16 +1,16 @@
 import BigNumber from 'bignumber.js'
 import { describe, expect, it } from 'vitest'
-import { getPatchedSubProject } from '../component-patches/getPatchedSubProject'
+import { getPatchedAssembly } from '../component-patches/getPatchedAssembly'
 import { POSITION_EPSILON } from '../constants/layout'
 import { defaultExportParams, defaultStitchingSettings } from '../defaultStates'
 import type { PocketOrientationSchema } from '../schemas/components'
 import type { OpticalIllusionPocketOpeningSchema, SlantedPocketOpeningSchema } from '../schemas/pocketOpening'
-import type { SubProjectSchema } from '../schemas/subProject'
+import type { AssemblySchema } from '../schemas/subProject'
 import { d } from '../testData'
 import { accessors } from '../utils/accessors'
 import { applyExportContentSettings } from './exports/applyExportContentSettings'
 import { getExportElementsForComponent } from './exports/getExportElements'
-import { getComputedSubProject } from './getComputedSubProject'
+import { getComputedAssembly } from './getComputedAssembly'
 import { isPointInClosedPath } from './isPointInClosedPath'
 import { getClosedPathLoops, getPathSegments } from './pathSegments'
 
@@ -36,7 +36,7 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])(
         width: vertical ? 100 : 80,
         height: vertical ? 80 : 100,
       })
-      const source = d.subProject({
+      const source = d.assembly({
         frontFace: d.rootPanelFace({ id: 'root-front', children: [cluster.id] }),
         id: 'sub',
         root,
@@ -44,7 +44,7 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])(
         pocketOpenings: [opening],
       })
       const snapshot = structuredClone(source)
-      const computed = accessors.computedSubProject(getComputedSubProject(source, defaultStitchingSettings))
+      const computed = accessors.computedAssembly(getComputedAssembly(source, defaultStitchingSettings))
       const path = computed.component.frontPocket(front.id).path
       const area = getClosedPathLoops(path)
         .flat()
@@ -83,7 +83,7 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])(
         width: vertical ? 100 : 130,
         height: vertical ? 130 : 100,
       })
-      const subProject = d.subProject({
+      const assembly = d.assembly({
         frontFace: d.rootPanelFace({ id: 'root-front', children: [cluster.id] }),
         id: 'sub',
         root,
@@ -94,13 +94,13 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])(
           d.componentBoundsStitchLine({ id: 'border', targetId: 'cluster', targetType: 'component' }),
         ],
       })
-      return { cluster, pockets, subProject }
+      return { cluster, pockets, assembly }
     }
     it('registers pockets under their own IDs, preserves allocation and clips their own stitching', () => {
-      const { cluster, subProject } = fixture()
-      const before = structuredClone(subProject)
-      const computed = getComputedSubProject(subProject, defaultStitchingSettings)
-      const accessor = accessors.computedSubProject(computed)
+      const { cluster, assembly } = fixture()
+      const before = structuredClone(assembly)
+      const computed = getComputedAssembly(assembly, defaultStitchingSettings)
+      const accessor = accessors.computedAssembly(computed)
       const result = accessor.component.pocketCluster(cluster.id)
       expect(result.children).toEqual(['t1', 't2', 'front'])
       result.children.forEach((pocketId, index) => {
@@ -115,7 +115,7 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])(
       expect(computed.stitchLines.bottom.routes).toHaveLength(1)
       expect(computed.stitchLines.border.type).toBe('component-bounds-stitch-line')
       const elements = applyExportContentSettings(
-        getExportElementsForComponent(subProject, computed, 'cluster', defaultStitchingSettings),
+        getExportElementsForComponent(assembly, computed, 'cluster', defaultStitchingSettings),
         { ...defaultExportParams },
       )
       expect(elements.map((element) => element.id)).toEqual(['t1', 't2', 'front'])
@@ -123,13 +123,13 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])(
       expect(
         elements.slice(1).every((element) => !element.stitchLines.some((line) => line.stitchLine.id === 'bottom')),
       ).toBe(true)
-      expect(subProject).toEqual(before)
+      expect(assembly).toEqual(before)
     })
     it('keeps the cluster border on every physically crossed pocket', () => {
-      const { subProject } = fixture()
-      const computed = getComputedSubProject(subProject, defaultStitchingSettings)
+      const { assembly } = fixture()
+      const computed = getComputedAssembly(assembly, defaultStitchingSettings)
       const elements = applyExportContentSettings(
-        getExportElementsForComponent(subProject, computed, 'cluster', defaultStitchingSettings),
+        getExportElementsForComponent(assembly, computed, 'cluster', defaultStitchingSettings),
         { ...defaultExportParams },
       )
       expect(elements).toHaveLength(3)
@@ -140,12 +140,12 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])(
     it.each(['ID-2', 'HUF'] as const)(
       'computes each pocket item from its own configuration with %s in front',
       (itemId) => {
-        const { subProject } = fixture()
-        const source = accessors.subProject(subProject)
-        const changed: SubProjectSchema = {
-          ...subProject,
+        const { assembly } = fixture()
+        const source = accessors.assembly(assembly)
+        const changed: AssemblySchema = {
+          ...assembly,
           components: {
-            ...subProject.components,
+            ...assembly.components,
             t1: {
               ...source.component.tPocket('t1'),
               itemId: 'ID-1',
@@ -160,7 +160,7 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])(
             },
           },
         }
-        const computed = accessors.computedSubProject(getComputedSubProject(changed, defaultStitchingSettings))
+        const computed = accessors.computedAssembly(getComputedAssembly(changed, defaultStitchingSettings))
         const t = computed.component.tPocket('t1')
         const front = computed.component.frontPocket('front')
         expect(t.item?.item.id).toBe('ID-1')
@@ -172,8 +172,8 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])(
       },
     )
     it('stores independent opening bounds under each pocket component', () => {
-      const { subProject } = fixture(1000)
-      const computed = getComputedSubProject(subProject, defaultStitchingSettings)
+      const { assembly } = fixture(1000)
+      const computed = getComputedAssembly(assembly, defaultStitchingSettings)
       expect(computed.limits.components.t1).toMatchObject({
         type: 't-pocket',
         opening: { type: 'slanted', slantOffset: { max: { value: new BigNumber(70) } } },
@@ -182,7 +182,7 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])(
         type: 'front-pocket',
         opening: { type: 'slanted', slantOffset: { max: { value: new BigNumber(90) } } },
       })
-      const accessor = accessors.computedSubProject(computed)
+      const accessor = accessors.computedAssembly(computed)
       const cluster = accessor.component.pocketCluster('cluster')
       for (const pocketId of cluster.children) {
         const pocket = accessor.component.pocket(pocketId)
@@ -192,17 +192,17 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])(
       }
     })
     it('bounds step and each T-pocket shape independently', () => {
-      const { subProject } = fixture()
-      const source = accessors.subProject(subProject)
-      const changed: SubProjectSchema = {
-        ...subProject,
+      const { assembly } = fixture()
+      const source = accessors.assembly(assembly)
+      const changed: AssemblySchema = {
+        ...assembly,
         components: {
-          ...subProject.components,
+          ...assembly.components,
           cluster: { ...source.component.pocketCluster('cluster'), pocketStep: 500 },
           t1: { ...source.component.tPocket('t1'), tPocketTabWidth: 500, tPocketTaper: 500 },
         },
       }
-      const computed = getComputedSubProject(changed, defaultStitchingSettings)
+      const computed = getComputedAssembly(changed, defaultStitchingSettings)
       expect(computed.limits.components.cluster).toMatchObject({
         pocketStep: { max: { value: new BigNumber(130).dividedBy(3) } },
       })
@@ -219,13 +219,13 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])(
     ])(
       'inherits radii from parent $parentRadius through cluster $clusterRadius to front $frontRadius',
       ({ parentRadius, clusterRadius, frontRadius, expectedCluster, expectedFront }) => {
-        const { subProject } = fixture(1)
-        const source = accessors.subProject(subProject)
+        const { assembly } = fixture(1)
+        const source = accessors.assembly(assembly)
         const root = source.component.rootPanel()
-        const changed: SubProjectSchema = {
-          ...subProject,
+        const changed: AssemblySchema = {
+          ...assembly,
           components: {
-            ...subProject.components,
+            ...assembly.components,
             root: {
               ...root,
               topLeftRadius: parentRadius,
@@ -248,13 +248,13 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])(
               bottomRightRadius: frontRadius,
             },
           },
-          stitchLines: subProject.stitchLines.map((stitchLine) =>
+          stitchLines: assembly.stitchLines.map((stitchLine) =>
             stitchLine.id === 'border' ? { ...stitchLine, stitchMargin: 2, autoCornerRadius: true } : stitchLine,
           ),
         }
         const before = structuredClone(changed)
-        const computed = getComputedSubProject(changed, defaultStitchingSettings)
-        const accessor = accessors.computedSubProject(computed)
+        const computed = getComputedAssembly(changed, defaultStitchingSettings)
+        const accessor = accessors.computedAssembly(computed)
         const cluster = accessor.component.pocketCluster('cluster')
         const front = accessor.component.frontPocket('front')
         const border = accessor.stitchLine.bounds('border')
@@ -279,15 +279,15 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])(
       },
     )
     it('lays out normal children inside the front pocket', () => {
-      const { subProject } = fixture()
-      const front = accessors.subProject(subProject).component.frontPocket('front')
+      const { assembly } = fixture()
+      const front = accessors.assembly(assembly).component.frontPocket('front')
       const child = d.panel({ id: 'child' })
-      const changed: SubProjectSchema = {
-        ...subProject,
-        components: { ...subProject.components, front: { ...front, children: [child.id] }, child },
+      const changed: AssemblySchema = {
+        ...assembly,
+        components: { ...assembly.components, front: { ...front, children: [child.id] }, child },
       }
-      const computed = getComputedSubProject(changed, defaultStitchingSettings)
-      const parent = accessors.computedSubProject(computed).component.frontPocket('front')
+      const computed = getComputedAssembly(changed, defaultStitchingSettings)
+      const parent = accessors.computedAssembly(computed).component.frontPocket('front')
       expect(computed.components.child.boundingRect).toEqual(parent.boundingRect)
       expect(parent.children).toEqual(['child'])
     })
@@ -296,14 +296,14 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])(
 describe('invalid pocket states and patchers', () => {
   it('builds the cluster selection contour from the cut pocket contours', () => {
     const cluster = d.pocketCluster({ id: 'cluster', children: ['front'] })
-    const source = d.subProject({
+    const source = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
       id: 'sub',
       root: d.rootPanel({ id: 'root', width: 100, height: 100 }),
       components: [cluster, d.frontPocket({ id: 'front' })],
       holes: [d.hole({ id: 'hole', componentId: 'front', width: 10, height: 10 })],
     })
-    const computed = getComputedSubProject(source, defaultStitchingSettings)
+    const computed = getComputedAssembly(source, defaultStitchingSettings)
     const center = { x: new BigNumber(50), y: new BigNumber(50) }
     expect(isPointInClosedPath(center, computed.components.front.path)).toBe(false)
     expect(isPointInClosedPath(center, computed.components.cluster.path)).toBe(false)
@@ -311,14 +311,14 @@ describe('invalid pocket states and patchers', () => {
   it('supports empty and frontless clusters without throwing', () => {
     for (const children of [[], ['t']]) {
       const cluster = d.pocketCluster({ id: 'cluster', children })
-      const source = d.subProject({
+      const source = d.assembly({
         frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
         id: 'sub',
         root: d.rootPanel({ id: 'root' }),
         components: [cluster, d.tPocket({ id: 't' })],
       })
-      const computed = getComputedSubProject(source, defaultStitchingSettings)
-      expect(accessors.computedSubProject(computed).component.pocketCluster('cluster').children.length).toBe(
+      const computed = getComputedAssembly(source, defaultStitchingSettings)
+      expect(accessors.computedAssembly(computed).component.pocketCluster('cluster').children.length).toBe(
         children.length,
       )
     }
@@ -328,7 +328,7 @@ describe('invalid pocket states and patchers', () => {
     const front = d.frontPocket({ id: 'front' })
     const zombie = d.panel({ id: 'zombie', children: ['nested'] })
     const cluster = d.pocketCluster({ id: 'cluster', children: ['t', 'front'] })
-    const source = d.subProject({
+    const source = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
       id: 'sub',
       root: d.rootPanel({ id: 'root' }),
@@ -343,13 +343,13 @@ describe('invalid pocket states and patchers', () => {
         d.componentBoundsStitchLine({ id: 'orphan', targetId: 'zombie', targetType: 'component' }),
       ],
     })
-    const computed = getComputedSubProject(source, defaultStitchingSettings)
+    const computed = getComputedAssembly(source, defaultStitchingSettings)
     expect(computed.components.zombie).toBeUndefined()
     expect(computed.holes).toEqual({})
-    const patched = getPatchedSubProject(source, computed)
+    const patched = getPatchedAssembly(source, computed)
     expect(patched.components.zombie).toBeUndefined()
     expect(patched.components.nested).toBeUndefined()
-    expect(accessors.subProject(patched).component.childIds('t')).toEqual([])
+    expect(accessors.assembly(patched).component.childIds('t')).toEqual([])
     expect(patched.holes).toEqual([])
     expect(patched.stitchLines.map((line) => line.id)).toEqual(['front-line'])
     expect(computed.stitchLines['front-line'].routes.length).toBeGreaterThan(0)

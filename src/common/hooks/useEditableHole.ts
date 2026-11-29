@@ -8,10 +8,10 @@ import type { IssuesSchema } from '../schemas/issues'
 import type { ComponentBasedValidationContextSchema } from '../schemas/validation'
 import { optionalComparators } from '../utils/comparators'
 import { validateHoleSchema } from '../validators/validateHoleSchema'
+import { useAssembly } from './useAssembly'
+import { useAssemblyOperations } from './useAssemblyOperations'
 import { useEditableModel } from './useEditableModel'
 import { useProject } from './useProject'
-import { useSubProject } from './useSubProject'
-import { useSubProjectOperations } from './useSubProjectOperations'
 import { useTranslation } from './useTranslation'
 
 export type UseEditableHoleResult = {
@@ -23,13 +23,13 @@ export type UseEditableHoleResult = {
 
 export const useEditableHole = (holeId: string): UseEditableHoleResult => {
   const { project } = useProject()
-  const { computedSubProject, subProject, accessor } = useSubProject()
+  const { computedAssembly, assembly, accessor } = useAssembly()
   const hole = accessor.hole.byId(holeId)
-  const { updateHole } = useSubProjectOperations()
+  const { updateHole } = useAssemblyOperations(assembly.id)
   const { t } = useTranslation()
   const context = useMemo<ComponentBasedValidationContextSchema>(
-    () => ({ computedSubProject, language: LANGUAGE, project, subProject, t: t.validation }),
-    [computedSubProject, project, subProject, t.validation],
+    () => ({ computedAssembly, language: LANGUAGE, project, assembly, t: t.validation }),
+    [computedAssembly, project, assembly, t.validation],
   )
   const commit = useCallback(
     (updatedHole: HoleSchema): void => {

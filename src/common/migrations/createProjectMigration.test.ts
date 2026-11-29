@@ -1,10 +1,14 @@
+import typia from 'typia'
 import { describe, expect, it, vi } from 'vitest'
 import type { ProjectMigratorSchema } from '../schemas/migration'
 import type { PocketOpeningSchema } from '../schemas/pocketOpening'
+import type { AssemblySchema } from '../schemas/subProject'
+import type { DeepPartialSchema } from '../schemas/utils'
 import { d } from '../testData'
 import { EN } from '../translations/en'
 import { NameGenerator } from '../utils/factory/NameGenerator'
 import { ReadonlyModelObjectFactory } from '../utils/factory/ReadonlyModelObjectFactory'
+import { narrowers } from '../utils/narrowers'
 import { IdGenerator } from '../utils/random/IdGenerator'
 import { createProjectMigration } from './createProjectMigration'
 
@@ -34,7 +38,7 @@ const createMigrator = (): ProjectMigratorSchema => ({
 const fixture = () => {
   const types: PocketOpeningSchema['type'][] = ['straight', 'recessed', 'slanted', 'optical-illusion']
   const openings = types.map((type) => ({ ...modelFactory.createPocketOpening({ type: type }), id: type, name: type }))
-  const subProject = d.subProject({ id: 'sub', root: d.rootPanel({ id: 'root' }), pocketOpenings: openings })
+  const subProject = d.assembly({ id: 'sub', root: d.rootPanel({ id: 'root' }), pocketOpenings: openings })
   return { project: d.project({ id: 'project', subProjects: [subProject] }), openings }
 }
 
@@ -62,13 +66,15 @@ describe('createProjectMigration opening traversal', () => {
     const { project } = fixture()
     const snapshot = structuredClone(project)
     const result = createProjectMigration(migrator)(project, context)
-    expect(result.subProjects?.[0]?.pocketOpenings?.recessed).toMatchObject({ id: 'recessed', recessDepth: 27 })
+    expect(
+      typia.assert<DeepPartialSchema<AssemblySchema>>(result.subProjects?.[0]).pocketOpenings?.recessed,
+    ).toMatchObject({ id: 'recessed', recessDepth: 27 })
     expect(project).toEqual(snapshot)
   })
 
   it.each(['missing', 'unknown'])('rejects a %s opening type', (kind) => {
     const { project } = fixture()
-    const opening = project.subProjects[0].pocketOpenings.recessed
+    const opening = narrowers.assert.assembly(project.subProjects[0]).pocketOpenings.recessed
     if (kind === 'missing') {
       Reflect.deleteProperty(opening, 'type')
     } else {

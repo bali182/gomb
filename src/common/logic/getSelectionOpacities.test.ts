@@ -12,7 +12,7 @@ import { getSelectionOpacities } from './getSelectionOpacities'
 const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN.defaultNames))
 
 const fixture = () =>
-  d.subProject({
+  d.assembly({
     frontFace: d.rootPanelFace({ id: 'root-front', children: ['panel', 'cluster'] }),
     id: 'sub',
     root: d.rootPanel({ id: 'root' }),

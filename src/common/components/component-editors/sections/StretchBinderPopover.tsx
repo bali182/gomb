@@ -1,8 +1,8 @@
 import { Box, Grid, Icon, Popover, Portal, Text, VStack, type SystemStyleObject } from '@chakra-ui/react'
 import { useCallback, useMemo, useState, type FC } from 'react'
 import { PiLinkSimpleHorizontal, PiLinkSimpleHorizontalBreak } from 'react-icons/pi'
-import { useOptionalSubProject } from '../../../hooks/useOptionalSubProject'
-import { useSubProjectOperations } from '../../../hooks/useSubProjectOperations'
+import { useAssembly } from '../../../hooks/useAssembly'
+import { useAssemblyOperations } from '../../../hooks/useAssemblyOperations'
 import { useTranslation } from '../../../hooks/useTranslation'
 import type { StretchBindingState } from '../../../logic/bindings/stretchBindingUtils'
 import { STRETCH_FIELD_ORDER, getStretchBindingState } from '../../../logic/bindings/stretchBindingUtils'
@@ -25,11 +25,11 @@ type StretchBinderPopoverProps = {
 
 export const StretchBinderPopover: FC<StretchBinderPopoverProps> = ({ modelId, onClose }) => {
   const { t } = useTranslation()
-  const { subProject, isComputing, setEditingInputId } = useOptionalSubProject()
-  const { setStretchBinding } = useSubProjectOperations()
+  const { assembly, isComputing, setEditingInputId } = useAssembly()
+  const { setStretchBinding } = useAssemblyOperations(assembly.id)
   const state = useMemo<StretchBindingState | undefined>(
-    () => (isDefined(subProject) ? getStretchBindingState(subProject, modelId) : undefined),
-    [subProject, modelId],
+    () => (isDefined(assembly) ? getStretchBindingState(assembly, modelId) : undefined),
+    [assembly, modelId],
   )
   const availableFields = useMemo<readonly (keyof HasStretchSchema)[]>(
     () => (isDefined(state) ? STRETCH_FIELD_ORDER.filter((field) => !state.disabledFields.includes(field)) : []),

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useOptionalSvgFace } from '../../contexts/SvgFaceContext'
-import { useSubProject } from '../../hooks/useSubProject'
+import { useAssembly } from '../../hooks/useAssembly'
 import { getHorizontalReflectionTransform } from '../../logic/geometryUtils'
 import { svgSelectionPortalRef } from '../../portalRefs'
 import { isDefined } from '../../utils/isDefined'
@@ -12,7 +12,7 @@ type SelectionPortalProps = {
 
 export const SelectionPortal = ({ children }: SelectionPortalProps) => {
   const face = useOptionalSvgFace()
-  const { computedAccessor } = useSubProject()
+  const { computedAccessor } = useAssembly()
   const root = computedAccessor.component.rootPanel()
   const axisX = root.boundingRect.x.plus(root.boundingRect.width.dividedBy(2))
 

@@ -134,7 +134,7 @@ export type ComputedHoleAccessorSchema = {
   byId(id: string): ComputedHoleSchema
 }
 
-export type SubProjectLimitsAccessorSchema = {
+export type AssemblyLimitsAccessorSchema = {
   component(id: string): ComponentLimitsSchema
   hole(id: string): HoleLimitsSchema
   stitchLine(id: string): StitchLineLimitsSchema
@@ -148,7 +148,7 @@ export type BindingAccessorSchema = {
   bindings(): readonly BindingSchema[]
 }
 
-export type OptionalSubProjectAccessorSchema = {
+export type OptionalAssemblyAccessorSchema = {
   binding: OptionalAccessorSchema<BindingAccessorSchema>
   pocketOpening: OptionalAccessorSchema<PocketOpeningAccessorSchema>
   component: OptionalAccessorSchema<ComponentAccessorSchema>
@@ -156,28 +156,28 @@ export type OptionalSubProjectAccessorSchema = {
   hole: OptionalAccessorSchema<HoleAccessorSchema>
 }
 
-export type SubProjectAccessorSchema = {
+export type AssemblyAccessorSchema = {
   binding: BindingAccessorSchema
   pocketOpening: PocketOpeningAccessorSchema
   component: ComponentAccessorSchema
   stitchLine: StitchLineAccessorSchema
   hole: HoleAccessorSchema
-  optional: OptionalSubProjectAccessorSchema
+  optional: OptionalAssemblyAccessorSchema
 }
 
-export type OptionalComputedSubProjectAccessorSchema = {
+export type OptionalComputedAssemblyAccessorSchema = {
   component: OptionalAccessorSchema<ComputedComponentAccessorSchema>
   stitchLine: OptionalAccessorSchema<ComputedStitchLineAccessorSchema>
   hole: OptionalAccessorSchema<ComputedHoleAccessorSchema>
-  limits: OptionalAccessorSchema<SubProjectLimitsAccessorSchema>
+  limits: OptionalAccessorSchema<AssemblyLimitsAccessorSchema>
 }
 
-export type ComputedSubProjectAccessorSchema = {
+export type ComputedAssemblyAccessorSchema = {
   component: ComputedComponentAccessorSchema
   stitchLine: ComputedStitchLineAccessorSchema
   hole: ComputedHoleAccessorSchema
-  limits: SubProjectLimitsAccessorSchema
-  optional: OptionalComputedSubProjectAccessorSchema
+  limits: AssemblyLimitsAccessorSchema
+  optional: OptionalComputedAssemblyAccessorSchema
 }
 
 export type StrictProjectAccessorSchema = {

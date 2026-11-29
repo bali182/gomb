@@ -1,6 +1,6 @@
 export type IdPrefixSchema =
   | 'project'
-  | 'sub-project'
+  | 'assembly'
   | 'root-panel-face'
   | 'root-panel-face-binding-field'
   | 'root-panel'

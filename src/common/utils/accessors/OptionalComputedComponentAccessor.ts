@@ -10,14 +10,14 @@ import type {
   ComputedRootPanelSchema,
   ComputedTPocketSchema,
 } from '../../schemas/computed'
-import type { ComputedSubProjectSchema } from '../../schemas/subProject'
+import type { ComputedAssemblySchema } from '../../schemas/subProject'
 import { isDefined } from '../isDefined'
 import { narrowers } from '../narrowers'
 
 export class OptionalComputedComponentAccessor implements OptionalAccessorSchema<ComputedComponentAccessorSchema> {
   private readonly parents = new Map<string, ComputedComponentSchema>()
 
-  constructor(private readonly root: ComputedSubProjectSchema) {
+  constructor(private readonly root: ComputedAssemblySchema) {
     for (const parent of Object.values(root.components)) {
       for (const childId of this.childIds(parent.componentId)) {
         if (!this.parents.has(childId)) {

@@ -1,47 +1,47 @@
 import type { ComponentSchema } from '../schemas/components'
 import type { ComputedComponentSchema } from '../schemas/computed'
-import type { ComputedSubProjectSchema, SubProjectSchema } from '../schemas/subProject'
+import type { AssemblySchema, ComputedAssemblySchema } from '../schemas/subProject'
 import { accessors } from './accessors'
 import { isDefined } from './isDefined'
 
 type UpdateComponentsWithoutComputedParams = {
-  subProject: SubProjectSchema
+  assembly: AssemblySchema
   mapper: (id: string, component: ComponentSchema) => ComponentSchema
 }
 
 type UpdateComponentsWithComputedParams = {
-  subProject: SubProjectSchema
-  computedSubProject: ComputedSubProjectSchema
+  assembly: AssemblySchema
+  computedAssembly: ComputedAssemblySchema
   mapper: (id: string, component: ComponentSchema, computedComponent: ComputedComponentSchema) => ComponentSchema
 }
 
 type UpdateComponentsParams = {
-  subProject: SubProjectSchema
-  computedSubProject?: ComputedSubProjectSchema
+  assembly: AssemblySchema
+  computedAssembly?: ComputedAssemblySchema
   mapper: (id: string, component: ComponentSchema, computedComponent?: ComputedComponentSchema) => ComponentSchema
 }
 
 type UpdateComponents = {
-  (params: UpdateComponentsWithComputedParams): SubProjectSchema
-  (params: UpdateComponentsWithoutComputedParams): SubProjectSchema
+  (params: UpdateComponentsWithComputedParams): AssemblySchema
+  (params: UpdateComponentsWithoutComputedParams): AssemblySchema
 }
 
-const _updateComponents = ({ subProject, computedSubProject, mapper }: UpdateComponentsParams): SubProjectSchema => {
-  let components = subProject.components
-  const accessor = isDefined(computedSubProject) ? accessors.computedSubProject(computedSubProject) : undefined
+const _updateComponents = ({ assembly, computedAssembly, mapper }: UpdateComponentsParams): AssemblySchema => {
+  let components = assembly.components
+  const accessor = isDefined(computedAssembly) ? accessors.computedAssembly(computedAssembly) : undefined
 
-  for (const [id, component] of Object.entries(subProject.components)) {
+  for (const [id, component] of Object.entries(assembly.components)) {
     const updatedComponent = mapper(id, component, accessor?.component?.byId?.(id))
     if (updatedComponent === component) {
       continue
     }
-    if (components === subProject.components) {
-      components = { ...subProject.components }
+    if (components === assembly.components) {
+      components = { ...assembly.components }
     }
     components[id] = updatedComponent
   }
 
-  return components === subProject.components ? subProject : { ...subProject, components }
+  return components === assembly.components ? assembly : { ...assembly, components }
 }
 
 export const updateComponents = _updateComponents as UpdateComponents

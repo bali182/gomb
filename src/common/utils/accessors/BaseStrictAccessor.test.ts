@@ -9,7 +9,7 @@ class RequiredComponentAccessor extends BaseStrictAccessor {
 
 describe('BaseStrictAccessor', () => {
   it('returns an existing result, including falsy values', () => {
-    const accessor = new RequiredComponentAccessor({ type: 'sub-project', id: 'sub' })
+    const accessor = new RequiredComponentAccessor({ type: 'assembly', id: 'sub' })
     expect(accessor.read('')).toBe('')
   })
 
@@ -19,7 +19,7 @@ describe('BaseStrictAccessor', () => {
   })
 
   it('omits the owner name when it is absent', () => {
-    const accessor = new RequiredComponentAccessor({ type: 'computed sub-project', id: 'sub' })
-    expect(() => accessor.read(undefined)).toThrow('Missing component from computed sub-project sub.')
+    const accessor = new RequiredComponentAccessor({ type: 'computed assembly', id: 'sub' })
+    expect(() => accessor.read(undefined)).toThrow('Missing component from computed assembly sub.')
   })
 })

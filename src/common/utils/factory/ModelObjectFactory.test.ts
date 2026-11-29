@@ -17,7 +17,7 @@ import type {
 } from '../../schemas/factory'
 import type { IdPrefixSchema } from '../../schemas/idGenerator'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
-import type { SubProjectItemSchema } from '../../schemas/subProject'
+import type { AssemblyItemSchema } from '../../schemas/subProject'
 import { isDefined } from '../isDefined'
 import { IdGenerator } from '../random/IdGenerator'
 import { ModelObjectFactory } from './ModelObjectFactory'
@@ -27,7 +27,7 @@ import { ReadonlyModelObjectFactory } from './ReadonlyModelObjectFactory'
 type FactoryCaseParamsSchema = HasForbiddenIdsSchema & HasForbiddenNamesSchema
 
 type FactorySchema = ReadonlyModelObjectFactorySchema | ModelObjectFactorySchema
-type FactoryResultSchema = SubProjectItemSchema | BindingFieldSchema
+type FactoryResultSchema = AssemblyItemSchema | BindingFieldSchema
 type FactoryCaseSchema = {
   label: string
   prefix: IdPrefixSchema
@@ -37,7 +37,7 @@ type FactoryCaseSchema = {
 
 const translations: Record<IdPrefixSchema, string> = {
   'project': 'Name',
-  'sub-project': 'Name',
+  'assembly': 'Name',
   'root-panel-face': 'Face',
   'root-panel-face-binding-field': 'Face field',
   'root-panel': 'Name',

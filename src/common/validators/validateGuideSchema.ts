@@ -23,7 +23,7 @@ export const validateGuideSchema = (
     input.name,
     currentValue.name,
     input.id,
-    accessors.subProject(context.subProject).component.components(),
+    accessors.assembly(context.assembly).component.components(),
     context,
   )
   const positionResult = validateAnchoredPositionSchema(input, currentValue, context)

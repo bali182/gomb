@@ -1,8 +1,8 @@
 import { useCallback, useMemo, type FC, type MouseEvent } from 'react'
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
+import { useAssembly } from '../../hooks/useAssembly'
 import { useGlobalSettings } from '../../hooks/useGlobalSettings'
 import { usePath } from '../../hooks/usePath'
-import { useSubProject } from '../../hooks/useSubProject'
 import type { RootPanelSchema } from '../../schemas/components'
 import type { DrawAreaComponentBackgroundStyleParams, DrawAreaComponentStyleParams } from '../../schemas/drawArea'
 import { PureSvgComponent } from './PureSvgComponent'
@@ -19,7 +19,7 @@ export const RootPanel: FC<RootPanelProps> = ({ componentId, nestingLevel, faceI
   const { componentStyles, selectionStyles, isInteractive, selection } = useDrawAreaContext()
   const { hover, clearHover, select } = selection
   const { settings } = useGlobalSettings()
-  const { accessor, computedAccessor } = useSubProject()
+  const { accessor, computedAccessor } = useAssembly()
   const visibleFace = accessor.component.rootPanelFace(faceIdAboveRoot)
 
   const rootPanel = useMemo<RootPanelSchema>(

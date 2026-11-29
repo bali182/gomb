@@ -1,9 +1,9 @@
 import { useCallback, useMemo, type FC, type MouseEvent, type PointerEvent } from 'react'
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
 import { useSvgFace } from '../../contexts/SvgFaceContext'
+import { useAssembly } from '../../hooks/useAssembly'
 import { useGlobalSettings } from '../../hooks/useGlobalSettings'
 import { usePath } from '../../hooks/usePath'
-import { useSubProject } from '../../hooks/useSubProject'
 import type { GuideSchema } from '../../schemas/components'
 import type { DrawAreaComponentStyleParams } from '../../schemas/drawArea'
 import { Panel } from './Panel'
@@ -20,7 +20,7 @@ export const Guide: FC<GuideProps> = ({ componentId, nestingLevel }) => {
   const { isInteractive, selection, componentStyles, selectionStyles } = useDrawAreaContext()
   const { hover, clearHover, select } = selection
   const { settings } = useGlobalSettings()
-  const { accessor, computedAccessor } = useSubProject()
+  const { accessor, computedAccessor } = useAssembly()
   const computed = computedAccessor.component.guide(componentId)
   const { direction } = useSvgFace()
   const children = computedAccessor.component.children(componentId)

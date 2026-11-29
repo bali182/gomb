@@ -12,7 +12,7 @@ beforeEach(() => {
 describe('IdGenerator', () => {
   const types: IdPrefixSchema[] = [
     'project',
-    'sub-project',
+    'assembly',
     'root-panel',
     'panel',
     'pocket-cluster',

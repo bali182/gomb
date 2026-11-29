@@ -9,7 +9,7 @@ import type {
 import type { BindingFieldNameSchema, BindingSchema, EqualBindingSchema } from '../../schemas/bindings'
 import type { BindingFieldInputSchema } from '../../schemas/factory'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { has } from '../has'
 import { isDefined } from '../isDefined'
 import { narrowers } from '../narrowers'
@@ -20,7 +20,7 @@ export class OptionalBindingAccessor implements OptionalAccessorSchema<BindingAc
   private readonly allBindings: BindingSchema[]
 
   constructor(
-    private readonly root: SubProjectSchema,
+    private readonly root: AssemblySchema,
     private readonly component: OptionalAccessorSchema<ComponentAccessorSchema>,
     private readonly hole: OptionalAccessorSchema<HoleAccessorSchema>,
     private readonly stitchLine: OptionalAccessorSchema<StitchLineAccessorSchema>,

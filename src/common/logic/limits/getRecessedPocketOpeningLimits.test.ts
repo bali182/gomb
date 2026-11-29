@@ -54,7 +54,7 @@ const createFixture = (
     pockets,
     rect,
     ZERO_CORNER_RADIUS,
-    d.subProject({ id: 'sub', root: d.rootPanel({ id: 'root' }), components: pockets, pocketOpenings: [opening] }),
+    d.assembly({ id: 'sub', root: d.rootPanel({ id: 'root' }), components: pockets, pocketOpenings: [opening] }),
   )
   const computed = geometry.children[0]
   return {

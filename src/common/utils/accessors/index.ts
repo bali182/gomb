@@ -1,16 +1,16 @@
 import type {
+  AssemblyAccessorSchema,
+  ComputedAssemblyAccessorSchema,
   ComputedProjectAccessorSchema,
-  ComputedSubProjectAccessorSchema,
   ProjectAccessorSchema,
-  SubProjectAccessorSchema,
 } from '../../schemas/accessors'
 import type { ComputedProjectSchema, ProjectSchema } from '../../schemas/project'
-import type { ComputedSubProjectSchema, SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema, ComputedAssemblySchema } from '../../schemas/subProject'
 import { isDefined } from '../isDefined'
+import { AssemblyAccessor } from './AssemblyAccessor'
+import { ComputedAssemblyAccessor } from './ComputedAssemblyAccessor'
 import { ComputedProjectAccessor } from './ComputedProjectAccessor'
-import { ComputedSubProjectAccessor } from './ComputedSubProjectAccessor'
 import { ProjectAccessor } from './ProjectAccessor'
-import { SubProjectAccessor } from './SubProjectAccessor'
 
 let lastProjectAccessor: ProjectAccessor | undefined
 
@@ -21,13 +21,13 @@ const project = (root: ProjectSchema): ProjectAccessorSchema => {
   return lastProjectAccessor
 }
 
-let lastSubProjectAccessor: SubProjectAccessor | undefined
+let lastAssemblyAccessor: AssemblyAccessor | undefined
 
-const subProject = (root: SubProjectSchema): SubProjectAccessorSchema => {
-  if (!isDefined(lastSubProjectAccessor) || lastSubProjectAccessor.root !== root) {
-    lastSubProjectAccessor = new SubProjectAccessor(root)
+const assembly = (root: AssemblySchema): AssemblyAccessorSchema => {
+  if (!isDefined(lastAssemblyAccessor) || lastAssemblyAccessor.root !== root) {
+    lastAssemblyAccessor = new AssemblyAccessor(root)
   }
-  return lastSubProjectAccessor
+  return lastAssemblyAccessor
 }
 
 let lastComputedProjectAccessor: ComputedProjectAccessor | undefined
@@ -39,13 +39,13 @@ const computedProject = (root: ComputedProjectSchema): ComputedProjectAccessorSc
   return lastComputedProjectAccessor
 }
 
-let lastComputedSubProjectAccessor: ComputedSubProjectAccessor | undefined
+let lastComputedAssemblyAccessor: ComputedAssemblyAccessor | undefined
 
-const computedSubProject = (root: ComputedSubProjectSchema): ComputedSubProjectAccessorSchema => {
-  if (!isDefined(lastComputedSubProjectAccessor) || lastComputedSubProjectAccessor.root !== root) {
-    lastComputedSubProjectAccessor = new ComputedSubProjectAccessor(root)
+const computedAssembly = (root: ComputedAssemblySchema): ComputedAssemblyAccessorSchema => {
+  if (!isDefined(lastComputedAssemblyAccessor) || lastComputedAssemblyAccessor.root !== root) {
+    lastComputedAssemblyAccessor = new ComputedAssemblyAccessor(root)
   }
-  return lastComputedSubProjectAccessor
+  return lastComputedAssemblyAccessor
 }
 
-export const accessors = { project, subProject, computedProject, computedSubProject }
+export const accessors = { project, assembly, computedProject, computedAssembly }

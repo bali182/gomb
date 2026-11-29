@@ -1,7 +1,7 @@
 import type { BindingSchema } from '../../schemas/bindings'
 import type { HasCornerRadiusSchema } from '../../schemas/common'
 import type { PocketOrientationSchema } from '../../schemas/components'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
@@ -29,10 +29,10 @@ const OPENING_CORNERS: Record<PocketOrientationSchema, readonly (keyof HasCorner
 }
 
 export const getCornerRadiusBindingState = (
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   modelId: string,
 ): CornerRadiusBindingState | undefined => {
-  const accessor = accessors.subProject(subProject)
+  const accessor = accessors.assembly(assembly)
   const model =
     accessor.optional.component.byId(modelId) ??
     accessor.optional.hole.byId(modelId) ??

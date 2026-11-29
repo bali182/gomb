@@ -5,14 +5,14 @@ import type { PocketOpeningSchema } from '../schemas/pocketOpening'
 import { getLimitIssues } from '../utils/getLimitIssues'
 import { isDefined } from '../utils/isDefined'
 import { noIssues } from '../utils/issueUtils'
-import { useSubProject } from './useSubProject'
+import { useAssembly } from './useAssembly'
 import { useTranslation } from './useTranslation'
 
 export const usePocketOpeningLimitIssues = (
   opening: PocketOpeningSchema,
   pocket: PocketSchema | undefined,
 ): IssuesSchema<PocketOpeningSchema> => {
-  const { computedAccessor } = useSubProject()
+  const { computedAccessor } = useAssembly()
   const translation = useTranslation()
   const limits = isDefined(pocket) ? computedAccessor.optional.limits.component(pocket.id) : undefined
 

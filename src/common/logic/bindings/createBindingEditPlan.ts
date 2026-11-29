@@ -11,7 +11,7 @@ import type {
   BindingFieldSchema,
 } from '../../schemas/bindings'
 import type { BindingFieldInputSchema } from '../../schemas/factory'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { isDefined } from '../../utils/isDefined'
 import { bindingFieldBlockers } from './bindingFieldBlockers'
@@ -19,22 +19,22 @@ import { getBindingFieldInputs } from './getBindingFieldInputs'
 import { isBindingPropertyChangeEffective } from './isBindingPropertyChangeEffective'
 
 export const createBindingEditPlan = (
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   edits: BindingPropertyEditSchema[],
 ): BindingEditPlanSchema | undefined => {
-  if (!areValidEdits(subProject, edits)) {
+  if (!areValidEdits(assembly, edits)) {
     return undefined
   }
-  const effectiveEdits = getEffectiveEdits(subProject, edits)
+  const effectiveEdits = getEffectiveEdits(assembly, edits)
   const removedFields = effectiveEdits.flatMap((edit) => edit.fields)
-  let bindings = subProject.bindings
+  let bindings = assembly.bindings
 
-  for (const binding of accessors.subProject(subProject).binding.bindings()) {
+  for (const binding of accessors.assembly(assembly).binding.bindings()) {
     const fields = binding.fields.filter((member) => !removedFields.some((input) => isSameField(input, member)))
     if (fields.length === binding.fields.length) {
       continue
     }
-    if (bindings === subProject.bindings) {
+    if (bindings === assembly.bindings) {
       bindings = { ...bindings }
     }
     if (fields.length < 2) {
@@ -51,14 +51,14 @@ export const createBindingEditPlan = (
       .map((edit): BindingInputSchema => ({ type: 'equal-binding', fields: edit.fields })),
     effects: [],
   }
-  return { ...plan, effects: edits.map((edit) => getPropertyEffect(subProject, plan, edit)) }
+  return { ...plan, effects: edits.map((edit) => getPropertyEffect(assembly, plan, edit)) }
 }
 
 const isSameField = (first: BindingFieldInputSchema, second: BindingFieldInputSchema): boolean =>
   first.modelId === second.modelId && first.field === second.field
 
-const areValidEdits = (subProject: SubProjectSchema, edits: BindingPropertyEditSchema[]): boolean => {
-  const accessor = accessors.subProject(subProject)
+const areValidEdits = (assembly: AssemblySchema, edits: BindingPropertyEditSchema[]): boolean => {
+  const accessor = accessors.assembly(assembly)
   const propertyNames = new Set<BindingFieldNameSchema>()
   const scope = edits[0]?.fields.map((field) => field.modelId) ?? []
 
@@ -97,10 +97,10 @@ const areValidEdits = (subProject: SubProjectSchema, edits: BindingPropertyEditS
 }
 
 const getEffectiveEdits = (
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   edits: BindingPropertyEditSchema[],
 ): BindingPropertyEditSchema[] => {
-  const accessor = accessors.subProject(subProject)
+  const accessor = accessors.assembly(assembly)
   return edits.filter((edit) => {
     const bindings = Array.from(
       new Set(edit.fields.flatMap((field) => accessor.binding.byField(field.modelId, field.field))),
@@ -110,11 +110,11 @@ const getEffectiveEdits = (
 }
 
 const getPropertyEffect = (
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   plan: BindingEditPlanSchema,
   edit: BindingPropertyEditSchema,
 ): BindingPropertyEffectSchema => {
-  const accessor = accessors.subProject(subProject)
+  const accessor = accessors.assembly(assembly)
   const scope = new Set(edit.fields.map((field) => field.modelId))
   const disconnectedFields: BindingFieldSchema[] = []
   const finalGroups = [...Object.values(plan.bindings), ...plan.newBindings]

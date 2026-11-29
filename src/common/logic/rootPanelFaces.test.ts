@@ -1,24 +1,25 @@
 import BigNumber from 'bignumber.js'
 import { describe, expect, it } from 'vitest'
 import { defaultExportParams, defaultStitchingSettings } from '../defaultStates'
-import { cloneSubProject } from '../operations/project/cloneSubProject'
-import { flip } from '../operations/subProject/flip'
-import { createBaseOperationParams } from '../operations/subProject/testUtils'
-import { canCloneComponent, canDeleteComponent, canMoveComponent } from '../operations/subProject/utils/componentRules'
+import { flip } from '../operations/assembly/flip'
+import { createBaseOperationParams } from '../operations/assembly/testUtils'
+import { canCloneComponent, canDeleteComponent, canMoveComponent } from '../operations/assembly/utils/componentRules'
+import { cloneAssembly } from '../operations/project/cloneAssembly'
 import { d } from '../testData'
 import { EN } from '../translations/en'
 import { accessors } from '../utils/accessors'
 import { getEditableSchema } from '../utils/getEditableSchema'
 import { loadProjectFromContents } from '../utils/loadProjectFromContents'
+import { narrowers } from '../utils/narrowers'
 import { validateRootPanelFaceSchema } from '../validators/validateRootPanelFaceSchema'
 import { applyExportContentSettings } from './exports/applyExportContentSettings'
 import { getExportElements } from './exports/getExportElements'
-import { getComputedSubProject } from './getComputedSubProject'
+import { getComputedAssembly } from './getComputedAssembly'
 import { isPointInClosedPath } from './isPointInClosedPath'
-import { processSubProjectComputation } from './processSubProjectComputation'
+import { processAssemblyComputation } from './processAssemblyComputation'
 
 const fixture = () =>
-  d.subProject({
+  d.assembly({
     id: 'sub',
     root: d.rootPanel({ id: 'root', name: 'Wallet', width: 120, height: 80, topLeftRadius: 10, topRightRadius: 20 }),
     frontFace: d.rootPanelFace({
@@ -43,33 +44,33 @@ const fixture = () =>
 
 describe('root panel faces', () => {
   it('resolves the same hierarchy in source and computed models', () => {
-    const subProject = fixture()
-    const source = accessors.subProject(subProject).component
-    const computed = accessors.computedSubProject(getComputedSubProject(subProject, defaultStitchingSettings)).component
+    const assembly = fixture()
+    const source = accessors.assembly(assembly).component
+    const computed = accessors.computedAssembly(getComputedAssembly(assembly, defaultStitchingSettings)).component
     expect(source.childIds('root')).toEqual(['root-front', 'root-back'])
     expect(computed.childIds('root')).toEqual(source.childIds('root'))
     expect(source.parent('root-front').id).toBe('root')
     expect(computed.parent('root-back').componentId).toBe('root')
     expect(source.rootPanelFaceOf('back-b').id).toBe('root-back')
     expect(computed.rootPanelFaceOf('front-panel').componentId).toBe('root-front')
-    expect(accessors.subProject(subProject).optional.component.rootPanelFaceOf('root')).toBeUndefined()
+    expect(accessors.assembly(assembly).optional.component.rootPanelFaceOf('root')).toBeUndefined()
     expect(source.rootPanelFace('root-front').name).toBe('root-front')
     expect(source.rootPanelFace('root-front')).not.toHaveProperty('width')
   })
 
   it.each(['missing', 'same', 'wrong-type'] as const)('rejects invalid face references: %s', (kind) => {
-    const subProject = fixture()
-    const root = accessors.subProject(subProject).component.rootPanel()
-    subProject.components.root = {
+    const assembly = fixture()
+    const root = accessors.assembly(assembly).component.rootPanel()
+    assembly.components.root = {
       ...root,
       backFaceId: kind === 'same' ? root.frontFaceId : kind === 'wrong-type' ? 'front-panel' : 'missing',
     }
-    expect(() => accessors.subProject(subProject).component.childIds('root')).toThrow('Invalid root panel faces')
+    expect(() => accessors.assembly(assembly).component.childIds('root')).toThrow('Invalid root panel faces')
   })
 
   it('computes independent layouts and mirrored outer corners with a shared size', () => {
-    const subProject = fixture()
-    const computed = accessors.computedSubProject(getComputedSubProject(subProject, defaultStitchingSettings)).component
+    const assembly = fixture()
+    const computed = accessors.computedAssembly(getComputedAssembly(assembly, defaultStitchingSettings)).component
     const front = computed.rootPanelFace('root-front')
     const back = computed.rootPanelFace('root-back')
     expect(back.boundingRect).toEqual(front.boundingRect)
@@ -81,8 +82,8 @@ describe('root panel faces', () => {
   })
 
   it('binds face layout properties without changing the other face or root', () => {
-    const subProject = fixture()
-    subProject.bindings.layout = {
+    const assembly = fixture()
+    assembly.bindings.layout = {
       id: 'layout',
       type: 'equal-binding',
       fields: [
@@ -90,38 +91,38 @@ describe('root panel faces', () => {
         { id: 'panel-gap', type: 'panel-binding-field', modelId: 'front-panel', field: 'layoutGap' },
       ],
     }
-    const result = processSubProjectComputation(subProject, defaultStitchingSettings).subProject
-    expect(accessors.subProject(result).component.panel('front-panel').layoutGap).toBe(10)
-    expect(result.components.root).toBe(subProject.components.root)
-    expect(result.components['root-front']).toBe(subProject.components['root-front'])
+    const result = processAssemblyComputation(assembly, defaultStitchingSettings).assembly
+    expect(accessors.assembly(result).component.panel('front-panel').layoutGap).toBe(10)
+    expect(result.components.root).toBe(assembly.components.root)
+    expect(result.components['root-front']).toBe(assembly.components['root-front'])
   })
 
   it('mirrors just one face while preserving root shape and the other face', () => {
-    const subProject = fixture()
-    const face = accessors.subProject(subProject).component.rootPanelFace('root-back')
-    const result = flip(createBaseOperationParams(subProject), { model: face, axis: 'vertical' })
-    expect(accessors.subProject(result).component.childIds(face.id)).toEqual(['back-b', 'back-a'])
-    expect(result.components.root).toBe(subProject.components.root)
-    expect(result.components['root-front']).toBe(subProject.components['root-front'])
+    const assembly = fixture()
+    const face = accessors.assembly(assembly).component.rootPanelFace('root-back')
+    const result = flip(createBaseOperationParams(assembly), { model: face, axis: 'vertical' })
+    expect(accessors.assembly(result).component.childIds(face.id)).toEqual(['back-b', 'back-a'])
+    expect(result.components.root).toBe(assembly.components.root)
+    expect(result.components['root-front']).toBe(assembly.components['root-front'])
   })
 
   it('protects face structure while preserving its own name', () => {
-    const subProject = fixture()
-    const face = accessors.subProject(subProject).component.rootPanelFace('root-back')
+    const assembly = fixture()
+    const face = accessors.assembly(assembly).component.rootPanelFace('root-back')
     expect(face.name).toBe('root-back')
-    expect(canDeleteComponent(face, subProject)).toBe(false)
+    expect(canDeleteComponent(face, assembly)).toBe(false)
     expect(canCloneComponent(face)).toBe(false)
     expect(
-      canMoveComponent(subProject, { id: face.id, targetParentId: 'front-panel', beforeComponentId: undefined }),
+      canMoveComponent(assembly, { id: face.id, targetParentId: 'front-panel', beforeComponentId: undefined }),
     ).toBe(false)
   })
 
   it('clones both face subtrees and exports each physical piece once', () => {
-    const subProject = fixture()
-    const base = createBaseOperationParams(subProject)
-    const project = cloneSubProject(base.project, { subProject, nameGenerator: base.name })
-    const cloned = project.subProjects[1]
-    const clonedAccessor = accessors.subProject(cloned).component
+    const assembly = fixture()
+    const base = createBaseOperationParams(assembly)
+    const project = cloneAssembly(base.project, { assembly, nameGenerator: base.name })
+    const cloned = narrowers.assert.assembly(project.subProjects[1])
+    const clonedAccessor = accessors.assembly(cloned).component
     const root = clonedAccessor.rootPanel()
     expect(root.frontFaceId).not.toBe('root-front')
     expect(root.backFaceId).not.toBe('root-back')
@@ -132,7 +133,7 @@ describe('root panel faces', () => {
     const elements = applyExportContentSettings(
       getExportElements(base.project, {
         ...base.project,
-        subProjects: [getComputedSubProject(subProject, defaultStitchingSettings)],
+        subProjects: [getComputedAssembly(assembly, defaultStitchingSettings)],
       }),
       defaultExportParams,
     )
@@ -140,10 +141,10 @@ describe('root panel faces', () => {
   })
 
   it('round-trips the new format and rejects missing face identities without migration', () => {
-    const subProject = fixture()
-    const project = d.project({ id: 'project', subProjects: [subProject] })
+    const assembly = fixture()
+    const project = d.project({ id: 'project', subProjects: [assembly] })
     const restored = loadProjectFromContents(JSON.stringify(project), { t: EN })
-    expect(restored.subProjects[0].components).toEqual(subProject.components)
+    expect(narrowers.assert.assembly(restored.subProjects[0]).components).toEqual(assembly.components)
     const invalid = JSON.parse(JSON.stringify(project))
     delete invalid.subProjects[0].components.root.frontFaceId
     expect(() => loadProjectFromContents(JSON.stringify(invalid), { t: EN })).toThrow()
@@ -152,34 +153,34 @@ describe('root panel faces', () => {
 
 describe('root panel face names', () => {
   it.each(['root-back', 'Inner pockets'])('accepts its own or a new name: %s', (name) => {
-    const subProject = fixture()
-    const project = d.project({ id: 'project', subProjects: [subProject] })
-    const face = accessors.subProject(subProject).component.rootPanelFace('root-back')
-    const snapshot = structuredClone(subProject)
+    const assembly = fixture()
+    const project = d.project({ id: 'project', subProjects: [assembly] })
+    const face = accessors.assembly(assembly).component.rootPanelFace('root-back')
+    const snapshot = structuredClone(assembly)
     const result = validateRootPanelFaceSchema({ ...getEditableSchema(face, { language: 'en-GB' }), name }, face, {
       language: 'en-GB',
       t: EN.validation,
       project,
-      subProject,
-      computedSubProject: getComputedSubProject(subProject, project.stitchingSettings),
+      assembly,
+      computedAssembly: getComputedAssembly(assembly, project.stitchingSettings),
     })
     expect(result.isValid).toBe(true)
     expect(result.value?.name).toBe(name)
     expect(result.committedValue.name).toBe(name)
     expect(result.issues.name).toBeUndefined()
-    expect(subProject).toEqual(snapshot)
+    expect(assembly).toEqual(snapshot)
   })
 
   it.each(['', 'root-front', 'front-panel', 'Wallet'])('rejects empty or occupied names: %s', (name) => {
-    const subProject = fixture()
-    const project = d.project({ id: 'project', subProjects: [subProject] })
-    const face = accessors.subProject(subProject).component.rootPanelFace('root-back')
+    const assembly = fixture()
+    const project = d.project({ id: 'project', subProjects: [assembly] })
+    const face = accessors.assembly(assembly).component.rootPanelFace('root-back')
     const result = validateRootPanelFaceSchema({ ...getEditableSchema(face, { language: 'en-GB' }), name }, face, {
       language: 'en-GB',
       t: EN.validation,
       project,
-      subProject,
-      computedSubProject: getComputedSubProject(subProject, project.stitchingSettings),
+      assembly,
+      computedAssembly: getComputedAssembly(assembly, project.stitchingSettings),
     })
     expect(result.isValid).toBe(false)
     expect(result.issues.name?.message).toBe(name === '' ? EN.validation.name.empty : EN.validation.name.duplicate)
@@ -187,22 +188,22 @@ describe('root panel face names', () => {
   })
 
   it('preserves custom face names during loading and requires a stored name', () => {
-    const subProject = fixture()
-    subProject.components['root-back'] = { ...subProject.components['root-back'], name: 'Inner pockets' }
-    const project = d.project({ id: 'project', subProjects: [subProject] })
+    const assembly = fixture()
+    assembly.components['root-back'] = { ...assembly.components['root-back'], name: 'Inner pockets' }
+    const project = d.project({ id: 'project', subProjects: [assembly] })
     const restored = loadProjectFromContents(JSON.stringify(project), { t: EN })
-    expect(restored.subProjects[0].components['root-back'].name).toBe('Inner pockets')
-    const missingName = { ...subProject.components['root-back'] }
+    expect(narrowers.assert.assembly(restored.subProjects[0]).components['root-back'].name).toBe('Inner pockets')
+    const missingName = { ...assembly.components['root-back'] }
     Reflect.deleteProperty(missingName, 'name')
-    subProject.components['root-back'] = missingName
+    assembly.components['root-back'] = missingName
     expect(() => loadProjectFromContents(JSON.stringify(project), { t: EN })).toThrow()
   })
 })
 
 describe('shared root cutouts', () => {
   it('cuts holes from both faces through the same material in their corresponding orientations', () => {
-    const subProject = fixture()
-    subProject.holes = [
+    const assembly = fixture()
+    assembly.holes = [
       d.hole({
         id: 'front-hole',
         componentId: 'root-front',
@@ -234,9 +235,9 @@ describe('shared root cutouts', () => {
         height: 10,
       }),
     ]
-    const snapshot = structuredClone(subProject)
-    const computed = getComputedSubProject(subProject, defaultStitchingSettings)
-    const accessor = accessors.computedSubProject(computed)
+    const snapshot = structuredClone(assembly)
+    const computed = getComputedAssembly(assembly, defaultStitchingSettings)
+    const accessor = accessors.computedAssembly(computed)
     const rootPath = accessor.component.rootPanel().path
     const frontPath = accessor.component.rootPanelFace('root-front').path
     const backPath = accessor.component.rootPanelFace('root-back').path
@@ -256,9 +257,9 @@ describe('shared root cutouts', () => {
         accessor.hole.byId('back-hole').highlightPath,
       ),
     ).toBe(true)
-    expect(subProject).toEqual(snapshot)
+    expect(assembly).toEqual(snapshot)
     const elements = applyExportContentSettings(
-      getExportElements(d.project({ id: 'project', subProjects: [subProject] }), {
+      getExportElements(d.project({ id: 'project', subProjects: [assembly] }), {
         ...d.project({ id: 'project', subProjects: [] }),
         subProjects: [computed],
       }),
@@ -272,8 +273,8 @@ describe('shared root cutouts', () => {
   })
 
   it('combines overlapping cuts from opposite sides without creating material in their overlap', () => {
-    const subProject = fixture()
-    subProject.holes = [
+    const assembly = fixture()
+    assembly.holes = [
       d.hole({
         id: 'front-hole',
         componentId: 'root-front',
@@ -295,8 +296,8 @@ describe('shared root cutouts', () => {
         height: 10,
       }),
     ]
-    const computed = getComputedSubProject(subProject, defaultStitchingSettings)
-    const rootPath = accessors.computedSubProject(computed).component.rootPanel().path
+    const computed = getComputedAssembly(assembly, defaultStitchingSettings)
+    const rootPath = accessors.computedAssembly(computed).component.rootPanel().path
     for (const x of [12, 20, 32]) {
       expect(isPointInClosedPath({ x: new BigNumber(x), y: new BigNumber(35) }, rootPath)).toBe(false)
     }
@@ -304,8 +305,8 @@ describe('shared root cutouts', () => {
   })
 
   it('clips a cut crossing the root edge in both face orientations', () => {
-    const subProject = fixture()
-    subProject.holes = [
+    const assembly = fixture()
+    assembly.holes = [
       d.hole({
         id: 'back-notch',
         componentId: 'root-back',
@@ -317,7 +318,7 @@ describe('shared root cutouts', () => {
         height: 10,
       }),
     ]
-    const accessor = accessors.computedSubProject(getComputedSubProject(subProject, defaultStitchingSettings))
+    const accessor = accessors.computedAssembly(getComputedAssembly(assembly, defaultStitchingSettings))
     expect(
       isPointInClosedPath(
         { x: new BigNumber(115), y: new BigNumber(35) },

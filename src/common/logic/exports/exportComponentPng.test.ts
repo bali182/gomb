@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defaultDrawAreaContext } from '../../contexts/drawAreaContextDefaults'
-import { createBaseOperationParams } from '../../operations/subProject/testUtils'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import { createBaseOperationParams } from '../../operations/assembly/testUtils'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { d } from '../../testData'
 import { EN } from '../../translations/en'
 import { downloadBlob } from '../../utils/downloadBlob'
@@ -12,12 +12,12 @@ vi.mock('./renderSvgComponentToString', () => ({ renderSvgComponentToString: vi.
 vi.mock('./renderSvgToPng', () => ({ renderSvgToPng: vi.fn(async () => new Uint8Array([1])) }))
 vi.mock('../../utils/downloadBlob', () => ({ downloadBlob: vi.fn() }))
 
-const exportPng = async (subProject: SubProjectSchema, componentId: string): Promise<void> => {
-  const { project, settings } = createBaseOperationParams(subProject)
+const exportPng = async (assembly: AssemblySchema, componentId: string): Promise<void> => {
+  const { project, settings } = createBaseOperationParams(assembly)
   await exportComponentPng({
     project,
     settings,
-    subProject,
+    assembly,
     componentId,
     context: defaultDrawAreaContext,
     translation: EN,
@@ -30,7 +30,7 @@ describe('Guide PNG bounds', () => {
   })
 
   it('does not render or download a standalone empty Guide', async () => {
-    const source = d.subProject({
+    const source = d.assembly({
       id: 'sub',
       root: d.rootPanel({ id: 'root' }),
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['guide'] }),
@@ -42,14 +42,14 @@ describe('Guide PNG bounds', () => {
   })
 
   it('does not enlarge a root PNG for an empty Guide extending beyond it', async () => {
-    const source = d.subProject({
+    const source = d.assembly({
       id: 'sub',
       root: d.rootPanel({ id: 'root' }),
       frontFace: d.rootPanelFace({ id: 'root-front', children: [] }),
     })
     await exportPng(source, 'root')
     const before = vi.mocked(renderSvgComponentToString).mock.calls[0][0].boundingRect
-    const withGuide: SubProjectSchema = {
+    const withGuide: AssemblySchema = {
       ...source,
       components: {
         ...source.components,
@@ -62,7 +62,7 @@ describe('Guide PNG bounds', () => {
   })
 
   it('uses only physical child bounds when exporting a populated Guide', async () => {
-    const source = d.subProject({
+    const source = d.assembly({
       id: 'sub',
       root: d.rootPanel({ id: 'root' }),
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['guide'] }),

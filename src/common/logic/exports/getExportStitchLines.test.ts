@@ -3,7 +3,7 @@ import { narrowers } from '../../utils/narrowers'
 
 import { defaultStitchingSettings } from '../../defaultStates'
 import { d } from '../../testData'
-import { getComputedSubProject } from '../getComputedSubProject'
+import { getComputedAssembly } from '../getComputedAssembly'
 import { isPointInClosedPath } from '../isPointInClosedPath'
 import { getPathSegments } from '../pathSegments'
 import { getPathSegmentMidpoint } from '../pathSegmentUtils'
@@ -18,9 +18,9 @@ const stitchMargins: Record<string, number> = {
 describe('getExportStitchLines', () => {
   const expectedIds = ['panel-stitch', 'child-stitch']
   it.each([false, true])('selects and clips stitches with a cutout: %s', (withCutout) => {
-    const subProject = d.subProject({
+    const assembly = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['panel'] }),
-      id: 'sub-project',
+      id: 'assembly',
       root: d.rootPanel({ id: 'root', width: 100, height: 100 }),
       components: [d.panel({ id: 'panel', children: ['child'] }), d.panel({ id: 'child' })],
       stitchLines: [
@@ -57,14 +57,14 @@ describe('getExportStitchLines', () => {
           ]
         : [],
     })
-    const computed = getComputedSubProject(subProject, defaultStitchingSettings)
+    const computed = getComputedAssembly(assembly, defaultStitchingSettings)
     const target = computed.components['panel']
 
     if (!narrowers.is.computedPanel(target)) {
       throw new Error('Expected a computed panel')
     }
 
-    const exported = getExportStitchLines(subProject, computed, target, defaultStitchingSettings)
+    const exported = getExportStitchLines(assembly, computed, target, defaultStitchingSettings)
 
     expect(exported.map(({ stitchLine }) => stitchLine.id).sort()).toEqual([...expectedIds].sort())
 
@@ -104,7 +104,7 @@ describe('getExportStitchLines', () => {
 
 describe('cluster T-pocket stitching export', () => {
   const fixture = () =>
-    d.subProject({
+    d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
       id: 'sub',
       root: d.rootPanel({ id: 'root', width: 100, height: 120 }),
@@ -124,7 +124,7 @@ describe('cluster T-pocket stitching export', () => {
   it('exports every route that crosses the target layer, even when routes overlap', () => {
     const source = fixture()
     const snapshot = structuredClone(source)
-    const computed = getComputedSubProject(source, defaultStitchingSettings)
+    const computed = getComputedAssembly(source, defaultStitchingSettings)
     const shared = computed.stitchLines.shared
     expect(shared.routes).toHaveLength(2)
     expect(shared.routes[0].path).toEqual(shared.routes[1].path)
@@ -143,7 +143,7 @@ describe('cluster T-pocket stitching export', () => {
 
 describe('explicit stitching span', () => {
   it('uses the entry layer instead of the geometry owner and stops inclusively at exit', () => {
-    const source = d.subProject({
+    const source = d.assembly({
       id: 'sub',
       root: d.rootPanel({ id: 'root', width: 100, height: 100 }),
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['lower'] }),
@@ -158,14 +158,14 @@ describe('explicit stitching span', () => {
         }),
       ],
     })
-    const computed = getComputedSubProject(source, defaultStitchingSettings)
+    const computed = getComputedAssembly(source, defaultStitchingSettings)
     expect(getExportStitchLines(source, computed, computed.components.lower, defaultStitchingSettings)).toHaveLength(1)
     expect(getExportStitchLines(source, computed, computed.components.owner, defaultStitchingSettings)).toEqual([])
     expect(getExportStitchLines(source, computed, computed.components.root, defaultStitchingSettings)).toEqual([])
   })
 
   it('reflects opposite-face holes before clipping and exports every physically crossed layer', () => {
-    const source = d.subProject({
+    const source = d.assembly({
       id: 'sub',
       root: d.rootPanel({ id: 'root', width: 100, height: 100 }),
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['small'] }),
@@ -180,7 +180,7 @@ describe('explicit stitching span', () => {
         }),
       ],
     })
-    const computed = getComputedSubProject(source, defaultStitchingSettings)
+    const computed = getComputedAssembly(source, defaultStitchingSettings)
     const route = computed.stitchLines.crossing.routes[0]
     const rear = getExportStitchLines(source, computed, computed.components.rear, defaultStitchingSettings)
     expect(rear).toHaveLength(1)

@@ -1,8 +1,8 @@
 import { Box, Breadcrumb, HStack, Icon, Text, VStack } from '@chakra-ui/react'
 import { Fragment, useCallback, useMemo, type FC, type ReactElement } from 'react'
 import { PiLinkSimpleHorizontal, PiTrash } from 'react-icons/pi'
-import { useSubProject } from '../../hooks/useSubProject'
-import { useSubProjectOperations } from '../../hooks/useSubProjectOperations'
+import { useAssembly } from '../../hooks/useAssembly'
+import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
 import { useTranslation } from '../../hooks/useTranslation'
 import type { BindingFieldNameSchema, BindingFieldSchema, BindingSchema } from '../../schemas/bindings'
 import { isDefined } from '../../utils/isDefined'
@@ -15,7 +15,7 @@ type BindingFieldListProps = {
 }
 
 export const BindingFieldList: FC<BindingFieldListProps> = ({ binding }) => {
-  const { accessor } = useSubProject()
+  const { accessor } = useAssembly()
 
   const groups = useMemo<Map<BindingFieldNameSchema, BindingFieldSchema[]>>(() => {
     const groups = new Map<BindingFieldNameSchema, BindingFieldSchema[]>()
@@ -74,8 +74,8 @@ type BindingFieldBindingProps = {
 }
 
 const BindingFieldBinding: FC<BindingFieldBindingProps> = ({ bindingId, field }) => {
-  const { subProject, accessor, isComputing } = useSubProject()
-  const { deleteBindingField } = useSubProjectOperations()
+  const { assembly, accessor, isComputing } = useAssembly()
+  const { deleteBindingField } = useAssemblyOperations(assembly.id)
   const model = accessor.optional.binding.model(field)
   const handleDelete = useCallback(() => {
     deleteBindingField({ bindingId, id: field.id })
@@ -84,7 +84,7 @@ const BindingFieldBinding: FC<BindingFieldBindingProps> = ({ bindingId, field })
   if (!isDefined(model)) {
     return null
   }
-  const path = getBindingModelPath(model, subProject)
+  const path = getBindingModelPath(model, assembly)
 
   return (
     <HStack gap="3" flex="1" minW="0" justify="space-between">

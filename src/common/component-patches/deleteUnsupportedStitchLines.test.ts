@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { defaultStitchingSettings } from '../defaultStates'
-import { getComputedSubProject } from '../logic/getComputedSubProject'
+import { getComputedAssembly } from '../logic/getComputedAssembly'
 import { d } from '../testData'
 import { deleteUnsupportedStitchLines } from './deleteUnsupportedStitchLines'
 describe('deleteUnsupportedStitchLines', () => {
@@ -9,7 +9,7 @@ describe('deleteUnsupportedStitchLines', () => {
     { children: ['t'], keepsClusterLine: false },
     { children: ['t', 'front'], keepsClusterLine: true },
   ])('keeps cluster stitching only with a front pocket: $children', ({ children, keepsClusterLine }) => {
-    const source = d.subProject({
+    const source = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster', 'panel'] }),
       id: 'sub',
       root: d.rootPanel({ id: 'root' }),
@@ -31,7 +31,7 @@ describe('deleteUnsupportedStitchLines', () => {
       ],
     })
     const snapshot = structuredClone(source)
-    const computed = getComputedSubProject(source, defaultStitchingSettings)
+    const computed = getComputedAssembly(source, defaultStitchingSettings)
     const result = deleteUnsupportedStitchLines(source, computed)
     expect(result.stitchLines.map((line) => line.id)).toEqual([
       ...(keepsClusterLine ? ['cluster-line', 'shared'] : []),
@@ -51,7 +51,7 @@ describe('deleteUnsupportedStitchLines', () => {
   })
 
   it('only removes the unsupported data it owns and is idempotent', () => {
-    const source = d.subProject({
+    const source = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
       id: 'sub',
       root: d.rootPanel({ id: 'root' }),
@@ -69,7 +69,7 @@ describe('deleteUnsupportedStitchLines', () => {
       ],
     })
     const before = structuredClone(source)
-    const computed = getComputedSubProject(source, defaultStitchingSettings)
+    const computed = getComputedAssembly(source, defaultStitchingSettings)
     const result = deleteUnsupportedStitchLines(source, computed)
     expect(result.stitchLines.map((line) => line.id)).toEqual(['cluster-line', 'shared', 'front-line', 't-line'])
     expect(result.components).toBe(source.components)

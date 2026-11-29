@@ -4,7 +4,7 @@ import type { ComponentSchema } from '../schemas/components'
 import type { HoleSchema } from '../schemas/hole'
 import type { PocketOpeningSchema } from '../schemas/pocketOpening'
 import type { StitchLineSchema } from '../schemas/stitching'
-import type { SubProjectSchema } from '../schemas/subProject'
+import type { AssemblySchema } from '../schemas/subProject'
 import { accessors } from './accessors'
 import { isDefined } from './isDefined'
 import { narrowers } from './narrowers'
@@ -26,8 +26,8 @@ const getStitchLineRouteElements = (stitchLineId: string): SVGGElement[] => {
   return Array.from(document.querySelectorAll<SVGGElement>(`[data-stitch-line-id="${CSS.escape(stitchLineId)}"]`))
 }
 
-const getComponentAnchor = (model: ComponentSchema, subProject: SubProjectSchema): FloatingEditorAnchor | undefined => {
-  const accessor = accessors.subProject(subProject)
+const getComponentAnchor = (model: ComponentSchema, assembly: AssemblySchema): FloatingEditorAnchor | undefined => {
+  const accessor = accessors.assembly(assembly)
   const component = narrowers.is.rootPanelFace(model)
     ? narrowers.assert.rootPanel(accessor.component.parent(model.id))
     : model
@@ -35,11 +35,8 @@ const getComponentAnchor = (model: ComponentSchema, subProject: SubProjectSchema
   return isDefined(componentElement) ? getSvgElementAnchor(componentElement) : undefined
 }
 
-const getStitchLineAnchor = (
-  model: StitchLineSchema,
-  subProject: SubProjectSchema,
-): FloatingEditorAnchor | undefined => {
-  const targetAnchor = getTargetAnchor(model, subProject)
+const getStitchLineAnchor = (model: StitchLineSchema, assembly: AssemblySchema): FloatingEditorAnchor | undefined => {
+  const targetAnchor = getTargetAnchor(model, assembly)
 
   if (!isDefined(targetAnchor)) {
     return undefined
@@ -53,10 +50,10 @@ const getStitchLineAnchor = (
   })
 }
 
-const getHoleAnchor = (model: HoleSchema, subProject: SubProjectSchema): FloatingEditorAnchor | undefined => {
-  const component = accessors.subProject(subProject).component.byId(model.componentId)
+const getHoleAnchor = (model: HoleSchema, assembly: AssemblySchema): FloatingEditorAnchor | undefined => {
+  const component = accessors.assembly(assembly).component.byId(model.componentId)
 
-  const componentAnchor = getComponentAnchor(component, subProject)
+  const componentAnchor = getComponentAnchor(component, assembly)
 
   if (!isDefined(componentAnchor)) {
     return undefined
@@ -86,15 +83,15 @@ const getBindingAnchor = (model: BindingSchema): FloatingEditorAnchor | undefine
   return { contextElement: element, getBoundingClientRect: () => element.getBoundingClientRect() }
 }
 
-const getTargetAnchor = (target: HasTargetSchema, subProject: SubProjectSchema): FloatingEditorAnchor | undefined => {
-  const accessor = accessors.subProject(subProject)
+const getTargetAnchor = (target: HasTargetSchema, assembly: AssemblySchema): FloatingEditorAnchor | undefined => {
+  const accessor = accessors.assembly(assembly)
 
   switch (target.targetType) {
     case 'component': {
-      return getComponentAnchor(accessor.component.byId(target.targetId), subProject)
+      return getComponentAnchor(accessor.component.byId(target.targetId), assembly)
     }
     case 'hole': {
-      return getHoleAnchor(accessor.hole.byId(target.targetId), subProject)
+      return getHoleAnchor(accessor.hole.byId(target.targetId), assembly)
     }
   }
 }

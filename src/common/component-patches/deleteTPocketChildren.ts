@@ -1,16 +1,13 @@
 import { ComponentSchema } from '../schemas/components'
-import type { ComputedSubProjectSchema, SubProjectSchema } from '../schemas/subProject'
+import type { AssemblySchema, ComputedAssemblySchema } from '../schemas/subProject'
 import { accessors } from '../utils/accessors'
 import { narrowers } from '../utils/narrowers'
 
-export const deleteTPocketChildren = (
-  subProject: SubProjectSchema,
-  _computed: ComputedSubProjectSchema,
-): SubProjectSchema => {
-  const accessor = accessors.subProject(subProject)
+export const deleteTPocketChildren = (assembly: AssemblySchema, _computed: ComputedAssemblySchema): AssemblySchema => {
+  const accessor = accessors.assembly(assembly)
   const deleted = new Set<string>()
   const parents = new Set<string>()
-  for (const component of Object.values(subProject.components)) {
+  for (const component of Object.values(assembly.components)) {
     if (!narrowers.is.tPocket(component) || component.children.length === 0) {
       continue
     }
@@ -20,12 +17,12 @@ export const deleteTPocketChildren = (
     }
   }
   if (parents.size === 0) {
-    return subProject
+    return assembly
   }
   return {
-    ...subProject,
+    ...assembly,
     components: Object.fromEntries(
-      Object.entries(subProject.components)
+      Object.entries(assembly.components)
         .filter(([id]) => !deleted.has(id))
         .map(([id, component]): [string, ComponentSchema] => [
           id,

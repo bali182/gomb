@@ -32,7 +32,7 @@ export const EditorDialogsProvider: FC<PropsWithChildren> = ({ children }) => {
         return (
           <EditBindingsDialog
             source={request.source}
-            subProject={request.subProject}
+            assembly={request.assembly}
             isOpen={true}
             onOpenChange={handleOpenChange}
           />
@@ -41,7 +41,7 @@ export const EditorDialogsProvider: FC<PropsWithChildren> = ({ children }) => {
         return (
           <CloneComponentDialog
             component={request.component}
-            subProject={request.subProject}
+            assembly={request.assembly}
             isOpen={true}
             onOpenChange={handleOpenChange}
           />

@@ -1,14 +1,15 @@
 import { Box, IconButton, IconButtonProps, Menu, Portal } from '@chakra-ui/react'
 import { useCallback, useMemo, type FC, type MouseEvent } from 'react'
 import { PiDotsThreeVertical } from 'react-icons/pi'
+import { useAssemblyTree } from '../../contexts/AssemblyTreeContext'
 import { useEditorContext } from '../../contexts/EditorContext'
 import { useEditorDialogsContext } from '../../contexts/EditorDialogsContext'
-import { useEditorDrawArea } from '../../hooks/useEditorDrawArea'
+import { useAssemblyDrawArea } from '../../hooks/useAssemblyDrawArea'
+import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
 import { useGlobalSettings } from '../../hooks/useGlobalSettings'
 import { useOptionalSubProject } from '../../hooks/useOptionalSubProject'
 import { useProject } from '../../hooks/useProject'
 import { useProjectOperations } from '../../hooks/useProjectOperations'
-import { useSubProjectOperations } from '../../hooks/useSubProjectOperations'
 import { useTranslation } from '../../hooks/useTranslation'
 import { exportComponentPng } from '../../logic/exports/exportComponentPng'
 import {
@@ -18,16 +19,16 @@ import {
   canCloneComponent,
   canDeleteComponent,
   getComponentStitchLineTypes,
-} from '../../operations/subProject/utils/componentRules'
+} from '../../operations/assembly/utils/componentRules'
 import { portalRef } from '../../portalRefs'
-import type { HasComponentTargetSchema, HasTargetSchema } from '../../schemas/common'
 import type { ComponentSchema } from '../../schemas/components'
 import type { StitchLineSchema } from '../../schemas/stitching'
-import { SubProjectSchema } from '../../schemas/subProject'
+import { AssemblySchema, SubProjectSchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
 import { noop } from '../../utils/noop'
+import { getComponentNodeId } from '../component-tree/utils/treeNodeIds'
 import { toaster } from '../Toaster'
 import { ActionsMenuSection } from './ActionsMenuSection'
 import {
@@ -47,36 +48,24 @@ import {
 
 type ComponentActionsProps = {
   component: ComponentSchema
-  subProject: SubProjectSchema
-  subProjectOnly?: boolean
+  assembly: AssemblySchema
   size: IconButtonProps['size']
-  onAddChild?: (target: HasComponentTargetSchema, type: ComponentSchema['type']) => void
-  onAddHole?: (target: HasComponentTargetSchema) => void
-  onAddStitchLine?: (target: HasTargetSchema, type: StitchLineSchema['type']) => void
   onDelete?: (componentId: string) => void
 }
 
 const childTypes: ComponentSchema['type'][] = ['panel', 'guide', 'pocket-cluster', 't-pocket', 'front-pocket']
 
-export const ComponentActionsMenu: FC<ComponentActionsProps> = ({
-  component,
-  size,
-  subProject,
-  subProjectOnly,
-  onAddChild = noop,
-  onAddHole = noop,
-  onAddStitchLine = noop,
-  onDelete = noop,
-}) => {
+export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, size, assembly, onDelete = noop }) => {
   const { openDialog } = useEditorDialogsContext()
+  const { expand } = useAssemblyTree()
   const { t } = useTranslation()
   const { project } = useProject()
   const { settings } = useGlobalSettings()
-  const exportDrawAreaContext = useEditorDrawArea({ isInteractive: false })
+  const exportDrawAreaContext = useAssemblyDrawArea({ isInteractive: false })
   const { subProject: selectedSubProject } = useOptionalSubProject()
-  const { cloneSubProject, deleteSubProject } = useProjectOperations()
+  const { cloneAssembly, deleteSubProject } = useProjectOperations()
   const { deleteModelBindingFields, addComponent, addHole, addStitchLine, deleteComponent, flip } =
-    useSubProjectOperations()
+    useAssemblyOperations(assembly.id)
   const { navigateToProject, navigateToSubProject } = useEditorContext()
   const nextSelectedSubProjectAfterDelete = useMemo((): SubProjectSchema | undefined => {
     // No subproject selected, we won't select any. This shouldn't happen as /projects/id autoselects a subproject if there are any.
@@ -84,15 +73,15 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({
       return undefined
     }
     // We are not deleting the same subproject as the selected one, preserve the selected one.
-    if (selectedSubProject.id !== subProject.id) {
+    if (selectedSubProject.id !== assembly.id) {
       return selectedSubProject
     }
-    const subProjectIndex = project.subProjects.findIndex((candidate) => candidate.id === selectedSubProject.id)
+    const assemblyIndex = project.subProjects.findIndex((candidate) => candidate.id === selectedSubProject.id)
     if (project.subProjects.length === 1 && project.subProjects[0] === selectedSubProject) {
       return undefined
     }
-    return subProjectIndex === 0 ? project.subProjects[1] : project.subProjects[subProjectIndex - 1]
-  }, [project.subProjects, selectedSubProject, subProject.id])
+    return assemblyIndex === 0 ? project.subProjects[1] : project.subProjects[assemblyIndex - 1]
+  }, [project.subProjects, selectedSubProject, assembly.id])
 
   const deleteRoot = useCallback((): void => {
     if (isDefined(selectedSubProject) && selectedSubProject.id !== nextSelectedSubProjectAfterDelete?.id) {
@@ -102,7 +91,7 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({
         navigateToProject()
       }
     }
-    deleteSubProject(subProject.id)
+    deleteSubProject(assembly.id)
     onDelete(component.id)
   }, [
     deleteSubProject,
@@ -112,7 +101,7 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({
     onDelete,
     component.id,
     selectedSubProject,
-    subProject.id,
+    assembly.id,
   ])
 
   const handleActionsClick = useCallback((event: MouseEvent<HTMLDivElement>): void => {
@@ -122,9 +111,9 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({
   const handleAddChild = useCallback(
     (type: ComponentSchema['type']): void => {
       addComponent({ parentId: component.id, type, position: type === 't-pocket' ? 'start' : 'end' })
-      onAddChild({ targetId: component.id, targetType: 'component' }, type)
+      expand(getComponentNodeId(component.id))
     },
-    [addComponent, component.id, onAddChild],
+    [addComponent, component.id, expand],
   )
 
   const handleDelete = useCallback((): void => {
@@ -142,8 +131,8 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({
   }, [onDelete, component.id, component.type, deleteComponent, deleteRoot])
 
   const hasBindings = useMemo<boolean>(
-    () => accessors.subProject(subProject).binding.byModel(component.id).length > 0,
-    [subProject, component.id],
+    () => accessors.assembly(assembly).binding.byModel(component.id).length > 0,
+    [assembly, component.id],
   )
 
   const handleDeleteBindings = useCallback((): void => {
@@ -151,43 +140,43 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({
   }, [deleteModelBindingFields, component.id])
 
   const handleEditBindings = useCallback((): void => {
-    openDialog({ type: 'edit-bindings', source: component, subProject })
-  }, [openDialog, component, subProject])
+    openDialog({ type: 'edit-bindings', source: component, assembly })
+  }, [openDialog, component, assembly])
 
   const handleClone = useCallback((): void => {
     switch (component.type) {
       case 'root-panel': {
-        cloneSubProject(subProject)
+        cloneAssembly(assembly)
         break
       }
       case 't-pocket':
       case 'guide':
       case 'panel':
       case 'pocket-cluster': {
-        openDialog({ type: 'clone-component', component, subProject })
+        openDialog({ type: 'clone-component', component, assembly })
         break
       }
     }
-  }, [cloneSubProject, component, openDialog, subProject])
+  }, [cloneAssembly, component, openDialog, assembly])
 
   const handleAddStitchLine = useCallback(
     (type: StitchLineSchema['type']): void => {
       addStitchLine({ targetType: 'component', targetId: component.id, type })
-      onAddStitchLine({ targetId: component.id, targetType: 'component' }, type)
+      expand(getComponentNodeId(component.id))
     },
-    [addStitchLine, component.id, onAddStitchLine],
+    [addStitchLine, component.id, expand],
   )
 
   const handleAddHole = useCallback((): void => {
     addHole({ targetId: component.id })
-    onAddHole({ targetId: component.id, targetType: 'component' })
-  }, [addHole, component.id, onAddHole])
+    expand(getComponentNodeId(component.id))
+  }, [addHole, component.id, expand])
 
   const handleExportPng = useCallback(async (): Promise<void> => {
     try {
       await exportComponentPng({
         project,
-        subProject,
+        assembly,
         componentId: component.id,
         settings,
         context: exportDrawAreaContext,
@@ -197,18 +186,18 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({
       console.error('Unable to export component:', error)
       toaster.create({ type: 'error', title: t.dialogs.export.errors.exportFailed })
     }
-  }, [project, subProject, component.id, settings, exportDrawAreaContext, t])
+  }, [project, assembly, component.id, settings, exportDrawAreaContext, t])
 
   const possibleChildTypes = childTypes.filter((type) => {
     if (narrowers.is.pocketCluster(component)) {
       return type === 't-pocket' || type === 'front-pocket'
     }
-    return canAddChild(component, type, subProject)
+    return canAddChild(component, type, assembly)
   })
   const stitchLineTypes = getComponentStitchLineTypes(component)
 
   const canClone = narrowers.is.rootPanel(component) || canCloneComponent(component)
-  const canDelete = narrowers.is.rootPanel(component) || canDeleteComponent(component, subProject)
+  const canDelete = narrowers.is.rootPanel(component) || canDeleteComponent(component, assembly)
   const handleFlipHorizontal = useCallback((): void => {
     flip({ model: component, axis: 'horizontal' })
   }, [component, flip])
@@ -227,48 +216,40 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({
           <Menu.Positioner>
             <Menu.Content>
               <ActionsMenuSection>
-                {!subProjectOnly &&
-                  possibleChildTypes.map((type) => (
-                    <AddComponentMenuItem
-                      key={type}
-                      type={type}
-                      disabled={!canAddChild(component, type, subProject)}
-                      onSelect={handleAddChild}
-                    />
-                  ))}
-              </ActionsMenuSection>
-              <ActionsMenuSection>
-                {!subProjectOnly && canAddHole(component) && <AddHoleMenuItem onSelect={handleAddHole} />}
-              </ActionsMenuSection>
-              <ActionsMenuSection>
-                {!subProjectOnly &&
-                  stitchLineTypes.map((type) => (
-                    <AddComponentStitchLineMenuItem
-                      key={type}
-                      type={type}
-                      disabled={!canAddStitchLine(component, subProject, type)}
-                      onSelect={handleAddStitchLine}
-                    />
-                  ))}
-              </ActionsMenuSection>
-              <ActionsMenuSection>
-                {!subProjectOnly && (
-                  <ExportComponentPngMenuItem
-                    disabled={
-                      (narrowers.is.pocketCluster(component) || narrowers.is.guide(component)) &&
-                      component.children.length === 0
-                    }
-                    onSelect={handleExportPng}
+                {possibleChildTypes.map((type) => (
+                  <AddComponentMenuItem
+                    key={type}
+                    type={type}
+                    disabled={!canAddChild(component, type, assembly)}
+                    onSelect={handleAddChild}
                   />
-                )}
+                ))}
               </ActionsMenuSection>
               <ActionsMenuSection>
-                {!subProjectOnly && !narrowers.is.rootPanel(component) && (
-                  <FlipHorizontalMenuItem onSelect={handleFlipHorizontal} />
-                )}
-                {!subProjectOnly && !narrowers.is.rootPanel(component) && (
-                  <FlipVerticalMenuItem onSelect={handleFlipVertical} />
-                )}
+                {canAddHole(component) && <AddHoleMenuItem onSelect={handleAddHole} />}
+              </ActionsMenuSection>
+              <ActionsMenuSection>
+                {stitchLineTypes.map((type) => (
+                  <AddComponentStitchLineMenuItem
+                    key={type}
+                    type={type}
+                    disabled={!canAddStitchLine(component, assembly, type)}
+                    onSelect={handleAddStitchLine}
+                  />
+                ))}
+              </ActionsMenuSection>
+              <ActionsMenuSection>
+                <ExportComponentPngMenuItem
+                  disabled={
+                    (narrowers.is.pocketCluster(component) || narrowers.is.guide(component)) &&
+                    component.children.length === 0
+                  }
+                  onSelect={handleExportPng}
+                />
+              </ActionsMenuSection>
+              <ActionsMenuSection>
+                {!narrowers.is.rootPanel(component) && <FlipHorizontalMenuItem onSelect={handleFlipHorizontal} />}
+                {!narrowers.is.rootPanel(component) && <FlipVerticalMenuItem onSelect={handleFlipVertical} />}
               </ActionsMenuSection>
               <ActionsMenuSection>
                 <EditBindingsMenuItem onSelect={handleEditBindings} />

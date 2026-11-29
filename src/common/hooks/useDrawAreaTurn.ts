@@ -6,11 +6,11 @@ import { VIEWBOX_PADDING } from '../constants/drawing'
 import { useDrawAreaContext } from '../contexts/DrawAreaContext'
 import type { ComputedRootPanelSchema } from '../schemas/computed'
 import type { ProjectSchema } from '../schemas/project'
-import type { SubProjectItemSchema } from '../schemas/subProject'
+import type { AssemblyItemSchema } from '../schemas/subProject'
 import { isDefined } from '../utils/isDefined'
 import { useGlobalSettings } from './useGlobalSettings'
 import { useMeasurement } from './useMeasurement'
-import { useOptionalSubProject } from './useOptionalSubProject'
+import { useOptionalAssembly } from './useOptionalAssembly'
 import { useProject } from './useProject'
 
 type DrawAreaTurnPhase = 'outgoing' | 'incoming'
@@ -19,15 +19,15 @@ type DrawAreaTurnDirection = 1 | -1
 type IdleTurnState = {
   phase: 'idle'
   projectId: string
-  subProjectId: string
+  assemblyId: string
   faceId: string
 }
 
 type TurnSnapshot = {
   projectId: string
-  subProjectId: string
+  assemblyId: string
   project: ProjectSchema
-  selected: SubProjectItemSchema | undefined
+  selected: AssemblyItemSchema | undefined
   scale: number
   isMeasuring: boolean
   fromFaceId: string
@@ -85,7 +85,7 @@ const DRAW_AREA_TURN_KEYFRAMES: Record<DrawAreaTurnPhase, Record<DrawAreaTurnDir
 export const useDrawAreaTurn = (): UseDrawAreaTurnResult => {
   const { rootPanelFaceId, selection } = useDrawAreaContext()
   const { project } = useProject()
-  const { subProject, computedSubProject, computedAccessor, isComputing } = useOptionalSubProject()
+  const { assembly, computedAssembly, computedAccessor, isComputing } = useOptionalAssembly()
   const { isMeasuring } = useMeasurement()
   const { settings } = useGlobalSettings()
   const [reducedMotion] = useMediaQuery(['(prefers-reduced-motion: reduce)'], { ssr: false })
@@ -94,15 +94,15 @@ export const useDrawAreaTurn = (): UseDrawAreaTurnResult => {
 
   const root = useMemo<ComputedRootPanelSchema | undefined>(() => {
     if (
-      !isDefined(subProject) ||
-      !isDefined(computedSubProject) ||
+      !isDefined(assembly) ||
+      !isDefined(computedAssembly) ||
       !isDefined(computedAccessor) ||
-      subProject.id !== computedSubProject.id
+      assembly.id !== computedAssembly.id
     ) {
       return undefined
     }
     return computedAccessor.component.rootPanel()
-  }, [subProject, computedSubProject, computedAccessor])
+  }, [assembly, computedAssembly, computedAccessor])
 
   const targetFaceId = useMemo<string | undefined>(() => {
     if (!isDefined(root)) {
@@ -111,28 +111,28 @@ export const useDrawAreaTurn = (): UseDrawAreaTurnResult => {
     return rootPanelFaceId === root.backFaceId ? root.backFaceId : root.frontFaceId
   }, [root, rootPanelFaceId])
 
-  const subProjectId = subProject?.id
+  const assemblyId = assembly?.id
   const [turn, setTurn] = useState<RootPanelTurnState | undefined>(undefined)
   const interruptionFrame = useRef<number | undefined>(undefined)
 
   const geometry = useMemo<DrawAreaTurnGeometry | undefined>(() => {
-    if (!isDefined(root) || !isDefined(computedSubProject)) {
+    if (!isDefined(root) || !isDefined(computedAssembly)) {
       return undefined
     }
     const centerX = root.boundingRect.x.plus(root.boundingRect.width.dividedBy(2))
     const centerY = root.boundingRect.y.plus(root.boundingRect.height.dividedBy(2))
-    const svgWidth = computedSubProject.viewBox.width.plus(VIEWBOX_PADDING * 2)
-    const offsetX = centerX.minus(computedSubProject.viewBox.x).plus(VIEWBOX_PADDING)
+    const svgWidth = computedAssembly.viewBox.width.plus(VIEWBOX_PADDING * 2)
+    const offsetX = centerX.minus(computedAssembly.viewBox.x).plus(VIEWBOX_PADDING)
     // Since sin(angle) <= angle, matching the retreat to the angle keeps every point behind the original plane.
     const retreat = BigNumber.maximum(offsetX, svgWidth.minus(offsetX)).times(Math.PI / 2)
     const originX = offsetX.dividedBy(svgWidth).times(100)
     const originY = centerY
-      .minus(computedSubProject.viewBox.y)
+      .minus(computedAssembly.viewBox.y)
       .plus(VIEWBOX_PADDING)
-      .dividedBy(computedSubProject.viewBox.height.plus(VIEWBOX_PADDING * 2))
+      .dividedBy(computedAssembly.viewBox.height.plus(VIEWBOX_PADDING * 2))
       .times(100)
     return { origin: `${originX.toString()}% ${originY.toString()}%`, retreat: `${retreat.toString()}mm` }
-  }, [root, computedSubProject])
+  }, [root, computedAssembly])
 
   useEffect(
     () => () => {
@@ -144,14 +144,14 @@ export const useDrawAreaTurn = (): UseDrawAreaTurnResult => {
   )
 
   useLayoutEffect(() => {
-    if (!isDefined(root) || !isDefined(targetFaceId) || !isDefined(subProjectId)) {
+    if (!isDefined(root) || !isDefined(targetFaceId) || !isDefined(assemblyId)) {
       if (isDefined(turn)) {
         setTurn(undefined)
       }
       return
     }
-    if (!isDefined(turn) || turn.projectId !== project.id || turn.subProjectId !== subProjectId) {
-      setTurn({ phase: 'idle', projectId: project.id, subProjectId, faceId: targetFaceId })
+    if (!isDefined(turn) || turn.projectId !== project.id || turn.assemblyId !== assemblyId) {
+      setTurn({ phase: 'idle', projectId: project.id, assemblyId, faceId: targetFaceId })
       return
     }
     if (turn.phase === 'idle') {
@@ -166,7 +166,7 @@ export const useDrawAreaTurn = (): UseDrawAreaTurnResult => {
       setTurn({
         phase: 'outgoing',
         projectId: project.id,
-        subProjectId,
+        assemblyId,
         fromFaceId: turn.faceId,
         targetFaceId,
         direction: targetFaceId === root.backFaceId ? 1 : -1,
@@ -192,13 +192,13 @@ export const useDrawAreaTurn = (): UseDrawAreaTurnResult => {
           interruptionFrame.current = undefined
         })
       }
-      setTurn({ phase: 'idle', projectId: project.id, subProjectId, faceId: targetFaceId })
+      setTurn({ phase: 'idle', projectId: project.id, assemblyId, faceId: targetFaceId })
     }
   }, [
     turn,
     root,
     targetFaceId,
-    subProjectId,
+    assemblyId,
     project,
     reducedMotion,
     isComputing,
@@ -220,7 +220,7 @@ export const useDrawAreaTurn = (): UseDrawAreaTurnResult => {
         setTurn({ ...turn, phase: 'incoming' })
         return
       }
-      setTurn({ phase: 'idle', projectId: turn.projectId, subProjectId: turn.subProjectId, faceId: turn.targetFaceId })
+      setTurn({ phase: 'idle', projectId: turn.projectId, assemblyId: turn.assemblyId, faceId: turn.targetFaceId })
     },
     [turn],
   )
@@ -234,7 +234,7 @@ export const useDrawAreaTurn = (): UseDrawAreaTurnResult => {
     let timingFunction = 'ease-out'
     let isTurning = false
 
-    if (isDefined(turn) && turn.projectId === project.id && turn.subProjectId === subProjectId) {
+    if (isDefined(turn) && turn.projectId === project.id && turn.assemblyId === assemblyId) {
       switch (turn.phase) {
         case 'idle':
           faceIdAboveRoot = turn.faceId
@@ -271,7 +271,7 @@ export const useDrawAreaTurn = (): UseDrawAreaTurnResult => {
       },
       overlaysVisible: !isTurning,
     }
-  }, [geometry, targetFaceId, turn, project.id, subProjectId, handleAnimationEnd])
+  }, [geometry, targetFaceId, turn, project.id, assemblyId, handleAnimationEnd])
 
   return { presentation, floatingEditorsVisible: presentation?.overlaysVisible === true }
 }

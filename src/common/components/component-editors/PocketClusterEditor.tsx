@@ -1,8 +1,8 @@
 import { useMemo, type FC } from 'react'
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
+import { useAssembly } from '../../hooks/useAssembly'
 import { useCombinedIssues } from '../../hooks/useCombinedIssues'
 import { useComponentLimitIssues } from '../../hooks/useComponentLimitIssues'
-import { useSubProject } from '../../hooks/useSubProject'
 import type { HasCornerRadiusSchema } from '../../schemas/common'
 import type { PocketClusterSchema } from '../../schemas/components'
 import type { IssuesSchema } from '../../schemas/issues'
@@ -16,7 +16,7 @@ import { PocketsSection } from './sections/PocketsSection'
 import { StretchSection } from './sections/StretchSection'
 
 export const PocketClusterEditor: FC = () => {
-  const { accessor } = useSubProject()
+  const { accessor } = useAssembly()
 
   const { selectedModelId, models, editableModels, validationIssues, setModel } =
     useEditableModelsContext<PocketClusterSchema>()

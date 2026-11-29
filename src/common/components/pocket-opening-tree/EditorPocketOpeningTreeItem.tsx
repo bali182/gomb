@@ -3,7 +3,7 @@ import { useDraggable } from '@dnd-kit/core'
 import { useCallback, type FC, type MouseEvent } from 'react'
 import { PiDotsSixVertical } from 'react-icons/pi'
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
-import { useOptionalSubProject } from '../../hooks/useOptionalSubProject'
+import { useOptionalAssembly } from '../../hooks/useOptionalAssembly'
 import { isDefined } from '../../utils/isDefined'
 import { useTreeDragAndDropContext } from '../component-tree/TreeDragAndDropContext'
 
@@ -15,7 +15,7 @@ export type EditorPocketOpeningTreeItemProps = PocketOpeningTreeItemProps & {
 
 export const EditorPocketOpeningTreeItem: FC<EditorPocketOpeningTreeItemProps> = ({ node, indexPath, ...props }) => {
   const { opening } = node
-  const { isComputing } = useOptionalSubProject()
+  const { isComputing } = useOptionalAssembly()
   const { selection } = useDrawAreaContext()
   const { activeDragData } = useTreeDragAndDropContext()
   const isActiveOpening = activeDragData?.kind === 'pocket-opening' && activeDragData.openingId === opening.id

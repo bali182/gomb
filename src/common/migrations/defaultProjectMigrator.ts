@@ -39,7 +39,7 @@ import type {
   StitchLineCommonConfigSchema,
   TPocketStitchLineSchema,
 } from '../schemas/stitching'
-import type { SubProjectSchema } from '../schemas/subProject'
+import type { AssemblySchema, PatternSchema, SubProjectSchema } from '../schemas/subProject'
 import { createProjectMigration } from './createProjectMigration'
 import { m } from './migrationUtils'
 
@@ -56,13 +56,21 @@ const defaultProjectMigratorSchema: ProjectMigratorSchema = {
     })
   },
   subProject: (input) => {
-    const subProject = m.requireObject(input)
+    const subProject = m.requireObject<SubProjectSchema>(input)
     m.requireString(subProject, 'id')
-    m.requireString(subProject, 'root')
-    m.requireString(subProject, 'defaultPocketOpening')
-    m.requireObjectField(subProject, 'components')
-    m.requireObjectField(subProject, 'pocketOpenings')
-    return m.applyDefaults<SubProjectSchema>(subProject, { holes: [], stitchLines: [], bindings: {} })
+    m.requirePrimitiveUnion(subProject, 'type', ['assembly', 'pattern'])
+    switch (subProject.type) {
+      case 'pattern':
+        return m.applyDefaults<PatternSchema>(subProject, {})
+      case 'assembly':
+        m.requireString(subProject, 'root')
+        m.requireString(subProject, 'defaultPocketOpening')
+        m.requireObjectField(subProject, 'components')
+        m.requireObjectField(subProject, 'pocketOpenings')
+        return m.applyDefaults<AssemblySchema>(subProject, { holes: [], stitchLines: [], bindings: {} })
+      default:
+        throw new Error('Unknown subproject type')
+    }
   },
   colorSettings: (input) => {
     return m.applyDefaults<ColorSettingsSchema>(m.requireObject(input), defaultColorSettings)

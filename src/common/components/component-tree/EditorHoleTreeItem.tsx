@@ -4,7 +4,7 @@ import { useCallback, useMemo, type FC, type MouseEvent } from 'react'
 import { PiDotsSixVertical } from 'react-icons/pi'
 
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
-import { useOptionalSubProject } from '../../hooks/useOptionalSubProject'
+import { useOptionalAssembly } from '../../hooks/useOptionalAssembly'
 import { isDefined } from '../../utils/isDefined'
 import { DropInsideIndicator } from './ComponentTreeDropIndicators'
 import { useTreeDragAndDropContext } from './TreeDragAndDropContext'
@@ -19,7 +19,7 @@ export type EditorHoleTreeItemProps = HoleTreeItemProps & {
 export const EditorHoleTreeItem: FC<EditorHoleTreeItemProps> = ({ node, indexPath, ...props }) => {
   const { activeDragData } = useTreeDragAndDropContext()
   const { selection } = useDrawAreaContext()
-  const { isComputing } = useOptionalSubProject()
+  const { isComputing } = useOptionalAssembly()
   const { hole } = node
   const isActiveHole = activeDragData?.kind === 'hole' && activeDragData.holeId === hole.id
   const canAcceptStitchLine =

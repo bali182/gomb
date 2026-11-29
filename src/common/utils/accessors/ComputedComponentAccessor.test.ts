@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { getComputedSubProject } from '../../logic/getComputedSubProject'
+import { getComputedAssembly } from '../../logic/getComputedAssembly'
 import { d } from '../../testData'
 import { accessors } from './index'
 
 describe('ComputedComponentAccessor', () => {
   it('resolves children in source order and handles missing references according to strictness', () => {
-    const subProject = d.subProject({
+    const assembly = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['second', 'first'] }),
       id: 'sub',
       root: d.rootPanel({ id: 'root' }),
       components: [d.panel({ id: 'first' }), d.panel({ id: 'second' })],
     })
-    const project = d.project({ id: 'project', subProjects: [subProject] })
-    const computed = getComputedSubProject(subProject, project.stitchingSettings)
+    const project = d.project({ id: 'project', subProjects: [assembly] })
+    const computed = getComputedAssembly(assembly, project.stitchingSettings)
     const snapshot = structuredClone(computed)
-    const accessor = accessors.computedSubProject(computed)
+    const accessor = accessors.computedAssembly(computed)
     const children = accessor.component.children
     const optionalChildren = accessor.optional.component.children
     const first = accessor.component.panel('first')
@@ -27,7 +27,7 @@ describe('ComputedComponentAccessor', () => {
     expect(optionalChildren('missing')).toEqual([])
     expect(() => children('missing')).toThrow('Missing component')
 
-    const incomplete = accessors.computedSubProject({
+    const incomplete = accessors.computedAssembly({
       ...computed,
       components: {
         ...computed.components,
@@ -40,7 +40,7 @@ describe('ComputedComponentAccessor', () => {
   })
 
   it('indexes parents and supports every typed component lookup', () => {
-    const subProject = d.subProject({
+    const assembly = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['panel'] }),
       id: 'sub',
       root: d.rootPanel({ id: 'root' }),
@@ -51,10 +51,10 @@ describe('ComputedComponentAccessor', () => {
         d.frontPocket({ id: 'front' }),
       ],
     })
-    const project = d.project({ id: 'project', subProjects: [subProject] })
-    const computed = getComputedSubProject(subProject, project.stitchingSettings)
+    const project = d.project({ id: 'project', subProjects: [assembly] })
+    const computed = getComputedAssembly(assembly, project.stitchingSettings)
     const snapshot = structuredClone(computed)
-    const accessor = accessors.computedSubProject(computed)
+    const accessor = accessors.computedAssembly(computed)
     expect(accessor.component.rootPanelFace('root-front').children).toEqual(['panel'])
     expect(accessor.component.panel('panel').children).toEqual(['cluster'])
     expect(accessor.component.pocketCluster('cluster').children).toEqual(['t', 'front'])

@@ -1,12 +1,12 @@
 import type { OptionalAccessorSchema, PocketOpeningAccessorSchema } from '../../schemas/accessors'
 import type { PocketOpeningSchema } from '../../schemas/pocketOpening'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { has } from '../has'
 
 export class OptionalPocketOpeningAccessor implements OptionalAccessorSchema<PocketOpeningAccessorSchema> {
   private readonly allPocketOpenings: PocketOpeningSchema[]
 
-  constructor(private readonly root: SubProjectSchema) {
+  constructor(private readonly root: AssemblySchema) {
     this.allPocketOpenings = Object.values(root.pocketOpenings)
     this.names = this.names.bind(this)
     this.byId = this.byId.bind(this)

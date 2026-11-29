@@ -11,8 +11,9 @@ import type { SizeSchema } from '../schemas/geometry'
 import type { LoadableSchema } from '../schemas/loadable'
 import type { ComputedProjectSchema, ProjectSchema } from '../schemas/project'
 import type { ExportSettingsSchema } from '../schemas/settings'
-import type { ComputedSubProjectSchema, SubProjectSchema } from '../schemas/subProject'
+import type { AssemblySchema, ComputedAssemblySchema } from '../schemas/subProject'
 import { isDefined } from '../utils/isDefined'
+import { narrowers } from '../utils/narrowers'
 import { createEditorComputationWorker } from '../workers/createEditorComputationWorker'
 import { useExportDrawArea } from './useExportDrawArea'
 import { useTranslation } from './useTranslation'
@@ -76,13 +77,13 @@ export const useExportProject = ({
     setPreparation(Loadable.loading())
     const prepare = async (): Promise<void> => {
       try {
-        const subProjects: SubProjectSchema[] = []
-        const computedSubProjects: ComputedSubProjectSchema[] = []
-        for (const [index, subProject] of project.subProjects.entries()) {
+        const assemblies: AssemblySchema[] = []
+        const computedAssemblies: ComputedAssemblySchema[] = []
+        for (const [index, assembly] of project.subProjects.filter(narrowers.is.assembly).entries()) {
           const result = await worker.compute(
             {
               requestId: index + 1,
-              subProject,
+              subProject: assembly,
               stitchingSettings: project.stitchingSettings,
             },
             (): boolean => active,
@@ -90,14 +91,14 @@ export const useExportProject = ({
           if (!active || !isDefined(result)) {
             return
           }
-          subProjects.push(result.subProject)
-          computedSubProjects.push(result.computedSubProject)
+          assemblies.push(narrowers.assert.assembly(result.subProject))
+          computedAssemblies.push(narrowers.assert.computedAssembly(result.computedSubProject))
         }
-        const preparedProject: ProjectSchema = { ...project, subProjects }
+        const preparedProject: ProjectSchema = { ...project, subProjects: assemblies }
         const computedProject: ComputedProjectSchema = {
           id: project.id,
           name: project.name,
-          subProjects: computedSubProjects,
+          subProjects: computedAssemblies,
         }
         const elements = getExportElements(preparedProject, computedProject)
         setPreparation(Loadable.loaded({ project: preparedProject, computedProject, elements }))

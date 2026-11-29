@@ -9,7 +9,7 @@ import type {
   CommonBindingPropertySchema,
 } from '../../schemas/bindingEditing'
 import type { BindingFieldInputSchema } from '../../schemas/factory'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import type { TranslationSchema } from '../../translations/translationSchema'
 import { accessors } from '../../utils/accessors'
 import { isDefined } from '../../utils/isDefined'
@@ -34,15 +34,15 @@ type BindingTagsProps = {
   property: CommonBindingPropertySchema
   change: BindingPropertyChangeSchema | undefined
   plan: BindingEditPlanSchema | undefined
-  subProject: SubProjectSchema
+  assembly: AssemblySchema
 }
 
-export const BindingTags: FC<BindingTagsProps> = ({ property, change, plan, subProject }) => {
+export const BindingTags: FC<BindingTagsProps> = ({ property, change, plan, assembly }) => {
   const { t } = useTranslation()
-  const changeTags = getBindingChangeTags(property, change, plan, subProject, t)
+  const changeTags = getBindingChangeTags(property, change, plan, assembly, t)
   const tags = [
-    ...getBindingBlockerTags(property, subProject, t),
-    ...(changeTags ?? getCurrentBindingTags(property, subProject, t)),
+    ...getBindingBlockerTags(property, assembly, t),
+    ...(changeTags ?? getCurrentBindingTags(property, assembly, t)),
   ]
 
   if (tags.length === 0) {
@@ -67,7 +67,7 @@ const getBoundFields = (property: CommonBindingPropertySchema): BindingFieldInpu
 
 const getCurrentBindingTags = (
   property: CommonBindingPropertySchema,
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   t: TranslationSchema,
 ): BindingTagDescription[] => {
   if (property.checked === false) {
@@ -78,13 +78,13 @@ const getCurrentBindingTags = (
   const unboundFields = property.fields.filter((field) => !boundFields.includes(field))
   const unboundSection: BindingTooltipSection = {
     title: t.dialogs.editBindings.unboundFields,
-    items: getFieldLabels(unboundFields, subProject, t),
+    items: getFieldLabels(unboundFields, assembly, t),
   }
   const sections: BindingTooltipSection[] = [
     ...property.bindings.map(
       (binding, index): BindingTooltipSection => ({
         title: t.dialogs.editBindings.bindingGroup(index + 1),
-        items: getFieldLabels(binding.fields, subProject, t),
+        items: getFieldLabels(binding.fields, assembly, t),
       }),
     ),
     ...(unboundFields.length > 0 ? [unboundSection] : []),
@@ -144,7 +144,7 @@ const getCurrentBindingTags = (
 
 const getBindingBlockerTags = (
   property: CommonBindingPropertySchema,
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   t: TranslationSchema,
 ): BindingTagDescription[] => {
   if (property.blockers.length === 0) {
@@ -155,7 +155,7 @@ const getBindingBlockerTags = (
     items: property.blockers.flatMap((blocker) =>
       getFieldLabels(
         property.fields.filter((field) => field.modelId === blocker.model.id),
-        subProject,
+        assembly,
         t,
       ).map((label) => `${label}: ${t.dialogs.editBindings.blockReasons[blocker.autoReason]}`),
     ),
@@ -177,7 +177,7 @@ const getBindingChangeTags = (
   property: CommonBindingPropertySchema,
   change: BindingPropertyChangeSchema | undefined,
   plan: BindingEditPlanSchema | undefined,
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   t: TranslationSchema,
 ): BindingTagDescription[] | undefined => {
   if (!isDefined(change) || !isDefined(plan) || property.blockers.length > 0) {
@@ -193,7 +193,7 @@ const getBindingChangeTags = (
         return undefined
       }
       const createdFieldsSection: BindingTooltipSection = {
-        items: getFieldLabels(created.fields, subProject, t),
+        items: getFieldLabels(created.fields, assembly, t),
       }
       return [
         {
@@ -205,7 +205,7 @@ const getBindingChangeTags = (
             sections: [createdFieldsSection],
           },
         },
-        ...getBindingDisconnectionTags(effect, subProject, t),
+        ...getBindingDisconnectionTags(effect, assembly, t),
       ]
     }
     case 'unbind': {
@@ -219,7 +219,7 @@ const getBindingChangeTags = (
         return undefined
       }
       const disconnectedFieldsSection: BindingTooltipSection = {
-        items: getFieldLabels(disconnectedFields, subProject, t),
+        items: getFieldLabels(disconnectedFields, assembly, t),
       }
       return [
         {
@@ -231,7 +231,7 @@ const getBindingChangeTags = (
             sections: [disconnectedFieldsSection],
           },
         },
-        ...getBindingDisconnectionTags(effect, subProject, t),
+        ...getBindingDisconnectionTags(effect, assembly, t),
       ]
     }
   }
@@ -239,7 +239,7 @@ const getBindingChangeTags = (
 
 const getBindingDisconnectionTags = (
   effect: BindingPropertyEffectSchema | undefined,
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   t: TranslationSchema,
 ): BindingTagDescription[] => {
   if (!isDefined(effect)) {
@@ -252,11 +252,11 @@ const getBindingDisconnectionTags = (
 
   const externalSection: BindingTooltipSection = {
     title: t.dialogs.editBindings.externalDisconnections,
-    items: getFieldLabels(effect.externalDisconnections, subProject, t),
+    items: getFieldLabels(effect.externalDisconnections, assembly, t),
   }
   const internalSection: BindingTooltipSection = {
     title: t.dialogs.editBindings.internalDisconnections,
-    items: getFieldLabels(effect.internalDisconnections, subProject, t),
+    items: getFieldLabels(effect.internalDisconnections, assembly, t),
   }
   const sections: BindingTooltipSection[] = [externalSection, internalSection].filter(
     (section) => section.items.length > 0,
@@ -274,10 +274,10 @@ const getBindingDisconnectionTags = (
 
 const getFieldLabels = (
   fields: readonly BindingFieldInputSchema[],
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   t: TranslationSchema,
 ): string[] => {
-  const accessor = accessors.subProject(subProject)
+  const accessor = accessors.assembly(assembly)
   return fields.flatMap((field): string[] => {
     const model = accessor.optional.binding.model(field)
     if (!isDefined(model)) {

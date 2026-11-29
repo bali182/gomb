@@ -1,9 +1,11 @@
 import typia from 'typia'
 import { describe, expect, it } from 'vitest'
 import { defaultOpticalIllusionPocketOpening } from '../defaultStates'
+import type { AssemblySchema } from '../schemas/subProject'
 import { NameGenerator } from '../utils/factory/NameGenerator'
 import { ReadonlyModelObjectFactory } from '../utils/factory/ReadonlyModelObjectFactory'
 import { loadProjectFromContents } from '../utils/loadProjectFromContents'
+import { narrowers } from '../utils/narrowers'
 import { IdGenerator } from '../utils/random/IdGenerator'
 
 import { VERSION } from '../../version'
@@ -13,8 +15,8 @@ import type { ProjectSchema } from '../schemas/project'
 import type { DeepPartialSchema } from '../schemas/utils'
 import { d } from '../testData'
 import { EN } from '../translations/en'
+import { createAssembly } from '../utils/createAssembly'
 import { createProject } from '../utils/createProject'
-import { createSubProject } from '../utils/createSubProject'
 import { isDefined } from '../utils/isDefined'
 import { migrateProject } from './migrateProject'
 
@@ -29,7 +31,7 @@ describe.each(['start', 'middle', 'end'] as const)('layout alignment migration: 
     const original = d.project({
       id: 'project',
       subProjects: [
-        d.subProject({
+        d.assembly({
           frontFace: d.rootPanelFace({ id: 'root-front', children: ['panel'] }),
           id: 'sp',
           root,
@@ -38,7 +40,7 @@ describe.each(['start', 'middle', 'end'] as const)('layout alignment migration: 
       ],
     })
     const legacy: DeepPartialSchema<ProjectSchema> = structuredClone(original)
-    const components = legacy.subProjects?.[0]?.components
+    const components = typia.assert<DeepPartialSchema<AssemblySchema>>(legacy.subProjects?.[0]).components
     if (!isDefined(components)) {
       throw new Error('Missing components')
     }
@@ -49,12 +51,14 @@ describe.each(['start', 'middle', 'end'] as const)('layout alignment migration: 
     }
     const migrated = migrateProject(legacy, context)
     for (const id of ['root-front', 'panel', 'front']) {
-      expect(migrated.subProjects?.[0]?.components?.[id]).toHaveProperty('mainAxisAnchor', 'start')
+      expect(
+        typia.assert<DeepPartialSchema<AssemblySchema>>(migrated.subProjects?.[0]).components?.[id],
+      ).toHaveProperty('mainAxisAnchor', 'start')
     }
     const configured = d.project({
       id: 'project',
       subProjects: [
-        d.subProject({
+        d.assembly({
           id: 'sp',
           root,
           frontFace: d.rootPanelFace({ id: root.frontFaceId, mainAxisAnchor }),
@@ -64,7 +68,9 @@ describe.each(['start', 'middle', 'end'] as const)('layout alignment migration: 
     })
     const preserved = migrateProject(configured, context)
     for (const id of ['root-front', 'panel', 'front']) {
-      expect(preserved.subProjects?.[0]?.components?.[id]).toHaveProperty('mainAxisAnchor', mainAxisAnchor)
+      expect(
+        typia.assert<DeepPartialSchema<AssemblySchema>>(preserved.subProjects?.[0]).components?.[id],
+      ).toHaveProperty('mainAxisAnchor', mainAxisAnchor)
     }
     expect(typia.is<ProjectSchema>(preserved)).toBe(true)
   })
@@ -72,7 +78,7 @@ describe.each(['start', 'middle', 'end'] as const)('layout alignment migration: 
 
 const createProjectWithSubProject = (): ProjectSchema => {
   const project = createProject('Project')
-  const subProject = createSubProject({
+  const subProject = createAssembly({
     project,
     modelFactory: new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN.defaultNames)),
     faceNames: EN.project.editors.enums.components.rootPanelFaceName,
@@ -90,14 +96,14 @@ describe.each(['panel', 'pocket-cluster'] as const)('stretch defaults for %s', (
     const project = d.project({
       id: 'project',
       subProjects: [
-        d.subProject({
+        d.assembly({
           frontFace: d.rootPanelFace({ id: 'root-front', children: ['child'] }),
-          id: 'sub-project',
+          id: 'assembly',
           root,
         }),
       ],
     })
-    const subProject = project.subProjects[0]
+    const subProject = narrowers.assert.assembly(project.subProjects[0])
     return {
       ...project,
       subProjects: [
@@ -116,7 +122,7 @@ describe.each(['panel', 'pocket-cluster'] as const)('stretch defaults for %s', (
     const input = createInput()
     const snapshot = structuredClone(input)
     const migrated = migrateProject(input, context)
-    expect(migrated.subProjects?.[0]?.components?.child).toMatchObject({
+    expect(typia.assert<DeepPartialSchema<AssemblySchema>>(migrated.subProjects?.[0]).components?.child).toMatchObject({
       topStretch: 0,
       rightStretch: 0,
       bottomStretch: 0,
@@ -134,7 +140,7 @@ describe.each(['panel', 'pocket-cluster'] as const)('stretch defaults for %s', (
       }),
       context,
     )
-    expect(migrated.subProjects?.[0]?.components?.child).toMatchObject({
+    expect(typia.assert<DeepPartialSchema<AssemblySchema>>(migrated.subProjects?.[0]).components?.child).toMatchObject({
       topStretch: 12,
       rightStretch: 0,
       bottomStretch: 0,
@@ -145,7 +151,7 @@ describe.each(['panel', 'pocket-cluster'] as const)('stretch defaults for %s', (
 
   it('does not copy or invert legacy squeeze values into stretch fields', () => {
     const input = createInput()
-    const subProject = input.subProjects[0]
+    const subProject = typia.assert<DeepPartialSchema<AssemblySchema>>(input.subProjects[0])
     const legacy = {
       ...input,
       subProjects: [
@@ -154,7 +160,7 @@ describe.each(['panel', 'pocket-cluster'] as const)('stretch defaults for %s', (
           components: {
             ...subProject.components,
             child: {
-              ...subProject.components.child,
+              ...subProject.components?.child,
               individualSqueeze: false,
               topSqueeze: 10,
               rightSqueeze: -20,
@@ -166,7 +172,7 @@ describe.each(['panel', 'pocket-cluster'] as const)('stretch defaults for %s', (
       ],
     }
     const migrated = migrateProject(legacy, context)
-    expect(migrated.subProjects?.[0]?.components?.child).toMatchObject({
+    expect(typia.assert<DeepPartialSchema<AssemblySchema>>(migrated.subProjects?.[0]).components?.child).toMatchObject({
       topStretch: 0,
       rightStretch: 0,
       bottomStretch: 0,
@@ -179,7 +185,9 @@ describe('migrateProject', () => {
   it('adds missing defaults to a versionless project', () => {
     const project = createProjectWithSubProject()
     const legacyProject: DeepPartialSchema<ProjectSchema> = structuredClone(project)
-    const root = Object.values(legacyProject.subProjects?.[0]?.components ?? {})[0]
+    const root = Object.values(
+      typia.assert<DeepPartialSchema<AssemblySchema>>(legacyProject.subProjects?.[0]).components ?? {},
+    )[0]
 
     if (!isDefined(root)) {
       throw new Error('Missing root component')
@@ -214,7 +222,9 @@ describe('migrateProject', () => {
   it('does not migrate a component with a missing type', () => {
     const project = createProjectWithSubProject()
     const legacyProject: DeepPartialSchema<ProjectSchema> = structuredClone(project)
-    const root = Object.values(legacyProject.subProjects?.[0]?.components ?? {})[0]
+    const root = Object.values(
+      typia.assert<DeepPartialSchema<AssemblySchema>>(legacyProject.subProjects?.[0]).components ?? {},
+    )[0]
 
     if (!isDefined(root)) {
       throw new Error('Missing root component')
@@ -235,7 +245,7 @@ describe('migrateProject', () => {
     })
     const project = d.project({
       id: 'project',
-      subProjects: [d.subProject({ id: 'sub-project', root: rootPanel, stitchLines: [stitchLine] })],
+      subProjects: [d.assembly({ id: 'assembly', root: rootPanel, stitchLines: [stitchLine] })],
     })
     const legacyProject: DeepPartialSchema<ProjectSchema> = structuredClone(project)
 
@@ -292,7 +302,7 @@ describe('standalone opening migration', () => {
     const project: DeepPartialSchema<ProjectSchema> = d.project({
       id: 'project',
       subProjects: [
-        d.subProject({
+        d.assembly({
           frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
           id: 'sub',
           root,
@@ -301,25 +311,31 @@ describe('standalone opening migration', () => {
         }),
       ],
     })
-    const openingInput = project.subProjects?.[0]?.pocketOpenings?.optical
+    const openingInput = typia.assert<DeepPartialSchema<AssemblySchema>>(project.subProjects?.[0]).pocketOpenings
+      ?.optical
     if (!isDefined(openingInput) || openingInput.type !== 'optical-illusion') {
       throw new Error('Missing opening')
     }
     delete openingInput.illusionTrailingRadius
     const migrated = migrateProject(project, context)
-    expect(migrated.subProjects?.[0]?.pocketOpenings?.optical).toEqual({
+    expect(typia.assert<DeepPartialSchema<AssemblySchema>>(migrated.subProjects?.[0]).pocketOpenings?.optical).toEqual({
       ...opening,
       illusionTrailingRadius: defaultOpticalIllusionPocketOpening.illusionTrailingRadius,
     })
-    expect(migrated.subProjects?.[0]?.pocketOpenings?.unused).toEqual(unused)
-    expect(migrated.subProjects?.[0]?.components?.t).toHaveProperty('openingId', opening.id)
+    expect(typia.assert<DeepPartialSchema<AssemblySchema>>(migrated.subProjects?.[0]).pocketOpenings?.unused).toEqual(
+      unused,
+    )
+    expect(typia.assert<DeepPartialSchema<AssemblySchema>>(migrated.subProjects?.[0]).components?.t).toHaveProperty(
+      'openingId',
+      opening.id,
+    )
     expect(migrateProject(migrated, context)).toEqual(migrated)
     expect(typia.is<ProjectSchema>(migrated)).toBe(true)
   })
 })
 
 it('preserves legacy IDs and references on loading and reloading a current project', () => {
-  const subProject = d.subProject({
+  const subProject = d.assembly({
     frontFace: d.rootPanelFace({ id: 'legacy-root-front', children: ['legacy-cluster'] }),
     id: 'legacy-sub',
     root: d.rootPanel({ id: 'legacy-root' }),
@@ -348,7 +364,7 @@ it('preserves legacy IDs and references on loading and reloading a current proje
 })
 
 it('defaults missing bindings and preserves existing bindings through save and reload', () => {
-  const source = d.subProject({
+  const source = d.assembly({
     frontFace: d.rootPanelFace({ id: 'root-front', children: ['panel'] }),
     id: 'sub',
     root: d.rootPanel({ id: 'root' }),
@@ -371,7 +387,9 @@ it('defaults missing bindings and preserves existing bindings through save and r
   expect(loadProjectFromContents(JSON.stringify(loaded), context)).toEqual(project)
   const { bindings: _bindings, ...legacy } = source
   const oldProject = { ...project, subProjects: [legacy] }
-  expect(loadProjectFromContents(JSON.stringify(oldProject), context).subProjects[0].bindings).toEqual({})
+  expect(
+    narrowers.assert.assembly(loadProjectFromContents(JSON.stringify(oldProject), context).subProjects[0]).bindings,
+  ).toEqual({})
   expect(project).toEqual(snapshot)
 })
 
@@ -379,9 +397,9 @@ describe('hole dimension defaults', () => {
   it('preserves legacy manual sizes and supplies manual auto flags and zero stretch', () => {
     const original = d.project({
       id: 'project',
-      subProjects: [d.subProject({ id: 'sub', root: d.rootPanel({ id: 'root' }) })],
+      subProjects: [d.assembly({ id: 'sub', root: d.rootPanel({ id: 'root' }) })],
     })
-    const subProject = original.subProjects[0]
+    const subProject = narrowers.assert.assembly(original.subProjects[0])
     const legacy = {
       ...original,
       subProjects: [
@@ -395,7 +413,7 @@ describe('hole dimension defaults', () => {
     }
     const snapshot = structuredClone(legacy)
     const migrated = migrateProject(legacy, context)
-    expect(migrated.subProjects?.[0]?.holes?.[0]).toMatchObject({
+    expect(typia.assert<DeepPartialSchema<AssemblySchema>>(migrated.subProjects?.[0]).holes?.[0]).toMatchObject({
       width: 37,
       height: 42,
       autoWidth: false,
@@ -413,9 +431,9 @@ describe('hole dimension defaults', () => {
   it('preserves supplied auto flags and signed stretch and supplies default dimensions', () => {
     const original = d.project({
       id: 'project',
-      subProjects: [d.subProject({ id: 'sub', root: d.rootPanel({ id: 'root' }) })],
+      subProjects: [d.assembly({ id: 'sub', root: d.rootPanel({ id: 'root' }) })],
     })
-    const subProject = original.subProjects[0]
+    const subProject = narrowers.assert.assembly(original.subProjects[0])
     const configured = {
       ...original,
       subProjects: [
@@ -436,7 +454,9 @@ describe('hole dimension defaults', () => {
         },
       ],
     }
-    expect(migrateProject(configured, context).subProjects?.[0]?.holes?.[0]).toMatchObject({
+    expect(
+      typia.assert<DeepPartialSchema<AssemblySchema>>(migrateProject(configured, context).subProjects?.[0]).holes?.[0],
+    ).toMatchObject({
       width: 20,
       height: 20,
       autoWidth: true,
@@ -454,14 +474,14 @@ describe('Guide migration', () => {
     const original = d.project({
       id: 'project',
       subProjects: [
-        d.subProject({
+        d.assembly({
           id: 'sub',
           root: d.rootPanel({ id: 'root' }),
           frontFace: d.rootPanelFace({ id: 'root-front', children: ['guide'] }),
         }),
       ],
     })
-    const subProject = original.subProjects[0]
+    const subProject = narrowers.assert.assembly(original.subProjects[0])
     const legacy = {
       ...original,
       subProjects: [
@@ -476,7 +496,7 @@ describe('Guide migration', () => {
     }
     const snapshot = structuredClone(legacy)
     const result = migrateProject(legacy, context)
-    expect(result.subProjects?.[0]?.components?.guide).toMatchObject({
+    expect(typia.assert<DeepPartialSchema<AssemblySchema>>(result.subProjects?.[0]).components?.guide).toMatchObject({
       autoWidth: true,
       autoHeight: true,
       xOffset: -7,

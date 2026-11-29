@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, it, vi } from 'vitest'
 import { defaultStitchingSettings } from '../defaultStates'
-import { getComputedSubProject } from '../logic/getComputedSubProject'
+import { getComputedAssembly } from '../logic/getComputedAssembly'
 import type { ComponentSchema } from '../schemas/components'
 import type { ComputedComponentSchema } from '../schemas/computed'
 import { d } from '../testData'
@@ -12,7 +12,7 @@ const fixture = () => {
   return {
     root,
     panel,
-    subProject: d.subProject({
+    assembly: d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['panel'] }),
       id: 'sub',
       root,
@@ -23,48 +23,48 @@ const fixture = () => {
 
 describe('updateComponents', () => {
   it('passes no computed component to the plain mapper and retains unchanged references', () => {
-    const { subProject, root, panel } = fixture()
+    const { assembly, root, panel } = fixture()
     const mapper = vi.fn((_id: string, component: ComponentSchema): ComponentSchema => component)
-    const result = updateComponents({ subProject, mapper })
-    expect(result).toBe(subProject)
+    const result = updateComponents({ assembly, mapper })
+    expect(result).toBe(assembly)
     expect(mapper).toHaveBeenCalledTimes(4)
     expect(mapper).toHaveBeenCalledWith(root.id, root, undefined)
     expect(mapper).toHaveBeenCalledWith(panel.id, panel, undefined)
   })
 
   it('copies only changed components and leaves the input untouched', () => {
-    const { subProject, panel, root } = fixture()
-    const snapshot = structuredClone(subProject)
+    const { assembly, panel, root } = fixture()
+    const snapshot = structuredClone(assembly)
     const result = updateComponents({
-      subProject,
+      assembly,
       mapper: (id, component) => (id === panel.id ? { ...component, name: 'Renamed' } : component),
     })
-    expect(result).not.toBe(subProject)
-    expect(result.components).not.toBe(subProject.components)
+    expect(result).not.toBe(assembly)
+    expect(result.components).not.toBe(assembly.components)
     expect(result.components.root).toBe(root)
     expect(result.components.panel).toEqual({ ...panel, name: 'Renamed' })
-    expect(result.holes).toBe(subProject.holes)
-    expect(subProject).toEqual(snapshot)
+    expect(result.holes).toBe(assembly.holes)
+    expect(assembly).toEqual(snapshot)
   })
 
   it('passes the matching computed component as the third argument', () => {
-    const { subProject, root, panel } = fixture()
-    const computedSubProject = getComputedSubProject(subProject, defaultStitchingSettings)
+    const { assembly, root, panel } = fixture()
+    const computedAssembly = getComputedAssembly(assembly, defaultStitchingSettings)
     const mapper = vi.fn(
       (_id: string, component: ComponentSchema, _computedComponent: ComputedComponentSchema): ComponentSchema =>
         component,
     )
-    expect(updateComponents({ subProject, computedSubProject, mapper })).toBe(subProject)
+    expect(updateComponents({ assembly, computedAssembly, mapper })).toBe(assembly)
     expect(mapper).toHaveBeenCalledTimes(4)
-    expect(mapper).toHaveBeenCalledWith(root.id, root, computedSubProject.components.root)
-    expect(mapper).toHaveBeenCalledWith(panel.id, panel, computedSubProject.components.panel)
+    expect(mapper).toHaveBeenCalledWith(root.id, root, computedAssembly.components.root)
+    expect(mapper).toHaveBeenCalledWith(panel.id, panel, computedAssembly.components.panel)
   })
 
   it('infers mapper parameters for both overloads', () => {
-    const { subProject } = fixture()
-    const computedSubProject = getComputedSubProject(subProject, defaultStitchingSettings)
+    const { assembly } = fixture()
+    const computedAssembly = getComputedAssembly(assembly, defaultStitchingSettings)
     updateComponents({
-      subProject,
+      assembly,
       mapper: (id, component) => {
         expectTypeOf(id).toEqualTypeOf<string>()
         expectTypeOf(component).toEqualTypeOf<ComponentSchema>()
@@ -72,8 +72,8 @@ describe('updateComponents', () => {
       },
     })
     updateComponents({
-      subProject,
-      computedSubProject,
+      assembly,
+      computedAssembly,
       mapper: (id, component, computedComponent) => {
         expectTypeOf(id).toEqualTypeOf<string>()
         expectTypeOf(component).toEqualTypeOf<ComponentSchema>()

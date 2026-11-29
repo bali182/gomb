@@ -15,7 +15,7 @@ import {
   PiArrowLineUp,
   PiLinkSimpleHorizontal,
 } from 'react-icons/pi'
-import { useOptionalSubProject } from '../../../hooks/useOptionalSubProject'
+import { useAssembly } from '../../../hooks/useAssembly'
 import { useTranslation } from '../../../hooks/useTranslation'
 import type { StretchBindingState } from '../../../logic/bindings/stretchBindingUtils'
 import { getStretchBindingState } from '../../../logic/bindings/stretchBindingUtils'
@@ -44,11 +44,11 @@ export function StretchSection<T extends HasStretchSchema>({
   onChange,
 }: StretchSectionProps<T>): ReactNode {
   const { t } = useTranslation()
-  const { subProject, isComputing, setEditingInputId } = useOptionalSubProject()
+  const { assembly, isComputing, setEditingInputId } = useAssembly()
   const [stretchBinderOpen, setStretchBinderOpen] = useState<boolean>(false)
   const stretchBindingState = useMemo<StretchBindingState | undefined>(
-    () => (isDefined(subProject) ? getStretchBindingState(subProject, modelId) : undefined),
-    [subProject, modelId],
+    () => (isDefined(assembly) ? getStretchBindingState(assembly, modelId) : undefined),
+    [assembly, modelId],
   )
   const stretchBinderDisabled = !isDefined(stretchBindingState) || stretchBindingState.hasMultipleBindings
 

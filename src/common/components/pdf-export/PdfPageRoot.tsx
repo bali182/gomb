@@ -14,7 +14,7 @@ export const PdfPageRoot: FC<PdfPageRootProps> = ({ page }) => {
   return (
     <>
       {page.elements.map((pageElement) => (
-        <PdfElement key={`${pageElement.element.subProject.id}:${pageElement.element.id}`} element={pageElement} />
+        <PdfElement key={`${pageElement.element.assembly.id}:${pageElement.element.id}`} element={pageElement} />
       ))}
     </>
   )

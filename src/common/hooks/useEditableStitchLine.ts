@@ -8,10 +8,10 @@ import type { StitchLineSchema } from '../schemas/stitching'
 import type { ComponentBasedValidationContextSchema } from '../schemas/validation'
 import { optionalComparators } from '../utils/comparators'
 import { validateStitchLineSchema } from '../validators/validateStitchLineSchema'
+import { useAssembly } from './useAssembly'
+import { useAssemblyOperations } from './useAssemblyOperations'
 import { useEditableModel } from './useEditableModel'
 import { useProject } from './useProject'
-import { useSubProject } from './useSubProject'
-import { useSubProjectOperations } from './useSubProjectOperations'
 import { useTranslation } from './useTranslation'
 
 export type UseEditableStitchLineResult = {
@@ -23,13 +23,13 @@ export type UseEditableStitchLineResult = {
 
 export const useEditableStitchLine = (stitchLineId: string): UseEditableStitchLineResult => {
   const { project } = useProject()
-  const { computedSubProject, subProject, accessor } = useSubProject()
+  const { computedAssembly, assembly, accessor } = useAssembly()
   const stitchLine = accessor.stitchLine.byId(stitchLineId)
-  const { updateStitchLine } = useSubProjectOperations()
+  const { updateStitchLine } = useAssemblyOperations(assembly.id)
   const { t } = useTranslation()
   const context = useMemo<ComponentBasedValidationContextSchema>(
-    () => ({ computedSubProject, language: LANGUAGE, project, subProject, t: t.validation }),
-    [computedSubProject, project, subProject, t.validation],
+    () => ({ computedAssembly, language: LANGUAGE, project, assembly, t: t.validation }),
+    [computedAssembly, project, assembly, t.validation],
   )
 
   const commit = useCallback(

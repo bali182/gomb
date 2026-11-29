@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { createBaseOperationParams } from '../../operations/subProject/testUtils'
-import { updateComponent } from '../../operations/subProject/updateComponent'
-import { updateStitchLine } from '../../operations/subProject/updateStitchLine'
+import { createBaseOperationParams } from '../../operations/assembly/testUtils'
+import { updateComponent } from '../../operations/assembly/updateComponent'
+import { updateStitchLine } from '../../operations/assembly/updateStitchLine'
 import type { BindingFieldSchema, EqualBindingSchema, PanelBindingFieldSchema } from '../../schemas/bindings'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { d } from '../../testData'
 import { accessors } from '../../utils/accessors'
-import { getSubProjectDiff } from '../../utils/getSubProjectDiff'
+import { getAssemblyDiff } from '../../utils/getAssemblyDiff'
 import { applyResolution } from './applyResolution'
 import { getBindingFieldValue } from './bindingFieldValues'
 
@@ -25,8 +25,8 @@ const equal = (id: string, fields: BindingFieldSchema[]): EqualBindingSchema => 
   type: 'equal-binding',
   fields,
 })
-const fixture = (bindings: Record<string, EqualBindingSchema>): SubProjectSchema =>
-  d.subProject({
+const fixture = (bindings: Record<string, EqualBindingSchema>): AssemblySchema =>
+  d.assembly({
     frontFace: d.rootPanelFace({ id: 'root-front', children: ['a', 'b', 'c', 'd'] }),
     id: 'sub',
     root: d.rootPanel({ id: 'root' }),
@@ -39,12 +39,12 @@ const fixture = (bindings: Record<string, EqualBindingSchema>): SubProjectSchema
     ],
     bindings,
   })
-const setWidth = (subProject: SubProjectSchema, id: string, width: number): SubProjectSchema =>
-  updateComponent(createBaseOperationParams(subProject), {
-    component: { ...accessors.subProject(subProject).component.panel(id), width },
+const setWidth = (assembly: AssemblySchema, id: string, width: number): AssemblySchema =>
+  updateComponent(createBaseOperationParams(assembly), {
+    component: { ...accessors.assembly(assembly).component.panel(id), width },
   })
-const resolveEdit = (before: SubProjectSchema, after: SubProjectSchema): SubProjectSchema =>
-  applyResolution({ input: after, target: after, inputDiff: getSubProjectDiff(before, after) })
+const resolveEdit = (before: AssemblySchema, after: AssemblySchema): AssemblySchema =>
+  applyResolution({ input: after, target: after, inputDiff: getAssemblyDiff(before, after) })
 
 describe('applyResolution before patching', () => {
   it('propagates the edited field to every field of its binding', () => {
@@ -54,27 +54,27 @@ describe('applyResolution before patching', () => {
     const snapshot = structuredClone(before)
     const input = setWidth(before, 'c', 42)
     const result = resolveEdit(before, input)
-    expect(accessors.subProject(result).component.panel('a').width).toBe(42)
-    expect(accessors.subProject(result).component.panel('b').height).toBe(42)
-    expect(accessors.subProject(result).component.panel('c').width).toBe(42)
+    expect(accessors.assembly(result).component.panel('a').width).toBe(42)
+    expect(accessors.assembly(result).component.panel('b').height).toBe(42)
+    expect(accessors.assembly(result).component.panel('c').width).toBe(42)
     expect(result.components.d).toBe(before.components.d)
     expect(before).toEqual(snapshot)
-    expect(accessors.subProject(input).component.panel('a').width).toBe(10)
+    expect(accessors.assembly(input).component.panel('a').width).toBe(10)
   })
 
   it('propagates multiple equal writes, but resolves conflicting writes from the first current field', () => {
     const before = fixture({ linked: equal('linked', [field('a'), field('a', 'height'), field('b')]) })
-    const panel = accessors.subProject(before).component.panel('a')
+    const panel = accessors.assembly(before).component.panel('a')
     const identical = updateComponent(createBaseOperationParams(before), {
       component: { ...panel, width: 20, height: 20 },
     })
     const different = updateComponent(createBaseOperationParams(before), {
       component: { ...panel, width: 20, height: 30 },
     })
-    expect(accessors.subProject(resolveEdit(before, identical)).component.panel('b').width).toBe(20)
+    expect(accessors.assembly(resolveEdit(before, identical)).component.panel('b').width).toBe(20)
     const result = resolveEdit(before, different)
-    expect(accessors.subProject(result).component.panel('a').height).toBe(20)
-    expect(accessors.subProject(result).component.panel('b').width).toBe(20)
+    expect(accessors.assembly(result).component.panel('a').height).toBe(20)
+    expect(accessors.assembly(result).component.panel('b').width).toBe(20)
   })
 
   it('resolves independent bindings separately within one edit', () => {
@@ -83,9 +83,9 @@ describe('applyResolution before patching', () => {
       heights: equal('heights', [field('a', 'height'), field('c', 'height')]),
     })
     const input = updateComponent(createBaseOperationParams(setWidth(before, 'b', 30)), {
-      component: { ...accessors.subProject(before).component.panel('c'), height: 40 },
+      component: { ...accessors.assembly(before).component.panel('c'), height: 40 },
     })
-    const panel = accessors.subProject(resolveEdit(before, input)).component.panel('a')
+    const panel = accessors.assembly(resolveEdit(before, input)).component.panel('a')
     expect(panel.width).toBe(30)
     expect(panel.height).toBe(40)
   })
@@ -104,7 +104,7 @@ describe('applyResolution before patching', () => {
     }
     const result = resolveEdit(before, after)
     for (const id of ['a', 'b', 'c']) {
-      expect(accessors.subProject(result).component.panel(id).width).toBe(25)
+      expect(accessors.assembly(result).component.panel(id).width).toBe(25)
     }
   })
 
@@ -112,14 +112,14 @@ describe('applyResolution before patching', () => {
     const before = fixture({ ab: equal('ab', [field('a'), field('b')]), cd: equal('cd', [field('c'), field('d')]) })
     const input = { ...setWidth(before, 'a', 35), bindings: { cd: before.bindings.cd } }
     const result = resolveEdit(before, input)
-    expect(accessors.subProject(result).component.panel('a').width).toBe(35)
-    expect(accessors.subProject(result).component.panel('b').width).toBe(10)
-    expect(accessors.subProject(result).component.panel('c').width).toBe(10)
+    expect(accessors.assembly(result).component.panel('a').width).toBe(35)
+    expect(accessors.assembly(result).component.panel('b').width).toBe(10)
+    expect(accessors.assembly(result).component.panel('c').width).toBe(10)
     const removedMember = {
       ...setWidth(before, 'a', 35),
       bindings: { ...before.bindings, ab: equal('ab', [field('b')]) },
     }
-    expect(accessors.subProject(resolveEdit(before, removedMember)).component.panel('b').width).toBe(10)
+    expect(accessors.assembly(resolveEdit(before, removedMember)).component.panel('b').width).toBe(10)
   })
 
   it('keeps empty and single-field bindings and uses the first field on loading', () => {
@@ -129,8 +129,8 @@ describe('applyResolution before patching', () => {
       linked: equal('linked', [field('b'), field('a')]),
     })
     const input = setWidth(source, 'b', 25)
-    const result = applyResolution({ input, target: input, inputDiff: getSubProjectDiff(undefined, input) })
-    expect(accessors.subProject(result).component.panel('a').width).toBe(25)
+    const result = applyResolution({ input, target: input, inputDiff: getAssemblyDiff(undefined, input) })
+    expect(accessors.assembly(result).component.panel('a').width).toBe(25)
     expect(result.bindings).toBe(input.bindings)
   })
 
@@ -146,13 +146,13 @@ describe('applyResolution before patching', () => {
       component: d.frontPocket({ id: 'b' }),
     })
     const edited = updateComponent(createBaseOperationParams(before), { component: d.panel({ id: 'b', width: 99 }) })
-    const input: SubProjectSchema = {
+    const input: AssemblySchema = {
       ...edited,
       bindings: { linked: equal('linked', [field('b'), field('a')]) },
     }
     const result = resolveEdit(before, input)
-    expect(accessors.subProject(result).component.panel('a').width).toBe(25)
-    expect(accessors.subProject(result).component.panel('b').width).toBe(25)
+    expect(accessors.assembly(result).component.panel('a').width).toBe(25)
+    expect(accessors.assembly(result).component.panel('b').width).toBe(25)
   })
 
   it('ignores orphaned members without restoring deleted models', () => {
@@ -169,25 +169,25 @@ describe('applyResolution before patching', () => {
     const before = setWidth(setWidth(source, 'a', 25), 'b', 25)
     const components = { ...before.components }
     delete components.a
-    const input: SubProjectSchema = {
+    const input: AssemblySchema = {
       ...before,
       components,
       bindings: { linked: equal('linked', [field('c'), field('a'), field('b')]) },
     }
     const result = resolveEdit(before, input)
-    expect(accessors.subProject(result).component.panel('b').width).toBe(25)
-    expect(accessors.subProject(result).component.panel('c').width).toBe(25)
+    expect(accessors.assembly(result).component.panel('b').width).toBe(25)
+    expect(accessors.assembly(result).component.panel('c').width).toBe(25)
     expect(result.components).not.toHaveProperty('a')
   })
 
   it('returns the same subproject when only unrelated fields change or models are cloned', () => {
     const before = fixture({ linked: equal('linked', [field('a'), field('b')]) })
     const input = updateComponent(createBaseOperationParams(before), {
-      component: { ...accessors.subProject(before).component.panel('b'), name: 'Renamed' },
+      component: { ...accessors.assembly(before).component.panel('b'), name: 'Renamed' },
     })
     expect(resolveEdit(before, input)).toBe(input)
     const cloned = updateComponent(createBaseOperationParams(input), {
-      component: { ...accessors.subProject(input).component.panel('a'), id: 'copy' },
+      component: { ...accessors.assembly(input).component.panel('a'), id: 'copy' },
     })
     expect(resolveEdit(input, cloned)).toBe(cloned)
   })
@@ -198,12 +198,12 @@ describe('applyResolution before patching', () => {
       { id: 's2-margin', type: 'component-bounds-stitch-line-binding-field', modelId: 's2', field: 'stitchMargin' },
     ]
     const before = fixture({ linked: equal('linked', fields) })
-    const stitchLine = { ...accessors.subProject(before).stitchLine.bounds('s2') }
+    const stitchLine = { ...accessors.assembly(before).stitchLine.bounds('s2') }
     delete stitchLine.stitchMargin
     const input = updateStitchLine(createBaseOperationParams(before), { stitchLine })
     const result = resolveEdit(before, input)
-    expect(accessors.subProject(result).stitchLine.bounds('s1')).not.toHaveProperty('stitchMargin')
-    expect(getBindingFieldValue(accessors.subProject(result).binding.model(fields[1]), fields[1])).toBeUndefined()
+    expect(accessors.assembly(result).stitchLine.bounds('s1')).not.toHaveProperty('stitchMargin')
+    expect(getBindingFieldValue(accessors.assembly(result).binding.model(fields[1]), fields[1])).toBeUndefined()
     const explicit = updateStitchLine(createBaseOperationParams(result), {
       stitchLine: { ...stitchLine, stitchMargin: undefined },
     })
@@ -213,14 +213,14 @@ describe('applyResolution before patching', () => {
   it('propagates enums across compatible field names', () => {
     const before = fixture({ linked: equal('linked', [field('a', 'mainAxisAnchor'), field('b', 'offAxisAnchor')]) })
     const input = updateComponent(createBaseOperationParams(before), {
-      component: { ...accessors.subProject(before).component.panel('b'), offAxisAnchor: 'end' },
+      component: { ...accessors.assembly(before).component.panel('b'), offAxisAnchor: 'end' },
     })
     const result = resolveEdit(before, input)
-    expect(accessors.subProject(result).component.panel('a').mainAxisAnchor).toBe('end')
+    expect(accessors.assembly(result).component.panel('a').mainAxisAnchor).toBe('end')
   })
 
   it('clears linked item references while retaining each pocket orientation and offsets', () => {
-    const before = d.subProject({
+    const before = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
       id: 'sub',
       root: d.rootPanel({ id: 'root' }),
@@ -249,20 +249,20 @@ describe('applyResolution before patching', () => {
       },
     })
     const input = updateComponent(createBaseOperationParams(before), {
-      component: { ...accessors.subProject(before).component.tPocket('a'), itemId: undefined },
+      component: { ...accessors.assembly(before).component.tPocket('a'), itemId: undefined },
     })
     const result = resolveEdit(before, input)
-    expect(accessors.subProject(result).component.tPocket('a')).toMatchObject({
+    expect(accessors.assembly(result).component.tPocket('a')).toMatchObject({
       itemOrientation: 'portrait',
       itemCrossAxisOffset: 5,
       itemOpeningOffset: 7,
     })
-    expect(accessors.subProject(result).component.tPocket('b')).toMatchObject({
+    expect(accessors.assembly(result).component.tPocket('b')).toMatchObject({
       itemOrientation: 'portrait',
       itemCrossAxisOffset: 11,
       itemOpeningOffset: 13,
     })
-    expect(accessors.subProject(result).component.tPocket('b')).not.toHaveProperty('itemId')
+    expect(accessors.assembly(result).component.tPocket('b')).not.toHaveProperty('itemId')
   })
 })
 
@@ -270,17 +270,17 @@ describe('applyResolution after patching', () => {
   it('uses the original input diff after both resolution and patching changed the inputs', () => {
     const before = fixture({ linked: equal('linked', [field('a'), field('b'), field('c')]) })
     const edited = setWidth(before, 'b', 40)
-    const inputDiff = getSubProjectDiff(before, edited)
+    const inputDiff = getAssemblyDiff(before, edited)
     const input = applyResolution({ input: edited, target: edited, inputDiff })
     const patched = setWidth(setWidth(setWidth(input, 'a', 15), 'b', 20), 'c', 25)
     const snapshot = structuredClone(inputDiff)
-    const result = applyResolution({ input, target: patched, inputDiff, patchDiff: getSubProjectDiff(input, patched) })
+    const result = applyResolution({ input, target: patched, inputDiff, patchDiff: getAssemblyDiff(input, patched) })
     for (const id of ['a', 'b', 'c']) {
-      expect(accessors.subProject(result).component.panel(id).width).toBe(40)
+      expect(accessors.assembly(result).component.panel(id).width).toBe(40)
     }
     expect(inputDiff).toEqual(snapshot)
-    expect(accessors.subProject(edited).component.panel('a').width).toBe(10)
-    expect(accessors.subProject(patched).component.panel('b').width).toBe(20)
+    expect(accessors.assembly(edited).component.panel('a').width).toBe(10)
+    expect(accessors.assembly(patched).component.panel('b').width).toBe(20)
   })
 
   it('preserves an optional reset from the input diff when a patcher writes a value back', () => {
@@ -289,17 +289,17 @@ describe('applyResolution after patching', () => {
       { id: 's2-margin', type: 'component-bounds-stitch-line-binding-field', modelId: 's2', field: 'stitchMargin' },
     ]
     const before = fixture({ linked: equal('linked', fields) })
-    const stitchLine = { ...accessors.subProject(before).stitchLine.bounds('s2') }
+    const stitchLine = { ...accessors.assembly(before).stitchLine.bounds('s2') }
     delete stitchLine.stitchMargin
     const edited = updateStitchLine(createBaseOperationParams(before), { stitchLine })
-    const inputDiff = getSubProjectDiff(before, edited)
+    const inputDiff = getAssemblyDiff(before, edited)
     const input = applyResolution({ input: edited, target: edited, inputDiff })
     const patched = updateStitchLine(createBaseOperationParams(input), {
-      stitchLine: { ...accessors.subProject(input).stitchLine.bounds('s2'), stitchMargin: 15 },
+      stitchLine: { ...accessors.assembly(input).stitchLine.bounds('s2'), stitchMargin: 15 },
     })
-    const result = applyResolution({ input, target: patched, inputDiff, patchDiff: getSubProjectDiff(input, patched) })
-    expect(accessors.subProject(result).stitchLine.bounds('s1')).not.toHaveProperty('stitchMargin')
-    expect(accessors.subProject(result).stitchLine.bounds('s2')).not.toHaveProperty('stitchMargin')
+    const result = applyResolution({ input, target: patched, inputDiff, patchDiff: getAssemblyDiff(input, patched) })
+    expect(accessors.assembly(result).stitchLine.bounds('s1')).not.toHaveProperty('stitchMargin')
+    expect(accessors.assembly(result).stitchLine.bounds('s2')).not.toHaveProperty('stitchMargin')
   })
 
   it('propagates actual patcher changes when the binding has no input edit', () => {
@@ -308,32 +308,32 @@ describe('applyResolution after patching', () => {
     const result = applyResolution({
       input,
       target: patched,
-      inputDiff: getSubProjectDiff(input, input),
-      patchDiff: getSubProjectDiff(input, patched),
+      inputDiff: getAssemblyDiff(input, input),
+      patchDiff: getAssemblyDiff(input, patched),
     })
-    expect(accessors.subProject(result).component.panel('a').width).toBe(30)
+    expect(accessors.assembly(result).component.panel('a').width).toBe(30)
   })
 
   it.each(['a', 'b'])('preserves the edited value when a patcher overwrites %s', (id) => {
     const before = fixture({ linked: equal('linked', [field('a'), field('b')]) })
-    const inputDiff = getSubProjectDiff(before, setWidth(before, 'b', 40))
+    const inputDiff = getAssemblyDiff(before, setWidth(before, 'b', 40))
     const edited = setWidth(before, 'b', 40)
     const input = applyResolution({ input: edited, target: edited, inputDiff })
     const patched = setWidth(input, id, 0)
-    const result = applyResolution({ input, target: patched, inputDiff, patchDiff: getSubProjectDiff(input, patched) })
-    expect(accessors.subProject(result).component.panel('a').width).toBe(40)
-    expect(accessors.subProject(result).component.panel('b').width).toBe(40)
+    const result = applyResolution({ input, target: patched, inputDiff, patchDiff: getAssemblyDiff(input, patched) })
+    expect(accessors.assembly(result).component.panel('a').width).toBe(40)
+    expect(accessors.assembly(result).component.panel('b').width).toBe(40)
   })
 
   it('resolves a patched binding independently of the manually edited binding', () => {
     const before = fixture({ ab: equal('ab', [field('a'), field('b')]), cd: equal('cd', [field('c'), field('d')]) })
-    const inputDiff = getSubProjectDiff(before, setWidth(before, 'b', 40))
+    const inputDiff = getAssemblyDiff(before, setWidth(before, 'b', 40))
     const edited = setWidth(before, 'b', 40)
     const input = applyResolution({ input: edited, target: edited, inputDiff })
     const patched = setWidth(input, 'd', 55)
-    const result = applyResolution({ input, target: patched, inputDiff, patchDiff: getSubProjectDiff(input, patched) })
-    expect(accessors.subProject(result).component.panel('a').width).toBe(40)
-    expect(accessors.subProject(result).component.panel('c').width).toBe(55)
+    const result = applyResolution({ input, target: patched, inputDiff, patchDiff: getAssemblyDiff(input, patched) })
+    expect(accessors.assembly(result).component.panel('a').width).toBe(40)
+    expect(accessors.assembly(result).component.panel('c').width).toBe(55)
   })
 
   it('uses the first patched field when patchers produce conflicting values', () => {
@@ -342,9 +342,9 @@ describe('applyResolution after patching', () => {
     const result = applyResolution({
       input,
       target: patched,
-      inputDiff: getSubProjectDiff(input, input),
-      patchDiff: getSubProjectDiff(input, patched),
+      inputDiff: getAssemblyDiff(input, input),
+      patchDiff: getAssemblyDiff(input, patched),
     })
-    expect(accessors.subProject(result).component.panel('c').width).toBe(20)
+    expect(accessors.assembly(result).component.panel('c').width).toBe(20)
   })
 })

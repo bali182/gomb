@@ -28,7 +28,7 @@ export const validatePocketOpeningSchema = (
     input.name,
     currentValue.name,
     currentValue.id,
-    Object.values(context.subProject.pocketOpenings),
+    Object.values(context.assembly.pocketOpenings),
     context,
   )
   const result = validatePocketOpeningByType(input, currentValue, context)

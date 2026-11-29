@@ -1,7 +1,7 @@
 import { Icon, Text, VStack } from '@chakra-ui/react'
 import { useCallback, type ReactNode } from 'react'
 
-import { useSubProject } from '../../../hooks/useSubProject'
+import { useAssembly } from '../../../hooks/useAssembly'
 import { useTranslation } from '../../../hooks/useTranslation'
 import type { PocketOrientationSchema } from '../../../schemas/components'
 import type { EditableSchema } from '../../../schemas/editable'
@@ -24,7 +24,7 @@ type PocketStitchingSectionProps = {
 
 export const PocketStitchingSection = ({ editable, issues, onChange }: PocketStitchingSectionProps): ReactNode => {
   const { t } = useTranslation()
-  const { accessor } = useSubProject()
+  const { accessor } = useAssembly()
   const { orientation } = accessor.stitchLine.ownerPocketCluster(editable.id)
   const isVertical = orientation === 'left' || orientation === 'right'
   const isReversed = editable.stitchDirection === 'end-to-start'

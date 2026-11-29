@@ -1,6 +1,6 @@
 import type { ComputedComponentAccessorSchema } from '../../schemas/accessors'
 import type { ComputedComponentSchema } from '../../schemas/computed'
-import type { ComputedSubProjectSchema } from '../../schemas/subProject'
+import type { ComputedAssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { narrowers } from '../../utils/narrowers'
 
@@ -12,9 +12,9 @@ import { doLinePathSegmentsOverlap } from '../pathSegmentUtils'
 
 export const getExportChildMarkerPaths = (
   component: ComputedComponentSchema,
-  computedSubProject: ComputedSubProjectSchema,
+  computedAssembly: ComputedAssemblySchema,
 ): PathSchema[] => {
-  const accessor = accessors.computedSubProject(computedSubProject)
+  const accessor = accessors.computedAssembly(computedAssembly)
   const parentMarkerLines = getBoundingRectMarkerLines(component.boundingRect)
   const boundingRects = getChildBoundingRects(component, accessor.component)
 
