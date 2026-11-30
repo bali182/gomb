@@ -2,6 +2,7 @@ import { useCallback, type FC, type MouseEvent } from 'react'
 
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
 import { useAssembly } from '../../hooks/useAssembly'
+import { useComputedAssembly } from '../../hooks/useComputedAssembly'
 import { usePath } from '../../hooks/usePath'
 import type { ComputedHoleSchema } from '../../schemas/computed'
 import type { DrawAreaHoleStyleParams } from '../../schemas/drawArea'
@@ -19,7 +20,8 @@ type HoleHighlightProps = {
 }
 
 export const HoleHighlights: FC<HoleHighlightsProps> = ({ componentId }) => {
-  const { computedAccessor, assembly } = useAssembly()
+  const { assembly } = useAssembly()
+  const { computedAccessor } = useComputedAssembly()
   const holes = assembly.holes.filter((hole) => hole.componentId === componentId)
 
   return (

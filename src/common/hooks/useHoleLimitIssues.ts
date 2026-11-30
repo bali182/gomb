@@ -4,11 +4,11 @@ import type { IssuesSchema } from '../schemas/issues'
 import { getLimitIssues } from '../utils/getLimitIssues'
 import { isDefined } from '../utils/isDefined'
 import { noIssues } from '../utils/issueUtils'
-import { useAssembly } from './useAssembly'
+import { useComputedAssembly } from './useComputedAssembly'
 import { useTranslation } from './useTranslation'
 
 export const useHoleLimitIssues = (hole: HoleSchema): IssuesSchema<HoleSchema> => {
-  const { computedAccessor } = useAssembly()
+  const { computedAccessor } = useComputedAssembly()
   const translation = useTranslation()
   const limits = computedAccessor.optional.limits.hole(hole.id)
   return useMemo<IssuesSchema<HoleSchema>>(

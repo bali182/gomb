@@ -1,6 +1,7 @@
 import { useMemo, type FC, type ReactNode } from 'react'
 import { useSvgFace } from '../../contexts/SvgFaceContext'
 import { useAssembly } from '../../hooks/useAssembly'
+import { useComputedAssembly } from '../../hooks/useComputedAssembly'
 import { useProject } from '../../hooks/useProject'
 import type { ComputedStitchRouteSchema } from '../../schemas/computed'
 import { getResolvedStitchLine } from '../../utils/getResolvedStitchLine'
@@ -20,7 +21,8 @@ type StitchLinesProps = {
 
 export const StitchLines: FC<StitchLinesProps> = ({ componentId, surface }) => {
   const { project } = useProject()
-  const { accessor, computedAccessor } = useAssembly()
+  const { accessor } = useAssembly()
+  const { computedAccessor } = useComputedAssembly()
   const { faceId } = useSvgFace()
   const entryRoutes = surface === 'front' ? computedAccessor.stitchLine.byEntry(componentId) : []
   const exitRoutes = useMemo<ComputedStitchRouteSchema[]>(() => {

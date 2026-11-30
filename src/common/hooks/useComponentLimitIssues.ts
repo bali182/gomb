@@ -4,11 +4,11 @@ import type { IssuesSchema } from '../schemas/issues'
 import { getLimitIssues } from '../utils/getLimitIssues'
 import { isDefined } from '../utils/isDefined'
 import { noIssues } from '../utils/issueUtils'
-import { useAssembly } from './useAssembly'
+import { useComputedAssembly } from './useComputedAssembly'
 import { useTranslation } from './useTranslation'
 
 export const useComponentLimitIssues = (component: ComponentSchema): IssuesSchema<ComponentSchema> => {
-  const { computedAccessor } = useAssembly()
+  const { computedAccessor } = useComputedAssembly()
   const translation = useTranslation()
   const limits = computedAccessor.optional.limits.component(component.id)
   return useMemo<IssuesSchema<ComponentSchema>>(() => {

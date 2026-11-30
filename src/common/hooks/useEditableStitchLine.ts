@@ -10,6 +10,7 @@ import { optionalComparators } from '../utils/comparators'
 import { validateStitchLineSchema } from '../validators/validateStitchLineSchema'
 import { useAssembly } from './useAssembly'
 import { useAssemblyOperations } from './useAssemblyOperations'
+import { useComputedAssembly } from './useComputedAssembly'
 import { useEditableModel } from './useEditableModel'
 import { useProject } from './useProject'
 import { useTranslation } from './useTranslation'
@@ -23,7 +24,8 @@ export type UseEditableStitchLineResult = {
 
 export const useEditableStitchLine = (stitchLineId: string): UseEditableStitchLineResult => {
   const { project } = useProject()
-  const { computedAssembly, assembly, accessor } = useAssembly()
+  const { assembly, accessor } = useAssembly()
+  const { computedAssembly } = useComputedAssembly()
   const stitchLine = accessor.stitchLine.byId(stitchLineId)
   const { updateStitchLine } = useAssemblyOperations(assembly.id)
   const { t } = useTranslation()

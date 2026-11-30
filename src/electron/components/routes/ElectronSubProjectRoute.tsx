@@ -1,6 +1,5 @@
 import { useEffect, type FC } from 'react'
 import { useParams } from 'react-router'
-import { SubProjectComputationState } from '../../../common/components/SubProjectComputationState'
 
 import { useOptionalProject } from '../../../common/hooks/useOptionalProject'
 import { useOptionalSubProject } from '../../../common/hooks/useOptionalSubProject'
@@ -24,9 +23,5 @@ export const ElectronSubProjectRoute: FC = () => {
     markOpened(filePath, subProjectId)
   }, [filePath, markOpened, project, subProjectExists, subProjectId])
 
-  return (
-    <SubProjectComputationState>
-      <ElectronEditorContent subProjectId={subProjectId} />
-    </SubProjectComputationState>
-  )
+  return <ElectronEditorContent subProjectId={subProjectId} />
 }

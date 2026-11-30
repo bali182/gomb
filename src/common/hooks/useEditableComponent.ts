@@ -10,6 +10,7 @@ import { optionalComparators } from '../utils/comparators'
 import { validateComponentSchema } from '../validators/validateComponentSchema'
 import { useAssembly } from './useAssembly'
 import { useAssemblyOperations } from './useAssemblyOperations'
+import { useComputedAssembly } from './useComputedAssembly'
 import { ImmediateUpdater, useEditableModel } from './useEditableModel'
 import { useProject } from './useProject'
 import { useTranslation } from './useTranslation'
@@ -24,7 +25,8 @@ export type UseEditableComponentResult = {
 
 export const useEditableComponent = (componentId: string): UseEditableComponentResult => {
   const { project } = useProject()
-  const { computedAssembly, assembly, accessor } = useAssembly()
+  const { assembly, accessor } = useAssembly()
+  const { computedAssembly } = useComputedAssembly()
   const component = accessor.component.byId(componentId)
   const { updateComponent } = useAssemblyOperations(assembly.id)
   const { t } = useTranslation()

@@ -5,6 +5,7 @@ import { POCKET_ITEM_STITCH_MASK_ID, POCKET_ITEM_STITCH_MASK_REVERSE_ID } from '
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
 import { useSvgFace } from '../../contexts/SvgFaceContext'
 import { useAssembly } from '../../hooks/useAssembly'
+import { useComputedAssembly } from '../../hooks/useComputedAssembly'
 import { useGlobalSettings } from '../../hooks/useGlobalSettings'
 import { useStitchLineRoutePaths } from '../../hooks/useStitchLineRoutePaths'
 import { reflectRectHorizontally } from '../../logic/geometryUtils'
@@ -27,7 +28,8 @@ export const StitchLineRoute: FC<StitchLineRouteProps> = ({ route, stitchLine, p
   const { hover, clearHover, select } = selection
   const { settings } = useGlobalSettings()
   const { direction, faceId } = useSvgFace()
-  const { accessor, computedAccessor } = useAssembly()
+  const { accessor } = useAssembly()
+  const { computedAccessor } = useComputedAssembly()
   const reflectionAxisX = useMemo<BigNumber | undefined>(() => {
     if (route.faceId === faceId) {
       return undefined

@@ -9,6 +9,7 @@ import { optionalComparators } from '../utils/comparators'
 import { validatePocketOpeningSchema } from '../validators/validatePocketOpeningSchema'
 import { useAssembly } from './useAssembly'
 import { useAssemblyOperations } from './useAssemblyOperations'
+import { useComputedAssembly } from './useComputedAssembly'
 import { useEditableModel } from './useEditableModel'
 import { useProject } from './useProject'
 import { useTranslation } from './useTranslation'
@@ -21,7 +22,8 @@ export type UseEditablePocketOpeningResult = {
 }
 
 export const useEditablePocketOpening = (openingId: string): UseEditablePocketOpeningResult => {
-  const { assembly, computedAssembly, accessor } = useAssembly()
+  const { assembly, accessor } = useAssembly()
+  const { computedAssembly } = useComputedAssembly()
   const { project } = useProject()
   const { t } = useTranslation()
   const { updatePocketOpening } = useAssemblyOperations(assembly.id)

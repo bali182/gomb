@@ -10,6 +10,7 @@ import { optionalComparators } from '../utils/comparators'
 import { validateHoleSchema } from '../validators/validateHoleSchema'
 import { useAssembly } from './useAssembly'
 import { useAssemblyOperations } from './useAssemblyOperations'
+import { useComputedAssembly } from './useComputedAssembly'
 import { useEditableModel } from './useEditableModel'
 import { useProject } from './useProject'
 import { useTranslation } from './useTranslation'
@@ -23,7 +24,8 @@ export type UseEditableHoleResult = {
 
 export const useEditableHole = (holeId: string): UseEditableHoleResult => {
   const { project } = useProject()
-  const { computedAssembly, assembly, accessor } = useAssembly()
+  const { assembly, accessor } = useAssembly()
+  const { computedAssembly } = useComputedAssembly()
   const hole = accessor.hole.byId(holeId)
   const { updateHole } = useAssemblyOperations(assembly.id)
   const { t } = useTranslation()

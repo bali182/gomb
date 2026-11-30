@@ -11,6 +11,7 @@ import { isDefined } from '../utils/isDefined'
 import { useGlobalSettings } from './useGlobalSettings'
 import { useMeasurement } from './useMeasurement'
 import { useOptionalAssembly } from './useOptionalAssembly'
+import { useOptionalComputedAssembly } from './useOptionalComputedAssembly'
 import { useProject } from './useProject'
 
 type DrawAreaTurnPhase = 'outgoing' | 'incoming'
@@ -85,7 +86,8 @@ const DRAW_AREA_TURN_KEYFRAMES: Record<DrawAreaTurnPhase, Record<DrawAreaTurnDir
 export const useDrawAreaTurn = (): UseDrawAreaTurnResult => {
   const { rootPanelFaceId, selection } = useDrawAreaContext()
   const { project } = useProject()
-  const { assembly, computedAssembly, computedAccessor, isComputing } = useOptionalAssembly()
+  const { assembly, isComputing } = useOptionalAssembly()
+  const { computedAssembly, computedAccessor } = useOptionalComputedAssembly()
   const { isMeasuring } = useMeasurement()
   const { settings } = useGlobalSettings()
   const [reducedMotion] = useMediaQuery(['(prefers-reduced-motion: reduce)'], { ssr: false })

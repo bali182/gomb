@@ -1,6 +1,6 @@
 import { useMemo, type FC } from 'react'
 import { SvgFaceContext, type SvgFaceContextValue, type SvgViewDirection } from '../../contexts/SvgFaceContext'
-import { useAssembly } from '../../hooks/useAssembly'
+import { useComputedAssembly } from '../../hooks/useComputedAssembly'
 import { getHorizontalReflectionTransform } from '../../logic/geometryUtils'
 import { Guide } from './Guide'
 import { HoleHighlights } from './HoleHighlights'
@@ -16,7 +16,7 @@ type RootPanelFaceProps = {
 }
 
 export const RootPanelFace: FC<RootPanelFaceProps> = ({ componentId, nestingLevel, direction = 'forward' }) => {
-  const { computedAccessor } = useAssembly()
+  const { computedAccessor } = useComputedAssembly()
   const root = computedAccessor.component.rootPanel()
   const axisX = root.boundingRect.x.plus(root.boundingRect.width.dividedBy(2))
   const children = computedAccessor.component.children(componentId)

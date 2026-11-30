@@ -13,6 +13,7 @@ import {
   type SvgViewDirection,
 } from '../../contexts/SvgFaceContext'
 import { useAssembly } from '../../hooks/useAssembly'
+import { useComputedAssembly } from '../../hooks/useComputedAssembly'
 import { usePath } from '../../hooks/usePath'
 import { getHorizontalReflectionTransform } from '../../logic/geometryUtils'
 import type { DrawAreaComponentBackgroundStyleParams, DrawAreaComponentStyleParams } from '../../schemas/drawArea'
@@ -27,7 +28,8 @@ type PocketItemStitchMaskProps = {
 }
 
 export const PocketItemStitchMask: FC<PocketItemStitchMaskProps> = ({ componentId, faceIdAboveRoot }) => {
-  const { computedAssembly, accessor, computedAccessor } = useAssembly()
+  const { accessor } = useAssembly()
+  const { computedAssembly, computedAccessor } = useComputedAssembly()
   const component = accessor.component.byId(componentId)
   const root = computedAccessor.component.rootPanel()
   const axisX = root.boundingRect.x.plus(root.boundingRect.width.dividedBy(2))
@@ -91,7 +93,8 @@ type PocketItemStitchMaskComponentProps = {
 
 const PocketItemStitchMaskRoot: FC<PocketItemStitchMaskProps> = ({ componentId, faceIdAboveRoot }) => {
   const { componentStyles } = useDrawAreaContext()
-  const { accessor, computedAccessor } = useAssembly()
+  const { accessor } = useAssembly()
+  const { computedAccessor } = useComputedAssembly()
   const component = accessor.component.rootPanel(componentId)
   const face = computedAccessor.component.rootPanelFace(faceIdAboveRoot)
   const faceIdBelowRoot = faceIdAboveRoot === component.frontFaceId ? component.backFaceId : component.frontFaceId
@@ -118,7 +121,7 @@ type PocketItemStitchMaskFaceProps = PocketItemStitchMaskComponentProps & {
 
 const PocketItemStitchMaskFace: FC<PocketItemStitchMaskFaceProps> = ({ componentId, direction }) => {
   const view = useMemo<SvgFaceContextValue>(() => ({ faceId: componentId, direction }), [componentId, direction])
-  const { computedAccessor } = useAssembly()
+  const { computedAccessor } = useComputedAssembly()
   const root = computedAccessor.component.rootPanel()
   const axisX = root.boundingRect.x.plus(root.boundingRect.width.dividedBy(2))
   return (
@@ -133,7 +136,8 @@ const PocketItemStitchMaskFace: FC<PocketItemStitchMaskFaceProps> = ({ component
 const PocketItemStitchMaskComponent: FC<PocketItemStitchMaskComponentProps> = ({ componentId }) => {
   const { pocketItemStyles, componentStyles, isInteractive, selection } = useDrawAreaContext()
   const { direction } = useSvgFace()
-  const { accessor, computedAccessor } = useAssembly()
+  const { accessor } = useAssembly()
+  const { computedAccessor } = useComputedAssembly()
   const component = accessor.component.byId(componentId)
   const computed = computedAccessor.component.byId(componentId)
   const componentStyleParams: DrawAreaComponentStyleParams = { component }

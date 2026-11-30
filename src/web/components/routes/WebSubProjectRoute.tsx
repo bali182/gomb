@@ -1,6 +1,5 @@
 import { useEffect, type FC } from 'react'
 import { useParams } from 'react-router'
-import { SubProjectComputationState } from '../../../common/components/SubProjectComputationState'
 
 import { useOptionalSubProject } from '../../../common/hooks/useOptionalSubProject'
 import { useRecentProjectOperations } from '../../../common/hooks/useRecentProjectOperations'
@@ -22,9 +21,5 @@ export const WebSubProjectRoute: FC = () => {
     markOpened(projectId, subProjectId)
   }, [subProjectExists, markOpened, projectId, subProjectId])
 
-  return (
-    <SubProjectComputationState>
-      <WebEditorContent subProjectId={subProjectId} />
-    </SubProjectComputationState>
-  )
+  return <WebEditorContent subProjectId={subProjectId} />
 }
