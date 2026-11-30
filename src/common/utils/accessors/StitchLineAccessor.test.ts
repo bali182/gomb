@@ -8,7 +8,7 @@ describe('StitchLineAccessor', () => {
     const shared = d.tPocketStitchLine({ id: 'shared', targetId: 'cluster', targetType: 'component' })
     const second = d.tPocketStitchLine({ id: 'second', targetId: 'cluster', targetType: 'component' })
     const local = d.tPocketStitchLine({ id: 'local', targetId: 't', targetType: 'component' })
-    const source = d.subProject({
+    const source = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
       id: 'sub',
       root: d.rootPanel({ id: 'root' }),
@@ -25,7 +25,7 @@ describe('StitchLineAccessor', () => {
       ],
     })
     const snapshot = structuredClone(source)
-    const accessor = accessors.subProject(source)
+    const accessor = accessors.assembly(source)
     expect(accessor.stitchLine.byOwner('cluster').filter(narrowers.is.tPocketStitchLine)).toEqual([shared, second])
     expect(accessor.stitchLine.byOwner('t').filter(narrowers.is.tPocketStitchLine)).toEqual([local])
     expect(accessor.stitchLine.byOwner('front').filter(narrowers.is.tPocketStitchLine)).toEqual([])
@@ -37,15 +37,15 @@ describe('StitchLineAccessor', () => {
   it.each([false, true])('returns each stitch type by its unique ID regardless of array order: %s', (reverse) => {
     const bounds = d.componentBoundsStitchLine({ id: 'bounds', targetId: 'root-front', targetType: 'component' })
     const pocket = d.tPocketStitchLine({ id: 'pocket', targetId: 't', targetType: 'component' })
-    const subProject = d.subProject({
+    const assembly = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
       id: 'sub',
       root: d.rootPanel({ id: 'root' }),
       components: [d.pocketCluster({ id: 'cluster', children: ['t'] }), d.tPocket({ id: 't' })],
       stitchLines: reverse ? [pocket, bounds] : [bounds, pocket],
     })
-    const snapshot = structuredClone(subProject)
-    const accessor = accessors.subProject(subProject)
+    const snapshot = structuredClone(assembly)
+    const accessor = accessors.assembly(assembly)
     expect(accessor.stitchLine.byId('bounds')).toBe(bounds)
     expect(accessor.stitchLine.byId('pocket')).toBe(pocket)
     expect(accessor.optional.stitchLine.bounds('bounds')).toBe(bounds)
@@ -56,11 +56,11 @@ describe('StitchLineAccessor', () => {
     expect(accessor.optional.stitchLine.tPocket('missing')).toBeUndefined()
     expect(() => accessor.stitchLine.bounds('missing')).toThrow('Missing component bounds stitch line')
     expect(() => accessor.stitchLine.tPocket('missing')).toThrow('Missing t-pocket stitch line')
-    expect(subProject).toEqual(snapshot)
+    expect(assembly).toEqual(snapshot)
   })
 
   it('does not return a different stitch type when only its ID matches', () => {
-    const subProject = d.subProject({
+    const assembly = d.assembly({
       id: 'sub',
       root: d.rootPanel({ id: 'root' }),
       stitchLines: [
@@ -68,7 +68,7 @@ describe('StitchLineAccessor', () => {
         d.tPocketStitchLine({ id: 'pocket', targetId: 't', targetType: 'component' }),
       ],
     })
-    const accessor = accessors.subProject(subProject)
+    const accessor = accessors.assembly(assembly)
     expect(accessor.optional.stitchLine.tPocket('bounds')).toBeUndefined()
     expect(accessor.optional.stitchLine.bounds('pocket')).toBeUndefined()
     expect(() => accessor.stitchLine.tPocket('bounds')).toThrow('Missing t-pocket stitch line')
@@ -97,7 +97,7 @@ describe('stitch line grouping', () => {
       entryComponentId: 'missing',
     })
     const shared = d.tPocketStitchLine({ id: 'shared', targetType: 'component', targetId: 'cluster' })
-    const subProject = d.subProject({
+    const assembly = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['panel', 'cluster'] }),
       id: 'sub',
       root: d.rootPanel({ id: 'root' }),
@@ -109,7 +109,7 @@ describe('stitch line grouping', () => {
       holes: [d.hole({ id: 'hole', componentId: 'panel' })],
       stitchLines: [first, second, fallback, shared],
     })
-    const accessor = accessors.subProject(subProject)
+    const accessor = accessors.assembly(assembly)
     expect(accessor.stitchLine.byOwner('panel')).toEqual([first, second, fallback])
     expect(accessor.stitchLine.entryComponent(first.id).id).toBe('root-front')
     expect(accessor.stitchLine.entryComponent(second.id).id).toBe('root-front')
@@ -126,7 +126,7 @@ describe('stitch line grouping', () => {
 describe('stitch line pocket cluster', () => {
   it('resolves the owner or its immediate parent for component and hole targets', () => {
     const cluster = d.pocketCluster({ id: 'cluster', children: ['t', 'front', 'panel'] })
-    const subProject = d.subProject({
+    const assembly = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
       id: 'sub',
       root: d.rootPanel({ id: 'root' }),
@@ -146,10 +146,10 @@ describe('stitch line pocket cluster', () => {
         d.componentBoundsStitchLine({ id: 't-hole-stitch', targetType: 'hole', targetId: 't-hole' }),
       ],
     })
-    const snapshot = structuredClone(subProject)
-    const accessor = accessors.subProject(subProject)
+    const snapshot = structuredClone(assembly)
+    const accessor = accessors.assembly(assembly)
 
-    for (const stitchLine of subProject.stitchLines) {
+    for (const stitchLine of assembly.stitchLines) {
       expect(accessor.optional.stitchLine.ownerPocketCluster(stitchLine.id)).toBe(cluster)
       expect(accessor.stitchLine.ownerPocketCluster(stitchLine.id)).toBe(cluster)
     }
@@ -158,7 +158,7 @@ describe('stitch line pocket cluster', () => {
     const pocketCluster = accessor.stitchLine.ownerPocketCluster
     expect(optionalPocketCluster('t-stitch')).toBe(cluster)
     expect(pocketCluster('t-stitch')).toBe(cluster)
-    expect(subProject).toEqual(snapshot)
+    expect(assembly).toEqual(snapshot)
   })
 
   it.each([
@@ -172,7 +172,7 @@ describe('stitch line pocket cluster', () => {
     'grandparent-cluster',
     'drawing-layer-cluster',
   ])('returns undefined optionally and throws strictly when cluster resolution fails: %s', (id) => {
-    const subProject = d.subProject({
+    const assembly = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster', 'panel'] }),
       id: 'sub',
       root: d.rootPanel({ id: 'root' }),
@@ -201,17 +201,17 @@ describe('stitch line pocket cluster', () => {
         }),
       ],
     })
-    const snapshot = structuredClone(subProject)
-    const accessor = accessors.subProject(subProject)
+    const snapshot = structuredClone(assembly)
+    const accessor = accessors.assembly(assembly)
 
     expect(accessor.optional.stitchLine.ownerPocketCluster(id)).toBeUndefined()
-    expect(() => accessor.stitchLine.ownerPocketCluster(id)).toThrow('Missing pocket cluster from sub-project sub.')
-    expect(subProject).toEqual(snapshot)
+    expect(() => accessor.stitchLine.ownerPocketCluster(id)).toThrow('Missing pocket cluster from assembly sub.')
+    expect(assembly).toEqual(snapshot)
   })
 })
 
 it('returns names of both stitch line types and includes lines without a resolved owner', () => {
-  const subProject = d.subProject({
+  const assembly = d.assembly({
     id: 'sub',
     root: d.rootPanel({ id: 'root' }),
     stitchLines: [
@@ -230,12 +230,12 @@ it('returns names of both stitch line types and includes lines without a resolve
       }),
     ],
   })
-  const accessor = accessors.subProject(subProject)
+  const accessor = accessors.assembly(assembly)
   const names = accessor.stitchLine.names
   const optionalNames = accessor.optional.stitchLine.names
   expect(names()).toEqual(new Set(['Edge stitching', 'Pocket stitching', 'Unresolved stitching']))
   expect(optionalNames()).toEqual(names())
-  const snapshot = structuredClone(subProject)
+  const snapshot = structuredClone(assembly)
   const expectedNames = names()
   for (const getNames of [names, optionalNames]) {
     const result = getNames()
@@ -244,8 +244,8 @@ it('returns names of both stitch line types and includes lines without a resolve
     expect(names()).toEqual(expectedNames)
     expect(optionalNames()).toEqual(expectedNames)
   }
-  expect(subProject).toEqual(snapshot)
-  const empty = accessors.subProject({ ...subProject, stitchLines: [] })
+  expect(assembly).toEqual(snapshot)
+  const empty = accessors.assembly({ ...assembly, stitchLines: [] })
   expect(empty.stitchLine.names()).toEqual(new Set([]))
   expect(empty.optional.stitchLine.names()).toEqual(new Set([]))
 })

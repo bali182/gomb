@@ -7,7 +7,7 @@ import type { ComputedFrontPocketSchema, ComputedStitchHoleSchema, ComputedTPock
 import type { DrawAreaContextValue } from './drawArea'
 import type { PathSchema, RectSchema, SizeSchema } from './geometry'
 import type { ResolvedStitchLineSchema } from './stitching'
-import type { SubProjectSchema } from './subProject'
+import type { AssemblySchema } from './subProject'
 
 export type ExportStitchLineSchema = {
   stitchLine: ResolvedStitchLineSchema
@@ -17,7 +17,7 @@ export type ExportStitchLineSchema = {
 
 export type ExportPanelSchema = HasTypeSchema<'export-panel'> & {
   id: string
-  subProject: SubProjectSchema
+  assembly: AssemblySchema
   component: ComponentSchema
   boundingRect: RectSchema
   cutHelper?: PathSchema
@@ -29,7 +29,7 @@ export type ExportPanelSchema = HasTypeSchema<'export-panel'> & {
 
 export type ExportFrontPocketSchema = HasTypeSchema<'export-front-pocket'> & {
   id: string
-  subProject: SubProjectSchema
+  assembly: AssemblySchema
   component: FrontPocketSchema
   pocket: ComputedFrontPocketSchema
   cutHelper?: PathSchema
@@ -39,7 +39,7 @@ export type ExportFrontPocketSchema = HasTypeSchema<'export-front-pocket'> & {
 
 export type ExportTPocketSchema = HasTypeSchema<'export-t-pocket'> & {
   id: string
-  subProject: SubProjectSchema
+  assembly: AssemblySchema
   component: TPocketSchema
   pocket: ComputedTPocketSchema
   cutHelper?: PathSchema

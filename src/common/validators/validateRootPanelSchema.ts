@@ -4,6 +4,7 @@ import type { IssuesSchema } from '../schemas/issues'
 import type { ComponentBasedValidationContextSchema, ValidationResultSchema } from '../schemas/validation'
 import { accessors } from '../utils/accessors'
 import { isDefined } from '../utils/isDefined'
+import { narrowers } from '../utils/narrowers'
 import { createInvalidValidationResult, createValidValidationResult } from './createValidationResult'
 import { validateName } from './validateName'
 import { validateNumber } from './validateNumber'
@@ -14,14 +15,15 @@ export const validateRootPanelSchema = (
   context: ComponentBasedValidationContextSchema,
 ): ValidationResultSchema<RootPanelSchema> => {
   const otherRootPanels = context.project.subProjects
-    .filter((subProject) => subProject.id !== context.subProject.id)
-    .map((subProject) => accessors.subProject(subProject).optional.component.rootPanel())
+    .filter(narrowers.is.assembly)
+    .filter((assembly) => assembly.id !== context.assembly.id)
+    .map((assembly) => accessors.assembly(assembly).optional.component.rootPanel())
     .filter(isDefined)
   const nameResult = validateName(
     input.name,
     currentValue.name,
     input.id,
-    [...accessors.subProject(context.subProject).component.components(), ...otherRootPanels],
+    [...accessors.assembly(context.assembly).component.components(), ...otherRootPanels],
     context,
   )
   const topLeftRadiusResult = validateNumber(input.topLeftRadius, currentValue.topLeftRadius, context, { min: 0 })

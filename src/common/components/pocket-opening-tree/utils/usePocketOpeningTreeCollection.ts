@@ -1,13 +1,13 @@
 import { createTreeCollection, type TreeCollection } from '@chakra-ui/react'
 import { useMemo } from 'react'
 import type { PocketOpeningSchema } from '../../../schemas/pocketOpening'
-import type { SubProjectSchema } from '../../../schemas/subProject'
+import type { AssemblySchema } from '../../../schemas/subProject'
 import type { PocketOpeningTreeItemNode, PocketOpeningTreeNode, PocketOpeningTreeRootNode } from '../types/nodeTypes'
 
 export const getPocketOpeningNodeId = (openingId: string): string => `pocket-opening:${openingId}`
 
 export const usePocketOpeningTreeCollection = (
-  pocketOpenings: SubProjectSchema['pocketOpenings'],
+  pocketOpenings: AssemblySchema['pocketOpenings'],
 ): TreeCollection<PocketOpeningTreeNode> =>
   useMemo<TreeCollection<PocketOpeningTreeNode>>((): TreeCollection<PocketOpeningTreeNode> => {
     const rootNode: PocketOpeningTreeRootNode = {

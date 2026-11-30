@@ -3,7 +3,7 @@ import { narrowers } from '../utils/narrowers'
 
 import { POSITION_EPSILON } from '../constants/layout'
 import { defaultStitchingSettings } from '../defaultStates'
-import { getComputedSubProject } from '../logic/getComputedSubProject'
+import { getComputedAssembly } from '../logic/getComputedAssembly'
 import { d } from '../testData'
 import { accessors } from '../utils/accessors'
 import { addComputedSizes } from './addComputedSizes'
@@ -13,14 +13,14 @@ describe.each(['panel', 'pocket-cluster'] as const)('addComputedSizes for %s', (
     const root = d.rootPanel({ id: 'root', width: 100, height: 60 })
     const config = { id: 'child', leftStretch: 5, rightStretch: 10, topStretch: -4, bottomStretch: 6 }
     const child = type === 'panel' ? d.panel(config) : d.pocketCluster(config)
-    const subProject = d.subProject({
+    const assembly = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['child'] }),
-      id: 'sub-project',
+      id: 'assembly',
       root,
       components: [child],
     })
-    const computed = getComputedSubProject(subProject, defaultStitchingSettings)
-    const patched = addComputedSizes(subProject, computed)
+    const computed = getComputedAssembly(assembly, defaultStitchingSettings)
+    const patched = addComputedSizes(assembly, computed)
 
     expect(computed.components[child.id].boundingRect.width.toNumber()).toBe(115)
     expect(computed.components[child.id].boundingRect.height.toNumber()).toBe(62)
@@ -47,7 +47,7 @@ describe.each(['panel', 'pocket-cluster'] as const)('addComputedSizes for %s', (
       })
       const fixed = d.panel({ id: 'fixed', width: 120, height: 120, autoWidth: false, autoHeight: false })
       const child = type === 'panel' ? d.panel({ id: 'child' }) : d.pocketCluster({ id: 'child' })
-      const subProject = d.subProject({
+      const assembly = d.assembly({
         frontFace: d.rootPanelFace({
           id: 'root-front',
           children: ['fixed', 'child'],
@@ -55,21 +55,21 @@ describe.each(['panel', 'pocket-cluster'] as const)('addComputedSizes for %s', (
           autoLayoutGap: true,
           layoutGap: 30,
         }),
-        id: 'sub-project',
+        id: 'assembly',
         root,
         components: [fixed, child],
       })
-      const snapshot = structuredClone(subProject)
-      const computed = getComputedSubProject(subProject, defaultStitchingSettings)
-      const patched = addComputedSizes(subProject, computed)
+      const snapshot = structuredClone(assembly)
+      const computed = getComputedAssembly(assembly, defaultStitchingSettings)
+      const patched = addComputedSizes(assembly, computed)
 
       expect(patched.components[child.id]).toMatchObject(
         layoutOrientation === 'horizontal'
           ? { width: POSITION_EPSILON, height: 100 }
           : { width: 100, height: POSITION_EPSILON },
       )
-      expect(accessors.subProject(patched).component.rootPanelFace('root-front').layoutGap).toBe(0)
-      expect(subProject).toEqual(snapshot)
+      expect(accessors.assembly(patched).component.rootPanelFace('root-front').layoutGap).toBe(0)
+      expect(assembly).toEqual(snapshot)
     },
   )
 
@@ -87,20 +87,20 @@ describe.each(['panel', 'pocket-cluster'] as const)('addComputedSizes for %s', (
     })
     const nestedFixed = d.panel({ id: 'nested-fixed', height: 100, autoHeight: false })
     const child = type === 'panel' ? d.panel({ id: 'child' }) : d.pocketCluster({ id: 'child' })
-    const source = d.subProject({
+    const source = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['fixed', 'container'] }),
-      id: 'sub-project',
+      id: 'assembly',
       root,
       components: [fixed, container, nestedFixed, child],
     })
-    const patched = addComputedSizes(source, getComputedSubProject(source, defaultStitchingSettings))
+    const patched = addComputedSizes(source, getComputedAssembly(source, defaultStitchingSettings))
     const stored = patched.components[child.id]
     if (narrowers.is.rootPanel(stored)) {
       throw new Error('Expected a layout child')
     }
     const fixedChild = { ...stored, autoWidth: false, autoHeight: false }
     const updated = { ...patched, components: { ...patched.components, [child.id]: fixedChild } }
-    const computed = getComputedSubProject(updated, defaultStitchingSettings)
+    const computed = getComputedAssembly(updated, defaultStitchingSettings)
     expect(fixedChild).toMatchObject({ width: POSITION_EPSILON, height: POSITION_EPSILON })
     expect(computed.components[child.id].boundingRect.width.toNumber()).toBe(POSITION_EPSILON)
     expect(computed.components[child.id].boundingRect.height.toNumber()).toBe(POSITION_EPSILON)
@@ -118,14 +118,14 @@ describe.each(['panel', 'pocket-cluster'] as const)('addComputedSizes for %s', (
       bottomStretch: -20,
     }
     const child = type === 'panel' ? d.panel(config) : d.pocketCluster(config)
-    const subProject = d.subProject({
+    const assembly = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['child'], autoLayoutGap: false }),
-      id: 'sub-project',
+      id: 'assembly',
       root,
       components: [child],
     })
-    const computed = getComputedSubProject(subProject, defaultStitchingSettings)
-    const patched = addComputedSizes(subProject, computed)
+    const computed = getComputedAssembly(assembly, defaultStitchingSettings)
+    const patched = addComputedSizes(assembly, computed)
     expect(patched.components[child.id]).toBe(child)
     expect(patched.components[child.id]).toMatchObject({ width: 150, height: 130 })
   })

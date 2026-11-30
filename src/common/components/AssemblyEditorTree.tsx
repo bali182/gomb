@@ -1,0 +1,193 @@
+import { Badge, HStack } from '@chakra-ui/react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FC } from 'react'
+import { PiPlusCircle } from 'react-icons/pi'
+import { useAssemblyTree } from '../contexts/AssemblyTreeContext'
+import { useDrawAreaContext } from '../contexts/DrawAreaContext'
+import { useAssembly } from '../hooks/useAssembly'
+import { useAssemblyOperations } from '../hooks/useAssemblyOperations'
+import { useGlobalSettings } from '../hooks/useGlobalSettings'
+import { useTranslation } from '../hooks/useTranslation'
+import type { PocketOpeningSchema } from '../schemas/pocketOpening'
+import type { TreeSectionsSettingsSchema } from '../schemas/settings'
+import { isDefined } from '../utils/isDefined'
+import { narrowers } from '../utils/narrowers'
+import { AddPocketOpeningMenu } from './action-menus/AddPocketOpeningMenu'
+import { EditorBindingTree } from './binding-tree/EditorBindingTree'
+import {
+  ResizableAccordion,
+  type ResizableAccordionChangeEvent,
+  type ResizableAccordionHandle,
+} from './common/resizable-accordion/ResizableAccordion'
+import {
+  ResizableAccordionHeaderButton,
+  ResizableAccordionHeaderIconButton,
+} from './common/resizable-accordion/ResizableAccordionHeaderButtons'
+import { ResizableAccordionItem } from './common/resizable-accordion/ResizableAccordionItem'
+import { EditorComponentTree } from './component-tree/EditorComponentTree'
+import { EditorTreeDragAndDrop } from './component-tree/EditorTreeDragAndDrop'
+import { getNextExpandedNodeIds } from './component-tree/utils/getNextExpandedNodeIds'
+import { CollapseAllIcon } from './icons/CollapseAllIcon'
+import { ExpandAllIcon } from './icons/ExpandAllIcon'
+import { RootPanelTurnIcon } from './icons/RootPanelTurnIcon'
+import { EditorPocketOpeningTree } from './pocket-opening-tree/EditorPocketOpeningTree'
+
+type ItemCounts = {
+  components: number
+  pocketOpenings: number
+  bindings: number
+}
+
+export const AssemblyEditorTree: FC = () => {
+  const { t } = useTranslation()
+  const { assembly, accessor, isComputing, setEditingInputId } = useAssembly()
+  const { addBinding, addPocketOpening } = useAssemblyOperations(assembly.id)
+  const { setUISettings, settings } = useGlobalSettings()
+  const [treeSections, setTreeSections] = useState<TreeSectionsSettingsSchema>(() => settings.ui.treeSections)
+  const accordionRef = useRef<ResizableAccordionHandle>(null)
+  const { selection, flipRootPanelFace } = useDrawAreaContext()
+  const { selected, clearSelection } = selection
+  const { collection, expandedNodeIds, setExpandedNodeIds } = useAssemblyTree()
+
+  useEffect(() => {
+    if (isDefined(selected)) {
+      setExpandedNodeIds((current: string[]): string[] => getNextExpandedNodeIds(selected, assembly, current))
+    }
+  }, [selected, assembly, setExpandedNodeIds])
+
+  const handleTreeSectionsChange = useCallback(
+    (event: ResizableAccordionChangeEvent): void => {
+      const next: TreeSectionsSettingsSchema = {
+        components: event.value.components,
+        openings: event.value.openings,
+        bindings: event.value.bindings,
+      }
+      setTreeSections(next)
+      switch (event.type) {
+        case 'resize-start':
+        case 'resize':
+          return
+        case 'resize-end':
+        case 'resize-cancel':
+        case 'toggle':
+        case 'programmatic':
+          setUISettings({ treeSections: next })
+      }
+    },
+    [setUISettings],
+  )
+
+  useLayoutEffect(() => {
+    if (!isDefined(selected)) {
+      return
+    }
+    if (narrowers.is.pocketOpening(selected)) {
+      accordionRef.current?.setItemState('openings', { open: true })
+    } else if (narrowers.is.binding(selected)) {
+      accordionRef.current?.setItemState('bindings', { open: true })
+    }
+  }, [selected])
+
+  const handleCollapseAll = useCallback((): void => {
+    setExpandedNodeIds([])
+  }, [setExpandedNodeIds])
+
+  const handleExpandAll = useCallback((): void => {
+    setExpandedNodeIds(collection.getBranchValues())
+  }, [collection, setExpandedNodeIds])
+
+  const handleAddBinding = useCallback((): void => {
+    setEditingInputId(undefined)
+    addBinding({ type: 'equal-binding' })
+    accordionRef.current?.setItemState('bindings', { open: true })
+  }, [addBinding, setEditingInputId])
+
+  const handleAddPocketOpening = useCallback(
+    (type: PocketOpeningSchema['type']): void => {
+      setEditingInputId(undefined)
+      addPocketOpening({ type })
+      accordionRef.current?.setItemState('openings', { open: true })
+    },
+    [addPocketOpening, setEditingInputId],
+  )
+
+  const itemCounts = useMemo<ItemCounts>(() => {
+    return {
+      components: accessor.component.components().length,
+      bindings: accessor.binding.bindings().length,
+      pocketOpenings: accessor.pocketOpening.pocketOpenings().length,
+    }
+  }, [accessor])
+
+  return (
+    <div style={{ height: '100%' }} onClickCapture={clearSelection}>
+      <EditorTreeDragAndDrop>
+        <ResizableAccordion ref={accordionRef} value={treeSections} onValueChange={handleTreeSectionsChange}>
+          <ResizableAccordionItem
+            id="components"
+            title={
+              <HStack gap="2">
+                {t.project.tree.sections.components}
+                <Badge bg="bg" variant="surface">
+                  {itemCounts.components}
+                </Badge>
+              </HStack>
+            }
+            actions={
+              <HStack gap="1">
+                <ResizableAccordionHeaderButton disabled={isComputing} onClick={flipRootPanelFace}>
+                  <RootPanelTurnIcon />
+                  {t.project.rootPanelFaces.flip}
+                </ResizableAccordionHeaderButton>
+                <ResizableAccordionHeaderIconButton onClick={handleExpandAll}>
+                  <ExpandAllIcon />
+                </ResizableAccordionHeaderIconButton>
+                <ResizableAccordionHeaderIconButton onClick={handleCollapseAll}>
+                  <CollapseAllIcon />
+                </ResizableAccordionHeaderIconButton>
+              </HStack>
+            }
+          >
+            <EditorComponentTree
+              collection={collection}
+              expandedNodeIds={expandedNodeIds}
+              onExpandedChange={setExpandedNodeIds}
+            />
+          </ResizableAccordionItem>
+          <ResizableAccordionItem
+            id="openings"
+            title={
+              <HStack gap="2">
+                {t.project.tree.sections.pocketOpenings}
+                <Badge bg="bg" variant="surface">
+                  {itemCounts.pocketOpenings}
+                </Badge>
+              </HStack>
+            }
+            actions={<AddPocketOpeningMenu onAdd={handleAddPocketOpening} />}
+          >
+            <EditorPocketOpeningTree />
+          </ResizableAccordionItem>
+          <ResizableAccordionItem
+            id="bindings"
+            title={
+              <HStack gap="2">
+                {t.project.tree.sections.bindings}
+                <Badge bg="bg" variant="surface">
+                  {itemCounts.bindings}
+                </Badge>
+              </HStack>
+            }
+            actions={
+              <ResizableAccordionHeaderButton disabled={isComputing} onClick={handleAddBinding}>
+                <PiPlusCircle />
+                {t.project.editors.actions.bindings.add}
+              </ResizableAccordionHeaderButton>
+            }
+          >
+            <EditorBindingTree />
+          </ResizableAccordionItem>
+        </ResizableAccordion>
+      </EditorTreeDragAndDrop>
+    </div>
+  )
+}

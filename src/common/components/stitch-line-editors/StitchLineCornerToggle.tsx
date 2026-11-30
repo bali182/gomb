@@ -1,6 +1,6 @@
 import { Box, type CssProperties, type SystemStyleObject, type Tokens } from '@chakra-ui/react'
 import { useCallback, useMemo, useRef, type FC } from 'react'
-import { useEditorContext } from '../../contexts/EditorContext'
+import { useOptionalAssembly } from '../../hooks/useOptionalAssembly'
 
 import type { StitchCornerSchema, StitchSideSchema } from '../../schemas/stitching'
 import { isDefined } from '../../utils/isDefined'
@@ -49,7 +49,7 @@ export const StitchLineCornerToggle: FC<StitchLineCornerToggleProps> = ({
   startMarker,
   endMarker,
 }) => {
-  const { isComputing, setEditingInputId } = useEditorContext()
+  const { isComputing, setEditingInputId } = useOptionalAssembly()
   const tooltipAnchorRef = useRef<HTMLDivElement>(null)
   const handleClick = useCallback((): void => {
     setEditingInputId(undefined)

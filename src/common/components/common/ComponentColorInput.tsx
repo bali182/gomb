@@ -1,9 +1,9 @@
 import { ColorSwatch, HStack, type PopoverRootProps } from '@chakra-ui/react'
 import { useCallback, useMemo, useRef, type FC } from 'react'
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
-import { useEditorContext } from '../../contexts/EditorContext'
 import { leatherColors } from '../../data/colors'
 import { useColors } from '../../hooks/useColors'
+import { useOptionalAssembly } from '../../hooks/useOptionalAssembly'
 import { useProject } from '../../hooks/useProject'
 import type { BaseComponentSchema, ComponentSchema } from '../../schemas/components'
 import type { IssueSchema } from '../../schemas/issues'
@@ -57,7 +57,7 @@ type HeaderColorInputProps = {
 }
 
 const HeaderColorInput = ({ modelId, isResetEnabled, issue, onChange, onReset, value }: HeaderColorInputProps) => {
-  const { isComputing, editingInputId, setEditingInputId } = useEditorContext()
+  const { isComputing, editingInputId, setEditingInputId } = useOptionalAssembly()
   const inputId = `${modelId}:color`
   const readOnly = isComputing && editingInputId !== inputId
   const inputRef = useRef<HTMLDivElement>(null)

@@ -1,4 +1,3 @@
-import type { ComputedSubProjectAccessorSchema, SubProjectAccessorSchema } from '../schemas/accessors'
 import type { ComputedSubProjectSchema, SubProjectSchema } from '../schemas/subProject'
 import { required } from '../utils/required'
 import { useOptionalSubProject } from './useOptionalSubProject'
@@ -6,16 +5,18 @@ import { useOptionalSubProject } from './useOptionalSubProject'
 type UseSubProjectResult = {
   subProject: SubProjectSchema
   computedSubProject: ComputedSubProjectSchema
-  accessor: SubProjectAccessorSchema
-  computedAccessor: ComputedSubProjectAccessorSchema
+  isComputing: boolean
+  editingInputId: string | undefined
+  setEditingInputId: (inputId: string | undefined) => void
 }
 
 export const useSubProject = (): UseSubProjectResult => {
-  const { subProject, computedSubProject, accessor, computedAccessor } = useOptionalSubProject()
+  const { subProject, computedSubProject, isComputing, editingInputId, setEditingInputId } = useOptionalSubProject()
   return {
     subProject: required(subProject, 'useSubProject requires a valid subproject route'),
-    computedSubProject: required(computedSubProject, 'useSubProject requires a valid subproject route'),
-    accessor: required(accessor, 'useSubProject requires a subproject accessor'),
-    computedAccessor: required(computedAccessor, 'useSubProject requires a computed subproject accessor'),
+    computedSubProject: required(computedSubProject, 'useSubProject requires a computed subproject'),
+    isComputing,
+    editingInputId,
+    setEditingInputId,
   }
 }

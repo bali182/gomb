@@ -1,24 +1,28 @@
-import { getPatchedSubProject } from '../component-patches/getPatchedSubProject'
 import type { SubProjectComputationResultSchema } from '../schemas/editorComputation'
 import type { StitchLineCommonConfigSchema } from '../schemas/stitching'
 import type { SubProjectSchema } from '../schemas/subProject'
-import { getSubProjectDiff } from '../utils/getSubProjectDiff'
-import { applyResolution } from './bindings/applyResolution'
-import { getComputedSubProject } from './getComputedSubProject'
+import { isDefined } from '../utils/isDefined'
+import { narrowers } from '../utils/narrowers'
+import { processAssemblyComputation } from './processAssemblyComputation'
 
 export const processSubProjectComputation = (
   subProject: SubProjectSchema,
   stitchingSettings: StitchLineCommonConfigSchema,
   previousSubProject?: SubProjectSchema,
 ): SubProjectComputationResultSchema => {
-  const inputDiff = getSubProjectDiff(previousSubProject, subProject)
-  const bound = applyResolution({ input: subProject, target: subProject, inputDiff })
-  const computed = getComputedSubProject(bound, stitchingSettings)
-  const patched = getPatchedSubProject(bound, computed)
-  const patchDiff = getSubProjectDiff(bound, patched)
-  const resolved = applyResolution({ input: bound, target: patched, inputDiff, patchDiff })
-  return {
-    subProject: resolved,
-    computedSubProject: resolved === bound ? computed : getComputedSubProject(resolved, stitchingSettings),
+  if (
+    narrowers.is.assembly(subProject) &&
+    (!isDefined(previousSubProject) || narrowers.is.assembly(previousSubProject))
+  ) {
+    const result = processAssemblyComputation(subProject, stitchingSettings, previousSubProject)
+    return { subProject: result.assembly, computedSubProject: result.computedAssembly }
   }
+  if (
+    narrowers.is.pattern(subProject) &&
+    (!isDefined(previousSubProject) || narrowers.is.pattern(previousSubProject))
+  ) {
+    return { subProject, computedSubProject: { id: subProject.id, type: 'computed-pattern' } }
+  }
+
+  throw new Error(`Subproject ${subProject.id} changed type!`)
 }

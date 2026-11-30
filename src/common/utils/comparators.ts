@@ -19,7 +19,7 @@ import type {
   StitchLineSchema,
   TPocketStitchLineSchema,
 } from '../schemas/stitching'
-import type { SubProjectSchema } from '../schemas/subProject'
+import type { AssemblySchema, SubProjectSchema } from '../schemas/subProject'
 import { accessors } from './accessors'
 import { isDefined } from './isDefined'
 import { narrowers } from './narrowers'
@@ -56,7 +56,19 @@ export const comparators = {
   },
 
   subProject: (a: SubProjectSchema, b: SubProjectSchema): boolean => {
-    const accessor = accessors.subProject(b)
+    if (a.type !== b.type || a.id !== b.id) {
+      return false
+    }
+    switch (a.type) {
+      case 'assembly':
+        return comparators.assembly(a, narrowers.assert.assembly(b))
+      case 'pattern':
+        return true
+    }
+  },
+
+  assembly: (a: AssemblySchema, b: AssemblySchema): boolean => {
+    const accessor = accessors.assembly(b)
     return (
       a.id === b.id &&
       a.root === b.root &&

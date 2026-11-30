@@ -1,7 +1,7 @@
 import type { LoadableSchema } from './loadable'
 import type { ProjectSchema } from './project'
 import type { StitchLineCommonConfigSchema } from './stitching'
-import type { ComputedSubProjectSchema, SubProjectSchema } from './subProject'
+import type { AssemblySchema, ComputedAssemblySchema, ComputedSubProjectSchema, SubProjectSchema } from './subProject'
 
 export type EditorComputationRequestSchema = {
   requestId: number
@@ -43,4 +43,9 @@ export type EditorComputationStateSchema = {
 export type EditorComputationControlSchema = {
   getRequestId: () => number
   waitUntilIdle: () => Promise<EditorComputationResultSchema>
+}
+
+export type AssemblyComputationResultSchema = {
+  assembly: AssemblySchema
+  computedAssembly: ComputedAssemblySchema
 }

@@ -3,7 +3,7 @@ import type { DecimalLocale } from 'validator/es/lib/isDecimal'
 import type { TranslationSchema } from '../translations/translationSchema'
 import type { IssuesSchema } from './issues'
 import type { ProjectSchema } from './project'
-import type { ComputedSubProjectSchema, SubProjectSchema } from './subProject'
+import type { AssemblySchema, ComputedAssemblySchema } from './subProject'
 
 export type ValidationResultValidSchema<T> = {
   isValid: true
@@ -28,8 +28,8 @@ export type BaseValidationContextSchema = {
 
 export type ComponentBasedValidationContextSchema = BaseValidationContextSchema & {
   project: ProjectSchema
-  subProject: SubProjectSchema
-  computedSubProject: ComputedSubProjectSchema
+  assembly: AssemblySchema
+  computedAssembly: ComputedAssemblySchema
 }
 
 export type ProjectBasedValidationContextSchema = BaseValidationContextSchema & {

@@ -2,8 +2,8 @@ import { Box, IconButton, Menu, Portal, type IconButtonProps } from '@chakra-ui/
 import { useCallback, useMemo, type FC, type MouseEvent } from 'react'
 import { PiDotsThreeVertical } from 'react-icons/pi'
 import { useEditorDialogsContext } from '../../contexts/EditorDialogsContext'
-import { useSubProject } from '../../hooks/useSubProject'
-import { useSubProjectOperations } from '../../hooks/useSubProjectOperations'
+import { useAssembly } from '../../hooks/useAssembly'
+import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
 import { portalRef } from '../../portalRefs'
 import type { PocketOpeningSchema } from '../../schemas/pocketOpening'
 import { noop } from '../../utils/noop'
@@ -19,10 +19,10 @@ type PocketOpeningActionsMenuProps = {
 
 export const PocketOpeningActionsMenu: FC<PocketOpeningActionsMenuProps> = ({ opening, size, onDelete = noop }) => {
   const { openDialog } = useEditorDialogsContext()
-  const { subProject, accessor } = useSubProject()
+  const { assembly, accessor } = useAssembly()
   const { deleteModelBindingFields, clonePocketOpening, deletePocketOpening, setDefaultPocketOpening } =
-    useSubProjectOperations()
-  const isDefault = subProject.defaultPocketOpening === opening.id
+    useAssemblyOperations(assembly.id)
+  const isDefault = assembly.defaultPocketOpening === opening.id
 
   const handleClick = useCallback((event: MouseEvent<HTMLDivElement>): void => {
     event.stopPropagation()
@@ -44,8 +44,8 @@ export const PocketOpeningActionsMenu: FC<PocketOpeningActionsMenuProps> = ({ op
   }, [deleteModelBindingFields, opening.id])
 
   const handleEditBindings = useCallback((): void => {
-    openDialog({ type: 'edit-bindings', source: opening, subProject })
-  }, [openDialog, opening, subProject])
+    openDialog({ type: 'edit-bindings', source: opening, assembly })
+  }, [openDialog, opening, assembly])
 
   const handleClone = useCallback((): void => {
     clonePocketOpening({ id: opening.id })

@@ -51,7 +51,7 @@ export const SvgExportPage: FC<SvgExportPageProps> = ({ page: { boundingRect, el
         />
       )}
       {elements.map((element) => (
-        <SvgExportElement key={`${element.element.subProject.id}:${element.element.id}`} element={element} />
+        <SvgExportElement key={`${element.element.assembly.id}:${element.element.id}`} element={element} />
       ))}
     </g>
   )

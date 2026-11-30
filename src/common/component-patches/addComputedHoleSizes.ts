@@ -1,16 +1,16 @@
 import type { HoleSchema } from '../schemas/hole'
-import type { ComputedSubProjectSchema, SubProjectSchema } from '../schemas/subProject'
+import type { AssemblySchema, ComputedAssemblySchema } from '../schemas/subProject'
 import { accessors } from '../utils/accessors'
 import { isDefined } from '../utils/isDefined'
 
 export const addComputedHoleSizes = (
-  subProject: SubProjectSchema,
-  computedSubProject: ComputedSubProjectSchema,
-): SubProjectSchema => {
-  const accessor = accessors.computedSubProject(computedSubProject)
+  assembly: AssemblySchema,
+  computedAssembly: ComputedAssemblySchema,
+): AssemblySchema => {
+  const accessor = accessors.computedAssembly(computedAssembly)
   let modified = false
   const holes: HoleSchema[] = []
-  for (const hole of subProject.holes) {
+  for (const hole of assembly.holes) {
     const computed = accessor.optional.hole.byId(hole.id)
     if (!isDefined(computed)) {
       holes.push(hole)
@@ -25,5 +25,5 @@ export const addComputedHoleSizes = (
     modified = true
     holes.push({ ...hole, width, height })
   }
-  return modified ? { ...subProject, holes } : subProject
+  return modified ? { ...assembly, holes } : assembly
 }

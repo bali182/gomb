@@ -1,5 +1,5 @@
 import type { ProjectSchema } from '../schemas/project'
-import { SubProjectSchema } from '../schemas/subProject'
+import { AssemblySchema, SubProjectSchema } from '../schemas/subProject'
 import type { DeepPartialSchema } from '../schemas/utils'
 import { isDefined } from './isDefined'
 
@@ -16,22 +16,33 @@ export const getSubProjectIds = (
   ids: Set<string> = new Set(),
 ): Set<string> => {
   addId(ids, subProject.id)
-  for (const binding of Object.values(subProject.bindings ?? {})) {
+  if (subProject.type === 'assembly') {
+    getAssemblyIds(subProject, ids)
+  }
+  return ids
+}
+
+export const getAssemblyIds = (
+  assembly: DeepPartialSchema<AssemblySchema>,
+  ids: Set<string> = new Set(),
+): Set<string> => {
+  addId(ids, assembly.id)
+  for (const binding of Object.values(assembly.bindings ?? {})) {
     addId(ids, binding?.id)
     for (const field of binding?.fields ?? []) {
       addId(ids, field.id)
     }
   }
-  for (const component of Object.values(subProject.components ?? {})) {
+  for (const component of Object.values(assembly.components ?? {})) {
     addId(ids, component?.id)
   }
-  for (const hole of subProject.holes ?? []) {
+  for (const hole of assembly.holes ?? []) {
     addId(ids, hole.id)
   }
-  for (const stitchLine of subProject.stitchLines ?? []) {
+  for (const stitchLine of assembly.stitchLines ?? []) {
     addId(ids, stitchLine.id)
   }
-  for (const opening of Object.values(subProject.pocketOpenings ?? {})) {
+  for (const opening of Object.values(assembly.pocketOpenings ?? {})) {
     addId(ids, opening?.id)
   }
 

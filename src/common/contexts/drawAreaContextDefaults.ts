@@ -11,7 +11,7 @@ import type {
   DrawAreaStitchLineStyles,
 } from '../schemas/drawArea'
 import { produce } from '../utils/produce'
-import { defaultSubProjectSelection } from './SubProjectSelectionContext'
+import { defaultAssemblySelection } from './AssemblySelectionContext'
 
 const drawAreaDefaultStitchLineStyles: DrawAreaStitchLineStyles = {
   getLineColor: produce(undefined),
@@ -83,7 +83,7 @@ const labelStyles: DrawAreaLabelStyles = {
 export const defaultDrawAreaContext: DrawAreaContextValue = {
   isInteractive: false,
   isShowingPocketItems: false,
-  selection: defaultSubProjectSelection,
+  selection: defaultAssemblySelection,
   selectionStyles: drawAreaDefaultSelectionStyles,
   holeStyles: drawAreaDefaultHoleStyles,
   stitchLineStyles: drawAreaDefaultStitchLineStyles,

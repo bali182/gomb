@@ -1,6 +1,6 @@
 import { useCallback, type FC } from 'react'
 
-import { useEditorContext } from '../../contexts/EditorContext'
+import { useOptionalSubProject } from '../../hooks/useOptionalSubProject'
 import { isDefined } from '../../utils/isDefined'
 import { NumberInput, type NumberInputProps } from './NumberInput'
 
@@ -17,7 +17,7 @@ export const EditorNumberInput: FC<EditorNumberInputProps> = ({
   readOnly,
   ...props
 }) => {
-  const { isComputing, editingInputId, setEditingInputId } = useEditorContext()
+  const { isComputing, editingInputId, setEditingInputId } = useOptionalSubProject()
   const inputId = `${modelId}:${field}`
   const editorReadOnly = isComputing && editingInputId !== inputId
   const isReadOnly = readOnly || editorReadOnly

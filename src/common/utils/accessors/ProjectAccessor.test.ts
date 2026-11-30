@@ -4,7 +4,7 @@ import { accessors } from './index'
 
 describe('ProjectAccessor', () => {
   it('offers strict and optional source lookups with bound methods', () => {
-    const subProject = d.subProject({ id: 'sub', root: d.rootPanel({ id: 'root' }) })
+    const subProject = d.assembly({ id: 'sub', root: d.rootPanel({ id: 'root' }) })
     const project = d.project({ id: 'project', subProjects: [subProject] })
     const snapshot = structuredClone(project)
     const accessor = accessors.project(project)

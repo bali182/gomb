@@ -1,7 +1,7 @@
 import type { FC } from 'react'
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
+import { useAssembly } from '../../hooks/useAssembly'
 import { usePocketOpeningEditorReference } from '../../hooks/usePocketOpeningEditorReference'
-import { useSubProject } from '../../hooks/useSubProject'
 import type { PocketOpeningSchema } from '../../schemas/pocketOpening'
 import { floatingEditorAnchors } from '../../utils/floatingEditorAnchorUtils'
 import { isDefined } from '../../utils/isDefined'
@@ -17,7 +17,7 @@ type PocketOpeningFloatingEditorProps = {
 }
 
 export const PocketOpeningFloatingEditor: FC<PocketOpeningFloatingEditorProps> = ({ onClose }) => {
-  const { subProject } = useSubProject()
+  const { assembly } = useAssembly()
   const { selectedModelId, models, editableModels, validationIssues, setModel } =
     useEditableModelsContext<PocketOpeningSchema>()
 
@@ -29,7 +29,7 @@ export const PocketOpeningFloatingEditor: FC<PocketOpeningFloatingEditorProps> =
   const { pocket: referencePocket, pockets, setPocketReference } = usePocketOpeningEditorReference(selectedModelId)
 
   const pocketAnchor = isDefined(referencePocket)
-    ? floatingEditorAnchors.component(referencePocket, subProject)
+    ? floatingEditorAnchors.component(referencePocket, assembly)
     : undefined
 
   const anchorElement = pocketAnchor ?? floatingEditorAnchors.pocketOpening(editedOpening)
@@ -47,10 +47,7 @@ export const PocketOpeningFloatingEditor: FC<PocketOpeningFloatingEditorProps> =
       <IdentityFloatingEditorHeader<PocketOpeningSchema>
         editable={editableOpening}
         icon={
-          <PocketOpeningIcon
-            type={editedOpening.type}
-            isDefault={subProject.defaultPocketOpening === editedOpening.id}
-          />
+          <PocketOpeningIcon type={editedOpening.type} isDefault={assembly.defaultPocketOpening === editedOpening.id} />
         }
         issues={issues}
         menu={<PocketOpeningActionsMenu opening={editedOpening} size="xs" onDelete={onClose} />}

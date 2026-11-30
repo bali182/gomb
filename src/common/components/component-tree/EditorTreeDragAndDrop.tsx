@@ -10,9 +10,8 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/core'
 import { useCallback, useMemo, useState, type FC, type ReactNode } from 'react'
-import { useEditorContext } from '../../contexts/EditorContext'
-import { useOptionalSubProject } from '../../hooks/useOptionalSubProject'
-import { useSubProjectOperations } from '../../hooks/useSubProjectOperations'
+import { useAssembly } from '../../hooks/useAssembly'
+import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
 import { isTreeDragData, isTreeDropData } from '../../typia'
 import { isDefined } from '../../utils/isDefined'
 import { TreeDragAndDropContext, type TreeDragAndDropContextValue } from './TreeDragAndDropContext'
@@ -26,13 +25,12 @@ type EditorTreeDragAndDropProps = {
 }
 
 export const EditorTreeDragAndDrop: FC<EditorTreeDragAndDropProps> = ({ children }) => {
-  const { isComputing, setEditingInputId } = useEditorContext()
-  const { subProject, accessor } = useOptionalSubProject()
-  const operations = useSubProjectOperations()
+  const { assembly, accessor, isComputing, setEditingInputId } = useAssembly()
+  const operations = useAssemblyOperations(assembly.id)
   const [activeDragData, setActiveDragData] = useState<TreeDragData | undefined>(undefined)
   const { dropTargetRectRef, handleDropAnimation } = useTreeDropAnimation()
   const sensors = useSensors(useSensor(PointerSensor))
-  const canDragAndDrop = isDefined(subProject) && !isComputing
+  const canDragAndDrop = isDefined(assembly) && !isComputing
 
   const handleDrop = useCallback(
     (dragData: TreeDragData, dropData: TreeDropData): boolean => {
@@ -146,8 +144,8 @@ export const EditorTreeDragAndDrop: FC<EditorTreeDragAndDropProps> = ({ children
       <TreeDragAndDropContext.Provider value={context}>
         {children}
         <DragOverlay dropAnimation={handleDropAnimation}>
-          {isDefined(activeDragData) && isDefined(subProject) && (
-            <TreeDragPreview dragData={activeDragData} subProject={subProject} />
+          {isDefined(activeDragData) && isDefined(assembly) && (
+            <TreeDragPreview dragData={activeDragData} assembly={assembly} />
           )}
         </DragOverlay>
       </TreeDragAndDropContext.Provider>

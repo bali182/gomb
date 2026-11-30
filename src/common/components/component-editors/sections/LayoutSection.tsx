@@ -2,7 +2,7 @@ import { Badge, HStack, Text } from '@chakra-ui/react'
 import { useCallback, useMemo, type ReactNode } from 'react'
 import { PiInfo } from 'react-icons/pi'
 
-import { useSubProject } from '../../../hooks/useSubProject'
+import { useAssembly } from '../../../hooks/useAssembly'
 import { useTranslation } from '../../../hooks/useTranslation'
 import { AnchorSchema } from '../../../schemas/common'
 import type { ComponentSchema, HasLayoutSchema, LayoutOrientationSchema } from '../../../schemas/components'
@@ -39,7 +39,7 @@ export function LayoutSection<T extends ComponentSchema & HasLayoutSchema>({
   onChange,
 }: LayoutSectionProps<T>): ReactNode {
   const { t } = useTranslation()
-  const { accessor } = useSubProject()
+  const { accessor } = useAssembly()
   const fillTranslation = useMemo<EditorFieldTranslationSchema | undefined>(() => {
     const children = accessor.component
       .children(component.id)

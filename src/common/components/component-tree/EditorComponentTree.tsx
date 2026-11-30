@@ -1,17 +1,8 @@
-import {
-  useCallback,
-  useEffect,
-  useImperativeHandle,
-  useMemo,
-  useState,
-  type FC,
-  type ReactNode,
-  type Ref,
-} from 'react'
+import type { TreeCollection } from '@chakra-ui/react'
+import { useCallback, useMemo, type FC, type ReactNode, type SetStateAction } from 'react'
 
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
-import { useSubProject } from '../../hooks/useSubProject'
-import type { HasTargetSchema } from '../../schemas/common'
+import { useAssembly } from '../../hooks/useAssembly'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
 import { ComponentActionsMenu } from '../action-menus/ComponentActionsMenu'
@@ -19,30 +10,21 @@ import { HoleActionsMenu } from '../action-menus/HoleActionsMenu'
 import { StitchLineActionsMenu } from '../action-menus/StitchLineActionsMenu'
 import { ComponentTree } from './ComponentTree'
 import type { ProjectTreeNode } from './types/nodeTypes'
-import { getNextExpandedNodeIds } from './utils/getNextExpandedNodeIds'
 import { getComponentNodeId, getHoleNodeId, getStitchLineNodeId } from './utils/treeNodeIds'
-import { useComponentTreeCollection } from './utils/useComponentTreeCollection'
-
-export type EditorComponentTreeHandle = {
-  collapseAll: () => void
-  expandAll: () => void
-  expand: (target: HasTargetSchema) => void
-}
 
 type EditorComponentTreeProps = {
-  ref?: Ref<EditorComponentTreeHandle>
+  collection: TreeCollection<ProjectTreeNode>
+  expandedNodeIds: string[]
+  onExpandedChange: (update: SetStateAction<string[]>) => void
 }
 
-export const EditorComponentTree: FC<EditorComponentTreeProps> = ({ ref }) => {
+export const EditorComponentTree: FC<EditorComponentTreeProps> = ({
+  collection,
+  expandedNodeIds,
+  onExpandedChange,
+}) => {
   const { selection } = useDrawAreaContext()
-  const { subProject } = useSubProject()
-  const [expandedNodeIds, setExpandedNodeIds] = useState<string[]>(() => [getComponentNodeId(subProject.root)])
-
-  const collection = useComponentTreeCollection(subProject, {
-    showHoles: true,
-    showStitchLines: true,
-  })
-
+  const { assembly } = useAssembly()
   const { selected } = selection
 
   const selectedNodeIds = useMemo<string[]>(() => {
@@ -80,46 +62,6 @@ export const EditorComponentTree: FC<EditorComponentTreeProps> = ({ ref }) => {
     [collection, selection],
   )
 
-  const collapseAll = useCallback((): void => {
-    setExpandedNodeIds([])
-  }, [])
-
-  const expandAll = useCallback((): void => {
-    setExpandedNodeIds(collection.getBranchValues())
-  }, [collection])
-
-  useEffect(() => {
-    setExpandedNodeIds((currentExpandedNodeIds) => {
-      const nextExpandedNodeIds = currentExpandedNodeIds.filter(
-        (id) => (collection.findNode(id)?.children?.length ?? 0) > 0,
-      )
-      return nextExpandedNodeIds.length === currentExpandedNodeIds.length ? currentExpandedNodeIds : nextExpandedNodeIds
-    })
-  }, [collection])
-
-  useEffect(() => {
-    if (isDefined(selected)) {
-      setExpandedNodeIds((currentExpandedNodeIds) =>
-        getNextExpandedNodeIds(selected, subProject, currentExpandedNodeIds),
-      )
-    }
-  }, [selected, subProject])
-
-  const expand = useCallback(
-    (target: HasTargetSchema): void => {
-      const targetNodeId =
-        target.targetType === 'component' ? getComponentNodeId(target.targetId) : getHoleNodeId(target.targetId)
-      const parentNodeIds = collection.getParentNodes(targetNodeId).map((node) => node.id)
-
-      setExpandedNodeIds((currentExpandedNodeIds) =>
-        Array.from(new Set([...currentExpandedNodeIds, ...parentNodeIds, targetNodeId])),
-      )
-    },
-    [collection],
-  )
-
-  useImperativeHandle(ref, () => ({ collapseAll, expandAll, expand }), [collapseAll, expandAll, expand])
-
   const handleHoleDelete = useCallback(
     (holeId: string): void => {
       if (selection.selected?.id === holeId) {
@@ -142,23 +84,14 @@ export const EditorComponentTree: FC<EditorComponentTreeProps> = ({ ref }) => {
     (node: ProjectTreeNode): ReactNode => {
       switch (node.kind) {
         case 'component':
-          return (
-            <ComponentActionsMenu
-              component={node.component}
-              onAddChild={expand}
-              onAddHole={expand}
-              onAddStitchLine={expand}
-              size="2xs"
-              subProject={subProject}
-            />
-          )
+          return <ComponentActionsMenu component={node.component} size="2xs" assembly={assembly} />
         case 'hole':
-          return <HoleActionsMenu hole={node.hole} onAddStitchLine={expand} onDelete={handleHoleDelete} size="2xs" />
+          return <HoleActionsMenu hole={node.hole} onDelete={handleHoleDelete} size="2xs" />
         case 'stitch-line':
           return <StitchLineActionsMenu onDelete={handleStitchLineDelete} size="2xs" stitchLine={node.stitchLine} />
       }
     },
-    [expand, handleHoleDelete, handleStitchLineDelete, subProject],
+    [handleHoleDelete, handleStitchLineDelete, assembly],
   )
 
   return (
@@ -170,8 +103,8 @@ export const EditorComponentTree: FC<EditorComponentTreeProps> = ({ ref }) => {
       selection={selectedNodeIds}
       onSelectionChange={handleSelectionChange}
       selectionMode="single"
-      subProject={subProject}
-      onExpandedChange={setExpandedNodeIds}
+      assembly={assembly}
+      onExpandedChange={onExpandedChange}
     />
   )
 }

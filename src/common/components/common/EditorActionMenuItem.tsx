@@ -1,11 +1,11 @@
 import type { Menu } from '@chakra-ui/react'
 import { useCallback, type FC } from 'react'
 
-import { useEditorContext } from '../../contexts/EditorContext'
+import { useOptionalSubProject } from '../../hooks/useOptionalSubProject'
 import { EditorMenuItem } from './EditorMenuItem'
 
 export const EditorActionMenuItem: FC<Menu.ItemProps> = ({ onSelect, disabled, ...props }) => {
-  const { isComputing, setEditingInputId } = useEditorContext()
+  const { isComputing, setEditingInputId } = useOptionalSubProject()
 
   const handleSelect = useCallback((): void => {
     setEditingInputId(undefined)

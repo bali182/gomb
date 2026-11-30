@@ -1,7 +1,6 @@
 import { type FC } from 'react'
 
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
-import type { HasTargetSchema } from '../../schemas/common'
 import type { HoleSchema } from '../../schemas/hole'
 import type { FloatingEditorAnchor } from '../../utils/floatingEditorAnchorUtils'
 import { getModelIconByType } from '../../utils/getModelIcon'
@@ -12,11 +11,10 @@ import { HoleEditor } from './HoleEditor'
 
 type HoleFloatingEditorProps = {
   anchorElement: FloatingEditorAnchor
-  onAdd: (target: HasTargetSchema) => void
   onClose: () => void
 }
 
-export const HoleFloatingEditor: FC<HoleFloatingEditorProps> = ({ anchorElement, onAdd, onClose }) => {
+export const HoleFloatingEditor: FC<HoleFloatingEditorProps> = ({ anchorElement, onClose }) => {
   const { selectedModelId, models, editableModels, validationIssues, setModel } = useEditableModelsContext<HoleSchema>()
 
   const editedHole = models[selectedModelId]
@@ -32,7 +30,7 @@ export const HoleFloatingEditor: FC<HoleFloatingEditorProps> = ({ anchorElement,
         editable={editableHole}
         icon={<Icon />}
         issues={issues}
-        menu={<HoleActionsMenu hole={editedHole} onAddStitchLine={onAdd} size="xs" />}
+        menu={<HoleActionsMenu hole={editedHole} size="xs" />}
         onChange={setHole}
       />
       <HoleEditor />

@@ -12,7 +12,7 @@ export const validateHoleSchema = (
   currentValue: HoleSchema,
   context: ComponentBasedValidationContextSchema,
 ): ValidationResultSchema<HoleSchema> => {
-  const nameResult = validateName(input.name, currentValue.name, input.id, context.subProject.holes, context)
+  const nameResult = validateName(input.name, currentValue.name, input.id, context.assembly.holes, context)
   const positionResult = validateAnchoredPositionSchema(input, currentValue, context)
   const widthResult = validateNumber(input.width, currentValue.width, context, { min: 0 })
   const heightResult = validateNumber(input.height, currentValue.height, context, { min: 0 })

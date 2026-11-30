@@ -1,8 +1,8 @@
-import { SubProjectAccessorSchema } from '../../../schemas/accessors'
+import { AssemblyAccessorSchema } from '../../../schemas/accessors'
 import { ComponentSchema } from '../../../schemas/components'
 import { HoleSchema } from '../../../schemas/hole'
 import { StitchLineSchema } from '../../../schemas/stitching'
-import { SubProjectSchema } from '../../../schemas/subProject'
+import { AssemblySchema } from '../../../schemas/subProject'
 import { accessors } from '../../../utils/accessors'
 import { isDefined } from '../../../utils/isDefined'
 import { narrowers } from '../../../utils/narrowers'
@@ -10,16 +10,16 @@ import { ComponentTreeNode, HoleTreeNode, StitchLineTreeNode } from '../types/no
 import { getComponentNodeId, getHoleNodeId, getStitchLineNodeId } from './treeNodeIds'
 
 export const createTreeRootNode = (
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   showStitchLines: boolean,
   showHoles: boolean,
 ): ComponentTreeNode => {
-  const accessor = accessors.subProject(subProject)
-  const rootComponent = accessor.component.byId(subProject.root)
+  const accessor = accessors.assembly(assembly)
+  const rootComponent = accessor.component.byId(assembly.root)
   const hasPockets = collectPocketParentIds(rootComponent.id, accessor)
 
   return {
-    children: [createComponentTreeNode(subProject, rootComponent, showStitchLines, showHoles, accessor, hasPockets)],
+    children: [createComponentTreeNode(assembly, rootComponent, showStitchLines, showHoles, accessor, hasPockets)],
     component: rootComponent,
     hasPocketInSubtree: hasPockets.has(rootComponent.id),
     id: 'component-tree-root',
@@ -30,11 +30,11 @@ export const createTreeRootNode = (
 }
 
 const createComponentTreeNode = (
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   component: ComponentSchema,
   showStitchLines: boolean,
   showHoles: boolean,
-  accessor: SubProjectAccessorSchema,
+  accessor: AssemblyAccessorSchema,
   hasPockets: ReadonlySet<string>,
 ): ComponentTreeNode => {
   const parent = accessor.optional.component.parent(component.id)
@@ -44,18 +44,18 @@ const createComponentTreeNode = (
 
   const childComponentNodes = accessor.component
     .children(component.id)
-    .map((child) => createComponentTreeNode(subProject, child, showStitchLines, showHoles, accessor, hasPockets))
+    .map((child) => createComponentTreeNode(assembly, child, showStitchLines, showHoles, accessor, hasPockets))
 
   const holeNodes = showHoles
-    ? subProject.holes
+    ? assembly.holes
         .filter((hole) => hole.componentId === component.id)
-        .map((hole) => createHoleTreeNode(subProject, hole, accessor))
+        .map((hole) => createHoleTreeNode(assembly, hole, accessor))
     : []
 
   const stitchLineNodes = showStitchLines
-    ? subProject.stitchLines
+    ? assembly.stitchLines
         .filter((stitchLine) => stitchLine.targetType === 'component' && stitchLine.targetId === component.id)
-        .map((stitchLine) => createStitchLineTreeNode(subProject, stitchLine, accessor))
+        .map((stitchLine) => createStitchLineTreeNode(assembly, stitchLine, accessor))
     : []
 
   return {
@@ -70,18 +70,18 @@ const createComponentTreeNode = (
 }
 
 const createHoleTreeNode = (
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   hole: HoleSchema,
-  accessor: SubProjectAccessorSchema,
+  accessor: AssemblyAccessorSchema,
 ): HoleTreeNode => {
-  const stitchLineNodes = subProject.stitchLines
+  const stitchLineNodes = assembly.stitchLines
     .filter(
       (stitchLine) =>
         narrowers.is.componentBoundsStitchLine(stitchLine) &&
         stitchLine.targetType === 'hole' &&
         stitchLine.targetId === hole.id,
     )
-    .map((stitchLine) => createStitchLineTreeNode(subProject, stitchLine, accessor))
+    .map((stitchLine) => createStitchLineTreeNode(assembly, stitchLine, accessor))
 
   return {
     children: stitchLineNodes,
@@ -92,9 +92,9 @@ const createHoleTreeNode = (
 }
 
 const createStitchLineTreeNode = (
-  _subProject: SubProjectSchema,
+  _assembly: AssemblySchema,
   stitchLine: StitchLineSchema,
-  _accessor: SubProjectAccessorSchema,
+  _accessor: AssemblyAccessorSchema,
 ): StitchLineTreeNode => {
   return {
     children: [],
@@ -104,7 +104,7 @@ const createStitchLineTreeNode = (
   }
 }
 
-const collectPocketParentIds = (rootComponentId: string, accessor: SubProjectAccessorSchema): ReadonlySet<string> => {
+const collectPocketParentIds = (rootComponentId: string, accessor: AssemblyAccessorSchema): ReadonlySet<string> => {
   const pocketOpeningTargetIds = new Set<string>()
   const visitComponent = (componentId: string): boolean => {
     const component = accessor.component.byId(componentId)

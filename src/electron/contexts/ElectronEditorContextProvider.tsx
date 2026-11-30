@@ -6,11 +6,7 @@ import { EditorContext, type EditorContextType } from '../../common/contexts/Edi
 import { useClearSubProjectHistory } from '../../common/hooks/useClearSubProjectHistory'
 import { useEditorComputation } from '../../common/hooks/useEditorComputation'
 import { Loadable } from '../../common/loadable'
-import type {
-  ComputedSubProjectAccessorSchema,
-  ProjectAccessorSchema,
-  SubProjectAccessorSchema,
-} from '../../common/schemas/accessors'
+import type { ProjectAccessorSchema } from '../../common/schemas/accessors'
 import type { EditorComputationControlSchema } from '../../common/schemas/editorComputation'
 import type { LoadableSchema } from '../../common/schemas/loadable'
 import type { ProjectSchema } from '../../common/schemas/project'
@@ -65,25 +61,12 @@ export const ElectronEditorContextProvider: FC<PropsWithChildren> = ({ children 
     [state.result],
   )
 
-  // DO NOT USE THIS WHERE LOADABLE STATUS MATTERS!!!!!! THIS NOT BEING UNDEFINED DOESNT MEAN ITS GOOD TO GO FOR ALL USE CASES!
-  const computedSubProjectValue = Loadable.get(computedSubProject)
-
-  const computedSubProjectAccessor = useMemo<ComputedSubProjectAccessorSchema | undefined>(
-    () => (isDefined(computedSubProjectValue) ? accessors.computedSubProject(computedSubProjectValue) : undefined),
-    [computedSubProjectValue],
-  )
-
   const subProject = useMemo<SubProjectSchema | undefined>(
     () =>
       isDefined(projectAccessor) && isDefined(subProjectId)
         ? projectAccessor.optional.subProject(subProjectId)
         : undefined,
     [projectAccessor, subProjectId],
-  )
-
-  const subProjectAccessor = useMemo<SubProjectAccessorSchema | undefined>(
-    () => (isDefined(subProject) ? accessors.subProject(subProject) : undefined),
-    [subProject],
   )
 
   const hasSelectedSubProject = isDefined(subProject)
@@ -181,7 +164,6 @@ export const ElectronEditorContextProvider: FC<PropsWithChildren> = ({ children 
     () => ({
       retryComputation,
       computedSubProject,
-      computedSubProjectAccessor,
       editingInputId,
       isComputing,
       setEditingInputId,
@@ -193,12 +175,10 @@ export const ElectronEditorContextProvider: FC<PropsWithChildren> = ({ children 
       setProject,
       setSubProject,
       subProject,
-      subProjectAccessor,
     }),
     [
       retryComputation,
       computedSubProject,
-      computedSubProjectAccessor,
       editingInputId,
       isComputing,
       setEditingInputId,
@@ -210,7 +190,6 @@ export const ElectronEditorContextProvider: FC<PropsWithChildren> = ({ children 
       setProject,
       setSubProject,
       subProject,
-      subProjectAccessor,
     ],
   )
 

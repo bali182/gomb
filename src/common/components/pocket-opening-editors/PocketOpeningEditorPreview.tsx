@@ -21,7 +21,7 @@ import type { ComputedPocketSchema } from '../../schemas/computed'
 import type { ReadonlyModelObjectFactorySchema } from '../../schemas/factory'
 import type { RectSchema } from '../../schemas/geometry'
 import type { PocketOpeningSchema } from '../../schemas/pocketOpening'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { NameGenerator } from '../../utils/factory/NameGenerator'
 import { ReadonlyModelObjectFactory } from '../../utils/factory/ReadonlyModelObjectFactory'
@@ -78,15 +78,15 @@ export const PocketOpeningEditorPreview: FC<PocketOpeningEditorPreviewProps> = (
   const gradientId = `${previewId}-gradient`
   const maskId = `${previewId}-mask`
 
-  const templates = useMemo<Record<PocketOpeningPreviewMode, SubProjectSchema>>(() => {
+  const templates = useMemo<Record<PocketOpeningPreviewMode, AssemblySchema>>(() => {
     const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(t.defaultNames))
     return {
-      single: createPreviewSubProject('single', modelFactory),
-      stack: createPreviewSubProject('stack', modelFactory),
+      single: createPreviewAssembly('single', modelFactory),
+      stack: createPreviewAssembly('stack', modelFactory),
     }
   }, [t.defaultNames])
 
-  const previewSubProject = useMemo<SubProjectSchema>(() => {
+  const previewAssembly = useMemo<AssemblySchema>(() => {
     const template = templates[mode]
     return {
       ...template,
@@ -97,7 +97,7 @@ export const PocketOpeningEditorPreview: FC<PocketOpeningEditorPreviewProps> = (
   }, [mode, opening, templates])
 
   const geometry = useMemo<PocketClusterGeometry>(() => {
-    const accessor = accessors.subProject(previewSubProject)
+    const accessor = accessors.assembly(previewAssembly)
     const root = accessor.component.rootPanel()
     const cluster = accessor.component.pocketCluster(accessor.component.rootPanelFace(root.frontFaceId).children[0])
     const pockets = accessor.component.children(cluster.id).filter(narrowers.is.pocket)
@@ -106,9 +106,9 @@ export const PocketOpeningEditorPreview: FC<PocketOpeningEditorPreviewProps> = (
       pockets,
       previewRect,
       ZERO_CORNER_RADIUS,
-      previewSubProject,
+      previewAssembly,
     )
-  }, [previewSubProject])
+  }, [previewAssembly])
 
   const handleSinglePocketClick = useCallback((): void => {
     setMode('single')
@@ -213,10 +213,10 @@ const PocketOpeningPreviewPocket: FC<PocketOpeningPreviewPocketProps> = ({ pocke
   return <path d={pathData} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
 }
 
-const createPreviewSubProject = (
+const createPreviewAssembly = (
   mode: PocketOpeningPreviewMode,
   modelFactory: ReadonlyModelObjectFactorySchema,
-): SubProjectSchema => {
+): AssemblySchema => {
   const opening: PocketOpeningSchema = {
     ...modelFactory.createStraightPocketOpening({}),
     name: 'Preview opening',
@@ -262,7 +262,8 @@ const createPreviewSubProject = (
   }
   const components: ComponentSchema[] = [root, frontFace, backFace, cluster, ...pockets]
   return {
-    id: new IdGenerator().get('sub-project'),
+    type: 'assembly',
+    id: new IdGenerator().get('assembly'),
     root: root.id,
     defaultPocketOpening: opening.id,
     pocketOpenings: { [opening.id]: opening },

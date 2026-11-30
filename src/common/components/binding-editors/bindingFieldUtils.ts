@@ -1,6 +1,6 @@
 import type { BindingFieldNameSchema, BindingSchema } from '../../schemas/bindings'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import type { TranslationSchema } from '../../translations/translationSchema'
 import { accessors } from '../../utils/accessors'
 import { isDefined } from '../../utils/isDefined'
@@ -30,18 +30,18 @@ export const getBindingLabel = (binding: BindingSchema, t: TranslationSchema): s
   }).join(', ')
 }
 
-export const getBindingModelPath = (model: ModelObjectSchema, subProject: SubProjectSchema): ModelObjectSchema[] => {
-  const accessor = accessors.subProject(subProject)
+export const getBindingModelPath = (model: ModelObjectSchema, assembly: AssemblySchema): ModelObjectSchema[] => {
+  const accessor = accessors.assembly(assembly)
   if (narrowers.is.pocketOpening(model)) {
     return [model]
   }
   if (narrowers.is.hole(model)) {
-    return [...getBindingModelPath(accessor.component.byId(model.componentId), subProject), model]
+    return [...getBindingModelPath(accessor.component.byId(model.componentId), assembly), model]
   }
   if (narrowers.is.stitchLine(model)) {
     const target =
       model.targetType === 'component' ? accessor.component.byId(model.targetId) : accessor.hole.byId(model.targetId)
-    return [...getBindingModelPath(target, subProject), model]
+    return [...getBindingModelPath(target, assembly), model]
   }
   const path: ModelObjectSchema[] = [model]
   let parent = accessor.optional.component.parent(model.id)

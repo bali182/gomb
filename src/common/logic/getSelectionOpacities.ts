@@ -1,7 +1,7 @@
-import type { SubProjectAccessorSchema } from '../schemas/accessors'
+import type { AssemblyAccessorSchema } from '../schemas/accessors'
 import type { ComponentSchema } from '../schemas/components'
 import type { StitchLineSchema } from '../schemas/stitching'
-import type { SubProjectItemSchema, SubProjectSchema } from '../schemas/subProject'
+import type { AssemblyItemSchema, AssemblySchema } from '../schemas/subProject'
 import { accessors } from '../utils/accessors'
 import { isDefined } from '../utils/isDefined'
 import { narrowers } from '../utils/narrowers'
@@ -20,12 +20,12 @@ export type SelectionOpacitiesSchema = {
 }
 
 export const getSelectionOpacities = (
-  selection: SubProjectItemSchema | undefined,
-  subProject: SubProjectSchema,
+  selection: AssemblyItemSchema | undefined,
+  assembly: AssemblySchema,
   isEditingPocketContents: boolean,
 ): SelectionOpacitiesSchema => {
-  const accessor = accessors.subProject(subProject)
-  const relatedComponentIds = getRelatedComponentIds(selection, subProject, accessor)
+  const accessor = accessors.assembly(assembly)
+  const relatedComponentIds = getRelatedComponentIds(selection, assembly, accessor)
   const hasSelection =
     isDefined(selection) &&
     selection.type !== 'equal-binding' &&
@@ -36,7 +36,7 @@ export const getSelectionOpacities = (
     stitchLines: {},
   }
 
-  for (const component of Object.values(subProject.components)) {
+  for (const component of Object.values(assembly.components)) {
     const isRelated = !hasSelection || relatedComponentIds.has(component.id)
     const isContentsOwner =
       isEditingPocketContents &&
@@ -65,7 +65,7 @@ export const getSelectionOpacities = (
     }
   }
 
-  for (const stitchLine of subProject.stitchLines) {
+  for (const stitchLine of assembly.stitchLines) {
     const isRelated =
       !hasSelection ||
       (isDefined(selection) && isRelatedStitchLine(stitchLine, selection, relatedComponentIds, accessor))
@@ -78,9 +78,9 @@ export const getSelectionOpacities = (
 }
 
 const getRelatedComponentIds = (
-  selection: SubProjectItemSchema | undefined,
-  subProject: SubProjectSchema,
-  accessor: SubProjectAccessorSchema,
+  selection: AssemblyItemSchema | undefined,
+  assembly: AssemblySchema,
+  accessor: AssemblyAccessorSchema,
 ): ReadonlySet<string> => {
   if (!isDefined(selection)) {
     return new Set<string>()
@@ -93,7 +93,7 @@ const getRelatedComponentIds = (
     case 'recessed':
     case 'optical-illusion':
       return new Set(
-        Object.values(subProject.components)
+        Object.values(assembly.components)
           .filter(
             (component: ComponentSchema): boolean =>
               narrowers.is.pocket(component) && component.openingId === selection.id,
@@ -101,7 +101,7 @@ const getRelatedComponentIds = (
           .map((component: ComponentSchema): string => component.id),
       )
     case 'root-panel-face':
-      return new Set([selection.id, subProject.root])
+      return new Set([selection.id, assembly.root])
     case 'root-panel':
     case 'panel':
     case 'front-pocket':
@@ -121,9 +121,9 @@ const getRelatedComponentIds = (
 
 const isRelatedStitchLine = (
   stitchLine: StitchLineSchema,
-  selection: SubProjectItemSchema,
+  selection: AssemblyItemSchema,
   relatedComponentIds: ReadonlySet<string>,
-  accessor: SubProjectAccessorSchema,
+  accessor: AssemblyAccessorSchema,
 ): boolean => {
   if (narrowers.is.stitchLine(selection)) {
     return selection.id === stitchLine.id
@@ -143,7 +143,7 @@ const isRelatedStitchLine = (
 
 const getStitchLineEntryAndExitComponentIds = (
   stitchLine: StitchLineSchema,
-  accessor: SubProjectAccessorSchema,
+  accessor: AssemblyAccessorSchema,
 ): Set<string> => {
   if (narrowers.is.tPocketStitchLine(stitchLine)) {
     const cluster = accessor.optional.stitchLine.ownerPocketCluster(stitchLine.id)
@@ -164,7 +164,7 @@ const getStitchLineEntryAndExitComponentIds = (
 
 const getEntryAndExitComponentIds = (
   entryAndExit: NormalizedStitchLineEntryAndExit | undefined,
-  accessor: SubProjectAccessorSchema,
+  accessor: AssemblyAccessorSchema,
 ): Set<string> => {
   if (!isDefined(entryAndExit)) {
     return new Set<string>()

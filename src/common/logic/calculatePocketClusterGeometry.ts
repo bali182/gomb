@@ -2,7 +2,7 @@ import { ZERO, ZERO_CORNER_RADIUS } from '../constants/layout'
 import type { PocketClusterSchema, PocketSchema, TPocketSchema } from '../schemas/components'
 import type { ComputedFrontPocketSchema, ComputedPocketSchema, ComputedTPocketSchema } from '../schemas/computed'
 import type { CornerRadiusSchema, RectSchema } from '../schemas/geometry'
-import type { SubProjectSchema } from '../schemas/subProject'
+import type { AssemblySchema } from '../schemas/subProject'
 import { accessors } from '../utils/accessors'
 import { clamp } from '../utils/clamp'
 import { narrowers } from '../utils/narrowers'
@@ -23,9 +23,9 @@ export const calculatePocketClusterGeometry = (
   pockets: readonly PocketSchema[],
   rect: RectSchema,
   radius: CornerRadiusSchema,
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
 ): PocketClusterGeometry => {
-  const accessor = accessors.subProject(subProject)
+  const accessor = accessors.assembly(assembly)
   return {
     children: pockets.map((pocket, index): ComputedPocketSchema => {
       const opening = accessor.pocketOpening.byId(pocket.openingId)

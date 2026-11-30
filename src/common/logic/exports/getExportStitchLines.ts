@@ -1,7 +1,7 @@
 import type { ComputedComponentSchema, ComputedStitchRouteSchema } from '../../schemas/computed'
 import type { ExportStitchLineSchema } from '../../schemas/export'
 import type { StitchLineCommonConfigSchema } from '../../schemas/stitching'
-import type { ComputedSubProjectSchema, SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema, ComputedAssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { getResolvedStitchLine } from '../../utils/getResolvedStitchLine'
 import { isDefined } from '../../utils/isDefined'
@@ -11,13 +11,13 @@ import { reflectPathHorizontally, reflectPointHorizontally } from '../geometryUt
 import { isPointInClosedPath } from '../isPointInClosedPath'
 
 export const getExportStitchLines = (
-  subProject: SubProjectSchema,
-  computedSubProject: ComputedSubProjectSchema,
+  assembly: AssemblySchema,
+  computedAssembly: ComputedAssemblySchema,
   target: ComputedComponentSchema,
   stitchingSettings: StitchLineCommonConfigSchema,
 ): ExportStitchLineSchema[] => {
-  const accessor = accessors.subProject(subProject)
-  const computedAccessor = accessors.computedSubProject(computedSubProject)
+  const accessor = accessors.assembly(assembly)
+  const computedAccessor = accessors.computedAssembly(computedAssembly)
   const root = accessor.component.rootPanel()
   const computedRoot = computedAccessor.component.rootPanel()
   const axisX = computedRoot.boundingRect.x.plus(computedRoot.boundingRect.width.dividedBy(2))
@@ -25,7 +25,7 @@ export const getExportStitchLines = (
   const targetId = targetIsRoot ? root.id : target.componentId
   const targetFaceId = targetIsRoot ? root.frontFaceId : accessor.component.rootPanelFaceOf(targetId).id
 
-  return Object.values(computedSubProject.stitchLines).flatMap((computedStitchLine): ExportStitchLineSchema[] => {
+  return Object.values(computedAssembly.stitchLines).flatMap((computedStitchLine): ExportStitchLineSchema[] => {
     const stitchLine = accessor.optional.stitchLine.byId(computedStitchLine.stitchLineId)
     if (!isDefined(stitchLine)) {
       return []

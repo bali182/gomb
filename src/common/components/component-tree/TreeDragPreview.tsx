@@ -1,7 +1,7 @@
 import { Box, Icon, IconButton, type SystemStyleObject } from '@chakra-ui/react'
 import type { FC } from 'react'
 import { PiCaretRight, PiDotsSixVertical } from 'react-icons/pi'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { TreeItemLabel, TreeItemVisual } from '../common/tree/TreeItemVisual'
 import { PocketOpeningIcon } from '../pocket-opening-editors/PocketOpeningIcon'
 import type { TreeDragData } from './types/dragDataTypes'
@@ -10,7 +10,7 @@ import { getProjectTreeNodeLabel } from './utils/getProjectTreeNodeLabel'
 
 type TreeDragPreviewProps = {
   dragData: TreeDragData
-  subProject: SubProjectSchema
+  assembly: AssemblySchema
 }
 
 const previewStyles: SystemStyleObject = {
@@ -26,7 +26,7 @@ const previewStyles: SystemStyleObject = {
   userSelect: 'none',
 }
 
-export const TreeDragPreview: FC<TreeDragPreviewProps> = ({ dragData, subProject }) => {
+export const TreeDragPreview: FC<TreeDragPreviewProps> = ({ dragData, assembly }) => {
   const { node } = dragData
   return (
     <Box aria-hidden="true" css={previewStyles}>
@@ -34,7 +34,7 @@ export const TreeDragPreview: FC<TreeDragPreviewProps> = ({ dragData, subProject
         <Box key={depth} flexShrink="0" width="6" />
       ))}
       <TreeItemVisual
-        icon={<TreeDragPreviewIcon dragData={dragData} subProject={subProject} />}
+        icon={<TreeDragPreviewIcon dragData={dragData} assembly={assembly} />}
         isPositioned={false}
         trigger={
           node.kind === 'component' || node.kind === 'hole' ? (
@@ -57,14 +57,12 @@ export const TreeDragPreview: FC<TreeDragPreviewProps> = ({ dragData, subProject
   )
 }
 
-const TreeDragPreviewIcon: FC<TreeDragPreviewProps> = ({ dragData, subProject }) => {
+const TreeDragPreviewIcon: FC<TreeDragPreviewProps> = ({ dragData, assembly }) => {
   const { node } = dragData
   if (node.kind === 'pocket-opening') {
-    return (
-      <PocketOpeningIcon type={node.opening.type} isDefault={subProject.defaultPocketOpening === node.opening.id} />
-    )
+    return <PocketOpeningIcon type={node.opening.type} isDefault={assembly.defaultPocketOpening === node.opening.id} />
   }
 
-  const ModelIcon = getProjectTreeNodeIcon(node, subProject)
+  const ModelIcon = getProjectTreeNodeIcon(node, assembly)
   return <Icon as={ModelIcon} size="sm" />
 }

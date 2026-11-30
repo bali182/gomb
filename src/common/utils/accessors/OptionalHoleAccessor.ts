@@ -1,11 +1,11 @@
 import type { HoleAccessorSchema, OptionalAccessorSchema } from '../../schemas/accessors'
 import type { HoleSchema } from '../../schemas/hole'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 
 export class OptionalHoleAccessor implements OptionalAccessorSchema<HoleAccessorSchema> {
   private readonly holes = new Map<string, HoleSchema>()
 
-  constructor(private readonly root: SubProjectSchema) {
+  constructor(private readonly root: AssemblySchema) {
     for (const hole of root.holes) {
       if (!this.holes.has(hole.id)) {
         this.holes.set(hole.id, hole)

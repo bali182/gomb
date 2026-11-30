@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest'
 import type { BindingSchema } from '../../schemas/bindings'
 import type { HasCornerRadiusSchema } from '../../schemas/common'
 import type { PocketOrientationSchema } from '../../schemas/components'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { d } from '../../testData'
 import { CORNER_RADIUS_FIELD_ORDER, getCornerRadiusBindingState } from './cornerRadiusBindingUtils'
 
-const fixture = (bindings: Record<string, BindingSchema> = {}): SubProjectSchema =>
-  d.subProject({
+const fixture = (bindings: Record<string, BindingSchema> = {}): AssemblySchema =>
+  d.assembly({
     frontFace: d.rootPanelFace({ id: 'root-front', children: ['panel'] }),
     id: 'sub',
     root: d.rootPanel({ id: 'root' }),
@@ -98,7 +98,7 @@ describe('getCornerRadiusBindingState', () => {
     right: ['topRightRadius', 'bottomRightRadius'],
   }
   it.each(orientations)('disables opening-side corners for a cluster and its front pocket facing %s', (orientation) => {
-    const source = d.subProject({
+    const source = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
       id: 'sub',
       root: d.rootPanel({ id: 'root' }),
@@ -114,7 +114,7 @@ describe('getCornerRadiusBindingState', () => {
   it('returns no state for a missing model or a model without corner radii', () => {
     const source = fixture()
     expect(getCornerRadiusBindingState(source, 'missing')).toBeUndefined()
-    const unsupported = d.subProject({
+    const unsupported = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['pocket'] }),
       id: 'sub',
       root: d.rootPanel({ id: 'root' }),

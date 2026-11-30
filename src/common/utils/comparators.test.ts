@@ -32,7 +32,7 @@ describe('binding comparators', () => {
     expect(comparators.binding(binding, { ...binding, fields: [...binding.fields].reverse() })).toBe(false)
   })
   it('includes binding-only edits in project comparison and ignores record insertion order', () => {
-    const subProject = d.subProject({
+    const subProject = d.assembly({
       id: 'sub',
       root: d.rootPanel({ id: 'root' }),
       bindings: { first: binding, second: { ...binding, id: 'second' } },
@@ -127,12 +127,26 @@ describe('root panel face identity and color comparison', () => {
   ]
 
   it.each(changes)('detects $name changes through every enclosing comparator', ({ before, after }) => {
-    const subProject = d.subProject({ id: 'sub-project', root: d.rootPanel({ id: 'root' }), frontFace: before })
+    const subProject = d.assembly({ id: 'assembly', root: d.rootPanel({ id: 'root' }), frontFace: before })
     const updatedSubProject = { ...subProject, components: { ...subProject.components, [after.id]: after } }
     const project = d.project({ id: 'project', subProjects: [subProject] })
     expect(comparators.rootPanelFace(before, after)).toBe(false)
     expect(comparators.component(before, after)).toBe(false)
     expect(comparators.subProject(subProject, updatedSubProject)).toBe(false)
     expect(comparators.project(project, { ...project, subProjects: [updatedSubProject] })).toBe(false)
+  })
+})
+
+describe('mixed subprojects', () => {
+  it('compares Patterns by identity fields and distinguishes subtype changes', () => {
+    const assembly = d.assembly({ id: 'same', root: d.rootPanel({ id: 'root' }) })
+    expect(comparators.subProject({ id: 'same', type: 'pattern' }, { id: 'same', type: 'pattern' })).toBe(true)
+    expect(comparators.subProject({ id: 'same', type: 'pattern' }, { id: 'other', type: 'pattern' })).toBe(false)
+    expect(comparators.subProject(assembly, { id: assembly.id, type: 'pattern' })).toBe(false)
+    const project = d.project({ id: 'project', subProjects: [assembly, { id: 'pattern', type: 'pattern' }] })
+    expect(comparators.project(project, structuredClone(project))).toBe(true)
+    expect(
+      comparators.project(project, { ...project, subProjects: [{ id: 'pattern', type: 'pattern' }, assembly] }),
+    ).toBe(false)
   })
 })

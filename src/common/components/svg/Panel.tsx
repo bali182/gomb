@@ -3,9 +3,10 @@ import { Guide } from './Guide'
 
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
 import { useSvgFace } from '../../contexts/SvgFaceContext'
+import { useAssembly } from '../../hooks/useAssembly'
+import { useComputedAssembly } from '../../hooks/useComputedAssembly'
 import { useGlobalSettings } from '../../hooks/useGlobalSettings'
 import { usePath } from '../../hooks/usePath'
-import { useSubProject } from '../../hooks/useSubProject'
 import type { PanelSchema } from '../../schemas/components'
 import type { DrawAreaComponentBackgroundStyleParams, DrawAreaComponentStyleParams } from '../../schemas/drawArea'
 import { HoleHighlights } from './HoleHighlights'
@@ -25,7 +26,8 @@ export const Panel: FC<PanelProps> = ({ componentId, nestingLevel }) => {
   const { componentStyles, selectionStyles, isInteractive, selection } = useDrawAreaContext()
   const { hover, clearHover, select } = selection
   const { settings } = useGlobalSettings()
-  const { accessor, computedAccessor } = useSubProject()
+  const { accessor } = useAssembly()
+  const { computedAccessor } = useComputedAssembly()
   const computedPanel = computedAccessor.component.panel(componentId)
   const { direction } = useSvgFace()
   const children = computedAccessor.component.children(componentId)

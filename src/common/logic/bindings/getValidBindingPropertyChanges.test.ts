@@ -6,7 +6,7 @@ import { getValidBindingPropertyChanges } from './getValidBindingPropertyChanges
 
 const first = d.panel({ id: 'first', name: 'First', autoWidth: false, autoHeight: false, autoLayoutGap: false })
 const second = d.panel({ id: 'second', name: 'Second', autoWidth: false, autoHeight: false, autoLayoutGap: false })
-const source = d.subProject({
+const source = d.assembly({
   frontFace: d.rootPanelFace({ id: 'root-front', children: ['first', 'second'] }),
   id: 'sub',
   root: d.rootPanel({ id: 'root' }),

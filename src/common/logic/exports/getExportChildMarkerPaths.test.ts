@@ -2,10 +2,10 @@ import BigNumber from 'bignumber.js'
 import { describe, expect, it } from 'vitest'
 import { defaultStitchingSettings } from '../../defaultStates'
 import type { PathSchema, RectSchema } from '../../schemas/geometry'
-import type { ComputedSubProjectSchema } from '../../schemas/subProject'
+import type { ComputedAssemblySchema } from '../../schemas/subProject'
 import { d } from '../../testData'
 import { accessors } from '../../utils/accessors'
-import { getComputedSubProject } from '../getComputedSubProject'
+import { getComputedAssembly } from '../getComputedAssembly'
 import { getPathSegments } from '../pathSegments'
 import { getExportChildMarkerPaths } from './getExportChildMarkerPaths'
 
@@ -16,16 +16,16 @@ const rect = (x: number, y: number, width: number, height: number): RectSchema =
   height: new BigNumber(height),
 })
 
-const createFixture = (): ComputedSubProjectSchema => {
-  const source = d.subProject({
-    id: 'sub-project',
+const createFixture = (): ComputedAssemblySchema => {
+  const source = d.assembly({
+    id: 'assembly',
     root: d.rootPanel({ id: 'root', width: 120, height: 100 }),
     frontFace: d.rootPanelFace({ id: 'root-front', children: ['front-panel'] }),
     backFace: d.rootPanelFace({ id: 'root-back', children: ['back-panel'] }),
     components: [d.panel({ id: 'front-panel' }), d.panel({ id: 'back-panel' })],
   })
-  const computed = getComputedSubProject(source, defaultStitchingSettings)
-  const accessor = accessors.computedSubProject(computed).component
+  const computed = getComputedAssembly(source, defaultStitchingSettings)
+  const accessor = accessors.computedAssembly(computed).component
   accessor.rootPanel().boundingRect = rect(10, 20, 120, 100)
   accessor.panel('front-panel').boundingRect = rect(20, 30, 30, 40)
   accessor.panel('back-panel').boundingRect = rect(30, 80, 20, 15)
@@ -45,7 +45,7 @@ const lineKeys = (paths: PathSchema[]): string[] =>
 describe('getExportChildMarkerPaths', () => {
   it('combines front markers and reflected back markers around an offset root center', () => {
     const computed = createFixture()
-    const accessor = accessors.computedSubProject(computed).component
+    const accessor = accessors.computedAssembly(computed).component
     const snapshot = structuredClone(computed)
 
     expect(lineKeys(getExportChildMarkerPaths(accessor.rootPanel(), computed))).toEqual(
@@ -65,7 +65,7 @@ describe('getExportChildMarkerPaths', () => {
 
   it('draws coincident markers from opposite faces only once', () => {
     const computed = createFixture()
-    const accessor = accessors.computedSubProject(computed).component
+    const accessor = accessors.computedAssembly(computed).component
     accessor.panel('back-panel').boundingRect = rect(90, 30, 30, 40)
 
     expect(lineKeys(getExportChildMarkerPaths(accessor.rootPanel(), computed))).toEqual(
@@ -75,7 +75,7 @@ describe('getExportChildMarkerPaths', () => {
 
   it('removes reflected back markers that overlap the root outline', () => {
     const computed = createFixture()
-    const accessor = accessors.computedSubProject(computed).component
+    const accessor = accessors.computedAssembly(computed).component
     accessor.rootPanelFace('root-front').children = []
     accessor.panel('back-panel').boundingRect = rect(10, 20, 20, 30)
 
@@ -86,7 +86,7 @@ describe('getExportChildMarkerPaths', () => {
 
   it('returns no markers when both faces are empty', () => {
     const computed = createFixture()
-    const accessor = accessors.computedSubProject(computed).component
+    const accessor = accessors.computedAssembly(computed).component
     accessor.rootPanelFace('root-front').children = []
     accessor.rootPanelFace('root-back').children = []
 
@@ -94,8 +94,8 @@ describe('getExportChildMarkerPaths', () => {
   })
 
   it.each(['front', 'back'])('unpacks pocket clusters on the %s face', (side) => {
-    const source = d.subProject({
-      id: 'sub-project',
+    const source = d.assembly({
+      id: 'assembly',
       root: d.rootPanel({ id: 'root', width: 120, height: 100 }),
       frontFace: d.rootPanelFace({ id: 'root-front', children: side === 'front' ? ['cluster'] : [] }),
       backFace: d.rootPanelFace({ id: 'root-back', children: side === 'back' ? ['cluster'] : [] }),
@@ -105,8 +105,8 @@ describe('getExportChildMarkerPaths', () => {
         d.frontPocket({ id: 'front-pocket' }),
       ],
     })
-    const computed = getComputedSubProject(source, defaultStitchingSettings)
-    const accessor = accessors.computedSubProject(computed).component
+    const computed = getComputedAssembly(source, defaultStitchingSettings)
+    const accessor = accessors.computedAssembly(computed).component
     accessor.pocketCluster('cluster').boundingRect = rect(5, 5, 100, 90)
     accessor.tPocket('pocket').boundingRect = rect(20, 30, 30, 40)
     accessor.frontPocket('front-pocket').boundingRect = rect(20, 50, 30, 20)
@@ -128,7 +128,7 @@ describe('getExportChildMarkerPaths', () => {
 
   it('keeps panel children in their own face coordinates', () => {
     const computed = createFixture()
-    const accessor = accessors.computedSubProject(computed).component
+    const accessor = accessors.computedAssembly(computed).component
     const parent = accessor.panel('back-panel')
     parent.children = ['front-panel']
     parent.boundingRect = rect(10, 20, 100, 80)

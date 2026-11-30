@@ -30,7 +30,7 @@ describe('editor computation serialization', () => {
   })
 
   it('round-trips the complete request and completed response', () => {
-    const subProject = d.subProject({ id: 'sub', root: d.rootPanel({ id: 'root', width: 123, height: 80 }) })
+    const subProject = d.assembly({ id: 'sub', root: d.rootPanel({ id: 'root', width: 123, height: 80 }) })
     const request: EditorComputationRequestSchema = {
       requestId: 4,
       subProject,
@@ -69,7 +69,9 @@ describe('editor computation serialization', () => {
     expect(restored).toEqual(response)
     expect(restored.requestId).toBe(4)
     expect(Object.keys(restored.result).sort()).toEqual(['computedSubProject', 'subProject'])
-    expect(BigNumber.isBigNumber(restored.result.computedSubProject.viewBox.width)).toBe(true)
+    expect(
+      BigNumber.isBigNumber(narrowers.assert.computedAssembly(restored.result.computedSubProject).viewBox.width),
+    ).toBe(true)
   })
 
   it('round-trips failed responses as failed, preserving their messages', () => {

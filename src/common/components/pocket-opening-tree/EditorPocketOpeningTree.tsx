@@ -1,6 +1,6 @@
 import { useCallback, useMemo, type FC, type ReactNode } from 'react'
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
-import { useSubProject } from '../../hooks/useSubProject'
+import { useAssembly } from '../../hooks/useAssembly'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
 import { PocketOpeningActionsMenu } from '../action-menus/PocketOpeningActionsMenu'
@@ -9,9 +9,9 @@ import type { PocketOpeningTreeItemNode } from './types/nodeTypes'
 import { getPocketOpeningNodeId, usePocketOpeningTreeCollection } from './utils/usePocketOpeningTreeCollection'
 
 export const EditorPocketOpeningTree: FC = () => {
-  const { subProject } = useSubProject()
+  const { assembly } = useAssembly()
   const { selection } = useDrawAreaContext()
-  const collection = usePocketOpeningTreeCollection(subProject.pocketOpenings)
+  const collection = usePocketOpeningTreeCollection(assembly.pocketOpenings)
   const selectedNodeIds = useMemo<string[]>(() => {
     if (isDefined(selection.selected) && narrowers.is.pocketOpening(selection.selected)) {
       return [getPocketOpeningNodeId(selection.selected.id)]
@@ -55,7 +55,7 @@ export const EditorPocketOpeningTree: FC = () => {
       selection={selectedNodeIds}
       onSelectionChange={handleSelectionChange}
       selectionMode="single"
-      defaultPocketOpeningId={subProject.defaultPocketOpening}
+      defaultPocketOpeningId={assembly.defaultPocketOpening}
       hasDragAndDrop={true}
       renderMenu={renderMenu}
     />

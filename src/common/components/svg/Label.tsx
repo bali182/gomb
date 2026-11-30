@@ -14,7 +14,7 @@ import type { IconType } from 'react-icons'
 
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
 import { useOptionalSvgFace } from '../../contexts/SvgFaceContext'
-import { useSubProject } from '../../hooks/useSubProject'
+import { useComputedAssembly } from '../../hooks/useComputedAssembly'
 import { getHorizontalReflectionTransform } from '../../logic/geometryUtils'
 import { svgLabelsPortalRef } from '../../portalRefs'
 import type { PointSchema, RectSchema, SizeSchema } from '../../schemas/geometry'
@@ -78,7 +78,7 @@ export const Label: FC<LabelProps> = ({
 }) => {
   const { labelStyles } = useDrawAreaContext()
   const direction = useOptionalSvgFace()?.direction ?? 'forward'
-  const { computedAccessor } = useSubProject()
+  const { computedAccessor } = useComputedAssembly()
   const root = computedAccessor.component.rootPanel()
   const axisX = root.boundingRect.x.plus(root.boundingRect.width.dividedBy(2))
   const textRef = useRef<SVGTextElement>(null)

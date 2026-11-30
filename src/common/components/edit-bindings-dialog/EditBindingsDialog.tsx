@@ -1,7 +1,7 @@
 import { Icon, Splitter } from '@chakra-ui/react'
 import { useCallback, useMemo, useState, type FC, type ReactNode } from 'react'
 import { PiLinkSimpleHorizontal, PiLinkSimpleHorizontalBold } from 'react-icons/pi'
-import { useSubProjectOperations } from '../../hooks/useSubProjectOperations'
+import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
 import { useTranslation } from '../../hooks/useTranslation'
 import { createBindingEditPlan } from '../../logic/bindings/createBindingEditPlan'
 import { getCommonBindingProperties } from '../../logic/bindings/getCommonBindingProperties'
@@ -16,7 +16,7 @@ import type {
 } from '../../schemas/bindingEditing'
 import type { BindingFieldNameSchema } from '../../schemas/bindings'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
@@ -37,7 +37,7 @@ import { BindingPropertyList } from './BindingPropertyList'
 
 type EditBindingsDialogProps = {
   source: ModelObjectSchema
-  subProject: SubProjectSchema
+  assembly: AssemblySchema
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
 }
@@ -53,18 +53,18 @@ const panels: Splitter.PanelData[] = [
 ]
 const defaultSplitterSizes: (number | string)[] = ['300px', 'auto']
 
-export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, subProject, isOpen, onOpenChange }) => {
+export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, assembly, isOpen, onOpenChange }) => {
   const { t } = useTranslation()
-  const { editBindings } = useSubProjectOperations()
-  const componentTree = useComponentTreeCollection(subProject)
-  const openingTree = usePocketOpeningTreeCollection(subProject.pocketOpenings)
+  const { editBindings } = useAssemblyOperations(assembly.id)
+  const componentTree = useComponentTreeCollection(assembly)
+  const openingTree = usePocketOpeningTreeCollection(assembly.pocketOpenings)
   const isPocketOpeningSource = narrowers.is.pocketOpening(source)
   const selectionEmptyState = isPocketOpeningSource
     ? t.project.editors.emptyStates.selectBindingOpening
     : t.project.editors.emptyStates.selectBindingComponent
   const sourceNodeId = getSourceNodeId(source)
   const [selection, setSelection] = useState<EditBindingsSelection>({ treeNodeIds: [sourceNodeId], changes: [] })
-  const [expandedNodeIds, setExpandedNodeIds] = useState<string[]>(() => getNextExpandedNodeIds(source, subProject, []))
+  const [expandedNodeIds, setExpandedNodeIds] = useState<string[]>(() => getNextExpandedNodeIds(source, assembly, []))
 
   const modelsByNodeId = useMemo<Map<string, ModelObjectSchema>>(() => {
     const models = new Map<string, ModelObjectSchema>()
@@ -89,8 +89,8 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, subPro
     [modelsByNodeId, selection.treeNodeIds],
   )
   const properties = useMemo<CommonBindingPropertySchema[]>(
-    () => getCommonBindingProperties(subProject, selectedModels),
-    [subProject, selectedModels],
+    () => getCommonBindingProperties(assembly, selectedModels),
+    [assembly, selectedModels],
   )
   const changes = useMemo<BindingPropertyChangeSchema[]>(
     () => (selectedModels.length < 2 ? [] : getValidBindingPropertyChanges(properties, selection.changes)),
@@ -105,18 +105,16 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, subPro
     [properties, changes],
   )
   const plan = useMemo<BindingEditPlanSchema | undefined>(
-    () => createBindingEditPlan(subProject, edits),
-    [subProject, edits],
+    () => createBindingEditPlan(assembly, edits),
+    [assembly, edits],
   )
   const canSubmit =
-    selectedModels.length > 1 &&
-    isDefined(plan) &&
-    (plan.bindings !== subProject.bindings || plan.newBindings.length > 0)
+    selectedModels.length > 1 && isDefined(plan) && (plan.bindings !== assembly.bindings || plan.newBindings.length > 0)
 
   const handleReset = useCallback((): void => {
     setSelection({ treeNodeIds: [sourceNodeId], changes: [] })
-    setExpandedNodeIds(getNextExpandedNodeIds(source, subProject, []))
-  }, [sourceNodeId, source, subProject])
+    setExpandedNodeIds(getNextExpandedNodeIds(source, assembly, []))
+  }, [sourceNodeId, source, assembly])
 
   const handleSelectionChange = useCallback(
     (nodeIds: string[]): void => {
@@ -127,12 +125,12 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, subPro
           continue
         }
         const model = modelsByNodeId.get(nodeId)
-        if (isDefined(model) && getCommonBindingProperties(subProject, [...models, model]).length > 0) {
+        if (isDefined(model) && getCommonBindingProperties(assembly, [...models, model]).length > 0) {
           models.push(model)
           nextNodeIds.push(nodeId)
         }
       }
-      const nextProperties = getCommonBindingProperties(subProject, models)
+      const nextProperties = getCommonBindingProperties(assembly, models)
       setSelection(
         (current: EditBindingsSelection): EditBindingsSelection => ({
           treeNodeIds: nextNodeIds,
@@ -140,31 +138,31 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, subPro
         }),
       )
     },
-    [modelsByNodeId, subProject],
+    [modelsByNodeId, assembly],
   )
 
   const isComponentNodeSelectable = useCallback(
     (node: ProjectTreeNode): boolean =>
       selection.treeNodeIds.includes(node.id) ||
-      getCommonBindingProperties(subProject, [...selectedModels, getProjectTreeModel(node)]).length > 0,
-    [selection.treeNodeIds, selectedModels, subProject],
+      getCommonBindingProperties(assembly, [...selectedModels, getProjectTreeModel(node)]).length > 0,
+    [selection.treeNodeIds, selectedModels, assembly],
   )
   const isOpeningNodeSelectable = useCallback(
     (node: PocketOpeningTreeNode): boolean =>
       node.kind === 'pocket-opening' &&
       (selection.treeNodeIds.includes(node.id) ||
-        getCommonBindingProperties(subProject, [...selectedModels, node.opening]).length > 0),
-    [selection.treeNodeIds, selectedModels, subProject],
+        getCommonBindingProperties(assembly, [...selectedModels, node.opening]).length > 0),
+    [selection.treeNodeIds, selectedModels, assembly],
   )
 
   const renderModelBindingBadge = useCallback(
     (model: ModelObjectSchema): ReactNode => {
-      const accessor = accessors.subProject(subProject)
+      const accessor = accessors.assembly(assembly)
       return accessor.binding.byModel(model.id).length > 0 ? (
         <Icon as={PiLinkSimpleHorizontalBold} boxSize="full" />
       ) : null
     },
-    [subProject],
+    [assembly],
   )
 
   const renderComponentBindingBadge = useCallback(
@@ -260,7 +258,7 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, subPro
           {!isPocketOpeningSource ? (
             <ComponentTree
               collection={componentTree}
-              subProject={subProject}
+              assembly={assembly}
               selection={selection.treeNodeIds}
               onSelectionChange={handleSelectionChange}
               selectionMode="multiple"
@@ -307,7 +305,7 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, subPro
               properties={properties}
               changes={changes}
               plan={plan}
-              subProject={subProject}
+              assembly={assembly}
               onSelectionChange={handlePropertySelectionChange}
               onToggleAll={handleToggleAll}
               onReset={handlePropertyReset}

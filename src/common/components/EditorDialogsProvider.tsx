@@ -4,12 +4,20 @@ import {
   type EditorDialogRequestSchema,
   type EditorDialogsContextValue,
 } from '../contexts/EditorDialogsContext'
+import { useOptionalSubProject } from '../hooks/useOptionalSubProject'
 import { isDefined } from '../utils/isDefined'
 import { CloneComponentDialog } from './clone-component-dialog/CloneComponentDialog'
 import { EditBindingsDialog } from './edit-bindings-dialog/EditBindingsDialog'
 
 export const EditorDialogsProvider: FC<PropsWithChildren> = ({ children }) => {
+  const { subProject } = useOptionalSubProject()
   const [request, setRequest] = useState<EditorDialogRequestSchema | undefined>()
+
+  // Reset during render so React rerenders this provider before rendering
+  // a dialog belonging to the previously selected assembly.
+  if (isDefined(request) && request.assembly.id !== subProject?.id) {
+    setRequest(undefined)
+  }
 
   const openDialog = useCallback((request: EditorDialogRequestSchema): void => {
     setRequest(request)
@@ -32,7 +40,7 @@ export const EditorDialogsProvider: FC<PropsWithChildren> = ({ children }) => {
         return (
           <EditBindingsDialog
             source={request.source}
-            subProject={request.subProject}
+            assembly={request.assembly}
             isOpen={true}
             onOpenChange={handleOpenChange}
           />
@@ -41,7 +49,7 @@ export const EditorDialogsProvider: FC<PropsWithChildren> = ({ children }) => {
         return (
           <CloneComponentDialog
             component={request.component}
-            subProject={request.subProject}
+            assembly={request.assembly}
             isOpen={true}
             onOpenChange={handleOpenChange}
           />

@@ -1,17 +1,17 @@
 import type { StitchLineSchema } from '../schemas/stitching'
-import type { ComputedSubProjectSchema, SubProjectSchema } from '../schemas/subProject'
+import type { AssemblySchema, ComputedAssemblySchema } from '../schemas/subProject'
 import { accessors } from '../utils/accessors'
 import { isDefined } from '../utils/isDefined'
 
 export const deleteOrphanedStitchLines = (
-  subProject: SubProjectSchema,
-  _computedProject: ComputedSubProjectSchema,
-): SubProjectSchema => {
-  const accessor = accessors.subProject(subProject)
+  assembly: AssemblySchema,
+  _computedProject: ComputedAssemblySchema,
+): AssemblySchema => {
+  const accessor = accessors.assembly(assembly)
   const stitchLines: StitchLineSchema[] = []
   let hasChanged = false
 
-  for (const stitchLine of subProject.stitchLines) {
+  for (const stitchLine of assembly.stitchLines) {
     const hasTarget =
       stitchLine.targetType === 'hole'
         ? isDefined(accessor.optional.hole.byId(stitchLine.targetId))
@@ -28,11 +28,11 @@ export const deleteOrphanedStitchLines = (
   }
 
   if (!hasChanged) {
-    return subProject
+    return assembly
   }
 
   return {
-    ...subProject,
+    ...assembly,
     stitchLines,
   }
 }

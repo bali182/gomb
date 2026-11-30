@@ -126,7 +126,7 @@ export type CornerRadiusLimitsSchema = Partial<
 >
 export type StretchLimitsSchema = Record<keyof HasStretchSchema, NumericFieldLimitsSchema>
 export type PocketsLimitsSchema = Partial<Record<NumericFieldNameSchema<PocketsSchema>, NumericFieldLimitsSchema>>
-export type SubProjectLimitsSchema = {
+export type AssemblyLimitsSchema = {
   components: Record<string, ComponentLimitsSchema>
   holes: Record<string, HoleLimitsSchema>
   stitchLines: Record<string, StitchLineLimitsSchema>

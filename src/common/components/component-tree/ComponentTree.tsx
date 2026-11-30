@@ -1,6 +1,6 @@
 import type { TreeCollection } from '@chakra-ui/react'
 import { useCallback, type FC, type ReactNode } from 'react'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { Tree, type TreeNodeRenderProps, type TreeSelectionMode } from '../common/tree/Tree'
 import { ComponentTreeItem } from './ComponentTreeItem'
 import { EditorComponentTreeItem } from './EditorComponentTreeItem'
@@ -12,7 +12,7 @@ import type { ProjectTreeNode } from './types/nodeTypes'
 
 export type ComponentTreeProps = {
   collection: TreeCollection<ProjectTreeNode>
-  subProject: SubProjectSchema
+  assembly: AssemblySchema
   selection: string[]
   onSelectionChange: (selection: string[]) => void
   selectionMode: TreeSelectionMode
@@ -26,7 +26,7 @@ export type ComponentTreeProps = {
 
 export const ComponentTree: FC<ComponentTreeProps> = ({
   collection,
-  subProject,
+  assembly,
   selection,
   onSelectionChange,
   selectionMode,
@@ -53,7 +53,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
               node={node}
               indexPath={indexPath}
               nodeState={nodeState}
-              subProject={subProject}
+              assembly={assembly}
               selectionMode={selectionMode}
               isSelectable={isSelectable}
               onSelect={onSelect}
@@ -63,7 +63,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
             <ComponentTreeItem
               node={node}
               iconBadge={renderIconBadge?.(node)}
-              subProject={subProject}
+              assembly={assembly}
               selectionMode={selectionMode}
               isSelectable={isSelectable}
               onSelect={onSelect}
@@ -112,7 +112,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
           )
       }
     },
-    [hasDragAndDrop, renderMenu, renderIconBadge, subProject],
+    [hasDragAndDrop, renderMenu, renderIconBadge, assembly],
   )
   return (
     <Tree<ProjectTreeNode>

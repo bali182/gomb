@@ -1,7 +1,7 @@
 import { Box, Breadcrumb, Text } from '@chakra-ui/react'
 import { Fragment, useCallback, useMemo, type FC, type MouseEvent } from 'react'
 import { useDrawAreaContext } from '../contexts/DrawAreaContext'
-import { useSubProject } from '../hooks/useSubProject'
+import { useAssembly } from '../hooks/useAssembly'
 import type { ModelObjectSchema } from '../schemas/modelObject'
 import { getModelIcon } from '../utils/getModelIcon'
 import { isDefined } from '../utils/isDefined'
@@ -10,15 +10,15 @@ import { getBindingModelPath } from './binding-editors/bindingFieldUtils'
 
 export const SelectionBreadcrumb: FC = () => {
   const { selection } = useDrawAreaContext()
-  const { subProject } = useSubProject()
+  const { assembly } = useAssembly()
   const { selected } = selection
 
   const path = useMemo<ModelObjectSchema[]>(() => {
     if (!isDefined(selected) || narrowers.is.binding(selected) || narrowers.is.pocketOpening(selected)) {
       return []
     }
-    return getBindingModelPath(selected, subProject)
-  }, [selected, subProject])
+    return getBindingModelPath(selected, assembly)
+  }, [selected, assembly])
 
   const preventFocusChange = useCallback((event: MouseEvent): void => {
     event.preventDefault()
@@ -44,7 +44,7 @@ export const SelectionBreadcrumb: FC = () => {
     >
       <Breadcrumb.List flexWrap="nowrap" minWidth="0" overflow="hidden">
         {path.map((model, index) => {
-          const Icon = getModelIcon(model, subProject)
+          const Icon = getModelIcon(model, assembly)
           return (
             <Fragment key={model.id}>
               {index > 0 && <Breadcrumb.Separator flexShrink="0" />}

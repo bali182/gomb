@@ -43,14 +43,28 @@ import type {
   StraightPocketOpeningSchema,
 } from '../schemas/pocketOpening'
 import type { ComponentBoundsStitchLineSchema, StitchLineSchema, TPocketStitchLineSchema } from '../schemas/stitching'
-import type { SubProjectItemSchema } from '../schemas/subProject'
+import type {
+  AssemblyItemSchema,
+  AssemblySchema,
+  ComputedAssemblySchema,
+  ComputedPatternSchema,
+  ComputedSubProjectSchema,
+  PatternSchema,
+  SubProjectSchema,
+} from '../schemas/subProject'
 import { isRecord } from './isRecord'
 
 export const narrowers = {
   is: {
-    binding: (input: SubProjectItemSchema): input is BindingSchema => hasType(input, 'equal-binding'),
+    assembly: (input: SubProjectSchema): input is AssemblySchema => hasType(input, 'assembly'),
+    pattern: (input: SubProjectSchema): input is PatternSchema => hasType(input, 'pattern'),
+    computedAssembly: (input: ComputedSubProjectSchema): input is ComputedAssemblySchema =>
+      hasType(input, 'computed-assembly'),
+    computedPattern: (input: ComputedSubProjectSchema): input is ComputedPatternSchema =>
+      hasType(input, 'computed-pattern'),
+    binding: (input: AssemblyItemSchema): input is BindingSchema => hasType(input, 'equal-binding'),
     // Component
-    component: (input: SubProjectItemSchema): input is ComponentSchema => {
+    component: (input: AssemblyItemSchema): input is ComponentSchema => {
       return hasOneOfType(
         input,
         'root-panel',
@@ -62,31 +76,31 @@ export const narrowers = {
         't-pocket',
       )
     },
-    rootPanelFace: (input: SubProjectItemSchema): input is RootPanelFaceSchema => hasType(input, 'root-panel-face'),
+    rootPanelFace: (input: AssemblyItemSchema): input is RootPanelFaceSchema => hasType(input, 'root-panel-face'),
     computedRootPanelFace: (input: ComputedComponentSchema): input is ComputedRootPanelFaceSchema =>
       hasType(input, 'computed-root-panel-face'),
-    rootPanel: (input: SubProjectItemSchema): input is RootPanelSchema => {
+    rootPanel: (input: AssemblyItemSchema): input is RootPanelSchema => {
       return hasType(input, 'root-panel')
     },
-    panel: (input: SubProjectItemSchema): input is PanelSchema => {
+    panel: (input: AssemblyItemSchema): input is PanelSchema => {
       return hasType(input, 'panel')
     },
-    guide: (input: SubProjectItemSchema): input is GuideSchema => {
+    guide: (input: AssemblyItemSchema): input is GuideSchema => {
       return hasType(input, 'guide')
     },
-    pocketCluster: (input: SubProjectItemSchema): input is PocketClusterSchema => {
+    pocketCluster: (input: AssemblyItemSchema): input is PocketClusterSchema => {
       return hasType(input, 'pocket-cluster')
     },
-    pocket: (input: SubProjectItemSchema): input is PocketSchema => {
+    pocket: (input: AssemblyItemSchema): input is PocketSchema => {
       return hasOneOfType(input, 'front-pocket', 't-pocket')
     },
-    frontPocket: (input: SubProjectItemSchema): input is FrontPocketSchema => {
+    frontPocket: (input: AssemblyItemSchema): input is FrontPocketSchema => {
       return hasType(input, 'front-pocket')
     },
-    tPocket: (input: SubProjectItemSchema): input is TPocketSchema => {
+    tPocket: (input: AssemblyItemSchema): input is TPocketSchema => {
       return hasType(input, 't-pocket')
     },
-    pocketOpening: (input: SubProjectItemSchema): input is PocketOpeningSchema => {
+    pocketOpening: (input: AssemblyItemSchema): input is PocketOpeningSchema => {
       return hasOneOfType(input, 'straight', 'slanted', 'recessed', 'optical-illusion')
     },
     straightPocketOpening: (input: PocketOpeningSchema): input is StraightPocketOpeningSchema => {
@@ -121,17 +135,17 @@ export const narrowers = {
       return hasType(input, 'computed-t-pocket')
     },
     // Stitch line
-    stitchLine: (input: SubProjectItemSchema): input is StitchLineSchema => {
+    stitchLine: (input: AssemblyItemSchema): input is StitchLineSchema => {
       return hasOneOfType(input, 'component-bounds-stitch-line', 't-pocket-stitch-line')
     },
-    componentBoundsStitchLine: (input: SubProjectItemSchema): input is ComponentBoundsStitchLineSchema => {
+    componentBoundsStitchLine: (input: AssemblyItemSchema): input is ComponentBoundsStitchLineSchema => {
       return hasType(input, 'component-bounds-stitch-line')
     },
-    tPocketStitchLine: (input: SubProjectItemSchema): input is TPocketStitchLineSchema => {
+    tPocketStitchLine: (input: AssemblyItemSchema): input is TPocketStitchLineSchema => {
       return hasType(input, 't-pocket-stitch-line')
     },
     // Hole
-    hole: (input: SubProjectItemSchema): input is HoleSchema => {
+    hole: (input: AssemblyItemSchema): input is HoleSchema => {
       return hasType(input, 'hole')
     },
     // Issue
@@ -175,29 +189,34 @@ export const narrowers = {
     },
   },
   assert: {
+    assembly: (input: SubProjectSchema): AssemblySchema => assertType(input, 'assembly'),
+    pattern: (input: SubProjectSchema): PatternSchema => assertType(input, 'pattern'),
+    computedAssembly: (input: ComputedSubProjectSchema): ComputedAssemblySchema =>
+      assertType(input, 'computed-assembly'),
+    computedPattern: (input: ComputedSubProjectSchema): ComputedPatternSchema => assertType(input, 'computed-pattern'),
     // Component
-    rootPanelFace: (input: SubProjectItemSchema): RootPanelFaceSchema => assertType(input, 'root-panel-face'),
+    rootPanelFace: (input: AssemblyItemSchema): RootPanelFaceSchema => assertType(input, 'root-panel-face'),
     computedRootPanelFace: (input: ComputedComponentSchema): ComputedRootPanelFaceSchema =>
       assertType(input, 'computed-root-panel-face'),
-    rootPanel: (input: SubProjectItemSchema): RootPanelSchema => {
+    rootPanel: (input: AssemblyItemSchema): RootPanelSchema => {
       return assertType(input, 'root-panel')
     },
-    panel: (input: SubProjectItemSchema): PanelSchema => {
+    panel: (input: AssemblyItemSchema): PanelSchema => {
       return assertType(input, 'panel')
     },
-    guide: (input: SubProjectItemSchema): GuideSchema => {
+    guide: (input: AssemblyItemSchema): GuideSchema => {
       return assertType(input, 'guide')
     },
-    pocketCluster: (input: SubProjectItemSchema): PocketClusterSchema => {
+    pocketCluster: (input: AssemblyItemSchema): PocketClusterSchema => {
       return assertType(input, 'pocket-cluster')
     },
-    pocket: (input: SubProjectItemSchema): PocketSchema => {
+    pocket: (input: AssemblyItemSchema): PocketSchema => {
       return assertOneOf(input, 'front-pocket', 't-pocket')
     },
-    frontPocket: (input: SubProjectItemSchema): FrontPocketSchema => {
+    frontPocket: (input: AssemblyItemSchema): FrontPocketSchema => {
       return assertType(input, 'front-pocket')
     },
-    tPocket: (input: SubProjectItemSchema): TPocketSchema => {
+    tPocket: (input: AssemblyItemSchema): TPocketSchema => {
       return assertType(input, 't-pocket')
     },
     // Computed component
@@ -220,10 +239,10 @@ export const narrowers = {
       return assertType(input, 'computed-t-pocket')
     },
     // Stitch line
-    componentBoundsStitchLine: (input: SubProjectItemSchema): ComponentBoundsStitchLineSchema => {
+    componentBoundsStitchLine: (input: AssemblyItemSchema): ComponentBoundsStitchLineSchema => {
       return assertType(input, 'component-bounds-stitch-line')
     },
-    tPocketStitchLine: (input: SubProjectItemSchema): TPocketStitchLineSchema => {
+    tPocketStitchLine: (input: AssemblyItemSchema): TPocketStitchLineSchema => {
       return assertType(input, 't-pocket-stitch-line')
     },
   },

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { defaultOpticalIllusionPocketOpening, defaultStitchingSettings } from '../defaultStates'
-import { getComputedSubProject } from '../logic/getComputedSubProject'
+import { getComputedAssembly } from '../logic/getComputedAssembly'
 import type { EditableSchema } from '../schemas/editable'
 import type { IssuesSchema } from '../schemas/issues'
 import type {
@@ -16,13 +16,13 @@ import { EN } from '../translations/en'
 import { getEditableSchema } from '../utils/getEditableSchema'
 import { validatePocketOpeningSchema } from './validatePocketOpeningSchema'
 
-const subProject = d.subProject({ id: 'sub', root: d.rootPanel({ id: 'root' }) })
+const assembly = d.assembly({ id: 'sub', root: d.rootPanel({ id: 'root' }) })
 const context: ComponentBasedValidationContextSchema = {
   language: 'en-GB',
   t: EN.validation,
-  subProject,
-  project: d.project({ id: 'project', subProjects: [subProject] }),
-  computedSubProject: getComputedSubProject(subProject, defaultStitchingSettings),
+  assembly,
+  project: d.project({ id: 'project', subProjects: [assembly] }),
+  computedAssembly: getComputedAssembly(assembly, defaultStitchingSettings),
 }
 const optical: OpticalIllusionPocketOpeningSchema = {
   type: 'optical-illusion',
@@ -118,9 +118,9 @@ it.each(['', 'Taken'])('rejects invalid opening name %s while committing valid p
   const taken: StraightPocketOpeningSchema = { id: 'taken', name: 'Taken', type: 'straight' }
   const validationContext: ComponentBasedValidationContextSchema = {
     ...context,
-    subProject: {
-      ...subProject,
-      pocketOpenings: { ...subProject.pocketOpenings, [slanted.id]: slanted, [taken.id]: taken },
+    assembly: {
+      ...assembly,
+      pocketOpenings: { ...assembly.pocketOpenings, [slanted.id]: slanted, [taken.id]: taken },
     },
   }
   const input: EditableSchema<SlantedPocketOpeningSchema> = {

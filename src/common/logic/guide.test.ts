@@ -1,33 +1,33 @@
 import { describe, expect, it } from 'vitest'
-import { getPatchedSubProject } from '../component-patches/getPatchedSubProject'
+import { getPatchedAssembly } from '../component-patches/getPatchedAssembly'
 import { POSITION_EPSILON } from '../constants/layout'
 import { defaultStitchingSettings } from '../defaultStates'
-import { addComponent } from '../operations/subProject/addComponent'
-import { addHole } from '../operations/subProject/addHole'
-import { cloneComponent } from '../operations/subProject/cloneComponent'
-import { deleteComponent } from '../operations/subProject/deleteComponent'
-import { flip } from '../operations/subProject/flip'
-import { moveComponent } from '../operations/subProject/moveComponent'
-import { setStretchBinding } from '../operations/subProject/setStretchBinding'
-import { createBaseOperationParams } from '../operations/subProject/testUtils'
-import { createCloneComponentParams } from '../operations/subProject/utils/cloneComponentSelection'
-import { canAddChild, canAddHole } from '../operations/subProject/utils/componentRules'
+import { addComponent } from '../operations/assembly/addComponent'
+import { addHole } from '../operations/assembly/addHole'
+import { cloneComponent } from '../operations/assembly/cloneComponent'
+import { deleteComponent } from '../operations/assembly/deleteComponent'
+import { flip } from '../operations/assembly/flip'
+import { moveComponent } from '../operations/assembly/moveComponent'
+import { setStretchBinding } from '../operations/assembly/setStretchBinding'
+import { createBaseOperationParams } from '../operations/assembly/testUtils'
+import { createCloneComponentParams } from '../operations/assembly/utils/cloneComponentSelection'
+import { canAddChild, canAddHole } from '../operations/assembly/utils/componentRules'
 import type { GuideSchema } from '../schemas/components'
-import type { SubProjectSchema } from '../schemas/subProject'
+import type { AssemblySchema } from '../schemas/subProject'
 import { d } from '../testData'
 import { accessors } from '../utils/accessors'
-import { getSubProjectDiff } from '../utils/getSubProjectDiff'
+import { getAssemblyDiff } from '../utils/getAssemblyDiff'
 import { isDefined } from '../utils/isDefined'
 import { applyResolution } from './bindings/applyResolution'
 import { getBindingFieldInputs } from './bindings/getBindingFieldInputs'
 import { getCommonBindingProperties } from './bindings/getCommonBindingProperties'
 import { getExportChildMarkerPaths } from './exports/getExportChildMarkerPaths'
 import { getExportElementsForComponent } from './exports/getExportElements'
-import { getComputedSubProject } from './getComputedSubProject'
+import { getComputedAssembly } from './getComputedAssembly'
 import { normalizeStitchLineEntryAndExit } from './stitching/stitchLineComponentValidation'
 
-const fixture = (fields: Partial<GuideSchema> = {}): SubProjectSchema =>
-  d.subProject({
+const fixture = (fields: Partial<GuideSchema> = {}): AssemblySchema =>
+  d.assembly({
     id: 'sub',
     root: d.rootPanel({ id: 'root', width: 100, height: 80, topLeftRadius: 20 }),
     frontFace: d.rootPanelFace({ id: 'root-front', children: ['guide'] }),
@@ -37,12 +37,12 @@ const fixture = (fields: Partial<GuideSchema> = {}): SubProjectSchema =>
 describe('Guide layout and geometry', () => {
   it('creates resolvable Guide stretch bindings and blocks automatic dimensions', () => {
     const source = fixture()
-    const guide = accessors.subProject(source).component.guide('guide')
+    const guide = accessors.assembly(source).component.guide('guide')
     const properties = getCommonBindingProperties(source, [guide])
     expect(properties.find((property) => property.field === 'width')?.blockers[0]?.autoReason).toBe('auto-width')
     expect(properties.find((property) => property.field === 'layoutGap')?.blockers).toEqual([])
     expect(getBindingFieldInputs(guide).every((input) => input.type === 'guide-binding-field')).toBe(true)
-    const updated: SubProjectSchema = {
+    const updated: AssemblySchema = {
       ...source,
       components: { ...source.components, guide: { ...guide, topStretch: 12, bottomStretch: -7 } },
     }
@@ -51,13 +51,13 @@ describe('Guide layout and geometry', () => {
       fields: ['bottomStretch', 'topStretch'],
     })
     expect(Object.values(linked.bindings)[0].fields.every((field) => field.type === 'guide-binding-field')).toBe(true)
-    const resolved = applyResolution({ input: updated, target: linked, inputDiff: getSubProjectDiff(updated, linked) })
-    expect(accessors.subProject(resolved).component.guide('guide').bottomStretch).toBe(12)
+    const resolved = applyResolution({ input: updated, target: linked, inputDiff: getAssemblyDiff(updated, linked) })
+    expect(accessors.assembly(resolved).component.guide('guide').bottomStretch).toBe(12)
   })
 
   it('clones a Guide subtree with its stitching, moves it between allowed parents and deletes it', () => {
     const original = fixture({ children: ['child'] })
-    const source: SubProjectSchema = {
+    const source: AssemblySchema = {
       ...original,
       components: {
         ...original.components,
@@ -69,7 +69,7 @@ describe('Guide layout and geometry', () => {
     }
     const cloned = cloneComponent(createBaseOperationParams(source), createCloneComponentParams(source, 'guide'))
     const clone = accessors
-      .subProject(cloned)
+      .assembly(cloned)
       .component.guides()
       .find((guide) => guide.id !== 'guide')
     expect(clone).toBeDefined()
@@ -84,7 +84,7 @@ describe('Guide layout and geometry', () => {
       targetParentId: 'target',
       beforeComponentId: undefined,
     })
-    expect(accessors.subProject(moved).component.parent(clone.id).id).toBe('target')
+    expect(accessors.assembly(moved).component.parent(clone.id).id).toBe('target')
     expect(
       moveComponent(createBaseOperationParams(moved), {
         id: clone.id,
@@ -93,18 +93,18 @@ describe('Guide layout and geometry', () => {
       }),
     ).toBe(moved)
     const deleted = deleteComponent(createBaseOperationParams(moved), { id: clone.id })
-    expect(accessors.subProject(deleted).optional.component.byId(clone.id)).toBeUndefined()
-    expect(accessors.subProject(deleted).optional.component.byId(clone.children[0])).toBeUndefined()
-    expect(accessors.subProject(deleted).component.guide('guide').children).toEqual(['child'])
+    expect(accessors.assembly(deleted).optional.component.byId(clone.id)).toBeUndefined()
+    expect(accessors.assembly(deleted).optional.component.byId(clone.children[0])).toBeUndefined()
+    expect(accessors.assembly(deleted).component.guide('guide').children).toEqual(['child'])
   })
 
   it('rejects new holes on Guide and removes unsupported saved holes', () => {
     const source = fixture()
     expect(addHole(createBaseOperationParams(source), { targetId: 'guide' })).toBe(source)
     const saved = { ...source, holes: [d.hole({ id: 'hole', componentId: 'guide' })] }
-    const computed = getComputedSubProject(saved, defaultStitchingSettings)
+    const computed = getComputedAssembly(saved, defaultStitchingSettings)
     expect(computed.holes).toEqual({})
-    expect(getPatchedSubProject(saved, computed).holes).toEqual([])
+    expect(getPatchedAssembly(saved, computed).holes).toEqual([])
   })
 
   it('passes layout and effective radii through multiple Guides separated by a panel', () => {
@@ -119,7 +119,7 @@ describe('Guide layout and geometry', () => {
       topLeftRadius: 7,
       children: ['panel'],
     })
-    const source: SubProjectSchema = {
+    const source: AssemblySchema = {
       ...original,
       components: {
         ...original.components,
@@ -128,13 +128,13 @@ describe('Guide layout and geometry', () => {
         leaf: d.panel({ id: 'leaf' }),
       },
     }
-    const computed = getComputedSubProject(source, defaultStitchingSettings)
-    const accessor = accessors.computedSubProject(computed)
+    const computed = getComputedAssembly(source, defaultStitchingSettings)
+    const accessor = accessors.computedAssembly(computed)
     const guide = accessor.component.guide('guide')
     expect(accessor.component.guide('inner-guide').boundingRect).toEqual(guide.boundingRect)
     expect(accessor.component.panel('leaf').boundingRect).toEqual(guide.boundingRect)
     expect(accessor.component.panel('leaf').cornerRadius.topLeft.toNumber()).toBe(7)
-    expect(accessors.subProject(source).component.layerIds('root-front')).toEqual(['root', 'panel', 'leaf'])
+    expect(accessors.assembly(source).component.layerIds('root-front')).toEqual(['root', 'panel', 'leaf'])
     expect(
       getExportElementsForComponent(source, computed, 'root', defaultStitchingSettings).map((element) => element.id),
     ).toEqual(['root', 'panel', 'leaf'])
@@ -143,7 +143,7 @@ describe('Guide layout and geometry', () => {
   it.each(['face', 'panel', 'front-pocket'] as const)(
     'resolves stitching through a Guide carried by a %s',
     (parentType) => {
-      const source = d.subProject({
+      const source = d.assembly({
         id: 'sub',
         root: d.rootPanel({ id: 'root' }),
         frontFace: d.rootPanelFace({
@@ -168,14 +168,14 @@ describe('Guide layout and geometry', () => {
           d.tPocketStitchLine({ id: 'pocket-stitch', targetType: 'component', targetId: 'cluster' }),
         ],
       })
-      const accessor = accessors.subProject(source)
+      const accessor = accessors.assembly(source)
       expect(accessor.stitchLine.defaultEntryComponentId('guide-stitch')).toBe(
         parentType === 'face' ? 'root-front' : 'parent',
       )
       expect(accessor.stitchLine.defaultExitComponentId('pocket-stitch')).toBe(
         parentType === 'face' ? 'root-back' : 'parent',
       )
-      const computed = getComputedSubProject(source, defaultStitchingSettings)
+      const computed = getComputedAssembly(source, defaultStitchingSettings)
       expect(computed.stitchLines['pocket-stitch'].routes[0].exitComponentId).toBe(
         parentType === 'face' ? 'root-back' : 'parent',
       )
@@ -184,7 +184,7 @@ describe('Guide layout and geometry', () => {
   )
 
   it('does not consume parent layout space, automatic sizes or automatic gaps', () => {
-    const original = d.subProject({
+    const original = d.assembly({
       id: 'sub',
       root: d.rootPanel({ id: 'root', width: 100, height: 80 }),
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['first', 'second'], autoLayoutGap: true }),
@@ -193,34 +193,30 @@ describe('Guide layout and geometry', () => {
         d.panel({ id: 'second', autoWidth: false, width: 30 }),
       ],
     })
-    const source: SubProjectSchema = {
+    const source: AssemblySchema = {
       ...original,
       components: {
         ...original.components,
         guide: d.guide({ id: 'guide' }),
         'root-front': {
-          ...accessors.subProject(original).component.rootPanelFace('root-front'),
+          ...accessors.assembly(original).component.rootPanelFace('root-front'),
           children: ['first', 'guide', 'second'],
         },
       },
     }
-    const before = getComputedSubProject(original, defaultStitchingSettings)
-    const computed = getComputedSubProject(source, defaultStitchingSettings)
+    const before = getComputedAssembly(original, defaultStitchingSettings)
+    const computed = getComputedAssembly(source, defaultStitchingSettings)
     expect(computed.components.first).toEqual(before.components.first)
     expect(computed.components.second).toEqual(before.components.second)
     expect(
-      accessors.computedSubProject(computed).component.rootPanelFace('root-front').computedLayoutGap.toNumber(),
+      accessors.computedAssembly(computed).component.rootPanelFace('root-front').computedLayoutGap.toNumber(),
     ).toBe(50)
-    expect(accessors.computedSubProject(computed).component.guide('guide').boundingRect).toEqual(
+    expect(accessors.computedAssembly(computed).component.guide('guide').boundingRect).toEqual(
       computed.components.root.boundingRect,
     )
-    expect(accessors.computedSubProject(computed).component.childIds('root-front')).toEqual([
-      'first',
-      'guide',
-      'second',
-    ])
+    expect(accessors.computedAssembly(computed).component.childIds('root-front')).toEqual(['first', 'guide', 'second'])
     expect(
-      accessors.subProject(getPatchedSubProject(source, computed)).component.rootPanelFace('root-front').layoutGap,
+      accessors.assembly(getPatchedAssembly(source, computed)).component.rootPanelFace('root-front').layoutGap,
     ).toBe(50)
   })
 
@@ -232,21 +228,21 @@ describe('Guide layout and geometry', () => {
       topStretch: 5,
       layoutGap: 10,
     })
-    const source: SubProjectSchema = {
+    const source: AssemblySchema = {
       ...original,
       components: { ...original.components, left: d.panel({ id: 'left' }), right: d.panel({ id: 'right' }) },
     }
-    const computed = getComputedSubProject(source, defaultStitchingSettings)
-    const accessor = accessors.computedSubProject(computed)
+    const computed = getComputedAssembly(source, defaultStitchingSettings)
+    const accessor = accessors.computedAssembly(computed)
     const guide = accessor.component.guide('guide')
     expect(guide.boundingRect.x.toNumber()).toBe(-20)
     expect(guide.boundingRect.y.toNumber()).toBe(-5)
     expect(guide.boundingRect.width.toNumber()).toBe(110)
     expect(accessor.component.panel('left').boundingRect.width.toNumber()).toBe(50)
     expect(accessor.component.panel('right').boundingRect.x.toNumber()).toBe(40)
-    const patched = getPatchedSubProject(source, computed)
-    expect(accessors.subProject(patched).component.guide('guide')).toMatchObject({ width: 100, height: 80 })
-    expect(getPatchedSubProject(patched, getComputedSubProject(patched, defaultStitchingSettings))).toBe(patched)
+    const patched = getPatchedAssembly(source, computed)
+    expect(accessors.assembly(patched).component.guide('guide')).toMatchObject({ width: 100, height: 80 })
+    expect(getPatchedAssembly(patched, getComputedAssembly(patched, defaultStitchingSettings))).toBe(patched)
   })
 
   it.each([0, 3])('discards an oversized inherited radius and uses its own radius %s', (topLeftRadius) => {
@@ -259,8 +255,8 @@ describe('Guide layout and geometry', () => {
       yAnchor: 'start',
       topLeftRadius,
     })
-    const computed = getComputedSubProject(source, defaultStitchingSettings)
-    expect(accessors.computedSubProject(computed).component.guide('guide').cornerRadius.topLeft.toNumber()).toBe(
+    const computed = getComputedAssembly(source, defaultStitchingSettings)
+    expect(accessors.computedAssembly(computed).component.guide('guide').cornerRadius.topLeft.toNumber()).toBe(
       topLeftRadius,
     )
     const limits = computed.limits.components.guide
@@ -280,30 +276,30 @@ describe('Guide layout and geometry', () => {
       yAnchor: 'start',
       children: ['child'],
     })
-    const source: SubProjectSchema = {
+    const source: AssemblySchema = {
       ...original,
       components: { ...original.components, child: d.panel({ id: 'child' }) },
     }
-    const computed = getComputedSubProject(source, defaultStitchingSettings)
-    expect(accessors.computedSubProject(computed).component.guide('guide').cornerRadius.topLeft.toNumber()).toBe(20)
-    expect(accessors.computedSubProject(computed).component.panel('child').cornerRadius.topLeft.toNumber()).toBe(20)
-    const stretched: SubProjectSchema = {
+    const computed = getComputedAssembly(source, defaultStitchingSettings)
+    expect(accessors.computedAssembly(computed).component.guide('guide').cornerRadius.topLeft.toNumber()).toBe(20)
+    expect(accessors.computedAssembly(computed).component.panel('child').cornerRadius.topLeft.toNumber()).toBe(20)
+    const stretched: AssemblySchema = {
       ...source,
       components: {
         ...source.components,
-        guide: { ...accessors.subProject(source).component.guide('guide'), leftStretch: 5 },
+        guide: { ...accessors.assembly(source).component.guide('guide'), leftStretch: 5 },
       },
     }
-    const after = getComputedSubProject(stretched, defaultStitchingSettings)
-    expect(accessors.computedSubProject(after).component.guide('guide').cornerRadius.topLeft.toNumber()).toBe(0)
+    const after = getComputedAssembly(stretched, defaultStitchingSettings)
+    expect(accessors.computedAssembly(after).component.guide('guide').cornerRadius.topLeft.toNumber()).toBe(0)
   })
 
   it('supports zero manual dimensions and excessive compression with finite geometry', () => {
-    const computed = getComputedSubProject(
+    const computed = getComputedAssembly(
       fixture({ autoWidth: false, autoHeight: false, width: 0, height: 0, leftStretch: -100, topStretch: -100 }),
       defaultStitchingSettings,
     )
-    const guide = accessors.computedSubProject(computed).component.guide('guide')
+    const guide = accessors.computedAssembly(computed).component.guide('guide')
     expect(guide.boundingRect.width.toNumber()).toBe(POSITION_EPSILON)
     expect(guide.boundingRect.height.toNumber()).toBe(POSITION_EPSILON)
     expect(JSON.stringify(computed)).not.toMatch(/NaN|Infinity/)
@@ -311,15 +307,15 @@ describe('Guide layout and geometry', () => {
 
   it('has no export piece or marker while its physical children are exported and marked', () => {
     const source = fixture()
-    const computed = getComputedSubProject(source, defaultStitchingSettings)
+    const computed = getComputedAssembly(source, defaultStitchingSettings)
     expect(getExportElementsForComponent(source, computed, 'guide', defaultStitchingSettings)).toEqual([])
     expect(getExportChildMarkerPaths(computed.components.root, computed)).toEqual([])
-    const withChildren: SubProjectSchema = {
+    const withChildren: AssemblySchema = {
       ...source,
       components: {
         ...source.components,
         guide: {
-          ...accessors.subProject(source).component.guide('guide'),
+          ...accessors.assembly(source).component.guide('guide'),
           children: ['child'],
           autoWidth: false,
           autoHeight: false,
@@ -329,19 +325,19 @@ describe('Guide layout and geometry', () => {
         child: d.panel({ id: 'child' }),
       },
     }
-    const withComputed = getComputedSubProject(withChildren, defaultStitchingSettings)
+    const withComputed = getComputedAssembly(withChildren, defaultStitchingSettings)
     expect(
       getExportElementsForComponent(withChildren, withComputed, 'root', defaultStitchingSettings).map(
         (element) => element.id,
       ),
     ).toEqual(['root', 'child'])
     expect(getExportChildMarkerPaths(withComputed.components.root, withComputed)).toHaveLength(4)
-    expect(accessors.subProject(withChildren).component.layerIds('root-front')).toEqual(['root', 'child'])
+    expect(accessors.assembly(withChildren).component.layerIds('root-front')).toEqual(['root', 'child'])
   })
 
   it('restricts Guide parents, accepts physical children and disallows holes', () => {
     const source = fixture()
-    const guide = accessors.subProject(source).component.guide('guide')
+    const guide = accessors.assembly(source).component.guide('guide')
     expect(canAddChild(guide, 'guide', source)).toBe(false)
     expect(canAddChild(guide, 'panel', source)).toBe(true)
     expect(canAddChild(guide, 'pocket-cluster', source)).toBe(true)
@@ -362,29 +358,29 @@ describe('Guide layout and geometry', () => {
         topStretch: 4,
         bottomStretch: 5,
       })
-      const guide = accessors.subProject(source).component.guide('guide')
+      const guide = accessors.assembly(source).component.guide('guide')
       const result = flip(createBaseOperationParams(source), { model: guide, axis })
-      expect(accessors.subProject(result).component.guide('guide')).toMatchObject(
+      expect(accessors.assembly(result).component.guide('guide')).toMatchObject(
         axis === 'horizontal'
           ? { xAnchor: 'end', leftStretch: 3, rightStretch: 2 }
           : { yAnchor: 'start', topStretch: 5, bottomStretch: 4 },
       )
       expect(
-        flip(createBaseOperationParams(result), { model: accessors.subProject(result).component.guide('guide'), axis }),
+        flip(createBaseOperationParams(result), { model: accessors.assembly(result).component.guide('guide'), axis }),
       ).toEqual(source)
     },
   )
 
   it('uses its physical parent as the default stitch entry while retaining its own geometry', () => {
     const original = fixture({ autoWidth: false, autoHeight: false, width: 30, height: 20, xOffset: 10 })
-    const source: SubProjectSchema = {
+    const source: AssemblySchema = {
       ...original,
       stitchLines: [d.componentBoundsStitchLine({ id: 'stitch', targetType: 'component', targetId: 'guide' })],
     }
-    const accessor = accessors.subProject(source)
+    const accessor = accessors.assembly(source)
     expect(accessor.stitchLine.defaultEntryComponentId('stitch')).toBe('root-front')
     expect(normalizeStitchLineEntryAndExit('stitch', accessor)?.entryComponent.id).toBe('root-front')
-    const computed = getComputedSubProject(source, defaultStitchingSettings)
+    const computed = getComputedAssembly(source, defaultStitchingSettings)
     expect(computed.stitchLines.stitch.routes[0].targetId).toBe('guide')
     expect(computed.stitchLines.stitch.routes[0].entryComponentId).toBe('root-front')
     const exported = getExportElementsForComponent(source, computed, 'root', defaultStitchingSettings)

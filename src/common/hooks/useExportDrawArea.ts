@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { COMPONENT_DIMENSIONS_COLOR, COMPONENT_NAME_COLOR, STROKE_COLOR, STROKE_THICKNESS } from '../constants/drawing'
+import { defaultAssemblySelection } from '../contexts/AssemblySelectionContext'
 import { defaultDrawAreaContext } from '../contexts/drawAreaContextDefaults'
-import { defaultSubProjectSelection } from '../contexts/SubProjectSelectionContext'
 import { getExportElementBoundingRect } from '../logic/exports/exportGeometryUtils'
 import type {
   DrawAreaComponentStyles,
@@ -76,7 +76,7 @@ export const useExportDrawArea = (
         if (!settings.showParentNames) {
           return undefined
         }
-        const parent = accessors.subProject(element.subProject).optional.component.parent(element.component.id)
+        const parent = accessors.assembly(element.assembly).optional.component.parent(element.component.id)
         return isDefined(parent) ? parent.name : undefined
       },
       getNameText: (element) => {
@@ -133,7 +133,7 @@ export const useExportDrawArea = (
     () => ({
       isInteractive: false,
       isShowingPocketItems: false,
-      selection: defaultSubProjectSelection,
+      selection: defaultAssemblySelection,
       selectionStyles: defaultDrawAreaContext.selectionStyles,
       holeStyles,
       componentStyles,

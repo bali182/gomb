@@ -3,8 +3,8 @@ import { useCallback, useEffect, useMemo, useState, type FC, type MouseEvent, ty
 import { PiRuler } from 'react-icons/pi'
 
 import { STROKE_THICKNESS, VIEWBOX_PADDING } from '../../constants/drawing'
+import { useComputedAssembly } from '../../hooks/useComputedAssembly'
 import { useProject } from '../../hooks/useProject'
-import { useSubProject } from '../../hooks/useSubProject'
 import { useTranslation } from '../../hooks/useTranslation'
 import { getPointDistance } from '../../logic/geometryUtils'
 import type { LineSchema, PointSchema, SizeSchema } from '../../schemas/geometry'
@@ -15,7 +15,7 @@ const MEASUREMENT_LABEL_GAP = 2
 
 export const MeasurementOverlay: FC = () => {
   const { project } = useProject()
-  const { computedSubProject } = useSubProject()
+  const { computedAssembly } = useComputedAssembly()
   const { t } = useTranslation()
   const [start, setStart] = useState<PointSchema | undefined>(undefined)
   const [pointer, setPointer] = useState<PointSchema | undefined>(undefined)
@@ -104,7 +104,7 @@ export const MeasurementOverlay: FC = () => {
     [line],
   )
 
-  const { viewBox } = computedSubProject
+  const { viewBox } = computedAssembly
 
   return (
     <g>

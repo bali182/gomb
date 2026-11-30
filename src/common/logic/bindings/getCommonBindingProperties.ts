@@ -2,21 +2,21 @@ import { bindingFieldCompatibility } from '../../data/bindingFieldCompatibility'
 import type { BindingPropertyBlockerSchema, CommonBindingPropertySchema } from '../../schemas/bindingEditing'
 import type { BindingFieldInputSchema } from '../../schemas/factory'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { isDefined } from '../../utils/isDefined'
 import { bindingFieldBlockers } from './bindingFieldBlockers'
 import { getBindingFieldInputs } from './getBindingFieldInputs'
 
 export const getCommonBindingProperties = (
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   models: ModelObjectSchema[],
 ): CommonBindingPropertySchema[] => {
   const first = models[0]
   if (!isDefined(first)) {
     return []
   }
-  const accessor = accessors.subProject(subProject)
+  const accessor = accessors.assembly(assembly)
   const available = models.map(getBindingFieldInputs)
   return getBindingFieldInputs(first).flatMap((field): CommonBindingPropertySchema[] => {
     const group = bindingFieldCompatibility[first.type][field.field]

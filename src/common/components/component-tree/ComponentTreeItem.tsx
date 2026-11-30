@@ -1,7 +1,7 @@
 import { Icon, TreeView, type TreeViewBranchControlProps } from '@chakra-ui/react'
 import { useCallback, type FC, type KeyboardEvent, type MouseEvent, type ReactNode, type RefAttributes } from 'react'
 import { PiCheck } from 'react-icons/pi'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import type { TreeSelectionMode } from '../common/tree/Tree'
 import { TreeBranchTrigger } from '../common/tree/TreeBranchTrigger'
 import { TreeItemLabel, TreeItemVisual } from '../common/tree/TreeItemVisual'
@@ -14,7 +14,7 @@ type ComponentTreeItemControlProps = TreeViewBranchControlProps & RefAttributes<
 
 export type ComponentTreeItemProps = {
   node: ComponentTreeNode
-  subProject: SubProjectSchema
+  assembly: AssemblySchema
   selectionMode: TreeSelectionMode
   isSelectable: boolean
   onSelect: () => void
@@ -37,9 +37,9 @@ export const ComponentTreeItem: FC<ComponentTreeItemProps> = ({
   icon,
   iconBadge,
   renderMenu,
-  subProject,
+  assembly,
 }) => {
-  const ModelIcon = getProjectTreeNodeIcon(node, subProject)
+  const ModelIcon = getProjectTreeNodeIcon(node, assembly)
   const isExpandable = node.children.length > 0
 
   const handleClick = useCallback(

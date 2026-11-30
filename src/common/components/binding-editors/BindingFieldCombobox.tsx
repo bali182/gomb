@@ -10,8 +10,7 @@ import {
 } from '@chakra-ui/react'
 import { useCallback, useId, useMemo, useRef, useState, type FC } from 'react'
 import { PiArrowRight, PiPlus } from 'react-icons/pi'
-import { useEditorContext } from '../../contexts/EditorContext'
-import { useSubProject } from '../../hooks/useSubProject'
+import { useAssembly } from '../../hooks/useAssembly'
 import { useTranslation } from '../../hooks/useTranslation'
 import type { BindingFieldNameSchema } from '../../schemas/bindings'
 import type { BindingFieldInputSchema } from '../../schemas/factory'
@@ -64,8 +63,7 @@ export const BindingFieldCombobox: FC<BindingFieldComboboxProps> = ({
   onSelectionChange,
   onAdd,
 }) => {
-  const { subProject } = useSubProject()
-  const { isComputing } = useEditorContext()
+  const { assembly, isComputing } = useAssembly()
   const { t } = useTranslation()
   const [search, setSearch] = useState<string>('')
   const [open, setOpen] = useState<boolean>(false)
@@ -108,12 +106,12 @@ export const BindingFieldCombobox: FC<BindingFieldComboboxProps> = ({
     return modelChoices.map((item) => ({
       id: item.id,
       label: item.label,
-      icon: getModelIcon(item.model, subProject),
+      icon: getModelIcon(item.model, assembly),
       depth: item.depth,
       disabled: item.disabled,
       groupId: narrowers.is.pocketOpening(item.model) ? 'openings' : 'components',
     }))
-  }, [selectedModel, propertyChoices, modelChoices, subProject])
+  }, [selectedModel, propertyChoices, modelChoices, assembly])
 
   const groups = useMemo<TreeComboboxGroup[]>(
     () => [

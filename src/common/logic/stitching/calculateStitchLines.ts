@@ -5,7 +5,7 @@ import type {
   ComputedStitchRouteSchema,
 } from '../../schemas/computed'
 import type { ResolvedStitchLineSchema } from '../../schemas/stitching'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { isDefined } from '../../utils/isDefined'
 import { calculateComponentBoundsStitchLine } from './calculateComponentBoundsStitchLine'
@@ -15,12 +15,12 @@ import { normalizeStitchLineEntryAndExit } from './stitchLineComponentValidation
 
 export const calculateStitchLines = (
   stitchLines: ResolvedStitchLineSchema[],
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   computedComponents: Record<string, ComputedComponentSchema>,
   computedHoles: Record<string, ComputedHoleSchema>,
 ): Record<string, ComputedStitchLineSchema> => {
   const computedStitchLines: Record<string, ComputedStitchLineSchema> = {}
-  const accessor = accessors.subProject(subProject)
+  const accessor = accessors.assembly(assembly)
 
   for (const stitchLine of stitchLines) {
     let calculated: StitchLineGeometry | undefined

@@ -20,11 +20,11 @@ import {
   StitchLineSchema,
   TPocketStitchLineSchema,
 } from './schemas/stitching'
-import { SubProjectSchema } from './schemas/subProject'
+import { AssemblySchema, SubProjectSchema } from './schemas/subProject'
 import { EN } from './translations/en'
 import { accessors } from './utils/accessors'
+import { createAssembly } from './utils/createAssembly'
 import { createProject } from './utils/createProject'
-import { createSubProject } from './utils/createSubProject'
 import { NameGenerator } from './utils/factory/NameGenerator'
 import { ReadonlyModelObjectFactory } from './utils/factory/ReadonlyModelObjectFactory'
 import { isDefined } from './utils/isDefined'
@@ -40,7 +40,7 @@ type CreateTestProjectConfig = HasId &
     subProjects: SubProjectSchema[]
   }
 
-type CreateSubProjectConfig = HasId &
+type CreateAssemblyConfig = HasId &
   HasStitchingSettings & {
     frontFace?: RootPanelFaceSchema
     backFace?: RootPanelFaceSchema
@@ -75,7 +75,7 @@ export const d = {
     return project
   },
 
-  subProject: ({
+  assembly: ({
     id,
     root,
     frontFace = {
@@ -92,40 +92,40 @@ export const d = {
     pocketOpenings = [],
     bindings = {},
     stitchingSettings = defaultStitchingSettings,
-  }: CreateSubProjectConfig): SubProjectSchema => {
-    const subProject = createSubProject({
+  }: CreateAssemblyConfig): AssemblySchema => {
+    const assembly = createAssembly({
       project: { ...createProject(id), stitchingSettings },
       modelFactory,
       faceNames: EN.project.editors.enums.components.rootPanelFaceName,
     })
-    subProject.id = id
-    subProject.root = root.id
-    subProject.components = {
+    assembly.id = id
+    assembly.root = root.id
+    assembly.components = {
       [root.id]: root,
       [frontFace.id]: frontFace,
       [backFace.id]: backFace,
     }
     for (const component of components) {
-      subProject.components[component.id] = component
+      assembly.components[component.id] = component
     }
-    subProject.stitchLines = stitchLines
-    subProject.pocketOpenings = {
-      ...subProject.pocketOpenings,
+    assembly.stitchLines = stitchLines
+    assembly.pocketOpenings = {
+      ...assembly.pocketOpenings,
       ...Object.fromEntries(pocketOpenings.map((opening) => [opening.id, opening])),
     }
-    subProject.bindings = bindings
-    subProject.holes = holes
-    const accessor = accessors.subProject(subProject)
+    assembly.bindings = bindings
+    assembly.holes = holes
+    const accessor = accessors.assembly(assembly)
     for (const component of components) {
       if (narrowers.is.pocket(component) && !isDefined(accessor.optional.pocketOpening.byId(component.openingId))) {
-        subProject.pocketOpenings[component.openingId] = {
+        assembly.pocketOpenings[component.openingId] = {
           ...modelFactory.createStraightPocketOpening({}),
           id: component.openingId,
           name: component.openingId,
         }
       }
     }
-    return subProject
+    return assembly
   },
 
   rootPanel: ({

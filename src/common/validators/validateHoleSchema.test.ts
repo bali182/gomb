@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { getComputedSubProject } from '../logic/getComputedSubProject'
+import { getComputedAssembly } from '../logic/getComputedAssembly'
 import type { EditableSchema } from '../schemas/editable'
 import type { HoleSchema } from '../schemas/hole'
 import type { ComponentBasedValidationContextSchema } from '../schemas/validation'
@@ -18,13 +18,13 @@ type ValidationFixture = {
 const createFixture = (): ValidationFixture => {
   const component = d.hole({ id: 'hole', componentId: 'root-front', width: 40, height: 60 })
   const root = d.rootPanel({ id: 'root' })
-  const subProject = d.subProject({
+  const assembly = d.assembly({
     frontFace: d.rootPanelFace({ id: 'root-front' }),
-    id: 'sub-project',
+    id: 'assembly',
     root,
     holes: [component],
   })
-  const project = d.project({ id: 'project', subProjects: [subProject] })
+  const project = d.project({ id: 'project', subProjects: [assembly] })
   return {
     component,
     input: getEditableSchema(component, { language: 'en-GB' }),
@@ -32,8 +32,8 @@ const createFixture = (): ValidationFixture => {
       language: 'en-GB',
       t: EN.validation,
       project,
-      subProject,
-      computedSubProject: getComputedSubProject(subProject, project.stitchingSettings),
+      assembly,
+      computedAssembly: getComputedAssembly(assembly, project.stitchingSettings),
     },
   }
 }

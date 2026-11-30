@@ -8,7 +8,7 @@ import type {
 } from '../../schemas/export'
 import type { ComputedProjectSchema, ProjectSchema } from '../../schemas/project'
 import type { StitchLineCommonConfigSchema } from '../../schemas/stitching'
-import type { ComputedSubProjectSchema, SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema, ComputedAssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
@@ -20,20 +20,20 @@ export const getExportElements = (
   computedProject: ComputedProjectSchema,
 ): ExportElementSchema[] => {
   const accessor = accessors.computedProject(computedProject)
-  return project.subProjects.flatMap((subProject) => {
-    const computed = accessor.subProject(subProject.id)
-    return getExportElementsForComponent(subProject, computed, subProject.root, project.stitchingSettings)
+  return project.subProjects.filter(narrowers.is.assembly).flatMap((assembly) => {
+    const computed = narrowers.assert.computedAssembly(accessor.subProject(assembly.id))
+    return getExportElementsForComponent(assembly, computed, assembly.root, project.stitchingSettings)
   })
 }
 
 export const getExportElementsForComponent = (
-  subProject: SubProjectSchema,
-  computedSubProject: ComputedSubProjectSchema,
+  assembly: AssemblySchema,
+  computedAssembly: ComputedAssemblySchema,
   componentId: string,
   stitchingSettings: StitchLineCommonConfigSchema,
 ): ExportElementSchema[] => {
-  const accessor = accessors.subProject(subProject)
-  const computedAccessor = accessors.computedSubProject(computedSubProject)
+  const accessor = accessors.assembly(assembly)
+  const computedAccessor = accessors.computedAssembly(computedAssembly)
   const visit = (id: string): ExportElementSchema[] => {
     const component = accessor.optional.component.byId(id)
     const computed = computedAccessor.optional.component.byId(id)
@@ -51,7 +51,7 @@ export const getExportElementsForComponent = (
     if (narrowers.is.computedPocketCluster(computed)) {
       return []
     }
-    return [getExportElement(component, computed, subProject, computedSubProject, stitchingSettings), ...children]
+    return [getExportElement(component, computed, assembly, computedAssembly, stitchingSettings), ...children]
   }
   return visit(componentId)
 }
@@ -59,19 +59,19 @@ export const getExportElementsForComponent = (
 const getExportElement = (
   component: ComponentSchema,
   computed: ComputedComponentSchema,
-  subProject: SubProjectSchema,
-  computedSubProject: ComputedSubProjectSchema,
+  assembly: AssemblySchema,
+  computedAssembly: ComputedAssemblySchema,
   stitchingSettings: StitchLineCommonConfigSchema,
 ): ExportElementSchema => {
   const surface = narrowers.is.computedRootPanel(computed)
-    ? accessors.computedSubProject(computedSubProject).component.rootPanelFace(computed.frontFaceId)
+    ? accessors.computedAssembly(computedAssembly).component.rootPanelFace(computed.frontFaceId)
     : computed
-  const stitchLines = getExportStitchLines(subProject, computedSubProject, surface, stitchingSettings)
+  const stitchLines = getExportStitchLines(assembly, computedAssembly, surface, stitchingSettings)
   if (narrowers.is.frontPocket(component) && narrowers.is.computedFrontPocket(computed)) {
     const element: ExportFrontPocketSchema = {
       type: 'export-front-pocket',
       id: component.id,
-      subProject,
+      assembly,
       component,
       pocket: computed,
       stitchLines,
@@ -82,7 +82,7 @@ const getExportElement = (
     const element: ExportTPocketSchema = {
       type: 'export-t-pocket',
       id: component.id,
-      subProject,
+      assembly,
       component,
       pocket: computed,
       stitchLines,
@@ -92,12 +92,12 @@ const getExportElement = (
   const element: ExportPanelSchema = {
     type: 'export-panel',
     id: component.id,
-    subProject,
+    assembly,
     component,
     boundingRect: computed.boundingRect,
     stitchLines,
     path: surface.path,
-    childMarkerPaths: getExportChildMarkerPaths(computed, computedSubProject),
+    childMarkerPaths: getExportChildMarkerPaths(computed, computedAssembly),
   }
   return element
 }

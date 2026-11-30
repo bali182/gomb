@@ -1,9 +1,10 @@
 import { useCallback, useMemo, type FC, type MouseEvent } from 'react'
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
 import { useSvgFace } from '../../contexts/SvgFaceContext'
+import { useAssembly } from '../../hooks/useAssembly'
+import { useComputedAssembly } from '../../hooks/useComputedAssembly'
 import { useGlobalSettings } from '../../hooks/useGlobalSettings'
 import { usePath } from '../../hooks/usePath'
-import { useSubProject } from '../../hooks/useSubProject'
 import type { PocketClusterSchema } from '../../schemas/components'
 import type { DrawAreaComponentBackgroundStyleParams, DrawAreaComponentStyleParams } from '../../schemas/drawArea'
 import { Pocket } from './Pocket'
@@ -23,7 +24,8 @@ export const PocketCluster: FC<PocketClusterProps> = ({ componentId, nestingLeve
   const { hover, clearHover, select } = selection
   const { settings } = useGlobalSettings()
 
-  const { accessor, computedAccessor } = useSubProject()
+  const { accessor } = useAssembly()
+  const { computedAccessor } = useComputedAssembly()
   const computed = computedAccessor.component.pocketCluster(componentId)
   const { direction } = useSvgFace()
   const pocketIds = direction === 'reverse' ? [...computed.children].reverse() : computed.children

@@ -12,7 +12,7 @@ import {
 import { useCallback, useMemo, type FC } from 'react'
 import { PiArrowCounterClockwise } from 'react-icons/pi'
 
-import { useEditorContext } from '../../contexts/EditorContext'
+import { useOptionalSubProject } from '../../hooks/useOptionalSubProject'
 import { useTranslation } from '../../hooks/useTranslation'
 import { portalRef } from '../../portalRefs'
 import type { IssueSchema } from '../../schemas/issues'
@@ -48,7 +48,7 @@ export const StitchHoleDistanceEditor: FC<StitchHoleDistanceEditorProps> = ({
   value,
   size = 'xs',
 }) => {
-  const { isComputing, editingInputId, setEditingInputId } = useEditorContext()
+  const { isComputing, editingInputId, setEditingInputId } = useOptionalSubProject()
   const inputId = `${modelId}:${field}`
   const readOnly = isComputing && editingInputId !== inputId
   const { t } = useTranslation()

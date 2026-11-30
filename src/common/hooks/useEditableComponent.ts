@@ -8,10 +8,11 @@ import type { IssuesSchema } from '../schemas/issues'
 import type { ComponentBasedValidationContextSchema } from '../schemas/validation'
 import { optionalComparators } from '../utils/comparators'
 import { validateComponentSchema } from '../validators/validateComponentSchema'
+import { useAssembly } from './useAssembly'
+import { useAssemblyOperations } from './useAssemblyOperations'
+import { useComputedAssembly } from './useComputedAssembly'
 import { ImmediateUpdater, useEditableModel } from './useEditableModel'
 import { useProject } from './useProject'
-import { useSubProject } from './useSubProject'
-import { useSubProjectOperations } from './useSubProjectOperations'
 import { useTranslation } from './useTranslation'
 
 export type UseEditableComponentResult = {
@@ -24,13 +25,14 @@ export type UseEditableComponentResult = {
 
 export const useEditableComponent = (componentId: string): UseEditableComponentResult => {
   const { project } = useProject()
-  const { computedSubProject, subProject, accessor } = useSubProject()
+  const { assembly, accessor } = useAssembly()
+  const { computedAssembly } = useComputedAssembly()
   const component = accessor.component.byId(componentId)
-  const { updateComponent } = useSubProjectOperations()
+  const { updateComponent } = useAssemblyOperations(assembly.id)
   const { t } = useTranslation()
   const context = useMemo<ComponentBasedValidationContextSchema>(
-    () => ({ computedSubProject, language: LANGUAGE, project, subProject, t: t.validation }),
-    [computedSubProject, project, subProject, t.validation],
+    () => ({ computedAssembly, language: LANGUAGE, project, assembly, t: t.validation }),
+    [computedAssembly, project, assembly, t.validation],
   )
 
   const commit = useCallback(

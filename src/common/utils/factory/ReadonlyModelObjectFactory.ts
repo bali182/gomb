@@ -13,7 +13,7 @@ import {
   defaultTPocket,
   defaultTPocketStitchLine,
 } from '../../defaultStates'
-import { getClosestPocketStepSize } from '../../operations/subProject/utils/dimensionUtils'
+import { getClosestPocketStepSize } from '../../operations/assembly/utils/dimensionUtils'
 import type {
   BindingFieldSchema,
   BindingSchema,

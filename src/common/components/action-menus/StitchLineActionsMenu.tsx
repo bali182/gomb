@@ -2,8 +2,8 @@ import { Box, IconButton, IconButtonProps, Menu, Portal } from '@chakra-ui/react
 import { useCallback, useMemo, type FC, type MouseEvent } from 'react'
 import { PiDotsThreeVertical } from 'react-icons/pi'
 import { useEditorDialogsContext } from '../../contexts/EditorDialogsContext'
-import { useSubProject } from '../../hooks/useSubProject'
-import { useSubProjectOperations } from '../../hooks/useSubProjectOperations'
+import { useAssembly } from '../../hooks/useAssembly'
+import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
 import { portalRef } from '../../portalRefs'
 import type { ComponentSchema } from '../../schemas/components'
 import type { StitchLineSchema } from '../../schemas/stitching'
@@ -28,8 +28,8 @@ type StitchLineActionsMenuProps = {
 
 export const StitchLineActionsMenu: FC<StitchLineActionsMenuProps> = ({ stitchLine, size, onDelete = noop }) => {
   const { openDialog } = useEditorDialogsContext()
-  const { subProject, accessor } = useSubProject()
-  const { deleteModelBindingFields, cloneStitchLine, deleteStitchLine, flip } = useSubProjectOperations()
+  const { assembly, accessor } = useAssembly()
+  const { deleteModelBindingFields, cloneStitchLine, deleteStitchLine, flip } = useAssemblyOperations(assembly.id)
 
   const handleActionsClick = useCallback((event: MouseEvent<HTMLDivElement>): void => {
     event.stopPropagation()
@@ -50,8 +50,8 @@ export const StitchLineActionsMenu: FC<StitchLineActionsMenuProps> = ({ stitchLi
   }, [deleteModelBindingFields, stitchLine.id])
 
   const handleEditBindings = useCallback((): void => {
-    openDialog({ type: 'edit-bindings', source: stitchLine, subProject })
-  }, [openDialog, stitchLine, subProject])
+    openDialog({ type: 'edit-bindings', source: stitchLine, assembly })
+  }, [openDialog, stitchLine, assembly])
 
   const handleClone = useCallback((): void => {
     cloneStitchLine({ id: stitchLine.id })

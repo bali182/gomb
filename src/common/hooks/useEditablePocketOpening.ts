@@ -7,10 +7,11 @@ import type { PocketOpeningSchema } from '../schemas/pocketOpening'
 import type { ComponentBasedValidationContextSchema } from '../schemas/validation'
 import { optionalComparators } from '../utils/comparators'
 import { validatePocketOpeningSchema } from '../validators/validatePocketOpeningSchema'
+import { useAssembly } from './useAssembly'
+import { useAssemblyOperations } from './useAssemblyOperations'
+import { useComputedAssembly } from './useComputedAssembly'
 import { useEditableModel } from './useEditableModel'
 import { useProject } from './useProject'
-import { useSubProject } from './useSubProject'
-import { useSubProjectOperations } from './useSubProjectOperations'
 import { useTranslation } from './useTranslation'
 
 export type UseEditablePocketOpeningResult = {
@@ -21,14 +22,15 @@ export type UseEditablePocketOpeningResult = {
 }
 
 export const useEditablePocketOpening = (openingId: string): UseEditablePocketOpeningResult => {
-  const { subProject, computedSubProject, accessor } = useSubProject()
+  const { assembly, accessor } = useAssembly()
+  const { computedAssembly } = useComputedAssembly()
   const { project } = useProject()
   const { t } = useTranslation()
-  const { updatePocketOpening } = useSubProjectOperations()
+  const { updatePocketOpening } = useAssemblyOperations(assembly.id)
   const opening = accessor.pocketOpening.byId(openingId)
   const context = useMemo<ComponentBasedValidationContextSchema>(
-    () => ({ project, subProject, computedSubProject, language: LANGUAGE, t: t.validation }),
-    [project, subProject, computedSubProject, t.validation],
+    () => ({ project, assembly, computedAssembly, language: LANGUAGE, t: t.validation }),
+    [project, assembly, computedAssembly, t.validation],
   )
   const commit = useCallback(
     (value: PocketOpeningSchema): void => updatePocketOpening({ opening: value }),

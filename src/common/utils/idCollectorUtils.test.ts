@@ -8,6 +8,7 @@ describe('getProjectIds', () => {
         id: 'project',
         subProjects: [
           {
+            type: 'assembly',
             id: 'sub',
             bindings: {
               binding: { id: 'binding', fields: [{ id: 'binding-field', modelId: 'model-reference' }] },
@@ -21,7 +22,7 @@ describe('getProjectIds', () => {
             ],
             pocketOpenings: { key: { id: 'opening' } },
           },
-          { id: 'other-sub', components: { key: { id: 'other-component' } } },
+          { type: 'assembly', id: 'other-sub', components: { key: { id: 'other-component' } } },
         ],
       }),
     ).toEqual(
@@ -63,6 +64,7 @@ describe('getSubProjectIds', () => {
     const ids = new Set(['existing'])
     const result = getSubProjectIds(
       {
+        type: 'assembly',
         id: 'sub',
         root: 'root-reference',
         defaultPocketOpening: 'opening-reference',
@@ -96,4 +98,16 @@ it('appends all project IDs to the supplied set', () => {
   const ids = new Set(['existing'])
   expect(getProjectIds({ id: 'project', subProjects: [{ id: 'sub' }, { id: 'sub' }] }, ids)).toBe(ids)
   expect(ids).toEqual(new Set(['existing', 'project', 'sub']))
+})
+
+it('collects Pattern IDs alongside Assembly-owned IDs', () => {
+  expect(
+    getProjectIds({
+      id: 'project',
+      subProjects: [
+        { id: 'pattern', type: 'pattern' },
+        { id: 'assembly', type: 'assembly', components: { root: { id: 'root', type: 'root-panel' } } },
+      ],
+    }),
+  ).toEqual(new Set(['project', 'pattern', 'assembly', 'root']))
 })

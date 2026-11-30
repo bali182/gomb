@@ -1,13 +1,14 @@
 import { Box, IconButton, Menu, Portal, type IconButtonProps } from '@chakra-ui/react'
 import { useCallback, useMemo, type FC, type MouseEvent } from 'react'
 import { PiDotsThreeVertical } from 'react-icons/pi'
+import { useAssemblyTree } from '../../contexts/AssemblyTreeContext'
 import { useEditorDialogsContext } from '../../contexts/EditorDialogsContext'
-import { useSubProject } from '../../hooks/useSubProject'
-import { useSubProjectOperations } from '../../hooks/useSubProjectOperations'
+import { useAssembly } from '../../hooks/useAssembly'
+import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
 import { portalRef } from '../../portalRefs'
-import type { HasTargetSchema } from '../../schemas/common'
 import type { HoleSchema } from '../../schemas/hole'
 import { noop } from '../../utils/noop'
+import { getHoleNodeId } from '../component-tree/utils/treeNodeIds'
 import { ActionsMenuSection } from './ActionsMenuSection'
 import {
   CloneMenuItem,
@@ -22,14 +23,14 @@ import { AddHoleStitchLineMenuItem } from './HoleActionsMenuItems'
 type HoleActionsMenuProps = {
   hole: HoleSchema
   size: IconButtonProps['size']
-  onAddStitchLine?: (target: HasTargetSchema) => void
   onDelete?: (holeId: string) => void
 }
 
-export const HoleActionsMenu: FC<HoleActionsMenuProps> = ({ hole, size, onAddStitchLine = noop, onDelete = noop }) => {
+export const HoleActionsMenu: FC<HoleActionsMenuProps> = ({ hole, size, onDelete = noop }) => {
   const { openDialog } = useEditorDialogsContext()
-  const { subProject, accessor } = useSubProject()
-  const { deleteModelBindingFields, addStitchLine, cloneHole, deleteHole, flip } = useSubProjectOperations()
+  const { expand } = useAssemblyTree()
+  const { assembly, accessor } = useAssembly()
+  const { deleteModelBindingFields, addStitchLine, cloneHole, deleteHole, flip } = useAssemblyOperations(assembly.id)
 
   const handleClick = useCallback((event: MouseEvent<HTMLDivElement>): void => {
     event.stopPropagation()
@@ -37,8 +38,8 @@ export const HoleActionsMenu: FC<HoleActionsMenuProps> = ({ hole, size, onAddSti
 
   const handleAddStitchLine = useCallback((): void => {
     addStitchLine({ targetType: 'hole', targetId: hole.id })
-    onAddStitchLine({ targetId: hole.id, targetType: 'hole' })
-  }, [addStitchLine, hole.id, onAddStitchLine])
+    expand(getHoleNodeId(hole.id))
+  }, [addStitchLine, hole.id, expand])
 
   const hasBindings = useMemo<boolean>(() => accessor.binding.byModel(hole.id).length > 0, [accessor, hole.id])
 
@@ -47,8 +48,8 @@ export const HoleActionsMenu: FC<HoleActionsMenuProps> = ({ hole, size, onAddSti
   }, [deleteModelBindingFields, hole.id])
 
   const handleEditBindings = useCallback((): void => {
-    openDialog({ type: 'edit-bindings', source: hole, subProject })
-  }, [openDialog, hole, subProject])
+    openDialog({ type: 'edit-bindings', source: hole, assembly })
+  }, [openDialog, hole, assembly])
 
   const handleClone = useCallback((): void => {
     cloneHole({ id: hole.id })

@@ -58,7 +58,7 @@ describe('binding field metadata', () => {
   })
 
   it('resolves root-to-model paths, including hole-owned stitching and standalone openings', () => {
-    const source = d.subProject({
+    const source = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['panel'] }),
       id: 'sub',
       root: d.rootPanel({ id: 'root' }),
@@ -74,7 +74,7 @@ describe('binding field metadata', () => {
       ],
       pocketOpenings: [{ id: 'opening', name: 'Opening', type: 'straight' }],
     })
-    const accessor = accessors.subProject(source)
+    const accessor = accessors.assembly(source)
     expect(getBindingModelPath(accessor.component.byId('panel'), source).map((model) => model.id)).toEqual([
       'root',
       'root-front',

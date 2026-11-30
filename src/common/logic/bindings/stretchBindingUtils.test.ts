@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { BindingSchema } from '../../schemas/bindings'
 import type { HasStretchSchema } from '../../schemas/common'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { d } from '../../testData'
 import { STRETCH_FIELD_ORDER, getStretchBindingState } from './stretchBindingUtils'
 
-const fixture = (bindings: Record<string, BindingSchema> = {}): SubProjectSchema =>
-  d.subProject({
+const fixture = (bindings: Record<string, BindingSchema> = {}): AssemblySchema =>
+  d.assembly({
     frontFace: d.rootPanelFace({ id: 'root-front', children: ['panel', 'cluster', 'pocket'] }),
     id: 'sub',
     root: d.rootPanel({ id: 'root' }),

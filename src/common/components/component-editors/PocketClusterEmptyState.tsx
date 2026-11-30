@@ -2,11 +2,10 @@ import { Box, Button, EmptyState, HStack } from '@chakra-ui/react'
 import { useCallback, useState, type FC, type SubmitEvent } from 'react'
 import { PiWarningCircle } from 'react-icons/pi'
 
-import { useEditorContext } from '../../contexts/EditorContext'
+import { useAssembly } from '../../hooks/useAssembly'
+import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
 import { useGlobalSettings } from '../../hooks/useGlobalSettings'
 import { useProject } from '../../hooks/useProject'
-import { useSubProject } from '../../hooks/useSubProject'
-import { useSubProjectOperations } from '../../hooks/useSubProjectOperations'
 import { useTranslation } from '../../hooks/useTranslation'
 import type { CreatePocketParamsSchema } from '../../schemas/factory'
 import { range } from '../../utils/range'
@@ -22,11 +21,10 @@ type PocketClusterEmptyStateProps = {
 
 export const PocketClusterEmptyState: FC<PocketClusterEmptyStateProps> = ({ clusterId }) => {
   const { t, language } = useTranslation()
-  const { isComputing } = useEditorContext()
   const { settings } = useGlobalSettings()
   const { project } = useProject()
-  const { subProject } = useSubProject()
-  const { addComponent, addComponents } = useSubProjectOperations()
+  const { assembly, isComputing } = useAssembly()
+  const { addComponent, addComponents } = useAssemblyOperations(assembly.id)
   const [amount, setAmount] = useState<string>('')
   const amountValidation = validateNumber(
     amount,
@@ -34,7 +32,7 @@ export const PocketClusterEmptyState: FC<PocketClusterEmptyStateProps> = ({ clus
     { language, t: t.validation },
     { min: 1, max: 100, allowFraction: false },
   )
-  const openingId = subProject.defaultPocketOpening
+  const openingId = assembly.defaultPocketOpening
   const color = settings.edit.addBaseColor ? project.colorSettings.leatherColor : undefined
 
   const handleAddOne = useCallback((): void => {

@@ -25,7 +25,7 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])('slanted
       pockets,
       rect,
       ZERO_CORNER_RADIUS,
-      d.subProject({ id: 'sub', root: d.rootPanel({ id: 'root' }), components: pockets, pocketOpenings: [opening] }),
+      d.assembly({ id: 'sub', root: d.rootPanel({ id: 'root' }), components: pockets, pocketOpenings: [opening] }),
     ).children[0]
     const limit = getSlantedPocketOpeningLimits(opening, source, cluster, computed).slantOffset?.max
     expect(limit?.value.toNumber()).toBe(80)
@@ -41,7 +41,7 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])('slanted
       [source],
       rect,
       ZERO_CORNER_RADIUS,
-      d.subProject({ id: 'sub', root: d.rootPanel({ id: 'root' }), pocketOpenings: [selected] }),
+      d.assembly({ id: 'sub', root: d.rootPanel({ id: 'root' }), pocketOpenings: [selected] }),
     ).children[0]
     const radii = {
       topLeft: new BigNumber(3),

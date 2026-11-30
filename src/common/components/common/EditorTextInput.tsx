@@ -1,7 +1,7 @@
 import { Input, type InputProps } from '@chakra-ui/react'
 import { useCallback, type ChangeEvent, type FC } from 'react'
 
-import { useEditorContext } from '../../contexts/EditorContext'
+import { useOptionalSubProject } from '../../hooks/useOptionalSubProject'
 
 type EditorTextInputProps = InputProps & {
   modelId: string
@@ -9,7 +9,7 @@ type EditorTextInputProps = InputProps & {
 }
 
 export const EditorTextInput: FC<EditorTextInputProps> = ({ modelId, field, onChange, readOnly, ...props }) => {
-  const { isComputing, editingInputId, setEditingInputId } = useEditorContext()
+  const { isComputing, editingInputId, setEditingInputId } = useOptionalSubProject()
   const inputId = `${modelId}:${field}`
   const editorReadOnly = isComputing && editingInputId !== inputId
   const isReadOnly = readOnly || editorReadOnly

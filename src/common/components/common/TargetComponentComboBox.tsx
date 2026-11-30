@@ -10,8 +10,7 @@ import {
 import { useCallback, useMemo, type FC } from 'react'
 import { PiArrowCounterClockwise, PiTarget } from 'react-icons/pi'
 
-import { useEditorContext } from '../../contexts/EditorContext'
-import { useSubProject } from '../../hooks/useSubProject'
+import { useAssembly } from '../../hooks/useAssembly'
 import { portalRef } from '../../portalRefs'
 import type { ComponentSchema } from '../../schemas/components'
 import { getModelIcon } from '../../utils/getModelIcon'
@@ -33,8 +32,7 @@ export const TargetComponentComboBox: FC<TargetComponentComboBoxProps> = ({
   onReset,
   resetDisabled,
 }) => {
-  const { isComputing, setEditingInputId } = useEditorContext()
-  const { subProject } = useSubProject()
+  const { assembly, isComputing, setEditingInputId } = useAssembly()
   const collection = useMemo<ListCollection<ComponentSchema>>(
     () =>
       createListCollection<ComponentSchema>({
@@ -114,7 +112,7 @@ export const TargetComponentComboBox: FC<TargetComponentComboBoxProps> = ({
           <Combobox.Content width="max-content">
             <Combobox.List>
               {collection.items.map((component) => {
-                const ComponentIcon = getModelIcon(component, subProject)
+                const ComponentIcon = getModelIcon(component, assembly)
 
                 return (
                   <Combobox.Item item={component} key={component.id}>

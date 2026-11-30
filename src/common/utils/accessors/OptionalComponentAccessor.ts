@@ -10,7 +10,7 @@ import type {
   RootPanelSchema,
   TPocketSchema,
 } from '../../schemas/components'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { isDefined } from '../isDefined'
 import { narrowers } from '../narrowers'
 
@@ -19,7 +19,7 @@ export class OptionalComponentAccessor implements OptionalAccessorSchema<Compone
   private readonly layerOrders = new Map<string, readonly string[]>()
   private readonly allComponents: ComponentSchema[]
 
-  constructor(private readonly root: SubProjectSchema) {
+  constructor(private readonly root: AssemblySchema) {
     this.allComponents = Object.values(root.components)
     for (const parent of this.allComponents) {
       for (const childId of this.childIds(parent.id)) {

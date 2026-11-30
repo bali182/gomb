@@ -10,16 +10,16 @@ import { PocketOpeningSchema } from './pocketOpening'
 import { ProjectSchema } from './project'
 import { GlobalSettingsSchema } from './settings'
 import { StitchLineSchema } from './stitching'
-import { SubProjectSchema } from './subProject'
+import { AssemblySchema } from './subProject'
 
-export type SubProjectOperationSchema<Params> = (
-  base: BaseSubProjectOperationParamsSchema,
+export type AssemblyOperationSchema<Params> = (
+  base: BaseAssemblyOperationParamsSchema,
   params: Params,
-) => SubProjectSchema
+) => AssemblySchema
 
-export type BaseSubProjectOperationParamsSchema = {
+export type BaseAssemblyOperationParamsSchema = {
   project: ProjectSchema
-  subProject: SubProjectSchema
+  assembly: AssemblySchema
   settings: GlobalSettingsSchema
   id: IdGeneratorSchema
   name: NameGeneratorSchema
@@ -225,3 +225,7 @@ export type FlipParamsSchema = {
   model: ModelObjectSchema
   axis: FlipAxisSchema
 }
+
+export type AssemblyHistoryEntitySchema = 'component' | 'hole' | 'stitch-line' | 'opening'
+
+export type AssemblyHistoryThrottleKeySchema = `${AssemblyHistoryEntitySchema}:${string}`

@@ -1,11 +1,11 @@
 import { useMemo, type FC, type ReactNode } from 'react'
 import { EditableModelsContextProvider, type EditableModelsContextValue } from '../contexts/EditableModelsContext'
+import { useAssembly } from '../hooks/useAssembly'
 import { useEditableComponent } from '../hooks/useEditableComponent'
 import { useEditableHole } from '../hooks/useEditableHole'
 import { useEditablePocketOpening } from '../hooks/useEditablePocketOpening'
 import { useEditableStitchLine } from '../hooks/useEditableStitchLine'
 import { useRootPanelFace } from '../hooks/useRootPanelFace'
-import { useSubProject } from '../hooks/useSubProject'
 import type { ComponentSchema, RootPanelFaceSchema, RootPanelSchema } from '../schemas/components'
 import type { HoleSchema } from '../schemas/hole'
 import type { ModelObjectSchema } from '../schemas/modelObject'
@@ -37,7 +37,7 @@ const EditableRootPanelAndFaceProvider: FC<EditableModelProviderProps<RootPanelS
   model,
   children,
 }) => {
-  const { accessor } = useSubProject()
+  const { accessor } = useAssembly()
   const { face: activeFace } = useRootPanelFace()
 
   const root = narrowers.is.rootPanel(model) ? model : narrowers.assert.rootPanel(accessor.component.parent(model.id))

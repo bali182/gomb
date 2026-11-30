@@ -2,10 +2,10 @@ import { Tabs } from '@chakra-ui/react'
 import { useCallback, useMemo, type FC } from 'react'
 import { PocketEditorTabs } from '../../constants/editorTabs'
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
+import { useAssembly } from '../../hooks/useAssembly'
 import { useCombinedIssues } from '../../hooks/useCombinedIssues'
 import { useComponentLimitIssues } from '../../hooks/useComponentLimitIssues'
 import { useFloatingEditorTab } from '../../hooks/useFloatingEditorTab'
-import { useSubProject } from '../../hooks/useSubProject'
 import { useTranslation } from '../../hooks/useTranslation'
 import type { HasCornerRadiusSchema } from '../../schemas/common'
 import type { FrontPocketSchema } from '../../schemas/components'
@@ -22,7 +22,7 @@ export const FrontPocketEditor: FC = () => {
   const { selectedModelId, models, editableModels, validationIssues, setModel } =
     useEditableModelsContext<FrontPocketSchema>()
   const component = models[selectedModelId]
-  const { accessor } = useSubProject()
+  const { accessor } = useAssembly()
   const parent = narrowers.assert.pocketCluster(accessor.component.parent(component.id))
   const editable = editableModels[selectedModelId]
   const onChange = setModel[selectedModelId]

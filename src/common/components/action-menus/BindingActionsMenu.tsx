@@ -1,7 +1,8 @@
 import { Box, IconButton, Menu, Portal, type IconButtonProps } from '@chakra-ui/react'
 import { useCallback, type FC, type MouseEvent } from 'react'
 import { PiDotsThreeVertical } from 'react-icons/pi'
-import { useSubProjectOperations } from '../../hooks/useSubProjectOperations'
+import { useAssembly } from '../../hooks/useAssembly'
+import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
 import { portalRef } from '../../portalRefs'
 import type { BindingSchema } from '../../schemas/bindings'
 import { noop } from '../../utils/noop'
@@ -14,7 +15,8 @@ type BindingActionsMenuProps = {
   onDelete?: (bindingId: string) => void
 }
 export const BindingActionsMenu: FC<BindingActionsMenuProps> = ({ binding, size, onDelete = noop }) => {
-  const { deleteBinding } = useSubProjectOperations()
+  const { assembly } = useAssembly()
+  const { deleteBinding } = useAssemblyOperations(assembly.id)
 
   const handleClick = useCallback((event: MouseEvent<HTMLDivElement>): void => {
     event.stopPropagation()

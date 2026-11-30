@@ -27,7 +27,7 @@ export const validatePanelSchema = (
     input.name,
     currentValue.name,
     input.id,
-    accessors.subProject(context.subProject).component.components(),
+    accessors.assembly(context.assembly).component.components(),
     context,
   )
   const colorResult = validateOptionalHexColor(input.color, currentValue.color, context)

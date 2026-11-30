@@ -1,9 +1,6 @@
 import type { TreeCollection } from '@chakra-ui/react'
 import { useCallback, useMemo, type FC, type ReactNode } from 'react'
-import {
-  SubProjectSelectionContext,
-  type SubProjectSelectionContextValue,
-} from '../../contexts/SubProjectSelectionContext'
+import { AssemblySelectionContext, type AssemblySelectionContextValue } from '../../contexts/AssemblySelectionContext'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
 import { Tree, type TreeNodeRenderProps } from '../common/tree/Tree'
@@ -13,7 +10,7 @@ import { getBindingNodeId } from './utils/useBindingTreeCollection'
 
 type BindingTreeProps = {
   collection: TreeCollection<BindingTreeNode>
-  selection: SubProjectSelectionContextValue
+  selection: AssemblySelectionContextValue
   renderMenu: (node: BindingTreeItemNode) => ReactNode
 }
 export const BindingTree: FC<BindingTreeProps> = ({ collection, selection, renderMenu }) => {
@@ -49,7 +46,7 @@ export const BindingTree: FC<BindingTreeProps> = ({ collection, selection, rende
   )
 
   return (
-    <SubProjectSelectionContext.Provider value={selection}>
+    <AssemblySelectionContext.Provider value={selection}>
       <Tree<BindingTreeNode>
         collection={collection}
         selection={selectedValue}
@@ -57,6 +54,6 @@ export const BindingTree: FC<BindingTreeProps> = ({ collection, selection, rende
         onSelectionChange={handleSelectionChange}
         renderNode={renderNode}
       />
-    </SubProjectSelectionContext.Provider>
+    </AssemblySelectionContext.Provider>
   )
 }

@@ -5,20 +5,20 @@ import { NameGenerator } from '../utils/factory/NameGenerator'
 import { ReadonlyModelObjectFactory } from '../utils/factory/ReadonlyModelObjectFactory'
 
 import { useEditorContext } from '../contexts/EditorContext'
-import { addSubProject as addSubProjectPure } from '../operations/project/addSubProject'
-import { cloneSubProject as cloneSubProjectPure } from '../operations/project/cloneSubProject'
+import { addAssembly as addAssemblyPure } from '../operations/project/addAssembly'
+import { cloneAssembly as cloneAssemblyPure } from '../operations/project/cloneAssembly'
 import { deleteSubProject as deleteSubProjectPure } from '../operations/project/deleteSubProject'
 import type { ProjectSchema } from '../schemas/project'
 import type { ColorSettingsSchema } from '../schemas/settings'
 import type { StitchLineCommonConfigSchema } from '../schemas/stitching'
-import type { SubProjectSchema } from '../schemas/subProject'
+import type { AssemblySchema } from '../schemas/subProject'
 import { isDefined } from '../utils/isDefined'
 import { IdGenerator } from '../utils/random/IdGenerator'
 import { useTranslation } from './useTranslation'
 
 export type UseProjectOperationsOutput = {
-  cloneSubProject: (sourceSubProject: SubProjectSchema) => void
-  createSubProject: () => SubProjectSchema
+  cloneAssembly: (sourceAssembly: AssemblySchema) => void
+  createAssembly: () => AssemblySchema
   deleteSubProject: (subProjectId: string) => void
   updateColorSettings: (update: Partial<ColorSettingsSchema>) => void
   updateProject: (project: ProjectSchema) => void
@@ -66,25 +66,25 @@ export const useProjectOperations = (): UseProjectOperationsOutput => {
     [project, setProject],
   )
 
-  const createSubProject = useCallback((): SubProjectSchema => {
+  const createAssembly = useCallback((): AssemblySchema => {
     const currentProject = ensureProject(project)
-    const result = addSubProjectPure(currentProject, {
+    const result = addAssemblyPure(currentProject, {
       modelFactory,
       faceNames: t.project.editors.enums.components.rootPanelFaceName,
     })
 
     setProject(result.project)
 
-    return result.subProject
+    return result.assembly
   }, [modelFactory, project, setProject, t.project.editors.enums.components.rootPanelFaceName])
 
-  const cloneSubProject = useCallback(
-    (sourceSubProject: SubProjectSchema): void => {
+  const cloneAssembly = useCallback(
+    (sourceAssembly: AssemblySchema): void => {
       const currentProject = ensureProject(project)
 
       setProject(
-        cloneSubProjectPure(currentProject, {
-          subProject: sourceSubProject,
+        cloneAssemblyPure(currentProject, {
+          assembly: sourceAssembly,
           nameGenerator,
         }),
       )
@@ -103,14 +103,14 @@ export const useProjectOperations = (): UseProjectOperationsOutput => {
 
   return useMemo<UseProjectOperationsOutput>(
     () => ({
-      cloneSubProject,
-      createSubProject,
+      cloneAssembly,
+      createAssembly,
       deleteSubProject,
       updateColorSettings,
       updateProject,
       updateStitchingSettings,
     }),
-    [cloneSubProject, createSubProject, deleteSubProject, updateColorSettings, updateProject, updateStitchingSettings],
+    [cloneAssembly, createAssembly, deleteSubProject, updateColorSettings, updateProject, updateStitchingSettings],
   )
 }
 

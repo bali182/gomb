@@ -2,8 +2,7 @@ import { Combobox, HStack, Icon, InputGroup, type InputAddonProps } from '@chakr
 import { useCallback, useMemo, useState, type FC } from 'react'
 import { IconType } from 'react-icons'
 import { PiArrowCounterClockwise, PiSelectionBackground, PiSelectionForeground } from 'react-icons/pi'
-import { useEditorContext } from '../../contexts/EditorContext'
-import { useSubProject } from '../../hooks/useSubProject'
+import { useAssembly } from '../../hooks/useAssembly'
 import { useTranslation } from '../../hooks/useTranslation'
 import {
   isStitchLineEntryComponentAllowed,
@@ -37,12 +36,11 @@ export const StitchLineComponentCombobox: FC<StitchLineComponentComboboxProps> =
   componentId,
   onChange,
 }) => {
-  const { subProject, accessor } = useSubProject()
-  const { isComputing, setEditingInputId } = useEditorContext()
+  const { assembly, accessor, isComputing, setEditingInputId } = useAssembly()
   const { t } = useTranslation()
   const [search, setSearch] = useState<string>('')
   const [open, setOpen] = useState<boolean>(false)
-  const tree = useComponentTreeCollection(subProject, { showHoles: false, showStitchLines: false })
+  const tree = useComponentTreeCollection(assembly, { showHoles: false, showStitchLines: false })
   const cluster = accessor.optional.stitchLine.ownerPocketCluster(stitchLineId)
 
   const pocketId = isDefined(cluster)
@@ -84,13 +82,13 @@ export const StitchLineComponentCombobox: FC<StitchLineComponentComboboxProps> =
             {
               id: node.component.id,
               label: node.component.name,
-              icon: getModelIcon(node.component, subProject),
+              icon: getModelIcon(node.component, assembly),
               depth: tree.getDepth(node.id) - 1,
               disabled: !allowed,
             },
           ]
         }),
-    [tree, accessor, stitchLineId, field, validation, subProject],
+    [tree, accessor, stitchLineId, field, validation, assembly],
   )
   const handleSelect = useCallback(
     (id: string): void => {

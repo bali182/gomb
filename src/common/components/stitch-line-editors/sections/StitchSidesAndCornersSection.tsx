@@ -1,7 +1,7 @@
 import { Text, VStack } from '@chakra-ui/react'
 import { useCallback, useMemo, type ReactNode } from 'react'
 
-import { useSubProject } from '../../../hooks/useSubProject'
+import { useComputedAssembly } from '../../../hooks/useComputedAssembly'
 import { useTranslation } from '../../../hooks/useTranslation'
 import {
   STITCH_LINE_SIDE_AND_CORNER_ORDER,
@@ -40,7 +40,7 @@ export const StitchSidesAndCornersSection = ({
   onChange,
 }: StitchSidesAndCornersSectionProps): ReactNode => {
   const { t } = useTranslation()
-  const { computedAccessor } = useSubProject()
+  const { computedAccessor } = useComputedAssembly()
   const route = computedAccessor.optional.stitchLine.bounds(value.id)?.routes[0]
   const hasStitchedSidesOrCorners = STITCH_LINE_SIDE_AND_CORNER_ORDER.some((field) => editable[field])
   const isClosed = useMemo<boolean>(

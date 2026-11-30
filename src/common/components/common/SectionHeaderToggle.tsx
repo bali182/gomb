@@ -4,7 +4,7 @@ import type { IconType } from 'react-icons'
 import { isDefined } from '../../utils/isDefined'
 import { Tooltip } from './Tooltip'
 
-import { useEditorContext } from '../../contexts/EditorContext'
+import { useOptionalSubProject } from '../../hooks/useOptionalSubProject'
 import { MiniButton } from './MiniButton'
 
 type SectionHeaderToggleProps = {
@@ -28,7 +28,7 @@ export const SectionHeaderToggle: FC<SectionHeaderToggleProps> = ({
   offLabel,
   onChange,
 }) => {
-  const { isComputing, setEditingInputId } = useEditorContext()
+  const { isComputing, setEditingInputId } = useOptionalSubProject()
   const handleClick = useCallback((): void => {
     if (disabled || isComputing) {
       return

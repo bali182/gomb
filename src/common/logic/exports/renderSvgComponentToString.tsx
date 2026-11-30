@@ -26,15 +26,15 @@ import type { DrawAreaContextValue } from '../../schemas/drawArea'
 import type { RectSchema } from '../../schemas/geometry'
 import type { ProjectSchema } from '../../schemas/project'
 import type { GlobalSettingsSchema } from '../../schemas/settings'
-import type { ComputedSubProjectSchema, SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema, ComputedAssemblySchema } from '../../schemas/subProject'
 import { getViewBox } from '../../utils/getViewBox'
 import { narrowers } from '../../utils/narrowers'
 
 type RenderSvgComponentToStringParams = {
   editorValues: {
     project: ProjectSchema
-    subProject: SubProjectSchema
-    computedSubProject: ComputedSubProjectSchema
+    assembly: AssemblySchema
+    computedAssembly: ComputedAssemblySchema
   }
   settings: GlobalSettingsSchema
   context: DrawAreaContextValue
@@ -51,7 +51,7 @@ export const renderSvgComponentToString = ({
   nestingLevel,
   boundingRect,
 }: RenderSvgComponentToStringParams): string => {
-  const accessor = accessors.subProject(editorValues.subProject)
+  const accessor = accessors.assembly(editorValues.assembly)
   const component = accessor.component.byId(componentId)
   const root = accessor.component.rootPanel()
   let faceIdAboveRoot: string
@@ -133,11 +133,10 @@ export const renderSvgComponentToString = ({
       value={{
         ...EditorContextDefaultValues,
         ...EditorContextDefaultOperations,
-        ...editorValues,
+        project: editorValues.project,
+        subProject: editorValues.assembly,
         projectAccessor: accessors.project(editorValues.project),
-        subProjectAccessor: accessor,
-        computedSubProjectAccessor: accessors.computedSubProject(editorValues.computedSubProject),
-        computedSubProject: Loadable.loaded(editorValues.computedSubProject),
+        computedSubProject: Loadable.loaded(editorValues.computedAssembly),
       }}
     >
       <GlobalSettingsContext.Provider value={{ ...DefaultGlobalSettingsOperations, settings }}>

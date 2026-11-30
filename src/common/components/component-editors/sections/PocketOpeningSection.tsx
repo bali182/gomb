@@ -2,9 +2,8 @@ import { Menu, Portal, type MenuValueChangeDetails } from '@chakra-ui/react'
 import { useCallback, type FC } from 'react'
 import { PiCaretDown, PiPencilSimple } from 'react-icons/pi'
 import { useDrawAreaContext } from '../../../contexts/DrawAreaContext'
-import { useEditorContext } from '../../../contexts/EditorContext'
+import { useAssembly } from '../../../hooks/useAssembly'
 import { usePocketOpeningEditorReference } from '../../../hooks/usePocketOpeningEditorReference'
-import { useSubProject } from '../../../hooks/useSubProject'
 import { useTranslation } from '../../../hooks/useTranslation'
 import { portalRef } from '../../../portalRefs'
 import { getModelIconByType } from '../../../utils/getModelIcon'
@@ -20,9 +19,8 @@ type PocketOpeningSectionProps = {
 }
 
 export const PocketOpeningSection: FC<PocketOpeningSectionProps> = ({ pocketId, openingId, onOpeningIdChange }) => {
-  const { subProject, accessor } = useSubProject()
+  const { assembly, accessor, isComputing, setEditingInputId } = useAssembly()
   const { selection } = useDrawAreaContext()
-  const { isComputing, setEditingInputId } = useEditorContext()
   const { t } = useTranslation()
   const opening = accessor.pocketOpening.byId(openingId)
   const { setPocketReference } = usePocketOpeningEditorReference(openingId)
@@ -66,7 +64,7 @@ export const PocketOpeningSection: FC<PocketOpeningSectionProps> = ({ pocketId, 
               <Menu.Positioner>
                 <Menu.Content width="max-content">
                   <Menu.RadioItemGroup value={openingId} onValueChange={handleOpeningChange}>
-                    {Object.values(subProject.pocketOpenings).map((candidate) => {
+                    {Object.values(assembly.pocketOpenings).map((candidate) => {
                       const Icon = getModelIconByType(candidate.type)
                       return (
                         <Menu.RadioItem disabled={isComputing} key={candidate.id} value={candidate.id}>

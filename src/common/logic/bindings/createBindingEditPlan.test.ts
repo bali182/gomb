@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { BindingPropertyActionSchema, BindingPropertyEditSchema } from '../../schemas/bindingEditing'
 import type { BindingSchema, PanelBindingFieldNameSchema, PanelBindingFieldSchema } from '../../schemas/bindings'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { d } from '../../testData'
 import { accessors } from '../../utils/accessors'
 import { createBindingEditPlan } from './createBindingEditPlan'
@@ -13,8 +13,8 @@ const field = (modelId: string, property: PanelBindingFieldNameSchema = 'width')
   field: property,
 })
 const binding = (id: string, fields: BindingSchema['fields']): BindingSchema => ({ id, type: 'equal-binding', fields })
-const fixture = (bindings: Record<string, BindingSchema> = {}): SubProjectSchema =>
-  d.subProject({
+const fixture = (bindings: Record<string, BindingSchema> = {}): AssemblySchema =>
+  d.assembly({
     id: 'sub',
     root: d.rootPanel({ id: 'root' }),
     frontFace: d.rootPanelFace({ id: 'root-front', children: ['a', 'b', 'c', 'd'] }),
@@ -102,7 +102,7 @@ describe('createBindingEditPlan', () => {
       ]),
       da: binding('da', [field('d'), field('a', 'height')]),
     })
-    const source: SubProjectSchema = {
+    const source: AssemblySchema = {
       ...original,
       components: { ...original.components, b: d.pocketCluster({ id: 'b', autoWidth: false }) },
       stitchLines: [d.componentBoundsStitchLine({ id: 'e', targetId: 'a', targetType: 'component' })],
@@ -175,9 +175,9 @@ describe('createBindingEditPlan', () => {
 
   it('resolves field inputs without requiring an id', () => {
     const source = fixture()
-    expect(accessors.subProject(source).binding.model(edit(['a', 'b']).fields[0])).toBe(source.components.a)
+    expect(accessors.assembly(source).binding.model(edit(['a', 'b']).fields[0])).toBe(source.components.a)
     expect(
-      accessors.subProject(source).optional.binding.model({ type: 'hole-binding-field', modelId: 'a', field: 'width' }),
+      accessors.assembly(source).optional.binding.model({ type: 'hole-binding-field', modelId: 'a', field: 'width' }),
     ).toBeUndefined()
   })
 

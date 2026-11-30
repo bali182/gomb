@@ -2,8 +2,7 @@ import type { FC, ReactElement } from 'react'
 import { IdentityFloatingEditorHeader } from '../common/IdentityFloatingEditorHeader'
 
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
-import { useSubProject } from '../../hooks/useSubProject'
-import type { HasTargetSchema } from '../../schemas/common'
+import { useAssembly } from '../../hooks/useAssembly'
 import type { BaseComponentSchema, ComponentSchema } from '../../schemas/components'
 import type { FloatingEditorAnchor } from '../../utils/floatingEditorAnchorUtils'
 import { getModelIcon } from '../../utils/getModelIcon'
@@ -15,27 +14,16 @@ import { RootPanelFloatingEditorHeader } from './RootPanelFloatingEditorHeader'
 
 type ComponentFloatingEditorProps = {
   anchorElement: FloatingEditorAnchor
-  onAdd: (target: HasTargetSchema) => void
   onClose: () => void
 }
 
-export const ComponentFloatingEditor: FC<ComponentFloatingEditorProps> = ({ anchorElement, onAdd, onClose }) => {
-  const { subProject } = useSubProject()
+export const ComponentFloatingEditor: FC<ComponentFloatingEditorProps> = ({ anchorElement, onClose }) => {
+  const { assembly } = useAssembly()
 
   const { selectedModelId, models } = useEditableModelsContext<ComponentSchema>()
   const editedComponent = models[selectedModelId]
 
-  const menu = (
-    <ComponentActionsMenu
-      component={editedComponent}
-      onAddChild={onAdd}
-      onAddHole={onAdd}
-      onAddStitchLine={onAdd}
-      onDelete={onClose}
-      size="xs"
-      subProject={subProject}
-    />
-  )
+  const menu = <ComponentActionsMenu component={editedComponent} onDelete={onClose} size="xs" assembly={assembly} />
 
   return (
     <FloatingEditor anchorElement={anchorElement} onClose={onClose}>
@@ -52,11 +40,11 @@ type ComponentHeaderProps = {
 const ComponentHeader: FC<ComponentHeaderProps> = ({ menu }) => {
   const { selectedModelId, models, editableModels, validationIssues, setModel } =
     useEditableModelsContext<ComponentSchema>()
-  const { subProject } = useSubProject()
+  const { assembly } = useAssembly()
   const editableComponent = editableModels[selectedModelId]
   const issues = validationIssues[selectedModelId]
   const setComponent = setModel[selectedModelId]
-  const Icon = getModelIcon(models[selectedModelId], subProject)
+  const Icon = getModelIcon(models[selectedModelId], assembly)
 
   switch (editableComponent.type) {
     case 'root-panel':

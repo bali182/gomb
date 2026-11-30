@@ -8,14 +8,14 @@ describe('ComponentAccessor', () => {
     const root = d.rootPanel({ id: 'root' })
     const first = d.panel({ id: 'first' })
     const second = d.panel({ id: 'second' })
-    const subProject = d.subProject({
+    const assembly = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['second', 'first'] }),
       id: 'sub',
       root,
       components: [first, second],
     })
-    const snapshot = structuredClone(subProject)
-    const accessor = accessors.subProject(subProject)
+    const snapshot = structuredClone(assembly)
+    const accessor = accessors.assembly(assembly)
     const children = accessor.component.children
     const optionalChildren = accessor.optional.component.children
 
@@ -26,32 +26,32 @@ describe('ComponentAccessor', () => {
     expect(optionalChildren('missing')).toEqual([])
     expect(() => children('missing')).toThrow('Missing component')
 
-    const incomplete = accessors.subProject({
-      ...subProject,
+    const incomplete = accessors.assembly({
+      ...assembly,
       components: {
-        ...subProject.components,
+        ...assembly.components,
         'root-front': {
-          ...accessors.subProject(subProject).component.rootPanelFace('root-front'),
+          ...accessors.assembly(assembly).component.rootPanelFace('root-front'),
           children: ['second', 'missing', 'first'],
         },
       },
     })
     expect(incomplete.optional.component.children('root-front')).toEqual([second, first])
     expect(() => incomplete.component.children('root-front')).toThrow('Missing component')
-    expect(subProject).toEqual(snapshot)
+    expect(assembly).toEqual(snapshot)
   })
 
   it('returns the immediate parent and leaves absent parents undefined', () => {
     const root = d.rootPanel({ id: 'root' })
     const cluster = d.pocketCluster({ id: 'cluster', children: ['t', 'front'] })
-    const source = d.subProject({
+    const source = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
       id: 'sub',
       root,
       components: [cluster, d.tPocket({ id: 't' }), d.frontPocket({ id: 'front' })],
     })
     const snapshot = structuredClone(source)
-    const accessor = accessors.subProject(source)
+    const accessor = accessors.assembly(source)
     expect(accessor.optional.component.parent('t')).toBe(cluster)
     expect(accessor.optional.component.parent('front')).toBe(cluster)
     expect(accessor.optional.component.parent('cluster')).toBe(source.components['root-front'])
@@ -66,7 +66,7 @@ describe('ComponentAccessor', () => {
   })
 
   it('returns the supported component types and leaves wrong or missing IDs unmatched', () => {
-    const subProject = d.subProject({
+    const assembly = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['panel', 'cluster'] }),
       id: 'sub',
       root: d.rootPanel({ id: 'root' }),
@@ -77,11 +77,11 @@ describe('ComponentAccessor', () => {
         d.frontPocket({ id: 'front' }),
       ],
     })
-    const snapshot = structuredClone(subProject)
-    const optional = accessors.subProject(subProject).optional
-    expect(optional.component.rootPanel()).toBe(subProject.components.root)
-    expect(accessors.subProject({ ...subProject, root: 'missing' }).optional.component.rootPanel()).toBeUndefined()
-    expect(accessors.subProject({ ...subProject, root: 'panel' }).optional.component.rootPanel()).toBeUndefined()
+    const snapshot = structuredClone(assembly)
+    const optional = accessors.assembly(assembly).optional
+    expect(optional.component.rootPanel()).toBe(assembly.components.root)
+    expect(accessors.assembly({ ...assembly, root: 'missing' }).optional.component.rootPanel()).toBeUndefined()
+    expect(accessors.assembly({ ...assembly, root: 'panel' }).optional.component.rootPanel()).toBeUndefined()
     for (const [id, getter, wrongId] of [
       ['panel', optional.component.panel, 'cluster'],
       ['cluster', optional.component.pocketCluster, 'panel'],
@@ -90,28 +90,28 @@ describe('ComponentAccessor', () => {
       ['front', optional.component.pocket, 'panel'],
       ['t', optional.component.pocket, 'panel'],
     ] as const) {
-      expect(getter(id)).toBe(subProject.components[id])
+      expect(getter(id)).toBe(assembly.components[id])
       expect(getter(wrongId)).toBeUndefined()
       expect(getter('missing')).toBeUndefined()
     }
-    expect(subProject).toEqual(snapshot)
+    expect(assembly).toEqual(snapshot)
   })
 })
 
 it('returns all component names including custom face names through strict and optional accessors', () => {
-  const subProject = d.subProject({
+  const assembly = d.assembly({
     id: 'sub',
     root: d.rootPanel({ id: 'root', name: 'Wallet' }),
     frontFace: d.rootPanelFace({ id: 'root-front', name: 'Outside' }),
     backFace: d.rootPanelFace({ id: 'root-back', name: 'Inside' }),
     components: [d.panel({ id: 'pocket', name: 'Pocket' })],
   })
-  const accessor = accessors.subProject(subProject)
+  const accessor = accessors.assembly(assembly)
   const names = accessor.component.names
   const optionalNames = accessor.optional.component.names
   expect(names()).toEqual(new Set(['Wallet', 'Outside', 'Inside', 'Pocket']))
   expect(optionalNames()).toEqual(names())
-  const snapshot = structuredClone(subProject)
+  const snapshot = structuredClone(assembly)
   const expectedNames = names()
   for (const getNames of [names, optionalNames]) {
     const result = getNames()
@@ -120,8 +120,8 @@ it('returns all component names including custom face names through strict and o
     expect(names()).toEqual(expectedNames)
     expect(optionalNames()).toEqual(expectedNames)
   }
-  expect(subProject).toEqual(snapshot)
-  const empty = accessors.subProject({ ...subProject, components: {} })
+  expect(assembly).toEqual(snapshot)
+  const empty = accessors.assembly({ ...assembly, components: {} })
   expect(empty.component.names()).toEqual(new Set([]))
   expect(empty.optional.component.names()).toEqual(new Set([]))
 })
@@ -132,14 +132,14 @@ it('resolves ancestors from the immediate parent to the root using source compon
   const panel = d.panel({ id: 'panel', children: ['cluster'] })
   const cluster = d.pocketCluster({ id: 'cluster', children: ['pocket'] })
   const pocket = d.tPocket({ id: 'pocket' })
-  const subProject = d.subProject({
+  const assembly = d.assembly({
     id: 'sub',
     root,
     frontFace: face,
     components: [panel, cluster, pocket, d.panel({ id: 'detached' })],
   })
-  const snapshot = structuredClone(subProject)
-  const accessor = accessors.subProject(subProject)
+  const snapshot = structuredClone(assembly)
+  const accessor = accessors.assembly(assembly)
   const ancestors = accessor.component.ancestors
   const optionalAncestors = accessor.optional.component.ancestors
   const chain = ancestors(pocket.id)
@@ -152,18 +152,18 @@ it('resolves ancestors from the immediate parent to the root using source compon
   expect(ancestors('detached')).toEqual([])
   expect(optionalAncestors('missing')).toEqual([])
   expect(() => ancestors('missing')).toThrow('Missing component')
-  expect(subProject).toEqual(snapshot)
+  expect(assembly).toEqual(snapshot)
 })
 
 it('stops at a repeated ancestor without including the starting component', () => {
-  const subProject = d.subProject({
+  const assembly = d.assembly({
     id: 'sub',
     root: d.rootPanel({ id: 'root' }),
     components: [d.panel({ id: 'first', children: ['second'] }), d.panel({ id: 'second', children: ['first'] })],
   })
-  const accessor = accessors.subProject(subProject)
-  expect(accessor.component.ancestors('first')).toEqual([subProject.components.second])
-  expect(accessor.optional.component.ancestors('second')).toEqual([subProject.components.first])
+  const accessor = accessors.assembly(assembly)
+  expect(accessor.component.ancestors('first')).toEqual([assembly.components.second])
+  expect(accessor.optional.component.ancestors('second')).toEqual([assembly.components.first])
 })
 
 it.each([false, true])('resolves ancestor IDs and objects with includeSelf: %s', (includeSelf) => {
@@ -171,8 +171,8 @@ it.each([false, true])('resolves ancestor IDs and objects with includeSelf: %s',
   const face = d.rootPanelFace({ id: 'root-front', children: ['panel'] })
   const panel = d.panel({ id: 'panel', children: ['child'] })
   const child = d.panel({ id: 'child' })
-  const subProject = d.subProject({ id: 'sub', root, frontFace: face, components: [panel, child] })
-  const accessor = accessors.subProject(subProject)
+  const assembly = d.assembly({ id: 'sub', root, frontFace: face, components: [panel, child] })
+  const accessor = accessors.assembly(assembly)
   const expectedIds = includeSelf ? ['child', 'panel', 'root-front', 'root'] : ['panel', 'root-front', 'root']
   const expectedComponents = includeSelf ? [child, panel, face, root] : [panel, face, root]
   const ancestorIds = accessor.component.ancestorIds
@@ -194,15 +194,15 @@ it.each([false, true])('resolves descendants in depth-first order with includeSe
   const second = d.panel({ id: 'second', children: ['shared', 'leaf'] })
   const shared = d.panel({ id: 'shared' })
   const leaf = d.panel({ id: 'leaf' })
-  const subProject = d.subProject({
+  const assembly = d.assembly({
     id: 'sub',
     root,
     frontFace: face,
     backFace,
     components: [first, second, shared, leaf],
   })
-  const snapshot = structuredClone(subProject)
-  const accessor = accessors.subProject(subProject)
+  const snapshot = structuredClone(assembly)
+  const accessor = accessors.assembly(assembly)
   const descendantIds = accessor.component.descendantIds
   const optionalDescendantIds = accessor.optional.component.descendantIds
   const descendants = accessor.component.descendants
@@ -221,7 +221,7 @@ it.each([false, true])('resolves descendants in depth-first order with includeSe
   expect(descendantIds('leaf', includeSelf)).toEqual(includeSelf ? ['leaf'] : [])
   expect(descendants('leaf', includeSelf)).toEqual(includeSelf ? [leaf] : [])
   expect(descendantIds('first')).toEqual(['shared'])
-  expect(subProject).toEqual(snapshot)
+  expect(assembly).toEqual(snapshot)
 })
 
 it('preserves missing reference IDs while optional object resolution filters them and strict resolution throws', () => {
@@ -229,8 +229,8 @@ it('preserves missing reference IDs while optional object resolution filters the
   const face = d.rootPanelFace({ id: 'root-front', children: ['panel'] })
   const panel = d.panel({ id: 'panel', children: ['missing', 'child'] })
   const child = d.panel({ id: 'child' })
-  const subProject = d.subProject({ id: 'sub', root, frontFace: face, components: [panel, child] })
-  const accessor = accessors.subProject(subProject)
+  const assembly = d.assembly({ id: 'sub', root, frontFace: face, components: [panel, child] })
+  const accessor = accessors.assembly(assembly)
   expect(accessor.component.descendantIds('panel')).toEqual(['missing', 'child'])
   expect(accessor.optional.component.descendantIds('panel')).toEqual(['missing', 'child'])
   expect(accessor.optional.component.descendants('panel')).toEqual([child])
@@ -243,8 +243,8 @@ it('preserves missing reference IDs while optional object resolution filters the
 })
 
 it.each([false, true])('handles an unknown starting ID with includeSelf: %s', (includeSelf) => {
-  const subProject = d.subProject({ id: 'sub', root: d.rootPanel({ id: 'root' }) })
-  const accessor = accessors.subProject(subProject)
+  const assembly = d.assembly({ id: 'sub', root: d.rootPanel({ id: 'root' }) })
+  const accessor = accessors.assembly(assembly)
   const expectedIds = includeSelf ? ['missing'] : []
   expect(accessor.component.ancestorIds('missing', includeSelf)).toEqual(expectedIds)
   expect(accessor.optional.component.ancestorIds('missing', includeSelf)).toEqual(expectedIds)
@@ -259,8 +259,8 @@ it.each([false, true])('handles an unknown starting ID with includeSelf: %s', (i
 it.each([false, true])('stops cycles without repeating IDs with includeSelf: %s', (includeSelf) => {
   const first = d.panel({ id: 'first', children: ['second'] })
   const second = d.panel({ id: 'second', children: ['first'] })
-  const subProject = d.subProject({ id: 'sub', root: d.rootPanel({ id: 'root' }), components: [first, second] })
-  const accessor = accessors.subProject(subProject)
+  const assembly = d.assembly({ id: 'sub', root: d.rootPanel({ id: 'root' }), components: [first, second] })
+  const accessor = accessors.assembly(assembly)
   const expectedIds = includeSelf ? ['first', 'second'] : ['second']
   const expectedComponents = includeSelf ? [first, second] : [second]
   expect(accessor.component.ancestorIds('first', includeSelf)).toEqual(expectedIds)

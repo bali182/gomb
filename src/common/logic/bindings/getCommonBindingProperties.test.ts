@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { createBaseOperationParams } from '../../operations/subProject/testUtils'
-import type { SubProjectSchema } from '../../schemas/subProject'
+import { createBaseOperationParams } from '../../operations/assembly/testUtils'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { d } from '../../testData'
 import { getCommonBindingProperties } from './getCommonBindingProperties'
 
 const first = d.panel({ id: 'first', name: 'First', autoWidth: false, autoHeight: false, autoLayoutGap: false })
 const second = d.panel({ id: 'second', name: 'Second', autoWidth: false, autoHeight: false, autoLayoutGap: false })
-const source = d.subProject({
+const source = d.assembly({
   frontFace: d.rootPanelFace({ id: 'root-front', children: ['first', 'second'] }),
   id: 'sub',
   root: d.rootPanel({ id: 'root' }),
@@ -79,7 +79,7 @@ describe('getCommonBindingProperties', () => {
 
   it('allows existing bindings and identifies automatic blockers', () => {
     const automatic = { ...first, autoWidth: true, autoLayoutGap: true }
-    const bound: SubProjectSchema = {
+    const bound: AssemblySchema = {
       ...source,
       bindings: {
         existing: {
@@ -139,7 +139,7 @@ describe('existing binding state', () => {
   })
 
   it('is checked for a common binding even when it has extra members', () => {
-    const bound: SubProjectSchema = {
+    const bound: AssemblySchema = {
       ...source,
       bindings: {
         all: { id: 'all', type: 'equal-binding', fields: [width(first.id), width(second.id), width(third.id)] },
@@ -152,7 +152,7 @@ describe('existing binding state', () => {
   })
 
   it('is indeterminate when only some fields are bound', () => {
-    const bound: SubProjectSchema = {
+    const bound: AssemblySchema = {
       ...source,
       bindings: {
         pair: { id: 'pair', type: 'equal-binding', fields: [width(first.id), width(second.id)] },
@@ -162,7 +162,7 @@ describe('existing binding state', () => {
   })
 
   it('is indeterminate for separate groups even when every selected field is bound', () => {
-    const bound: SubProjectSchema = {
+    const bound: AssemblySchema = {
       ...source,
       bindings: {
         pair: { id: 'pair', type: 'equal-binding', fields: [width(first.id), width(second.id)] },
@@ -175,7 +175,7 @@ describe('existing binding state', () => {
   })
 
   it('is indeterminate for a binding to a different property on a selected model', () => {
-    const bound: SubProjectSchema = {
+    const bound: AssemblySchema = {
       ...source,
       bindings: {
         mixed: {

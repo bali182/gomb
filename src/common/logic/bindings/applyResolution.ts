@@ -1,27 +1,27 @@
 import { bindingFieldCompatibility } from '../../data/bindingFieldCompatibility'
+import type { AssemblyDiffSchema, ChangeSchema } from '../../schemas/assemblyDiff'
 import type { BindingFieldSchema, BindingSchema, BindingValueSchema } from '../../schemas/bindings'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
-import type { SubProjectSchema } from '../../schemas/subProject'
-import type { ChangeSchema, SubProjectDiffSchema } from '../../schemas/subProjectDiff'
+import type { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { has } from '../../utils/has'
 import { isDefined } from '../../utils/isDefined'
 import { getBindingFieldValue, setBindingFieldValue } from './bindingFieldValues'
 
 type ApplyResolutionParams = {
-  input: SubProjectSchema
-  target: SubProjectSchema
-  inputDiff: SubProjectDiffSchema
-  patchDiff?: SubProjectDiffSchema
+  input: AssemblySchema
+  target: AssemblySchema
+  inputDiff: AssemblyDiffSchema
+  patchDiff?: AssemblyDiffSchema
 }
 
-export const applyResolution = ({ input, target, inputDiff, patchDiff }: ApplyResolutionParams): SubProjectSchema => {
+export const applyResolution = ({ input, target, inputDiff, patchDiff }: ApplyResolutionParams): AssemblySchema => {
   const bindings = Object.values(target.bindings)
   if (bindings.length === 0) {
     return target
   }
-  const inputAccessor = accessors.subProject(input)
-  const accessor = accessors.subProject(target)
+  const inputAccessor = accessors.assembly(input)
+  const accessor = accessors.assembly(target)
   let result = target
   for (const binding of bindings) {
     const fields = binding.fields.filter((field) => {
@@ -76,7 +76,7 @@ const isSameField = (first: BindingFieldSchema, second: BindingFieldSchema): boo
 }
 
 const getBindingModelChange = (
-  diff: SubProjectDiffSchema,
+  diff: AssemblyDiffSchema,
   field: BindingFieldSchema,
 ): ChangeSchema<ModelObjectSchema> | undefined => {
   switch (field.type) {
@@ -99,7 +99,7 @@ const getBindingModelChange = (
   }
 }
 
-const getChangedValues = (fields: readonly BindingFieldSchema[], diff: SubProjectDiffSchema): BindingValueSchema[] => {
+const getChangedValues = (fields: readonly BindingFieldSchema[], diff: AssemblyDiffSchema): BindingValueSchema[] => {
   const values: BindingValueSchema[] = []
   for (const bindingField of fields) {
     const change = getBindingModelChange(diff, bindingField)
@@ -143,11 +143,11 @@ const selectChangedValue = (
 }
 
 const isValidReference = (
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
   bindingField: BindingFieldSchema,
   value: BindingValueSchema,
 ): boolean => {
-  const accessor = accessors.subProject(subProject)
+  const accessor = accessors.assembly(assembly)
   const model = accessor.binding.model(bindingField)
   const group = bindingFieldCompatibility[model.type][bindingField.field]
   if (group === 'reference:pocket-opening') {

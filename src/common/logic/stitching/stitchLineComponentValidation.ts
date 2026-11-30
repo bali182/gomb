@@ -1,4 +1,4 @@
-import type { SubProjectAccessorSchema } from '../../schemas/accessors'
+import type { AssemblyAccessorSchema } from '../../schemas/accessors'
 import type { ComponentSchema } from '../../schemas/components'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
@@ -12,7 +12,7 @@ export type NormalizedStitchLineEntryAndExit = {
 
 export const normalizeStitchLineEntryAndExit = (
   stitchLineId: string,
-  accessor: SubProjectAccessorSchema,
+  accessor: AssemblyAccessorSchema,
   pocketId?: string,
 ): NormalizedStitchLineEntryAndExit | undefined => {
   const stitchLine = accessor.optional.stitchLine.byId(stitchLineId)
@@ -46,7 +46,7 @@ export const normalizeStitchLineEntryAndExit = (
 export const isStitchLineEntryComponentAllowed = (
   stitchLineId: string,
   componentId: string,
-  accessor: SubProjectAccessorSchema,
+  accessor: AssemblyAccessorSchema,
 ): boolean => {
   const stitchLine = accessor.optional.stitchLine.bounds(stitchLineId)
   const component = accessor.optional.component.byId(componentId)
@@ -66,7 +66,7 @@ export const isStitchLineExitComponentAllowed = (
   stitchLineId: string,
   entryComponentId: string | undefined,
   componentId: string,
-  accessor: SubProjectAccessorSchema,
+  accessor: AssemblyAccessorSchema,
 ): boolean => {
   const stitchLine = accessor.optional.stitchLine.byId(stitchLineId)
   const entry = isDefined(entryComponentId) ? accessor.optional.component.byId(entryComponentId) : undefined

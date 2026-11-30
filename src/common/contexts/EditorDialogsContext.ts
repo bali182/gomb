@@ -1,19 +1,19 @@
 import { createContext, useContext } from 'react'
 import type { ComponentSchema } from '../schemas/components'
 import type { ModelObjectSchema } from '../schemas/modelObject'
-import type { SubProjectSchema } from '../schemas/subProject'
+import type { AssemblySchema } from '../schemas/subProject'
 import { isDefined } from '../utils/isDefined'
 
 export type EditBindingsDialogRequestSchema = {
   type: 'edit-bindings'
   source: ModelObjectSchema
-  subProject: SubProjectSchema
+  assembly: AssemblySchema
 }
 
 export type CloneComponentDialogRequestSchema = {
   type: 'clone-component'
   component: ComponentSchema
-  subProject: SubProjectSchema
+  assembly: AssemblySchema
 }
 
 export type EditorDialogRequestSchema = EditBindingsDialogRequestSchema | CloneComponentDialogRequestSchema

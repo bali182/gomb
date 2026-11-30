@@ -1,4 +1,4 @@
-import { SubProjectSelectionContextValue } from '../contexts/SubProjectSelectionContext'
+import { AssemblySelectionContextValue } from '../contexts/AssemblySelectionContext'
 import { ComponentSchema, PocketSchema } from './components'
 import type { ExportElementSchema } from './export'
 import { HoleSchema } from './hole'
@@ -94,7 +94,7 @@ export type DrawAreaContextValue = {
   flipRootPanelFace?: () => void
   isInteractive: boolean
   isShowingPocketItems: boolean
-  selection: SubProjectSelectionContextValue
+  selection: AssemblySelectionContextValue
   selectionStyles: DrawAreaSelectionStyles
   holeStyles: DrawAreaHoleStyles
   stitchLineStyles: DrawAreaStitchLineStyles

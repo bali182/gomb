@@ -1,16 +1,13 @@
-import type { ComputedSubProjectSchema, SubProjectSchema } from '../schemas/subProject'
+import type { AssemblySchema, ComputedAssemblySchema } from '../schemas/subProject'
 import { accessors } from '../utils/accessors'
 import { isDefined } from '../utils/isDefined'
-export const deleteUnsupportedHoles = (
-  subProject: SubProjectSchema,
-  _computed: ComputedSubProjectSchema,
-): SubProjectSchema => {
-  const accessor = accessors.subProject(subProject)
-  const holes = subProject.holes.filter((hole) => {
+export const deleteUnsupportedHoles = (assembly: AssemblySchema, _computed: ComputedAssemblySchema): AssemblySchema => {
+  const accessor = accessors.assembly(assembly)
+  const holes = assembly.holes.filter((hole) => {
     return (
       !isDefined(accessor.optional.component.pocketCluster(hole.componentId)) &&
       !isDefined(accessor.optional.component.guide(hole.componentId))
     )
   })
-  return holes.length === subProject.holes.length ? subProject : { ...subProject, holes }
+  return holes.length === assembly.holes.length ? assembly : { ...assembly, holes }
 }

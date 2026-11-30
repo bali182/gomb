@@ -3,7 +3,7 @@ import { useCallback, useMemo } from 'react'
 import { PocketSchema } from '../schemas/components'
 import { pocketOpeningReferencesAtom } from '../state/pocketOpeningReferencesAtom'
 import { isDefined } from '../utils/isDefined'
-import { useSubProject } from './useSubProject'
+import { useAssembly } from './useAssembly'
 
 export type UsePocketOpeningEditorReferenceResult = {
   pocket: PocketSchema | undefined
@@ -14,7 +14,7 @@ export type UsePocketOpeningEditorReferenceResult = {
 export const usePocketOpeningEditorReference = (openingId: string): UsePocketOpeningEditorReferenceResult => {
   const [references, setReferences] = useAtom(pocketOpeningReferencesAtom)
   const lastUsedPocketId = references[openingId]
-  const { accessor } = useSubProject()
+  const { accessor } = useAssembly()
 
   const pockets = useMemo(
     (): PocketSchema[] => accessor.component.pockets().filter((pocket) => pocket.openingId === openingId),

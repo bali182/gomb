@@ -6,18 +6,15 @@ import type {
   ComputedPocketClusterSchema,
   HasComputedLayoutGapSchema,
 } from '../schemas/computed'
-import type { ComputedSubProjectSchema, SubProjectSchema } from '../schemas/subProject'
+import type { AssemblySchema, ComputedAssemblySchema } from '../schemas/subProject'
 import { accessors } from '../utils/accessors'
 import { narrowers } from '../utils/narrowers'
 import { updateComponents } from '../utils/updateComponents'
 
-export const addComputedSizes = (
-  subProject: SubProjectSchema,
-  computedProject: ComputedSubProjectSchema,
-): SubProjectSchema => {
+export const addComputedSizes = (assembly: AssemblySchema, computedProject: ComputedAssemblySchema): AssemblySchema => {
   return updateComponents({
-    subProject,
-    computedSubProject: computedProject,
+    assembly,
+    computedAssembly: computedProject,
     mapper: (_id, component, computedComponent) => {
       switch (component.type) {
         case 't-pocket':
@@ -26,7 +23,7 @@ export const addComputedSizes = (
           return updateAutoLayoutGapComponent(
             component,
             narrowers.assert.computedFrontPocket(computedComponent),
-            subProject,
+            assembly,
           )
         case 'root-panel':
           return component
@@ -34,7 +31,7 @@ export const addComputedSizes = (
           return updateAutoLayoutGapComponent(
             component,
             narrowers.assert.computedRootPanelFace(computedComponent),
-            subProject,
+            assembly,
           )
         }
         case 'guide': {
@@ -42,7 +39,7 @@ export const addComputedSizes = (
           return updateAutoLayoutGapComponent(
             updateAutoSizeComponent(component, computedGuide),
             computedGuide,
-            subProject,
+            assembly,
           )
         }
         case 'panel': {
@@ -50,7 +47,7 @@ export const addComputedSizes = (
           return updateAutoLayoutGapComponent(
             updateAutoSizeComponent(component, computedPanel),
             computedPanel,
-            subProject,
+            assembly,
           )
         }
         case 'pocket-cluster': {
@@ -83,14 +80,14 @@ type LayoutedComponent = ComponentSchema & HasLayoutSchema & HasChildrenSchema
 const updateAutoLayoutGapComponent = <T extends LayoutedComponent, C extends HasComputedLayoutGapSchema>(
   component: T,
   computed: C,
-  subProject: SubProjectSchema,
+  assembly: AssemblySchema,
 ): T => {
   const layoutGap = computed.computedLayoutGap.toNumber()
 
   if (
     !component.autoLayoutGap ||
     accessors
-      .subProject(subProject)
+      .assembly(assembly)
       .component.children(component.id)
       .filter((child) => narrowers.is.panel(child) || narrowers.is.pocketCluster(child)).length < 2 ||
     layoutGap === component.layoutGap

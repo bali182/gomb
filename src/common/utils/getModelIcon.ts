@@ -22,7 +22,7 @@ import { StraightFrontPocketIcon } from '../components/icons/StraightFrontPocket
 import { StraightPocketOpeningIcon } from '../components/icons/StraightPocketOpeningIcon'
 import { StraightTPocketIcon } from '../components/icons/StraightTPocketIcon'
 import type { PocketOpeningSchema } from '../schemas/pocketOpening'
-import type { SubProjectItemSchema, SubProjectSchema } from '../schemas/subProject'
+import type { AssemblyItemSchema, AssemblySchema } from '../schemas/subProject'
 import { accessors } from './accessors'
 
 const frontPocketIcons: Record<PocketOpeningSchema['type'], IconType> = {
@@ -39,22 +39,22 @@ const tPocketIcons: Record<PocketOpeningSchema['type'], IconType> = {
   slanted: SlantedTPocketIcon,
 }
 
-export const getModelIcon = (model: SubProjectItemSchema, subProject: SubProjectSchema): IconType => {
+export const getModelIcon = (model: AssemblyItemSchema, assembly: AssemblySchema): IconType => {
   switch (model.type) {
     case 'root-panel-face':
-      return accessors.subProject(subProject).component.rootPanel().backFaceId === model.id
+      return accessors.assembly(assembly).component.rootPanel().backFaceId === model.id
         ? RootPanelBackFaceIcon
         : PiRectangleDuotone
     case 'front-pocket':
-      return frontPocketIcons[accessors.subProject(subProject).pocketOpening.byId(model.openingId).type]
+      return frontPocketIcons[accessors.assembly(assembly).pocketOpening.byId(model.openingId).type]
     case 't-pocket':
-      return tPocketIcons[accessors.subProject(subProject).pocketOpening.byId(model.openingId).type]
+      return tPocketIcons[accessors.assembly(assembly).pocketOpening.byId(model.openingId).type]
     default:
       return getModelIconByType(model.type)
   }
 }
 
-export const getModelIconByType = (type: SubProjectItemSchema['type']): IconType => {
+export const getModelIconByType = (type: AssemblyItemSchema['type']): IconType => {
   switch (type) {
     case 'equal-binding':
       return PiLinkSimpleHorizontal

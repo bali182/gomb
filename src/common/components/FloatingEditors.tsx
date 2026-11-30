@@ -1,7 +1,6 @@
 import { type FC } from 'react'
 import { useDrawAreaContext } from '../contexts/DrawAreaContext'
-import { useSubProject } from '../hooks/useSubProject'
-import type { HasTargetSchema } from '../schemas/common'
+import { useAssembly } from '../hooks/useAssembly'
 import { floatingEditorAnchors } from '../utils/floatingEditorAnchorUtils'
 import { isDefined } from '../utils/isDefined'
 import { narrowers } from '../utils/narrowers'
@@ -12,30 +11,26 @@ import { HoleFloatingEditor } from './hole-editors/HoleFloatingEditor'
 import { PocketOpeningFloatingEditor } from './pocket-opening-editors/PocketOpeningFloatingEditor'
 import { StitchLineFloatingEditor } from './stitch-line-editors/StitchLineFloatingEditor'
 
-type FloatingEditorsProps = {
-  onAdd: (target: HasTargetSchema) => void
-}
-
-export const FloatingEditors: FC<FloatingEditorsProps> = ({ onAdd }) => {
+export const FloatingEditors: FC = () => {
   const { selection } = useDrawAreaContext()
-  const { subProject } = useSubProject()
+  const { assembly } = useAssembly()
 
   if (!isDefined(selection.selected)) {
     return null
   }
 
   if (narrowers.is.component(selection.selected)) {
-    const anchorElement = floatingEditorAnchors.component(selection.selected, subProject)
+    const anchorElement = floatingEditorAnchors.component(selection.selected, assembly)
 
     return isDefined(anchorElement) ? (
       <EditableModelsProvider key={selection.selected.id} model={selection.selected}>
-        <ComponentFloatingEditor anchorElement={anchorElement} onAdd={onAdd} onClose={selection.clearSelection} />
+        <ComponentFloatingEditor anchorElement={anchorElement} onClose={selection.clearSelection} />
       </EditableModelsProvider>
     ) : null
   }
 
   if (narrowers.is.stitchLine(selection.selected)) {
-    const anchorElement = floatingEditorAnchors.stitchLine(selection.selected, subProject)
+    const anchorElement = floatingEditorAnchors.stitchLine(selection.selected, assembly)
 
     return isDefined(anchorElement) ? (
       <EditableModelsProvider key={selection.selected.id} model={selection.selected}>
@@ -45,11 +40,11 @@ export const FloatingEditors: FC<FloatingEditorsProps> = ({ onAdd }) => {
   }
 
   if (narrowers.is.hole(selection.selected)) {
-    const anchorElement = floatingEditorAnchors.hole(selection.selected, subProject)
+    const anchorElement = floatingEditorAnchors.hole(selection.selected, assembly)
 
     return isDefined(anchorElement) ? (
       <EditableModelsProvider key={selection.selected.id} model={selection.selected}>
-        <HoleFloatingEditor anchorElement={anchorElement} onAdd={onAdd} onClose={selection.clearSelection} />
+        <HoleFloatingEditor anchorElement={anchorElement} onClose={selection.clearSelection} />
       </EditableModelsProvider>
     ) : null
   }

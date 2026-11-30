@@ -10,8 +10,7 @@ import {
   type SystemStyleObject,
 } from '@chakra-ui/react'
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
-import { useEditorContext } from '../../../contexts/EditorContext'
-import { useOptionalSubProject } from '../../../hooks/useOptionalSubProject'
+import { useOptionalAssembly } from '../../../hooks/useOptionalAssembly'
 import { isDefined } from '../../../utils/isDefined'
 
 import { PiCar, PiLinkSimpleHorizontal, PiPencilLine } from 'react-icons/pi'
@@ -58,12 +57,11 @@ export function CornerRadiusSection<T extends HasCornerRadiusSchema & Partial<Ha
   onChange,
 }: CornerRadiusSectionProps<T>): ReactNode {
   const { t } = useTranslation()
-  const { isComputing, setEditingInputId } = useEditorContext()
-  const { subProject, accessor } = useOptionalSubProject()
+  const { assembly, accessor, isComputing, setEditingInputId } = useOptionalAssembly()
   const [radiusBinderOpen, setRadiusBinderOpen] = useState<boolean>(false)
   const radiusBindingState = useMemo<CornerRadiusBindingState | undefined>(
-    () => (isDefined(subProject) ? getCornerRadiusBindingState(subProject, modelId) : undefined),
-    [subProject, modelId],
+    () => (isDefined(assembly) ? getCornerRadiusBindingState(assembly, modelId) : undefined),
+    [assembly, modelId],
   )
   const radiusBinderDisabled = !isDefined(radiusBindingState) || radiusBindingState.hasMultipleBindings
 
