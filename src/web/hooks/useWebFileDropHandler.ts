@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router'
 import { ProjectFileDropResultSchema } from '../../common/components/common/FileDropzone'
 import { toaster } from '../../common/components/Toaster'
 import { useTranslation } from '../../common/hooks/useTranslation'
-import type { ProjectMigrationContextSchema } from '../../common/schemas/migration'
 import { ProjectSchema } from '../../common/schemas/project'
 import { loadProjectFromContents } from '../../common/utils/loadProjectFromContents'
 import { IdGenerator } from '../../common/utils/random/IdGenerator'
@@ -36,8 +35,7 @@ export const useWebFileDropHandler = (): UseWebFileDropHandlerOutput => {
       let project
 
       try {
-        const context: ProjectMigrationContextSchema = { t }
-        project = loadProjectFromContents(await result.value.text(), context)
+        project = loadProjectFromContents(await result.value.text(), { t })
       } catch {
         toaster.create({
           closable: true,

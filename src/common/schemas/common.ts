@@ -15,7 +15,7 @@ export type HasName = {
 }
 
 export type HasVersionSchema = {
-  version: string
+  $version: number
 }
 
 export type HasIdentitySchema = HasId & HasName

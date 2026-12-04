@@ -32,7 +32,8 @@ vi.mock('node:fs/promises', () => ({
   writeFile,
 }))
 
-import { VERSION } from '../../version'
+import { CURRENT_GLOBAL_SETTINGS_VERSION } from '../../common/migrations/globalSettings/migrations'
+import { createDefaultGlobalSettings } from '../../common/utils/createDefaultGlobalSettings'
 import { _electronApi } from './electronApi'
 
 describe('electronApi', () => {
@@ -60,11 +61,13 @@ describe('electronApi', () => {
 
   it('loads migrated settings without writing them during read', async () => {
     getPath.mockReturnValue('/user-data')
-    readFile.mockResolvedValue(JSON.stringify({ app: { theme: 'dark' } }))
+    const stored = createDefaultGlobalSettings({ language: 'en-GB', theme: 'dark' })
+    Reflect.deleteProperty(stored, '$version')
+    readFile.mockResolvedValue(JSON.stringify({ ...stored, version: '0.4.12' }))
 
     const settings = await _electronApi.getSettings()
 
-    expect(settings.version).toBe(VERSION)
+    expect(settings.$version).toBe(CURRENT_GLOBAL_SETTINGS_VERSION)
     expect(settings.app.theme).toBe('dark')
     expect(settings.ui.splitterSizes).toEqual(['auto', '350px'])
     expect(writeFile).not.toHaveBeenCalled()

@@ -9,7 +9,6 @@ import { useTranslation } from '../../common/hooks/useTranslation'
 import { Loadable } from '../../common/loadable'
 import type { EditorComputationControlSchema } from '../../common/schemas/editorComputation'
 import type { LoadableSchema } from '../../common/schemas/loadable'
-import type { ProjectMigrationContextSchema } from '../../common/schemas/migration'
 import type { ProjectSchema } from '../../common/schemas/project'
 import { getProjectIds } from '../../common/utils/idCollectorUtils'
 import { isDefined } from '../../common/utils/isDefined'
@@ -162,8 +161,7 @@ export const useElectronProject = (filePath?: string): UseElectronProjectSchema 
     let project: ProjectSchema
 
     try {
-      const context: ProjectMigrationContextSchema = { t }
-      project = loadProjectFromContents(response.contents, context)
+      project = loadProjectFromContents(response.contents, { t })
     } catch {
       setElectronProject(Loadable.failed())
       return

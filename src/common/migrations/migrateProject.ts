@@ -1,22 +1,9 @@
-import { VERSION } from '../../version'
-import type { ProjectMigration, ProjectMigrationContextSchema } from '../schemas/migration'
+import type { ProjectMigrationContextSchema } from '../schemas/migration'
 import type { ProjectSchema } from '../schemas/project'
-import type { DeepPartialSchema } from '../schemas/utils'
-import { defaultProjectMigrator } from './defaultProjectMigrator'
-import { migrateVersionedObject } from './migrationUtils'
+import { assertAndPruneProjectSchema } from '../typia'
+import { migrateVersionedObject } from './migrateVersionedObject'
+import { PROJECT_MIGRATIONS } from './project/migrations'
 
-const MIGRATIONS: ProjectMigration[] = []
-
-export const migrateProject = (
-  input: unknown,
-  context: ProjectMigrationContextSchema,
-): DeepPartialSchema<ProjectSchema> => {
-  const migratedProject: DeepPartialSchema<ProjectSchema> = migrateVersionedObject<ProjectSchema>(input, (project) =>
-    MIGRATIONS.reduce((current, migrate): DeepPartialSchema<ProjectSchema> => migrate(current, context), project),
-  )
-
-  return {
-    ...defaultProjectMigrator(migratedProject, context),
-    version: VERSION,
-  }
+export const migrateProject = (input: unknown, context: ProjectMigrationContextSchema): ProjectSchema => {
+  return assertAndPruneProjectSchema(migrateVersionedObject(input, PROJECT_MIGRATIONS, context))
 }

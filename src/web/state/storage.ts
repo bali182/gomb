@@ -3,13 +3,12 @@ import { migrateProject } from '../../common/migrations/migrateProject'
 import type { ProjectMigrationContextSchema } from '../../common/schemas/migration'
 import type { ProjectSchema } from '../../common/schemas/project'
 import type { GlobalSettingsSchema } from '../../common/schemas/settings'
-import { assertAndPruneGlobalSettingsSchema, assertAndPruneProjectSchema } from '../../common/typia'
 
 type StorageKey = 'global-settings' | 'projects'
 
 export const readGlobalSettingsFromStorage = (defaultValue: GlobalSettingsSchema): GlobalSettingsSchema => {
   return safeReadStorage<GlobalSettingsSchema>('global-settings', defaultValue, (raw) =>
-    assertAndPruneGlobalSettingsSchema(migrateGlobalSettings(raw, defaultValue)),
+    migrateGlobalSettings(raw, { defaults: defaultValue }),
   )
 }
 
@@ -22,7 +21,7 @@ export const readProjectsFromStorage = (context: ProjectMigrationContextSchema):
     if (!Array.isArray(raw)) {
       throw new Error('Expected projects array')
     }
-    return raw.map((project) => assertAndPruneProjectSchema(migrateProject(project, context)))
+    return raw.map((project) => migrateProject(project, context))
   })
 }
 

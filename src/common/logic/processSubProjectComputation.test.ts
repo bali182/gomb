@@ -10,17 +10,19 @@ const pattern: PatternSchema = { id: 'pattern', type: 'pattern' }
 const assembly = d.assembly({ id: 'assembly', root: d.rootPanel({ id: 'root' }) })
 
 describe('subproject computation delegation', () => {
-  it('leaves Pattern input unchanged and returns only its dummy computed model', () => {
+  it('leaves Pattern input unchanged and rejects a previous Assembly', () => {
     const snapshot = structuredClone(pattern)
-    const result = processSubProjectComputation(pattern, defaultStitchingSettings, assembly)
+    const result = processSubProjectComputation(pattern, defaultStitchingSettings, pattern)
     expect(result.subProject).toBe(pattern)
-    expect(pattern).toEqual(snapshot)
     expect(result.computedSubProject).toEqual({ id: pattern.id, type: 'computed-pattern' })
+    expect(() => processSubProjectComputation(pattern, defaultStitchingSettings, assembly)).toThrow('changed type!')
+    expect(pattern).toEqual(snapshot)
   })
-  it('delegates Assembly resolution and handles a previous model of another subtype', () => {
+  it('delegates Assembly resolution and rejects a previous Pattern', () => {
     const expected = processAssemblyComputation(assembly, defaultStitchingSettings)
-    const result = processSubProjectComputation(assembly, defaultStitchingSettings, pattern)
+    const result = processSubProjectComputation(assembly, defaultStitchingSettings)
     expect(result).toEqual({ subProject: expected.assembly, computedSubProject: expected.computedAssembly })
+    expect(() => processSubProjectComputation(assembly, defaultStitchingSettings, pattern)).toThrow('changed type!')
   })
   it('computes mixed projects without dropping or reordering their subprojects', () => {
     const project = d.project({ id: 'project', subProjects: [pattern, assembly] })

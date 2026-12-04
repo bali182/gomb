@@ -1,101 +1,55 @@
-import typia from 'typia'
 import { describe, expect, it } from 'vitest'
-
-import { VERSION } from '../../version'
-import type { GlobalSettingsSchema } from '../schemas/settings'
-import type { DeepPartialSchema } from '../schemas/utils'
+import type { GlobalSettingsMigrationContextSchema } from '../schemas/migration'
 import { createDefaultGlobalSettings } from '../utils/createDefaultGlobalSettings'
+import { CURRENT_GLOBAL_SETTINGS_VERSION } from './globalSettings/migrations'
 import { migrateGlobalSettings } from './migrateGlobalSettings'
 
-const defaults = createDefaultGlobalSettings({ language: 'en-GB', theme: 'light' })
+const fixture = () => createDefaultGlobalSettings({ language: 'en-GB', theme: 'dark' })
+const context: GlobalSettingsMigrationContextSchema = { defaults: fixture() }
 
 describe('migrateGlobalSettings', () => {
-  it('adds nested defaults to versionless settings while preserving existing values and arrays', () => {
-    const splitterSizes: [string, string] = ['250px', '450px']
-    const legacySettings: DeepPartialSchema<GlobalSettingsSchema> = {
-      app: { theme: 'dark' },
-      ui: { splitterSizes },
-      edit: { step: 5 },
-    }
+  it.each(['missing', 'zero'])(
+    'initializes a %s version and prunes the legacy field without mutating input',
+    (kind) => {
+      const settings = fixture()
+      const input = { ...settings, version: '0.4.12' }
+      if (kind === 'missing') {
+        Reflect.deleteProperty(input, '$version')
+      } else {
+        input.$version = 0
+      }
+      const snapshot = structuredClone(input)
+      expect(migrateGlobalSettings(input, context)).toEqual(settings)
+      expect(input).toEqual(snapshot)
+    },
+  )
 
-    const migratedSettings = migrateGlobalSettings(legacySettings, defaults)
-
-    expect(migratedSettings).toEqual({
-      ...defaults,
-      app: { ...defaults.app, theme: 'dark' },
-      ui: { ...defaults.ui, splitterSizes },
-      edit: { ...defaults.edit, step: 5 },
-    })
-    expect(migratedSettings.ui?.splitterSizes).toBe(splitterSizes)
-    expect(typia.is<GlobalSettingsSchema>(migratedSettings)).toBe(true)
+  it('preserves current settings and prunes unknown fields on a copy', () => {
+    const settings = fixture()
+    const input = { ...settings, version: 'not interpreted', extra: true }
+    const snapshot = structuredClone(input)
+    expect(migrateGlobalSettings(input, context)).toEqual(settings)
+    expect(input).toEqual(snapshot)
   })
 
-  it('creates settings from an empty object', () => {
-    expect(migrateGlobalSettings({}, defaults)).toEqual(defaults)
+  it('rejects incomplete settings instead of supplying defaults', () => {
+    expect(() => migrateGlobalSettings({ app: { theme: 'dark' } }, context)).toThrow()
+    expect(() => migrateGlobalSettings({}, context)).toThrow()
+    const settings = fixture()
+    settings.ui.splitterSizes = ['250px', '350px']
+    Reflect.deleteProperty(settings.ui.splitterSizes, '1')
+    expect(() => migrateGlobalSettings(settings, context)).toThrow()
   })
 
-  it('does not repair an existing incomplete array', () => {
-    const splitterSizes = ['250px']
-    const migratedSettings = migrateGlobalSettings({ ui: { splitterSizes } }, defaults)
-
-    expect(migratedSettings.ui?.splitterSizes).toBe(splitterSizes)
-    expect(typia.is<GlobalSettingsSchema>(migratedSettings)).toBe(false)
+  it('rejects unsupported versions', () => {
+    expect(() =>
+      migrateGlobalSettings({ ...fixture(), $version: CURRENT_GLOBAL_SETTINGS_VERSION + 1 }, context),
+    ).toThrow()
   })
 
-  it('migrates an older settings version', () => {
-    const legacySettings: DeepPartialSchema<GlobalSettingsSchema> = {
-      ...defaults,
-      version: '0.0.0',
-    }
-
-    expect(migrateGlobalSettings(legacySettings, defaults).version).toBe(VERSION)
-  })
-
-  it('returns settings with the current version unchanged', () => {
-    expect(migrateGlobalSettings(defaults, defaults)).toEqual(defaults)
-  })
-
-  it('adds nested defaults with the current version while preserving existing values', () => {
-    const splitterSizes: [string, string] = ['250px', '450px']
-    const input: DeepPartialSchema<GlobalSettingsSchema> = {
-      version: VERSION,
-      app: { theme: 'dark' },
-      ui: { splitterSizes },
-      edit: { step: 5 },
-    }
-
-    const migratedSettings = migrateGlobalSettings(input, defaults)
-
-    expect(migratedSettings).toEqual({
-      ...defaults,
-      app: { ...defaults.app, theme: 'dark' },
-      ui: { ...defaults.ui, splitterSizes },
-      edit: { ...defaults.edit, step: 5 },
-    })
-    expect(migratedSettings.ui?.splitterSizes).toBe(splitterSizes)
-    expect(typia.is<GlobalSettingsSchema>(migratedSettings)).toBe(true)
-  })
-
-  it('migrates settings with a different version', () => {
-    const [major] = VERSION.split('.')
-    const newerSettings = { ...defaults, version: `${Number(major) + 1}.0.0` }
-
-    expect(migrateGlobalSettings(newerSettings, defaults).version).toBe(VERSION)
-  })
-
-  it('rejects a non-object settings root', () => {
-    expect(() => migrateGlobalSettings(null, defaults)).toThrow()
-    expect(() => migrateGlobalSettings([], defaults)).toThrow()
-  })
-
-  it('rejects an invalid nested object', () => {
-    expect(() => migrateGlobalSettings({ app: 5 }, defaults)).toThrow()
-  })
-
-  it('returns the same result when legacy settings are migrated repeatedly', () => {
-    const legacySettings = { app: { theme: 'dark' } }
-    const migratedSettings = migrateGlobalSettings(legacySettings, defaults)
-
-    expect(migrateGlobalSettings(migratedSettings, defaults)).toEqual(migratedSettings)
+  it('uses the registry version for new settings and preserves them through save and reload', () => {
+    const settings = fixture()
+    expect(settings.$version).toBe(CURRENT_GLOBAL_SETTINGS_VERSION)
+    expect(migrateGlobalSettings(JSON.parse(JSON.stringify(settings)), context)).toEqual(settings)
   })
 })
