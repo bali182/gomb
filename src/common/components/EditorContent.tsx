@@ -14,7 +14,6 @@ import { EditorDialogsProvider } from './EditorDialogsProvider'
 import { EditorFrame } from './EditorFrame'
 import { EditorSubProjectTabs } from './EditorSubProjectTabs'
 import { GlobalSettingsButton } from './GlobalSettingsButton'
-import { PatternEditorContent } from './PatternEditorContent'
 
 type EditorContentProps = {
   menu: ReactElement
@@ -48,12 +47,12 @@ export const EditorContent: FC<EditorContentProps> = ({ menu, projects, subProje
           <AssemblyEditorContent menu={menu} projects={projects} />
         </EditorDialogsProvider>
       )
-    case 'pattern':
-      return (
-        <EditorDialogsProvider>
-          <PatternEditorContent menu={menu} projects={projects} />
-        </EditorDialogsProvider>
-      )
+    //     case 'pattern':
+    //       return (
+    //         <EditorDialogsProvider>
+    //           <PatternEditorContent menu={menu} projects={projects} />
+    //         </EditorDialogsProvider>
+    //       )
   }
 }
 

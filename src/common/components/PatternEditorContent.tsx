@@ -20,7 +20,7 @@ export const PatternEditorContent: FC<EditorMenuProps> = ({ menu, projects }) =>
       subProjectTabs={<EditorSubProjectTabs />}
       drawArea={
         <CommonEmptyState
-          title={t.project.subProjectTypes.pattern}
+          title="" // title={t.project.subProjectTypes.pattern}
           description={t.project.errors.patternNotSupported}
           icon={<PiWarningCircle />}
         />

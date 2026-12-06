@@ -136,17 +136,3 @@ describe('root panel face identity and color comparison', () => {
     expect(comparators.project(project, { ...project, subProjects: [updatedSubProject] })).toBe(false)
   })
 })
-
-describe('mixed subprojects', () => {
-  it('compares Patterns by identity fields and distinguishes subtype changes', () => {
-    const assembly = d.assembly({ id: 'same', root: d.rootPanel({ id: 'root' }) })
-    expect(comparators.subProject({ id: 'same', type: 'pattern' }, { id: 'same', type: 'pattern' })).toBe(true)
-    expect(comparators.subProject({ id: 'same', type: 'pattern' }, { id: 'other', type: 'pattern' })).toBe(false)
-    expect(comparators.subProject(assembly, { id: assembly.id, type: 'pattern' })).toBe(false)
-    const project = d.project({ id: 'project', subProjects: [assembly, { id: 'pattern', type: 'pattern' }] })
-    expect(comparators.project(project, structuredClone(project))).toBe(true)
-    expect(
-      comparators.project(project, { ...project, subProjects: [{ id: 'pattern', type: 'pattern' }, assembly] }),
-    ).toBe(false)
-  })
-})

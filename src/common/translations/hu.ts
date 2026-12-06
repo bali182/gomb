@@ -72,8 +72,8 @@ export const HU = {
   },
   project: {
     subProjectTypes: {
-      assembly: 'Összeállítási rajz',
-      pattern: 'Szabásminta',
+      assembly: 'Összeállítási terv',
+      // pattern: 'Szabásminta',
     },
     rootPanelFaces: {
       flip: 'Fordítás',
@@ -86,8 +86,8 @@ export const HU = {
         bindings: 'Kötések',
       },
       noModuleSelected: {
-        title: 'Nincs kiválasztott modul',
-        description: 'Válassz vagy hozz létre egy modult.',
+        title: 'Nincs kiválasztott terv',
+        description: 'Válassz vagy hozz létre egy tervet.',
       },
     },
     toast: {
@@ -231,7 +231,7 @@ export const HU = {
         components: {
           addPanel: 'Panel hozzáadása',
           addGuide: 'Pozícionáló hozzáadása',
-          addRootPanel: 'Modul hozzáadása',
+          addRootPanel: 'Összeállítási terv hozzáadása',
           addPocketCluster: 'Zsebcsoport hozzáadása',
           addFrontPocket: 'Elülső zseb hozzáadása',
           addTPocket: 'T-zseb hozzáadása',
@@ -983,18 +983,18 @@ export const HU = {
     errors: {
       patternNotSupported: 'A szabásminta szerkesztése még nem érhető el.',
       moduleNotFound: {
-        title: 'A modul nem található',
-        description: 'A megnyitni kívánt modul nem létezik.',
+        title: 'A terv nem található',
+        description: 'A megnyitni kívánt terv nem létezik.',
       },
       computationFailed: {
-        title: 'A modul kiszámítása nem sikerült',
+        title: 'A terv kiszámítása nem sikerült',
         description: 'A számítás hibával leállt. Újrapróbálhatod ugyanazt a műveletet.',
         retry: 'Újrapróbálás',
         back: 'Vissza a projektekhez',
       },
       noModules: {
-        title: 'Még nincs modulod',
-        description: 'Hozz létre egy új modult a szerkesztés megkezdéséhez.',
+        title: 'Még nincs terved',
+        description: 'Hozz létre egy új tervet a szerkesztés megkezdéséhez.',
       },
     },
   },
@@ -1224,9 +1224,9 @@ export const HU = {
   },
   defaultNames: {
     'project': 'Projekt',
-    'assembly': 'Összeállítási rajz',
+    'assembly': 'Terv',
     'root-panel-face': 'Face',
-    'root-panel': 'Modul',
+    'root-panel': 'Terv',
     'panel': 'Panel',
     'guide': 'Pozícionáló',
     'pocket-cluster': 'Zsebcsoport',

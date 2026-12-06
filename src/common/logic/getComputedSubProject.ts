@@ -9,7 +9,7 @@ export const getComputedSubProject = (
   switch (subProject.type) {
     case 'assembly':
       return getComputedAssembly(subProject, stitchingSettings)
-    case 'pattern':
-      return { id: subProject.id, type: 'computed-pattern' }
+    // case 'pattern':
+    //. return { id: subProject.id, type: 'computed-pattern' }
   }
 }

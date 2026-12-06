@@ -47,9 +47,7 @@ import type {
   AssemblyItemSchema,
   AssemblySchema,
   ComputedAssemblySchema,
-  ComputedPatternSchema,
   ComputedSubProjectSchema,
-  PatternSchema,
   SubProjectSchema,
 } from '../schemas/subProject'
 import { isRecord } from './isRecord'
@@ -57,11 +55,11 @@ import { isRecord } from './isRecord'
 export const narrowers = {
   is: {
     assembly: (input: SubProjectSchema): input is AssemblySchema => hasType(input, 'assembly'),
-    pattern: (input: SubProjectSchema): input is PatternSchema => hasType(input, 'pattern'),
+    // pattern: (input: SubProjectSchema): input is PatternSchema => hasType(input, 'pattern'),
     computedAssembly: (input: ComputedSubProjectSchema): input is ComputedAssemblySchema =>
       hasType(input, 'computed-assembly'),
-    computedPattern: (input: ComputedSubProjectSchema): input is ComputedPatternSchema =>
-      hasType(input, 'computed-pattern'),
+    // computedPattern: (input: ComputedSubProjectSchema): input is ComputedPatternSchema =>
+    //   hasType(input, 'computed-pattern'),
     binding: (input: AssemblyItemSchema): input is BindingSchema => hasType(input, 'equal-binding'),
     // Component
     component: (input: AssemblyItemSchema): input is ComponentSchema => {
@@ -190,10 +188,10 @@ export const narrowers = {
   },
   assert: {
     assembly: (input: SubProjectSchema): AssemblySchema => assertType(input, 'assembly'),
-    pattern: (input: SubProjectSchema): PatternSchema => assertType(input, 'pattern'),
+    // pattern: (input: SubProjectSchema): PatternSchema => assertType(input, 'pattern'),
     computedAssembly: (input: ComputedSubProjectSchema): ComputedAssemblySchema =>
       assertType(input, 'computed-assembly'),
-    computedPattern: (input: ComputedSubProjectSchema): ComputedPatternSchema => assertType(input, 'computed-pattern'),
+    // computedPattern: (input: ComputedSubProjectSchema): ComputedPatternSchema => assertType(input, 'computed-pattern'),
     // Component
     rootPanelFace: (input: AssemblyItemSchema): RootPanelFaceSchema => assertType(input, 'root-panel-face'),
     computedRootPanelFace: (input: ComputedComponentSchema): ComputedRootPanelFaceSchema =>
