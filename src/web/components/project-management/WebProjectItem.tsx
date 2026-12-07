@@ -1,30 +1,48 @@
-import { Box, HStack, Listbox, Text } from '@chakra-ui/react'
+import { Box, Button } from '@chakra-ui/react'
 import type { FC } from 'react'
 import { PiWalletDuotone } from 'react-icons/pi'
-import { Link } from 'react-router'
-
+import { Tooltip } from '../../../common/components/common/Tooltip'
+import { ProjectItem } from '../../../common/components/project-management/ProjectItem'
 import type { RecentProjectItemProps } from '../../../common/components/project-management/RecentProjects'
+import { useTranslation } from '../../../common/hooks/useTranslation'
+import { useWebProjectMigration } from '../../hooks/useWebProjectMigration'
 import { ProjectActionsMenu } from '../ProjectActionsMenu'
 
 export const WebProjectItem: FC<RecentProjectItemProps> = ({ project }) => {
+  const { migration, needsMigration, isNewerVersion, migrateProject } = useWebProjectMigration({
+    projectId: project.id,
+    $version: project.$version,
+  })
+  const { t } = useTranslation()
+  const isMigrating = migration.type === 'loading'
+
   return (
-    <Box position="relative">
-      <Link style={{ display: 'block' }} to={project.link}>
-        <Listbox.Item flex="none" item={project} pe="10">
-          <HStack gap="3">
-            <PiWalletDuotone size={18} />
-            <Listbox.ItemText>
-              {project.label}
-              <Text color="fg.muted" fontSize="xs" mt="1">
-                {project.formattedLastOpenedAt}
-              </Text>
-            </Listbox.ItemText>
-          </HStack>
-        </Listbox.Item>
-      </Link>
-      <Box position="absolute" right="2" top="50%" transform="translateY(-50%)">
-        <ProjectActionsMenu projectId={project.id} size="xs" />
-      </Box>
-    </Box>
+    <ProjectItem
+      item={project}
+      title={project.label}
+      subtitle={project.formattedLastOpenedAt}
+      icon={<PiWalletDuotone size={18} />}
+      link={project.link}
+      disabled={needsMigration}
+      actions={
+        <>
+          {needsMigration && (
+            <Tooltip content={t.projects.recents.newerProjectVersion} disabled={!isNewerVersion}>
+              <Box as="span">
+                <Button
+                  size="2xs"
+                  onClick={migrateProject}
+                  disabled={isNewerVersion || isMigrating}
+                  loading={isMigrating}
+                >
+                  {t.projects.buttons.migrateProject}
+                </Button>
+              </Box>
+            </Tooltip>
+          )}
+          <ProjectActionsMenu projectId={project.id} size="2xs" />
+        </>
+      }
+    />
   )
 }

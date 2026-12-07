@@ -8,22 +8,22 @@ import { useCommandBlocker } from '../../common/hooks/useCommandBlocker'
 import { useTranslation } from '../../common/hooks/useTranslation'
 import { Loadable } from '../../common/loadable'
 import { portalRef } from '../../common/portalRefs'
+import { activeProjectAtom } from '../../common/state/activeProjectAtom'
 import { isDefined } from '../../common/utils/isDefined'
 import { electronAppRoutes } from '../electronAppRoutes'
 import { useElectronProject } from '../hooks/useElectronProject'
-import { electronProjectAtom } from '../state/electronProjectAtom'
 
 export const ElectronUnsavedChangesGuardDialog: FC = () => {
   const id = useId()
   const { block, unblock } = useCommandBlocker()
   const [isWindowCloseRequested, setWindowCloseRequested] = useState(false)
   const isClosing = useRef(false)
-  const { electronProject, saveProject } = useElectronProject()
-  const setElectronProject = useSetAtom(electronProjectAtom)
+  const { activeProject, saveProject } = useElectronProject()
+  const setActiveProject = useSetAtom(activeProjectAtom)
   const { t } = useTranslation()
-  const loadedElectronProject = Loadable.get(electronProject)
-  const filePath = loadedElectronProject?.filePath
-  const isDirty = loadedElectronProject?.isDirty === true
+  const loadedProject = Loadable.get(activeProject)
+  const filePath = loadedProject?.filePath
+  const isDirty = loadedProject?.isDirty === true
 
   const shouldBlockNavigation = useCallback<BlockerFunction>(
     ({ nextLocation }): boolean => {
@@ -65,10 +65,10 @@ export const ElectronUnsavedChangesGuardDialog: FC = () => {
     }
 
     if (blocker.state === 'blocked') {
-      setElectronProject(Loadable.uninitialized())
+      setActiveProject(Loadable.uninitialized())
       blocker.proceed()
     }
-  }, [blocker, isWindowCloseRequested, setElectronProject])
+  }, [blocker, isWindowCloseRequested, setActiveProject])
 
   const saveAndProceed = useCallback(async (): Promise<void> => {
     if (await saveProject()) {

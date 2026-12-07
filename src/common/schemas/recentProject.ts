@@ -1,4 +1,6 @@
-export type RecentProjectSchema = {
+import type { HasVersionSchema } from './common'
+
+export type RecentProjectSchema = Partial<HasVersionSchema> & {
   lastOpenedAt: number
   lastSubProjectId?: string
 }
@@ -6,7 +8,7 @@ export type RecentProjectSchema = {
 // Key is either projectId (web) or file path (electron). Intentionall ambiguous, so both platform can use the same model.
 export type RecentProjectsSchema = Record<string, RecentProjectSchema>
 
-export type RecentProjectVisualisationSchema = {
+export type RecentProjectVisualisationSchema = Partial<HasVersionSchema> & {
   formattedLastOpenedAt: string
   id: string
   label: string

@@ -9,25 +9,24 @@ import { Loadable } from '../../common/loadable'
 import type { ProjectAccessorSchema } from '../../common/schemas/accessors'
 import type { EditorComputationControlSchema } from '../../common/schemas/editorComputation'
 import type { LoadableSchema } from '../../common/schemas/loadable'
-import type { ProjectSchema } from '../../common/schemas/project'
+import type { ActiveProjectSchema, ProjectSchema } from '../../common/schemas/project'
 import type { ComputedSubProjectSchema, SubProjectSchema } from '../../common/schemas/subProject'
+import { activeProjectAtom } from '../../common/state/activeProjectAtom'
 import { accessors } from '../../common/utils/accessors'
 import { isDefined } from '../../common/utils/isDefined'
 import { electronAppRoutes } from '../electronAppRoutes'
-import type { ElectronProjectSchema } from '../schemas/electronProject'
 import type { ElectronSubProjectRouteParamsSchema } from '../schemas/electronRouteParams'
 import { electronComputationAtom } from '../state/electronComputationAtom'
-import { electronProjectAtom } from '../state/electronProjectAtom'
 
 export const ElectronEditorContextProvider: FC<PropsWithChildren> = ({ children }) => {
   const { subProjectId } = useParams<ElectronSubProjectRouteParamsSchema>()
   const navigate = useNavigate()
   const store = useStore()
-  const [electronProject, setElectronProject] = useAtom(electronProjectAtom)
+  const [activeProject, setActiveProject] = useAtom(activeProjectAtom)
   const setComputationControl = useSetAtom(electronComputationAtom)
   const { clearSubProjectHistory } = useClearSubProjectHistory()
-  const loadedElectronProject = Loadable.get(electronProject)
-  const storedProject = loadedElectronProject?.project
+  const loadedProject = Loadable.get(activeProject)
+  const storedProject = loadedProject?.project
   const {
     state,
     retryComputation,
@@ -80,8 +79,8 @@ export const ElectronEditorContextProvider: FC<PropsWithChildren> = ({ children 
       return
     }
     const updatedProject = state.result.data.project
-    setElectronProject(
-      (current): LoadableSchema<ElectronProjectSchema> =>
+    setActiveProject(
+      (current): LoadableSchema<ActiveProjectSchema> =>
         Loadable.map(current, (loaded) => {
           if (loaded.project.id !== updatedProject.id) {
             return loaded
@@ -89,7 +88,7 @@ export const ElectronEditorContextProvider: FC<PropsWithChildren> = ({ children 
           return { ...loaded, project: updatedProject }
         }),
     )
-  }, [setElectronProject, state.result])
+  }, [setActiveProject, state.result])
 
   useEffect(() => {
     if (!hasSelectedSubProject) {
@@ -104,19 +103,19 @@ export const ElectronEditorContextProvider: FC<PropsWithChildren> = ({ children 
 
   const setProject = useCallback(
     (update: SetStateAction<ProjectSchema>): void => {
-      const current = Loadable.get(store.get(electronProjectAtom))
+      const current = Loadable.get(store.get(activeProjectAtom))
       if (!isDefined(current)) {
         throw new Error('No project is open')
       }
       const updatedProject = typeof update === 'function' ? update(current.project) : update
       if (isDefined(subProjectId) && isDefined(accessors.project(updatedProject).optional.subProject(subProjectId))) {
         if (!current.isDirty) {
-          setElectronProject((value) => Loadable.map(value, (loaded) => ({ ...loaded, isDirty: true })))
+          setActiveProject((value) => Loadable.map(value, (loaded) => ({ ...loaded, isDirty: true })))
         }
         computeProject(updatedProject)
         return
       }
-      setElectronProject((value) =>
+      setActiveProject((value) =>
         Loadable.map(value, (loaded) => ({
           ...loaded,
           isDirty: true,
@@ -124,17 +123,17 @@ export const ElectronEditorContextProvider: FC<PropsWithChildren> = ({ children 
         })),
       )
     },
-    [computeProject, setElectronProject, store, subProjectId],
+    [computeProject, setActiveProject, store, subProjectId],
   )
 
   const setSubProject = useCallback(
     (update: SetStateAction<SubProjectSchema>): void => {
-      if (Loadable.get(store.get(electronProjectAtom))?.isDirty !== true) {
-        setElectronProject((value) => Loadable.map(value, (loaded) => ({ ...loaded, isDirty: true })))
+      if (Loadable.get(store.get(activeProjectAtom))?.isDirty !== true) {
+        setActiveProject((value) => Loadable.map(value, (loaded) => ({ ...loaded, isDirty: true })))
       }
       computeSubProject(update)
     },
-    [computeSubProject, setElectronProject, store],
+    [computeSubProject, setActiveProject, store],
   )
 
   const navigateToProjects = useCallback((): void => {
@@ -142,7 +141,7 @@ export const ElectronEditorContextProvider: FC<PropsWithChildren> = ({ children 
   }, [navigate])
 
   const navigateToProject = useCallback((): void => {
-    const current = Loadable.get(store.get(electronProjectAtom))
+    const current = Loadable.get(store.get(activeProjectAtom))
     if (!isDefined(current)) {
       throw new Error('No project is open')
     }
@@ -151,7 +150,7 @@ export const ElectronEditorContextProvider: FC<PropsWithChildren> = ({ children 
 
   const navigateToSubProject = useCallback(
     (targetSubProjectId: string): void => {
-      const current = Loadable.get(store.get(electronProjectAtom))
+      const current = Loadable.get(store.get(activeProjectAtom))
       if (!isDefined(current)) {
         throw new Error('No project is open')
       }

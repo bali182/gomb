@@ -2,6 +2,7 @@ import { Box, Theme } from '@chakra-ui/react'
 import type { FC } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { FileDropzone } from '../common/components/common/FileDropzone'
+import { ProjectLoadingProvider } from '../common/components/ProjectLoadingProvider'
 import { Toaster } from '../common/components/Toaster'
 import { useTheme } from '../common/hooks/useTheme'
 import { portalRef } from '../common/portalRefs'
@@ -11,7 +12,13 @@ import { WebProjectsRoute } from './components/routes/WebProjectsRoute'
 import { WebSubProjectRoute } from './components/routes/WebSubProjectRoute'
 import { useWebFileDropHandler } from './hooks/useWebFileDropHandler'
 
-export const WebApp: FC = () => {
+export const WebApp: FC = () => (
+  <ProjectLoadingProvider>
+    <WebAppContent />
+  </ProjectLoadingProvider>
+)
+
+const WebAppContent: FC = () => {
   const { theme } = useTheme()
   const { onDrop } = useWebFileDropHandler()
 

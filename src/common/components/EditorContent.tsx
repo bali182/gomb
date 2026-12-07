@@ -5,7 +5,7 @@ import { useEditorContext } from '../contexts/EditorContext'
 import { useOptionalSubProject } from '../hooks/useOptionalSubProject'
 import { useProjectOperations } from '../hooks/useProjectOperations'
 import { useTranslation } from '../hooks/useTranslation'
-import type { ProjectSchema } from '../schemas/project'
+import type { ProjectReferenceSchema } from '../schemas/project'
 import { isDefined } from '../utils/isDefined'
 import { AssemblyEditorContent } from './AssemblyEditorContent'
 import { CommonEmptyState } from './common/CommonEmptyState'
@@ -17,7 +17,7 @@ import { GlobalSettingsButton } from './GlobalSettingsButton'
 
 type EditorContentProps = {
   menu: ReactElement
-  projects: readonly ProjectSchema[]
+  projects: readonly ProjectReferenceSchema[]
   subProjectId: string | undefined
 }
 

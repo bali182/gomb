@@ -3,11 +3,10 @@ import { useAtomCallback } from 'jotai/react/utils'
 import { useCallback } from 'react'
 
 import { useRecentProjectOperations } from '../../common/hooks/useRecentProjectOperations'
-import type { ProjectSchema } from '../../common/schemas/project'
+import type { ProjectReferenceSchema, ProjectSchema } from '../../common/schemas/project'
 import { isDefined } from '../../common/utils/isDefined'
 import { projectsAtom } from '../state/projectsAtom'
 
-// TODO this should contain real projects
 export const useProjects = () => {
   const projects = useAtomValue(projectsAtom)
   const { removeRecentProject } = useRecentProjectOperations()
@@ -48,7 +47,7 @@ export const useProjects = () => {
   )
 
   const getProjectById = useAtomCallback(
-    useCallback((get, set, projectId: string): ProjectSchema => {
+    useCallback((get, _set, projectId: string): ProjectReferenceSchema => {
       const project = get(projectsAtom).find((project) => project.id === projectId)
       if (!isDefined(project)) {
         throw new Error('Project not found!')

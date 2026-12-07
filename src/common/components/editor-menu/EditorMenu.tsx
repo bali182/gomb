@@ -3,13 +3,13 @@ import { useCallback, type ChangeEvent, type FC, type ReactElement } from 'react
 import { PiCaretLeft, PiWalletDuotone } from 'react-icons/pi'
 import { useEditorContext } from '../../contexts/EditorContext'
 import { useEditableProject } from '../../hooks/useEditableProject'
-import type { ProjectSchema } from '../../schemas/project'
+import type { ProjectReferenceSchema } from '../../schemas/project'
 import { isDefined } from '../../utils/isDefined'
 import { EditorTextInput } from '../common/EditorTextInput'
 
 export type EditorMenuProps = {
   menu: ReactElement
-  projects: readonly ProjectSchema[]
+  projects: readonly ProjectReferenceSchema[]
 }
 
 export const EditorMenu: FC<EditorMenuProps> = ({ menu, projects }) => {

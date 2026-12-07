@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Loadable } from '../loadable'
 import { applyExportContentSettings } from '../logic/exports/applyExportContentSettings'
 import { exportProject } from '../logic/exports/exportProject'
@@ -15,6 +15,7 @@ import type { AssemblySchema, ComputedAssemblySchema } from '../schemas/subProje
 import { isDefined } from '../utils/isDefined'
 import { narrowers } from '../utils/narrowers'
 import { createEditorComputationWorker } from '../workers/createEditorComputationWorker'
+import { useAsyncGuard } from './useAsyncGuard'
 import { useExportDrawArea } from './useExportDrawArea'
 import { useTranslation } from './useTranslation'
 
@@ -55,12 +56,12 @@ export const useExportProject = ({
   const [preparation, setPreparation] = useState<LoadableSchema<ExportPreparation>>(Loadable.uninitialized)
   const [exportStatus, setExportStatus] = useState<LoadableSchema<void>>(Loadable.uninitialized)
   const [attempt, setAttempt] = useState<number>(0)
-  const exportAttempt = useRef<number>(0)
+  const { createGuard, invalidate } = useAsyncGuard()
 
   const reset = useCallback((): void => {
-    exportAttempt.current += 1
+    invalidate()
     setExportStatus(Loadable.uninitialized())
-  }, [])
+  }, [invalidate])
 
   const retryPreparation = useCallback((): void => {
     reset()
@@ -161,7 +162,7 @@ export const useExportProject = ({
     if (exportDisabled || preparation.type !== 'loaded' || layout.type !== 'loaded') {
       return
     }
-    const attemptId = ++exportAttempt.current
+    const runIfCurrent = createGuard()
     setExportStatus(Loadable.loading())
     try {
       await exportProject({
@@ -172,16 +173,16 @@ export const useExportProject = ({
         context: drawAreaContext,
         translation: t,
       })
-      if (attemptId === exportAttempt.current) {
+      return runIfCurrent<void>(() => {
         setExportStatus(Loadable.loaded<void>(undefined))
-      }
+      })
     } catch (error) {
-      if (attemptId === exportAttempt.current) {
+      return runIfCurrent<void>(() => {
         console.error('Unable to export project:', error)
         setExportStatus(Loadable.failed(error))
-      }
+      })
     }
-  }, [exportDisabled, preparation, layout, pageSize, settings.format, drawAreaContext, t])
+  }, [createGuard, exportDisabled, preparation, layout, pageSize, settings.format, drawAreaContext, t])
 
   return {
     layout,

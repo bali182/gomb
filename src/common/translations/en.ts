@@ -108,11 +108,14 @@ export const EN = {
     buttons: {
       createProject: 'Create project',
       openProject: 'Open project',
+      migrateProject: 'Migrate',
     },
     actions: {
       delete: 'Delete',
     },
     recents: {
+      remove: 'Remove from recent projects. The project file will not be deleted.',
+      newerProjectVersion: 'Migration requires a newer version of the application.',
       empty: {
         noProjects: {
           title: 'No projects yet',
@@ -158,6 +161,7 @@ export const EN = {
       },
     },
     toast: {
+      migrationFailed: 'The project could not be migrated or saved.',
       dropProjectFileInvalidExtension: `Only .${GOMB_EXTENSION} project files can be opened.`,
       dropProjectFileMultipleFiles: 'Drop one project file at a time.',
       openFailed: 'The project could not be opened.',
@@ -1069,6 +1073,17 @@ export const EN = {
     },
   },
   dialogs: {
+    projectMigration: {
+      title: 'Project migration required',
+      description: 'This project was saved in an older format. Migration will update and save it before opening.',
+      positiveAction: 'Migrate',
+      negativeAction: 'Cancel',
+    },
+    newerProjectVersion: {
+      title: 'Newer project version',
+      description: 'This project requires a newer version of the application and cannot be opened here.',
+      positiveAction: 'Close',
+    },
     editBindings: {
       title: 'Edit bindings',
       commonProperties: 'Common properties',

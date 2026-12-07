@@ -1,6 +1,5 @@
 import { useAtomValue } from 'jotai'
 import { useMemo } from 'react'
-import { accessors } from '../../common/utils/accessors'
 
 import { useGlobalSettings } from '../../common/hooks/useGlobalSettings'
 import { useTranslation } from '../../common/hooks/useTranslation'
@@ -19,18 +18,12 @@ export const useWebRecentProjects = (): RecentProjectVisualisationSchema[] => {
       .filter((project): boolean => isDefined(settings.recentProjects[project.id]))
       .map((project): RecentProjectVisualisationSchema => {
         const recentProject = settings.recentProjects[project.id]
-        const lastOpenedSubProject = isDefined(recentProject.lastSubProjectId)
-          ? accessors.project(project).optional.subProject(recentProject.lastSubProjectId)
-          : undefined
-        const subProject = isDefined(lastOpenedSubProject) ? lastOpenedSubProject : project.subProjects[0]
-
         return {
           formattedLastOpenedAt: t.formatters.timeago(recentProject.lastOpenedAt),
           id: project.id,
           label: project.name,
-          link: isDefined(subProject)
-            ? webAppRoutes.subProject(project.id, subProject.id)
-            : webAppRoutes.project(project.id),
+          link: webAppRoutes.project(project.id),
+          $version: recentProject.$version,
           lastOpenedAt: recentProject.lastOpenedAt,
         }
       })

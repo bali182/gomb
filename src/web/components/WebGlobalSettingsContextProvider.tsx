@@ -1,6 +1,6 @@
-import { useAtom } from 'jotai'
+import { useAtom, useAtomValue } from 'jotai'
 import type { FC, PropsWithChildren } from 'react'
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import type {
   AppSettingsSchema,
   EditSettingSchema,
@@ -16,9 +16,30 @@ import type { RecentProjectsSchema } from '../../common/schemas/recentProject'
 
 import { isDefined } from '../../common/utils/isDefined'
 import { globalSettingsAtom } from '../state/globalSettingsAtom'
+import { projectsAtom } from '../state/projectsAtom'
 
 export const WebGlobalSettingsContextProvider: FC<PropsWithChildren> = ({ children }) => {
   const [settings, setSettings] = useAtom(globalSettingsAtom)
+  const projects = useAtomValue(projectsAtom)
+
+  // Web recents refer to locally stored projects; discard entries whose projects no longer exist.
+  useEffect(() => {
+    setSettings((current) => {
+      const projectIds = new Set(projects.map((project) => project.id))
+      const recentProjects: RecentProjectsSchema = {}
+      let changed = false
+
+      for (const [key, recentProject] of Object.entries(current.recentProjects)) {
+        if (!projectIds.has(key)) {
+          changed = true
+          continue
+        }
+        recentProjects[key] = recentProject
+      }
+
+      return changed ? { ...current, recentProjects } : current
+    })
+  }, [projects, setSettings])
 
   const setAppSettings = useCallback(
     (updates: Partial<AppSettingsSchema>): void => {
