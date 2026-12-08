@@ -1,6 +1,6 @@
 import { Box, Button } from '@chakra-ui/react'
 import type { FC } from 'react'
-import { PiWalletDuotone } from 'react-icons/pi'
+import { PiArrowsClockwise, PiWalletDuotone } from 'react-icons/pi'
 import { Tooltip } from '../../../common/components/common/Tooltip'
 import { ProjectItem } from '../../../common/components/project-management/ProjectItem'
 import type { RecentProjectItemProps } from '../../../common/components/project-management/RecentProjects'
@@ -34,8 +34,9 @@ export const WebProjectItem: FC<RecentProjectItemProps> = ({ project }) => {
                   onClick={migrateProject}
                   disabled={isNewerVersion || isMigrating}
                   loading={isMigrating}
+                  variant="surface"
                 >
-                  {t.projects.buttons.migrateProject}
+                  <PiArrowsClockwise /> {t.projects.buttons.migrateProject}
                 </Button>
               </Box>
             </Tooltip>
