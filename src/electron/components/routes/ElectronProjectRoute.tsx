@@ -9,28 +9,27 @@ import { useEditorContext } from '../../../common/contexts/EditorContext'
 import { useProject } from '../../../common/hooks/useProject'
 import { useTranslation } from '../../../common/hooks/useTranslation'
 import { Loadable } from '../../../common/loadable'
-import type { ProjectSchema } from '../../../common/schemas/project'
+import type { ActiveProjectSchema, ProjectSchema } from '../../../common/schemas/project'
 import { isDefined } from '../../../common/utils/isDefined'
 import { ElectronEditorContextProvider } from '../../contexts/ElectronEditorContextProvider'
 import { electronAppRoutes } from '../../electronAppRoutes'
 import { useElectronProject } from '../../hooks/useElectronProject'
-import type { ElectronProjectSchema } from '../../schemas/electronProject'
 import type { ElectronSubProjectRouteParamsSchema } from '../../schemas/electronRouteParams'
 import { ElectronEditor } from '../ElectronEditor'
 
 export const ElectronProjectRoute: FC = () => {
   const { filePath } = useParams<ElectronSubProjectRouteParamsSchema>()
-  const { electronProject, loadProject } = useElectronProject(filePath)
+  const { activeProject, loadProject } = useElectronProject(filePath)
   const isCurrentFilePath = useMemo<boolean>(
     () =>
       Loadable.get(
         Loadable.map(
-          electronProject,
-          (loadedElectronProject: ElectronProjectSchema): boolean => loadedElectronProject.filePath === filePath,
+          activeProject,
+          (loadedProject: ActiveProjectSchema): boolean => loadedProject.filePath === filePath,
         ),
         false,
       ),
-    [electronProject, filePath],
+    [activeProject, filePath],
   )
   const loadProjectInEffect = useEffectEvent((): Promise<void> => {
     return loadProject()
@@ -40,11 +39,11 @@ export const ElectronProjectRoute: FC = () => {
     loadProjectInEffect()
   }, [filePath])
 
-  if (electronProject.type === 'failed') {
+  if (activeProject.type === 'failed') {
     return <ElectronProjectLoadFailed filePath={filePath ?? ''} />
   }
 
-  if (!Loadable.hasValue(electronProject) || isCurrentFilePath === false) {
+  if (!Loadable.hasValue(activeProject) || isCurrentFilePath === false) {
     return <ElectronProjectLoading />
   }
 

@@ -2,6 +2,7 @@ import { Box, Theme } from '@chakra-ui/react'
 import type { FC } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { FileDropzone } from '../common/components/common/FileDropzone'
+import { ProjectLoadingProvider } from '../common/components/ProjectLoadingProvider'
 import { Toaster } from '../common/components/Toaster'
 import { useTheme } from '../common/hooks/useTheme'
 import { portalRef } from '../common/portalRefs'
@@ -13,7 +14,13 @@ import { ElectronSubProjectRoute } from './components/routes/ElectronSubProjectR
 import { useElectronFileDropHandler } from './hooks/useElectronFileDropHandler'
 import { useElectronOpenProjectHandler } from './hooks/useElectronOpenProjectHandler'
 
-export const ElectronApp: FC = () => {
+export const ElectronApp: FC = () => (
+  <ProjectLoadingProvider>
+    <ElectronAppContent />
+  </ProjectLoadingProvider>
+)
+
+const ElectronAppContent: FC = () => {
   const { theme } = useTheme()
   const { onDrop } = useElectronFileDropHandler()
   useElectronOpenProjectHandler()

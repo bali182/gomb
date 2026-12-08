@@ -2,6 +2,7 @@ import { EmptyState, IconButton, Input, InputGroup, Listbox, useFilter, useListC
 import { ChangeEvent, FC, PropsWithChildren, useCallback, useEffect, useState } from 'react'
 import { PiFolderDuotone, PiMagnifyingGlass, PiX } from 'react-icons/pi'
 import { useTranslation } from '../../hooks/useTranslation'
+import { CURRENT_PROJECT_VERSION } from '../../migrations/project/migrations'
 import type { RecentProjectVisualisationSchema } from '../../schemas/recentProject'
 
 export type RecentProjectItemProps = {
@@ -22,6 +23,8 @@ export const RecentProjects: FC<RecentProjectsProps> = ({ ProjectItem, children,
   const { collection, filter, set } = useListCollection({
     filter: contains,
     initialItems: projects,
+    isItemDisabled: (project: RecentProjectVisualisationSchema): boolean =>
+      project.$version !== CURRENT_PROJECT_VERSION,
     itemToString: (project: RecentProjectVisualisationSchema): string => project.label,
     itemToValue: (project: RecentProjectVisualisationSchema): string => project.id,
   })

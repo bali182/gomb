@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { LANGUAGE } from '../constants/language'
 import type { EditableSchema } from '../schemas/editable'
 import type { IssuesSchema } from '../schemas/issues'
-import type { ProjectSchema } from '../schemas/project'
+import type { ProjectReferenceSchema, ProjectSchema } from '../schemas/project'
 import type { ProjectBasedValidationContextSchema } from '../schemas/validation'
 import { optionalComparators } from '../utils/comparators'
 import { validateProjectSchema } from '../validators/validateProjectSchema'
@@ -19,7 +19,7 @@ export type UseEditableProjectResult = {
   validationIssues: IssuesSchema<ProjectSchema>
 }
 
-export const useEditableProject = (projects: readonly ProjectSchema[]): UseEditableProjectResult => {
+export const useEditableProject = (projects: readonly ProjectReferenceSchema[]): UseEditableProjectResult => {
   const { project } = useProject()
   const { updateProject } = useProjectOperations()
   const { t } = useTranslation()

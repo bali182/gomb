@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type SetStateAction } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 
+import { useAsyncGuard } from '../../common/hooks/useAsyncGuard'
 import { useGlobalSettings } from '../../common/hooks/useGlobalSettings'
 import { useTranslation } from '../../common/hooks/useTranslation'
 import { Loadable } from '../../common/loadable'
@@ -18,6 +19,7 @@ export const useElectronRecentProjects = (): LoadableSchema<RecentProjectVisuali
     return recentProjectEntries
       .map(([filePath, recentProject]: [string, RecentProjectSchema]): RecentProjectVisualisationSchema => {
         return {
+          $version: recentProject.$version,
           formattedLastOpenedAt: t.formatters.timeago(recentProject.lastOpenedAt),
           id: filePath,
           label: filePath,
@@ -36,25 +38,15 @@ export const useElectronRecentProjects = (): LoadableSchema<RecentProjectVisuali
 const useExistingElectronRecentProjects = (
   candidates: RecentProjectVisualisationSchema[],
 ): LoadableSchema<RecentProjectVisualisationSchema[]> => {
-  const requestIdRef = useRef(0)
+  const { createGuard } = useAsyncGuard()
   const [recentProjects, setRecentProjects] = useState<LoadableSchema<RecentProjectVisualisationSchema[]>>(() =>
     Loadable.uninitialized(),
   )
 
-  const setRecentProjectsForRequest = useCallback(
-    (requestId: number, update: SetStateAction<LoadableSchema<RecentProjectVisualisationSchema[]>>): void => {
-      if (requestId !== requestIdRef.current) {
-        return
-      }
-      setRecentProjects(update)
-    },
-    [],
-  )
-
   const loadRecentProjects = useEffectEvent(async (): Promise<void> => {
-    const requestId = ++requestIdRef.current
+    const runIfCurrent = createGuard()
 
-    setRecentProjectsForRequest(requestId, (current) =>
+    setRecentProjects((current) =>
       Loadable.hasValue(current) ? Loadable.loadingWith(current.data) : Loadable.loading(),
     )
 
@@ -62,13 +54,17 @@ const useExistingElectronRecentProjects = (
     const response = await electronApi.findExistingFilePaths({ filePaths, type: 'find-existing-file-paths' })
 
     if (response.type === 'error') {
-      return setRecentProjectsForRequest(requestId, Loadable.failed(response))
+      return runIfCurrent<void>(() => {
+        setRecentProjects(Loadable.failed(response))
+      })
     }
 
     const existingFilePaths = new Set(response.filePaths)
     const existingRecentProjects = candidates.filter((candidate) => existingFilePaths.has(candidate.id))
 
-    setRecentProjectsForRequest(requestId, Loadable.loaded(existingRecentProjects))
+    return runIfCurrent<void>(() => {
+      setRecentProjects(Loadable.loaded(existingRecentProjects))
+    })
   })
 
   useEffect(() => {

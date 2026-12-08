@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { EditorContext, EditorContextDefaultOperations, EditorContextDefaultValues } from '../contexts/EditorContext'
 import { DefaultGlobalSettingsOperations, GlobalSettingsContext } from '../contexts/GlobalSettingsContext'
 import type { ProjectSchema } from '../schemas/project'
-import type { PatternSchema } from '../schemas/subProject'
 import { d } from '../testData'
 import { createDefaultGlobalSettings } from '../utils/createDefaultGlobalSettings'
 import { required } from '../utils/required'
@@ -16,7 +15,7 @@ vi.mock('./useSubProjectHistory', () => ({ useSubProjectHistory: () => history }
 const settings = createDefaultGlobalSettings({ language: 'en-GB', theme: 'light' })
 
 const setup = (targetId: string) => {
-  const active: PatternSchema = { id: 'active-pattern', type: 'pattern' }
+  const active = d.assembly({ id: 'active', root: d.rootPanel({ id: 'active-root' }) })
   const first = d.assembly({ id: 'first', root: d.rootPanel({ id: 'first-root' }) })
   const second = d.assembly({
     id: 'second',
@@ -74,7 +73,7 @@ beforeEach(() => {
 })
 
 describe('explicit Assembly operation target', () => {
-  it('updates an inactive Assembly and records its snapshot while a Pattern is selected', () => {
+  it('updates an inactive Assembly and records its snapshot while another Assembly is selected', () => {
     const fixture = setup('second')
     fixture.operations.deleteModelBindingFields({ modelId: 'second-root' })
     const project = fixture.getProject()
@@ -87,12 +86,6 @@ describe('explicit Assembly operation target', () => {
   it('does not persist or record an operation that changes nothing', () => {
     const fixture = setup('second')
     fixture.operations.deleteModelBindingFields({ modelId: 'missing' })
-    expect(fixture.setProject).not.toHaveBeenCalled()
-    expect(history.recordChange).not.toHaveBeenCalled()
-  })
-  it('rejects a Pattern target before persisting or recording a snapshot', () => {
-    const fixture = setup('active-pattern')
-    expect(() => fixture.operations.deleteModelBindingFields({ modelId: 'root' })).toThrow("Expected type='assembly'")
     expect(fixture.setProject).not.toHaveBeenCalled()
     expect(history.recordChange).not.toHaveBeenCalled()
   })

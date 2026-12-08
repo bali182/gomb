@@ -108,11 +108,14 @@ export const EN = {
     buttons: {
       createProject: 'Create project',
       openProject: 'Open project',
+      migrateProject: 'Migrate',
     },
     actions: {
       delete: 'Delete',
     },
     recents: {
+      remove: 'Remove from recent projects. The project file will not be deleted.',
+      newerProjectVersion: 'Migration requires a newer version of the application.',
       empty: {
         noProjects: {
           title: 'No projects yet',
@@ -140,7 +143,7 @@ export const EN = {
   project: {
     subProjectTypes: {
       assembly: 'Assembly',
-      pattern: 'Pattern',
+      // pattern: 'Pattern',
     } satisfies Record<SubProjectSchema['type'], string>,
     rootPanelFaces: {
       flip: 'Turn over',
@@ -153,11 +156,12 @@ export const EN = {
         bindings: 'Bindings',
       },
       noModuleSelected: {
-        title: 'No module selected',
-        description: 'Select or create a module.',
+        title: 'No assembly selected',
+        description: 'Select or create an assembly.',
       },
     },
     toast: {
+      migrationFailed: 'The project could not be migrated or saved.',
       dropProjectFileInvalidExtension: `Only .${GOMB_EXTENSION} project files can be opened.`,
       dropProjectFileMultipleFiles: 'Drop one project file at a time.',
       openFailed: 'The project could not be opened.',
@@ -298,7 +302,7 @@ export const EN = {
         components: {
           addPanel: 'Add panel',
           addGuide: 'Add guide',
-          addRootPanel: 'Add module',
+          addRootPanel: 'Add assembly',
           addPocketCluster: 'Add pocket cluster',
           addFrontPocket: 'Add front pocket',
           addTPocket: 'Add T-pocket',
@@ -1053,22 +1057,33 @@ export const EN = {
     errors: {
       patternNotSupported: 'Pattern editing is not available yet.',
       moduleNotFound: {
-        title: 'Module not found',
-        description: 'The module you want to open does not exist.',
+        title: 'Assembly not found',
+        description: 'The assembly you want to open does not exist.',
       },
       computationFailed: {
-        title: 'Unable to compute the module',
+        title: 'Unable to compute the assembly',
         description: 'The computation failed. You can retry the same operation.',
         retry: 'Retry',
         back: 'Back to projects',
       },
       noModules: {
-        title: 'No modules yet',
-        description: 'Create a new module to start editing.',
+        title: 'No assemblies yet',
+        description: 'Create a new assembly to start editing.',
       },
     },
   },
   dialogs: {
+    projectMigration: {
+      title: 'Project migration required',
+      description: 'This project was saved in an older format. Migration will update and save it before opening.',
+      positiveAction: 'Migrate',
+      negativeAction: 'Cancel',
+    },
+    newerProjectVersion: {
+      title: 'Newer project version',
+      description: 'This project requires a newer version of the application and cannot be opened here.',
+      positiveAction: 'Close',
+    },
     editBindings: {
       title: 'Edit bindings',
       commonProperties: 'Common properties',
@@ -1297,7 +1312,7 @@ export const EN = {
     'assembly': 'Assembly',
     'root-panel-face': 'Face',
     'root-panel-face-binding-field': 'Face binding field',
-    'root-panel': 'Module',
+    'root-panel': 'Assembly',
     'panel': 'Panel',
     'guide': 'Guide',
     'pocket-cluster': 'Pocket cluster',

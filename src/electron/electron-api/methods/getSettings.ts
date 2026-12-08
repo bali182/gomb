@@ -3,7 +3,6 @@ import { readFile } from 'node:fs/promises'
 
 import { migrateGlobalSettings } from '../../../common/migrations/migrateGlobalSettings'
 import type { GlobalSettingsSchema } from '../../../common/schemas/settings'
-import { assertAndPruneGlobalSettingsSchema } from '../../../common/typia'
 import { createDefaultGlobalSettings } from '../../../common/utils/createDefaultGlobalSettings'
 import { getElectronDefaultLanguage } from './getElectronDefaultLanguage'
 import { getSettingsFilePath } from './utils'
@@ -17,8 +16,7 @@ export const getSettings = async (): Promise<GlobalSettingsSchema> => {
   try {
     const contents = await readFile(getSettingsFilePath(), 'utf8')
     const settings: unknown = JSON.parse(contents)
-    const migratedSettings = migrateGlobalSettings(settings, defaults)
-    return assertAndPruneGlobalSettingsSchema(migratedSettings)
+    return migrateGlobalSettings(settings, { defaults })
   } catch (error) {
     console.error('Unable to read Electron settings:', error)
   }

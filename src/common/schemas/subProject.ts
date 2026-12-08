@@ -24,7 +24,7 @@ export type AssemblySchema = HasId &
 
 export type PatternSchema = HasId & HasTypeSchema<'pattern'>
 
-export type SubProjectSchema = AssemblySchema | PatternSchema
+export type SubProjectSchema = AssemblySchema // | PatternSchema
 
 export type ComputedAssemblyGeometrySchema = HasTypeSchema<'computed-assembly'> & {
   id: string
@@ -41,4 +41,4 @@ export type ComputedAssemblySchema = ComputedAssemblyGeometrySchema & {
 
 export type ComputedPatternSchema = HasId & HasTypeSchema<'computed-pattern'>
 
-export type ComputedSubProjectSchema = ComputedAssemblySchema | ComputedPatternSchema
+export type ComputedSubProjectSchema = ComputedAssemblySchema // | ComputedPatternSchema

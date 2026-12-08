@@ -5,7 +5,8 @@ import { isDefined } from '../utils/isDefined'
 import { useGlobalSettings } from './useGlobalSettings'
 
 export type UseRecentProjectOperationsOutput = {
-  markOpened: (key: string, subProjectId?: string) => void
+  markOpened: (key: string, $version: number, subProjectId?: string) => void
+  updateProjectVersion: (key: string, $version: number) => void
   removeRecentProject: (key: string) => void
 }
 
@@ -13,8 +14,9 @@ export const useRecentProjectOperations = (): UseRecentProjectOperationsOutput =
   const { setRecentProjects, setSettings } = useGlobalSettings()
 
   const markOpened = useCallback(
-    (key: string, subProjectId?: string): void => {
+    (key: string, $version: number, subProjectId?: string): void => {
       const recentProject: RecentProjectSchema = {
+        $version,
         lastOpenedAt: Date.now(),
         ...(isDefined(subProjectId) ? { lastSubProjectId: subProjectId } : {}),
       }
@@ -22,6 +24,22 @@ export const useRecentProjectOperations = (): UseRecentProjectOperationsOutput =
       setRecentProjects({ [key]: recentProject })
     },
     [setRecentProjects],
+  )
+
+  const updateProjectVersion = useCallback(
+    (key: string, $version: number): void => {
+      setSettings((current) => {
+        const recentProject = current.recentProjects[key]
+        if (!isDefined(recentProject) || recentProject.$version === $version) {
+          return current
+        }
+        return {
+          ...current,
+          recentProjects: { ...current.recentProjects, [key]: { ...recentProject, $version } },
+        }
+      })
+    },
+    [setSettings],
   )
 
   const removeRecentProject = useCallback(
@@ -37,7 +55,7 @@ export const useRecentProjectOperations = (): UseRecentProjectOperationsOutput =
   )
 
   return useMemo<UseRecentProjectOperationsOutput>(
-    () => ({ markOpened, removeRecentProject }),
-    [markOpened, removeRecentProject],
+    () => ({ markOpened, removeRecentProject, updateProjectVersion }),
+    [markOpened, removeRecentProject, updateProjectVersion],
   )
 }

@@ -7,6 +7,10 @@
 - For business-logic changes, explicitly ask whether tests are wanted. For UI changes, never ask about, propose, plan, or add tests; UI is currently not testable.
 - After coding, run `npm run typecheck`, then `npm run lint`, then, if both pass, `npm run pretty`. Do not start a dev server, write manual test steps, or suggest testing libraries.
 
+## Persisted model changes
+
+- Before changing the persisted project or global-settings model, read and follow [the migration workflow](src/common/migrations/README.md).
+
 ## Planning and scope
 
 - Start from the user's brief and requested clarification round. Before planning, investigate what is needed and always ASK about architectural and smaller decisions. List all unclear points as numbered questions.

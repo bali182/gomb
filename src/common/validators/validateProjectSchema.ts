@@ -22,7 +22,7 @@ export const validateProjectSchema = (
   const issues: IssuesSchema<ProjectSchema> = {
     id: undefined,
     name: nameResult.issues,
-    version: undefined,
+    $version: undefined,
     subProjects: [],
     colorSettings: colorSettingsResult.issues,
     stitchingSettings: stitchingSettingsResult.issues,
@@ -30,7 +30,7 @@ export const validateProjectSchema = (
   const committedValue: ProjectSchema = {
     id: currentValue.id,
     name: nameResult.committedValue,
-    version: currentValue.version,
+    $version: currentValue.$version,
     subProjects: currentValue.subProjects,
     stitchingSettings: stitchingSettingsResult.committedValue,
     colorSettings: colorSettingsResult.committedValue,

@@ -10,22 +10,21 @@ import type { ProjectAccessorSchema } from '../../common/schemas/accessors'
 import type { LoadableSchema } from '../../common/schemas/loadable'
 import type { ProjectSchema } from '../../common/schemas/project'
 import type { ComputedSubProjectSchema, SubProjectSchema } from '../../common/schemas/subProject'
+import { activeProjectAtom } from '../../common/state/activeProjectAtom'
 import { accessors } from '../../common/utils/accessors'
 import { isDefined } from '../../common/utils/isDefined'
+import { useProjects } from '../hooks/useProjects'
 import type { WebSubProjectRouteParamsSchema } from '../schemas/webRouteParams'
-import { projectsAtom } from '../state/projectsAtom'
 import { webAppRoutes } from '../webAppRoutes'
 
 export const WebEditorContextProvider: FC<PropsWithChildren> = ({ children }) => {
   const { projectId, subProjectId } = useParams<WebSubProjectRouteParamsSchema>()
   const navigate = useNavigate()
   const store = useStore()
-  const [projects, setProjects] = useAtom(projectsAtom)
+  const [activeProject, setActiveProject] = useAtom(activeProjectAtom)
+  const { updateProject } = useProjects()
   const { clearSubProjectHistory } = useClearSubProjectHistory()
-  const storedProject = useMemo<ProjectSchema | undefined>(
-    () => projects.find((candidate) => candidate.id === projectId),
-    [projectId, projects],
-  )
+  const storedProject = Loadable.get(activeProject)?.project
   const {
     state,
     retryComputation,
@@ -34,6 +33,18 @@ export const WebEditorContextProvider: FC<PropsWithChildren> = ({ children }) =>
   } = useEditorComputation({ project: storedProject, subProjectId })
   const [editingInputId, setEditingInputId] = useState<string | undefined>(undefined)
   const isComputing = state.result.type === 'loading' || state.result.type === 'loading-with-value'
+
+  const commitProject = useCallback(
+    (project: ProjectSchema): void => {
+      const current = Loadable.get(store.get(activeProjectAtom))
+      if (!isDefined(current) || current.project.id !== project.id) {
+        return
+      }
+      updateProject(project)
+      setActiveProject(Loadable.loaded({ ...current, project }))
+    },
+    [setActiveProject, store, updateProject],
+  )
 
   useEffect(() => {
     if (state.result.type === 'loaded') {
@@ -66,11 +77,8 @@ export const WebEditorContextProvider: FC<PropsWithChildren> = ({ children }) =>
     if (state.result.type !== 'loaded') {
       return
     }
-    const updatedProject = state.result.data.project
-    setProjects((currentProjects) =>
-      currentProjects.map((candidate) => (candidate.id === updatedProject.id ? updatedProject : candidate)),
-    )
-  }, [setProjects, state.result])
+    commitProject(state.result.data.project)
+  }, [commitProject, state.result])
 
   const subProject = useMemo<SubProjectSchema | undefined>(
     () =>
@@ -81,20 +89,18 @@ export const WebEditorContextProvider: FC<PropsWithChildren> = ({ children }) =>
   )
   const setProject = useCallback(
     (update: SetStateAction<ProjectSchema>): void => {
-      const currentProject = store.get(projectsAtom).find((candidate) => candidate.id === projectId)
-      if (!isDefined(currentProject)) {
+      const current = Loadable.get(store.get(activeProjectAtom))
+      if (!isDefined(current) || current.project.id !== projectId) {
         throw new Error('No project is selected')
       }
-      const updatedProject = typeof update === 'function' ? update(currentProject) : update
+      const updatedProject = typeof update === 'function' ? update(current.project) : update
       if (isDefined(subProjectId) && isDefined(accessors.project(updatedProject).optional.subProject(subProjectId))) {
         computeProject(updatedProject)
         return
       }
-      setProjects((currentProjects) =>
-        currentProjects.map((candidate) => (candidate.id === currentProject.id ? updatedProject : candidate)),
-      )
+      commitProject(updatedProject)
     },
-    [computeProject, projectId, setProjects, store, subProjectId],
+    [commitProject, computeProject, projectId, store, subProjectId],
   )
 
   const setSubProject = useCallback(

@@ -1,10 +1,10 @@
-import { VERSION } from '../../version'
 import { defaultExportParams } from '../defaultStates'
+import { CURRENT_GLOBAL_SETTINGS_VERSION } from '../migrations/globalSettings/migrations'
 import type { AppSettingsSchema, GlobalSettingsSchema } from '../schemas/settings'
 
 export const createDefaultGlobalSettings = ({ language, theme }: AppSettingsSchema): GlobalSettingsSchema => {
   return {
-    version: VERSION,
+    $version: CURRENT_GLOBAL_SETTINGS_VERSION,
     app: {
       theme,
       language,

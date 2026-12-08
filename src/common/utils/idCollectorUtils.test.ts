@@ -99,15 +99,3 @@ it('appends all project IDs to the supplied set', () => {
   expect(getProjectIds({ id: 'project', subProjects: [{ id: 'sub' }, { id: 'sub' }] }, ids)).toBe(ids)
   expect(ids).toEqual(new Set(['existing', 'project', 'sub']))
 })
-
-it('collects Pattern IDs alongside Assembly-owned IDs', () => {
-  expect(
-    getProjectIds({
-      id: 'project',
-      subProjects: [
-        { id: 'pattern', type: 'pattern' },
-        { id: 'assembly', type: 'assembly', components: { root: { id: 'root', type: 'root-panel' } } },
-      ],
-    }),
-  ).toEqual(new Set(['project', 'pattern', 'assembly', 'root']))
-})

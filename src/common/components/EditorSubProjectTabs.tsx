@@ -4,8 +4,7 @@ import { PiPlus, PiWalletDuotone } from 'react-icons/pi'
 import { useEditorContext } from '../contexts/EditorContext'
 import { useProject } from '../hooks/useProject'
 import { useProjectOperations } from '../hooks/useProjectOperations'
-import { useTranslation } from '../hooks/useTranslation'
-import type { AssemblySchema, PatternSchema } from '../schemas/subProject'
+import type { AssemblySchema } from '../schemas/subProject'
 import { accessors } from '../utils/accessors'
 import { AssemblyActionsMenu } from './action-menus/AssemblyActionsMenu'
 import { EditorIconButton } from './common/EditorIconButton'
@@ -28,8 +27,8 @@ export const EditorSubProjectTabs: FC = () => {
           switch (subProject.type) {
             case 'assembly':
               return <AssemblySubProjectTab key={subProject.id} assembly={subProject} onSelect={navigateToSubProject} />
-            case 'pattern':
-              return <PatternSubProjectTab key={subProject.id} pattern={subProject} onSelect={navigateToSubProject} />
+            // case 'pattern':
+            //   return <PatternSubProjectTab key={subProject.id} pattern={subProject} onSelect={navigateToSubProject} />
           }
         })}
         <EditorIconButton readOnly={isComputing} size="xs" variant="ghost" ml="2" onClick={handleCreateAssembly}>
@@ -58,15 +57,15 @@ const AssemblySubProjectTab: FC<AssemblySubProjectTabProps> = ({ assembly, onSel
   )
 }
 
-type PatternSubProjectTabProps = {
-  pattern: PatternSchema
-  onSelect: (subProjectId: string) => void
-}
-
-const PatternSubProjectTab: FC<PatternSubProjectTabProps> = ({ pattern, onSelect }) => {
-  const { t } = useTranslation()
-  return <SubProjectTab subProjectId={pattern.id} onSelect={onSelect} title={t.project.subProjectTypes.pattern} />
-}
+// type PatternSubProjectTabProps = {
+//   pattern: PatternSchema
+//   onSelect: (subProjectId: string) => void
+// }
+//
+// const PatternSubProjectTab: FC<PatternSubProjectTabProps> = ({ pattern, onSelect }) => {
+//   const { t } = useTranslation()
+//   return <SubProjectTab subProjectId={pattern.id} onSelect={onSelect} title={t.project.subProjectTypes.pattern} />
+// }
 
 type SubProjectTabProps = {
   subProjectId: string

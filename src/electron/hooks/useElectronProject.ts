@@ -1,36 +1,37 @@
 import { useAtom, useStore } from 'jotai'
-import { useCallback, useRef } from 'react'
+import { useCallback } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import { activeProjectAtom } from '../../common/state/activeProjectAtom'
 import { accessors } from '../../common/utils/accessors'
 
 import { toaster } from '../../common/components/Toaster'
 import { GOMB_EXTENSION } from '../../common/constants/fileExtensions'
+import { useAsyncGuard } from '../../common/hooks/useAsyncGuard'
+import { useLoadProject } from '../../common/hooks/useLoadProject'
+import { useRecentProjectOperations } from '../../common/hooks/useRecentProjectOperations'
 import { useTranslation } from '../../common/hooks/useTranslation'
 import { Loadable } from '../../common/loadable'
 import type { EditorComputationControlSchema } from '../../common/schemas/editorComputation'
 import type { LoadableSchema } from '../../common/schemas/loadable'
-import type { ProjectMigrationContextSchema } from '../../common/schemas/migration'
-import type { ProjectSchema } from '../../common/schemas/project'
+import type { ActiveProjectSchema, ProjectSchema } from '../../common/schemas/project'
 import { getProjectIds } from '../../common/utils/idCollectorUtils'
 import { isDefined } from '../../common/utils/isDefined'
-import { loadProjectFromContents } from '../../common/utils/loadProjectFromContents'
 import { IdGenerator } from '../../common/utils/random/IdGenerator'
 import { electronApi } from '../electronApi'
 import { electronAppRoutes } from '../electronAppRoutes'
-import type { ElectronProjectSchema } from '../schemas/electronProject'
 import type { ElectronSubProjectRouteParamsSchema } from '../schemas/electronRouteParams'
 import { electronComputationAtom } from '../state/electronComputationAtom'
-import { electronProjectAtom } from '../state/electronProjectAtom'
+import { saveProjectToFile } from '../utils/saveProjectToFile'
 
 type PreparedProjectSave = {
-  source: ElectronProjectSchema
-  target: ElectronProjectSchema
+  source: ActiveProjectSchema
+  target: ActiveProjectSchema
   control: EditorComputationControlSchema | undefined
   requestId: number | undefined
 }
 
 type UseElectronProjectSchema = {
-  electronProject: LoadableSchema<ElectronProjectSchema>
+  activeProject: LoadableSchema<ActiveProjectSchema>
   loadProject: () => Promise<void>
   openProject: () => Promise<void>
   saveProject: () => Promise<boolean>
@@ -38,12 +39,14 @@ type UseElectronProjectSchema = {
 }
 
 export const useElectronProject = (filePath?: string): UseElectronProjectSchema => {
-  const [electronProject, setElectronProject] = useAtom(electronProjectAtom)
+  const [activeProject, setActiveProject] = useAtom(activeProjectAtom)
   const store = useStore()
-  const requestIdRef = useRef(0)
+  const { createGuard } = useAsyncGuard()
   const navigate = useNavigate()
   const { subProjectId } = useParams<ElectronSubProjectRouteParamsSchema>()
   const { t } = useTranslation()
+  const { loadProject: loadProjectInput } = useLoadProject()
+  const { updateProjectVersion } = useRecentProjectOperations()
 
   const showOpenFailedToast = useCallback((): void => {
     toaster.create({
@@ -71,14 +74,14 @@ export const useElectronProject = (filePath?: string): UseElectronProjectSchema 
   }, [t.project.toast.saveSucceeded])
 
   const prepareSave = useCallback(async (): Promise<PreparedProjectSave | undefined> => {
-    const source = Loadable.get(store.get(electronProjectAtom))
+    const source = Loadable.get(store.get(activeProjectAtom))
     if (!isDefined(source)) {
       return undefined
     }
     const control = store.get(electronComputationAtom)
     try {
       const result = isDefined(control) ? await control.waitUntilIdle() : undefined
-      const current = Loadable.get(store.get(electronProjectAtom))
+      const current = Loadable.get(store.get(activeProjectAtom))
       if (
         !isDefined(current) ||
         current.filePath !== source.filePath ||
@@ -113,7 +116,7 @@ export const useElectronProject = (filePath?: string): UseElectronProjectSchema 
       }
 
       let adopted = false
-      setElectronProject((current) =>
+      setActiveProject((current) =>
         Loadable.map(current, (loaded) => {
           if (
             loaded.filePath !== source.filePath ||
@@ -131,7 +134,7 @@ export const useElectronProject = (filePath?: string): UseElectronProjectSchema 
 
       return adopted
     },
-    [setElectronProject, showSaveFailedToast, store],
+    [setActiveProject, showSaveFailedToast, store],
   )
 
   const loadProject = useCallback(async (): Promise<void> => {
@@ -139,44 +142,54 @@ export const useElectronProject = (filePath?: string): UseElectronProjectSchema 
       return
     }
 
-    const requestId = ++requestIdRef.current
+    const runIfCurrent = createGuard()
 
-    setElectronProject((currentElectronProject): LoadableSchema<ElectronProjectSchema> => {
-      if (currentElectronProject.type === 'loaded' && currentElectronProject.data.filePath === filePath) {
-        return Loadable.loadingWith(currentElectronProject.data)
+    setActiveProject((currentActiveProject): LoadableSchema<ActiveProjectSchema> => {
+      if (currentActiveProject.type === 'loaded' && currentActiveProject.data.filePath === filePath) {
+        return Loadable.loadingWith(currentActiveProject.data)
       }
       return Loadable.loading()
     })
 
     const response = await electronApi.read({ filePath, type: 'read' })
 
-    if (requestId !== requestIdRef.current) {
-      return
-    }
-
     if (response.type === 'error') {
-      setElectronProject(Loadable.failed(response))
+      return runIfCurrent<void>(() => {
+        setActiveProject(Loadable.failed(response))
+      })
+    }
+
+    const contents = runIfCurrent<string>(() => response.contents)
+    if (!isDefined(contents)) {
       return
     }
 
-    let project: ProjectSchema
+    let project: ProjectSchema | undefined
 
     try {
-      const context: ProjectMigrationContextSchema = { t }
-      project = loadProjectFromContents(response.contents, context)
+      const input: unknown = JSON.parse(contents)
+      project = await loadProjectInput({
+        input,
+        saveProject: (project: ProjectSchema): Promise<void> => saveProjectToFile(filePath, project),
+      })
     } catch {
-      setElectronProject(Loadable.failed())
-      return
+      return runIfCurrent<void>(() => {
+        setActiveProject(Loadable.failed())
+      })
     }
 
-    setElectronProject(
-      Loadable.loaded({
-        filePath,
-        isDirty: false,
-        project,
-      }),
-    )
-  }, [filePath, setElectronProject, t])
+    if (!isDefined(project)) {
+      return runIfCurrent<void>(() => {
+        setActiveProject(Loadable.uninitialized())
+        navigate(electronAppRoutes.projects, { replace: true })
+      })
+    }
+
+    return runIfCurrent<void>(() => {
+      updateProjectVersion(filePath, project.$version)
+      setActiveProject(Loadable.loaded({ filePath, isDirty: false, project }))
+    })
+  }, [createGuard, filePath, loadProjectInput, navigate, setActiveProject, updateProjectVersion])
 
   const navigateToProject = useCallback(
     (filePath: string, project: ProjectSchema, preferredSubProjectId?: string): void => {
@@ -241,9 +254,9 @@ export const useElectronProject = (filePath?: string): UseElectronProjectSchema 
   }, [prepareSave, showSaveSucceededToast, writeProject])
 
   const saveProjectAs = useCallback(async (): Promise<void> => {
-    const loadedElectronProject = Loadable.get(store.get(electronProjectAtom))
+    const loadedProject = Loadable.get(store.get(activeProjectAtom))
 
-    if (!isDefined(loadedElectronProject)) {
+    if (!isDefined(loadedProject)) {
       return
     }
 
@@ -269,12 +282,12 @@ export const useElectronProject = (filePath?: string): UseElectronProjectSchema 
     const prepared = await prepareSave()
     if (
       !isDefined(prepared) ||
-      prepared.source.project.id !== loadedElectronProject.project.id ||
-      prepared.source.filePath !== loadedElectronProject.filePath
+      prepared.source.project.id !== loadedProject.project.id ||
+      prepared.source.filePath !== loadedProject.filePath
     ) {
       return
     }
-    const target: ElectronProjectSchema = {
+    const target: ActiveProjectSchema = {
       filePath: response.filePath,
       isDirty: false,
       project: {
@@ -302,5 +315,5 @@ export const useElectronProject = (filePath?: string): UseElectronProjectSchema 
     writeProject,
   ])
 
-  return { electronProject, loadProject, openProject, saveProject, saveProjectAs }
+  return { activeProject, loadProject, openProject, saveProject, saveProjectAs }
 }

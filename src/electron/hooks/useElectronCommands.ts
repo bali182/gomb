@@ -4,22 +4,22 @@ import { CommonCommandShortcutMap, useCommonCommands } from '../../common/hooks/
 import { useOptionalSubProject } from '../../common/hooks/useOptionalSubProject'
 import { useSubProjectHistory } from '../../common/hooks/useSubProjectHistory'
 import { Loadable } from '../../common/loadable'
+import type { ActiveProjectSchema } from '../../common/schemas/project'
 import { isDefined } from '../../common/utils/isDefined'
 import type { ElectronCommandMap } from '../schemas/electronCommands'
-import type { ElectronProjectSchema } from '../schemas/electronProject'
 import { useElectronProject } from './useElectronProject'
 
 export const useElectronCommands = (): ElectronCommandMap => {
-  const { electronProject } = useElectronProject()
+  const { activeProject } = useElectronProject()
   const { subProject } = useOptionalSubProject()
   const hasOpenSubProject = isDefined(subProject)
   const { canRedo, canUndo } = useSubProjectHistory()
   const hasProjectAndIsDirty = Loadable.get(
-    Loadable.map(electronProject, (project: ElectronProjectSchema): boolean => project.isDirty),
+    Loadable.map(activeProject, (loadedProject: ActiveProjectSchema): boolean => loadedProject.isDirty),
     true,
   )
   const hasOpenProject = Loadable.get(
-    Loadable.map(electronProject, (): boolean => true),
+    Loadable.map(activeProject, (): boolean => true),
     true,
   )
 

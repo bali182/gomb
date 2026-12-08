@@ -17,12 +17,12 @@ export const processSubProjectComputation = (
     const result = processAssemblyComputation(subProject, stitchingSettings, previousSubProject)
     return { subProject: result.assembly, computedSubProject: result.computedAssembly }
   }
-  if (
-    narrowers.is.pattern(subProject) &&
-    (!isDefined(previousSubProject) || narrowers.is.pattern(previousSubProject))
-  ) {
-    return { subProject, computedSubProject: { id: subProject.id, type: 'computed-pattern' } }
-  }
+  //   if (
+  //     narrowers.is.pattern(subProject) &&
+  //     (!isDefined(previousSubProject) || narrowers.is.pattern(previousSubProject))
+  //   ) {
+  //     return { subProject, computedSubProject: { id: subProject.id, type: 'computed-pattern' } }
+  //   }
 
   throw new Error(`Subproject ${subProject.id} changed type!`)
 }

@@ -62,8 +62,8 @@ export const comparators = {
     switch (a.type) {
       case 'assembly':
         return comparators.assembly(a, narrowers.assert.assembly(b))
-      case 'pattern':
-        return true
+      // case 'pattern':
+      //   return true
     }
   },
 

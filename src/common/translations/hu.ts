@@ -41,11 +41,14 @@ export const HU = {
     buttons: {
       createProject: 'Projekt létrehozása',
       openProject: 'Projekt megnyitása',
+      migrateProject: 'Migrál',
     },
     actions: {
       delete: 'Törlés',
     },
     recents: {
+      remove: 'Eltávolítás a legutóbbi projektek közül. A projektfájl nem törlődik.',
+      newerProjectVersion: 'A migrációhoz az alkalmazás újabb verziója szükséges.',
       empty: {
         noProjects: {
           title: 'Még nincs projekted',
@@ -72,8 +75,8 @@ export const HU = {
   },
   project: {
     subProjectTypes: {
-      assembly: 'Összeállítási rajz',
-      pattern: 'Szabásminta',
+      assembly: 'Összeállítási terv',
+      // pattern: 'Szabásminta',
     },
     rootPanelFaces: {
       flip: 'Fordítás',
@@ -86,11 +89,12 @@ export const HU = {
         bindings: 'Kötések',
       },
       noModuleSelected: {
-        title: 'Nincs kiválasztott modul',
-        description: 'Válassz vagy hozz létre egy modult.',
+        title: 'Nincs kiválasztott terv',
+        description: 'Válassz vagy hozz létre egy tervet.',
       },
     },
     toast: {
+      migrationFailed: 'A projekt migrálása vagy visszamentése nem sikerült.',
       dropProjectFileInvalidExtension: `Csak .${GOMB_EXTENSION} projektfájlt lehet megnyitni.`,
       dropProjectFileMultipleFiles: 'Egyszerre csak egy projektfájlt dobj be.',
       openFailed: 'A projekt megnyitása nem sikerült.',
@@ -231,7 +235,7 @@ export const HU = {
         components: {
           addPanel: 'Panel hozzáadása',
           addGuide: 'Pozícionáló hozzáadása',
-          addRootPanel: 'Modul hozzáadása',
+          addRootPanel: 'Összeállítási terv hozzáadása',
           addPocketCluster: 'Zsebcsoport hozzáadása',
           addFrontPocket: 'Elülső zseb hozzáadása',
           addTPocket: 'T-zseb hozzáadása',
@@ -983,22 +987,33 @@ export const HU = {
     errors: {
       patternNotSupported: 'A szabásminta szerkesztése még nem érhető el.',
       moduleNotFound: {
-        title: 'A modul nem található',
-        description: 'A megnyitni kívánt modul nem létezik.',
+        title: 'A terv nem található',
+        description: 'A megnyitni kívánt terv nem létezik.',
       },
       computationFailed: {
-        title: 'A modul kiszámítása nem sikerült',
+        title: 'A terv kiszámítása nem sikerült',
         description: 'A számítás hibával leállt. Újrapróbálhatod ugyanazt a műveletet.',
         retry: 'Újrapróbálás',
         back: 'Vissza a projektekhez',
       },
       noModules: {
-        title: 'Még nincs modulod',
-        description: 'Hozz létre egy új modult a szerkesztés megkezdéséhez.',
+        title: 'Még nincs terved',
+        description: 'Hozz létre egy új tervet a szerkesztés megkezdéséhez.',
       },
     },
   },
   dialogs: {
+    projectMigration: {
+      title: 'A projekt migrációt igényel',
+      description: 'Ez a projekt régebbi formátumban készült. Megnyitás előtt migráljuk és visszamentjük.',
+      positiveAction: 'Migrál',
+      negativeAction: 'Mégse',
+    },
+    newerProjectVersion: {
+      title: 'Újabb projektverzió',
+      description: 'Ez a projekt az alkalmazás újabb verzióját igényli, ezért itt nem nyitható meg.',
+      positiveAction: 'Bezárás',
+    },
     editBindings: {
       title: 'Kötések szerkesztése',
       commonProperties: 'Közös mezők',
@@ -1224,9 +1239,9 @@ export const HU = {
   },
   defaultNames: {
     'project': 'Projekt',
-    'assembly': 'Összeállítási rajz',
+    'assembly': 'Terv',
     'root-panel-face': 'Face',
-    'root-panel': 'Modul',
+    'root-panel': 'Terv',
     'panel': 'Panel',
     'guide': 'Pozícionáló',
     'pocket-cluster': 'Zsebcsoport',

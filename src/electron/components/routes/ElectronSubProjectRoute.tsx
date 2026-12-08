@@ -20,7 +20,7 @@ export const ElectronSubProjectRoute: FC = () => {
       return
     }
 
-    markOpened(filePath, subProjectId)
+    markOpened(filePath, project.$version, subProjectId)
   }, [filePath, markOpened, project, subProjectExists, subProjectId])
 
   return <ElectronEditorContent subProjectId={subProjectId} />
