@@ -7,9 +7,9 @@ import type {
 import { EN } from '../translations/en'
 import { createDefaultGlobalSettings } from '../utils/createDefaultGlobalSettings'
 import { isRecord } from '../utils/isRecord'
-import { initializeVersion as initializeGlobalSettingsVersion } from './globalSettings/001-initializeVersion'
+import { v001_initializeVersion as v001_initializeGlobalSettingsVersion } from './globalSettings/v001_initializeVersion'
 import { migrateVersionedObject } from './migrateVersionedObject'
-import { initializeVersion } from './project/001-initializeVersion'
+import { v001_initializeVersion } from './project/v001_initializeVersion'
 
 const context: ProjectMigrationContextSchema = { t: EN }
 const settingsContext: GlobalSettingsMigrationContextSchema = {
@@ -40,7 +40,7 @@ const doubleSize: MigrationSchema<ProjectMigrationContextSchema> = {
 }
 
 const migrations: readonly MigrationSchema<ProjectMigrationContextSchema>[] = [
-  initializeVersion,
+  v001_initializeVersion,
   renameWidth,
   doubleSize,
 ]
@@ -52,13 +52,13 @@ afterEach(() => {
 describe('initial migrations', () => {
   it('only sets the first project version', () => {
     const input = { version: 'legacy', panel: { width: 10 } }
-    initializeVersion.migrate(input, context)
+    v001_initializeVersion.migrate(input, context)
     expect(input).toEqual({ version: 'legacy', panel: { width: 10 }, $version: 1 })
   })
 
   it('only sets the first settings version', () => {
     const input = { version: 'legacy', app: { theme: 'light' } }
-    initializeGlobalSettingsVersion.migrate(input, settingsContext)
+    v001_initializeGlobalSettingsVersion.migrate(input, settingsContext)
     expect(input).toEqual({ version: 'legacy', app: { theme: 'light' }, $version: 1 })
   })
 })
@@ -72,7 +72,7 @@ describe('migrateVersionedObject', () => {
         input.$version = 2
       },
     }
-    expect(migrateVersionedObject({}, [initializeVersion, fillName], context)).toEqual({
+    expect(migrateVersionedObject({}, [v001_initializeVersion, fillName], context)).toEqual({
       $version: 2,
       name: EN.app.title,
     })
@@ -86,7 +86,7 @@ describe('migrateVersionedObject', () => {
         input.$version = 2
       },
     }
-    expect(migrateVersionedObject({}, [initializeGlobalSettingsVersion, fillTheme], settingsContext)).toEqual({
+    expect(migrateVersionedObject({}, [v001_initializeGlobalSettingsVersion, fillTheme], settingsContext)).toEqual({
       $version: 2,
       theme: 'dark',
     })
@@ -160,7 +160,7 @@ describe('migrateVersionedObject', () => {
 
   it('rejects a step that does not advance to its declared version', () => {
     const invalid: MigrationSchema<ProjectMigrationContextSchema> = { $version: 2, migrate: () => {} }
-    expect(() => migrateVersionedObject({ $version: 1 }, [initializeVersion, invalid], context)).toThrow(
+    expect(() => migrateVersionedObject({ $version: 1 }, [v001_initializeVersion, invalid], context)).toThrow(
       'Migration did not set version 2',
     )
   })
@@ -176,7 +176,7 @@ describe('migrateVersionedObject', () => {
         throw new Error('Cannot migrate')
       },
     }
-    expect(() => migrateVersionedObject(input, [initializeVersion, renameWidth, failure], context)).toThrow(
+    expect(() => migrateVersionedObject(input, [v001_initializeVersion, renameWidth, failure], context)).toThrow(
       'Cannot migrate',
     )
     expect(input).toEqual({ $version: 1, panel: { width: 10 } })
