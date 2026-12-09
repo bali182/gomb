@@ -301,7 +301,7 @@ export type EqualBindingSchema = {
 
 export type BindingSchema = EqualBindingSchema
 
-export type BindingValueSchema = string | number | boolean | undefined
+export type BindingValueSchema = string | number | boolean | undefined | string[]
 
 export type BindingCompatibilityGroupSchema =
   // Loose types

@@ -14,47 +14,61 @@ import { has } from '../../utils/has'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
 
+export const areBindingValuesEqual = (first: BindingValueSchema, second: BindingValueSchema): boolean => {
+  if (Array.isArray(first) && Array.isArray(second)) {
+    return first.length === second.length && first.every((value, index) => value === second[index])
+  }
+  return Object.is(first, second)
+}
+
+const getField = <Model extends ModelObjectSchema, Field extends keyof Model & BindingFieldNameSchema>(
+  model: Model,
+  field: Field,
+): BindingValueSchema => {
+  return narrowers.assert.bindingValue(model[field])
+}
+
 export const getBindingFieldValue = (
   model: ModelObjectSchema,
   bindingField: BindingFieldSchema,
 ): BindingValueSchema => {
   switch (bindingField.type) {
     case 'root-panel-face-binding-field':
-      return narrowers.assert.rootPanelFace(model)[bindingField.field]
+      return getField(narrowers.assert.rootPanelFace(model), bindingField.field)
     case 'root-panel-binding-field':
-      return narrowers.assert.rootPanel(model)[bindingField.field]
+      return getField(narrowers.assert.rootPanel(model), bindingField.field)
     case 'guide-binding-field':
-      return narrowers.assert.guide(model)[bindingField.field]
+      return getField(narrowers.assert.guide(model), bindingField.field)
     case 'panel-binding-field':
-      return narrowers.assert.panel(model)[bindingField.field]
+      return getField(narrowers.assert.panel(model), bindingField.field)
     case 'pocket-cluster-binding-field':
-      return narrowers.assert.pocketCluster(model)[bindingField.field]
+      return getField(narrowers.assert.pocketCluster(model), bindingField.field)
     case 'front-pocket-binding-field':
-      return narrowers.assert.frontPocket(model)[bindingField.field]
+      return getField(narrowers.assert.frontPocket(model), bindingField.field)
     case 't-pocket-binding-field':
-      return narrowers.assert.tPocket(model)[bindingField.field]
+      return getField(narrowers.assert.tPocket(model), bindingField.field)
     case 'hole-binding-field':
       if (narrowers.is.hole(model)) {
-        return model[bindingField.field]
+        return getField(model, bindingField.field)
       }
       throw new Error(`Expected a hole: ${bindingField.modelId}`)
     case 'component-bounds-stitch-line-binding-field':
-      return narrowers.assert.componentBoundsStitchLine(model)[bindingField.field]
+      return getField(narrowers.assert.componentBoundsStitchLine(model), bindingField.field)
     case 't-pocket-stitch-line-binding-field':
-      return narrowers.assert.tPocketStitchLine(model)[bindingField.field]
+      return getField(narrowers.assert.tPocketStitchLine(model), bindingField.field)
     case 'recessed-binding-field':
       if (narrowers.is.pocketOpening(model) && narrowers.is.recessedPocketOpening(model)) {
-        return model[bindingField.field]
+        return getField(model, bindingField.field)
       }
       throw new Error(`Expected a recessed pocket opening: ${bindingField.modelId}`)
     case 'slanted-binding-field':
       if (narrowers.is.pocketOpening(model) && narrowers.is.slantedPocketOpening(model)) {
-        return model[bindingField.field]
+        return getField(model, bindingField.field)
       }
       throw new Error(`Expected a slanted pocket opening: ${bindingField.modelId}`)
     case 'optical-illusion-binding-field':
       if (narrowers.is.pocketOpening(model) && narrowers.is.opticalIllusionPocketOpening(model)) {
-        return model[bindingField.field]
+        return getField(model, bindingField.field)
       }
       throw new Error(`Expected an optical illusion pocket opening: ${bindingField.modelId}`)
   }
@@ -109,7 +123,7 @@ const setField = <Model extends ModelObjectSchema, Field extends keyof Model & B
   value: BindingValueSchema,
 ): Model => {
   assertFieldValue(model, field, value)
-  if (Object.is(model[field], value)) {
+  if (areBindingValuesEqual(getField(model, field), value)) {
     return model
   }
   const updated = { ...model }

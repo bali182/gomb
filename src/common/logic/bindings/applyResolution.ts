@@ -6,7 +6,7 @@ import type { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { has } from '../../utils/has'
 import { isDefined } from '../../utils/isDefined'
-import { getBindingFieldValue, setBindingFieldValue } from './bindingFieldValues'
+import { areBindingValuesEqual, getBindingFieldValue, setBindingFieldValue } from './bindingFieldValues'
 
 type ApplyResolutionParams = {
   input: AssemblySchema
@@ -108,7 +108,7 @@ const getChangedValues = (fields: readonly BindingFieldSchema[], diff: AssemblyD
     }
     const previousValue = getBindingFieldValue(change.before, bindingField)
     const value = getBindingFieldValue(change.after, bindingField)
-    if (!Object.is(previousValue, value)) {
+    if (!areBindingValuesEqual(previousValue, value)) {
       values.push(value)
     }
   }
@@ -139,7 +139,7 @@ const selectChangedValue = (
   fallback: BindingValueSchema,
 ): BindingValueSchema => {
   const first = values[0]
-  return values.every((value) => Object.is(value, first)) ? first : fallback
+  return values.every((value) => areBindingValuesEqual(value, first)) ? first : fallback
 }
 
 const isValidReference = (

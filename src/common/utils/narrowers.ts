@@ -1,6 +1,6 @@
 import type { ArcPathSegment, LinePathSegment, PathSegment } from '../logic/pathSegmentTypes'
 import type { StitchHoleLineSegment, StitchHoleSegment } from '../logic/stitching/stitchHoleGeometry'
-import type { BindingSchema } from '../schemas/bindings'
+import type { BindingSchema, BindingValueSchema } from '../schemas/bindings'
 import type { HasTypeSchema } from '../schemas/common'
 import type {
   ComponentSchema,
@@ -61,6 +61,18 @@ export const narrowers = {
     // computedPattern: (input: ComputedSubProjectSchema): input is ComputedPatternSchema =>
     //   hasType(input, 'computed-pattern'),
     binding: (input: AssemblyItemSchema): input is BindingSchema => hasType(input, 'equal-binding'),
+    bindingValue: (input: unknown): input is BindingValueSchema => {
+      // Intentionally skip checking array contents: the model has already been validated.
+      if (Array.isArray(input)) {
+        return true
+      }
+      return (
+        typeof input === 'undefined' ||
+        typeof input === 'string' ||
+        typeof input === 'number' ||
+        typeof input === 'boolean'
+      )
+    },
     // Component
     component: (input: AssemblyItemSchema): input is ComponentSchema => {
       return hasOneOfType(
@@ -187,6 +199,12 @@ export const narrowers = {
     },
   },
   assert: {
+    bindingValue: (input: unknown): BindingValueSchema => {
+      if (!narrowers.is.bindingValue(input)) {
+        throw new Error('Expected a binding value.')
+      }
+      return input
+    },
     assembly: (input: SubProjectSchema): AssemblySchema => assertType(input, 'assembly'),
     // pattern: (input: SubProjectSchema): PatternSchema => assertType(input, 'pattern'),
     computedAssembly: (input: ComputedSubProjectSchema): ComputedAssemblySchema =>

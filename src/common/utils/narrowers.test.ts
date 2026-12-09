@@ -17,3 +17,38 @@ describe('subproject narrowers', () => {
     expect(narrowers.assert.computedAssembly(computedAssembly)).toBe(computedAssembly)
   })
 })
+
+describe('binding value narrowers', () => {
+  it.each(
+    [
+      undefined,
+      '',
+      'item',
+      0,
+      -0,
+      NaN,
+      Infinity,
+      -Infinity,
+      true,
+      false,
+      [],
+      ['a', 'b'],
+      [1],
+      ['a', 1],
+      [undefined],
+      [['a']],
+      new Array<string>(2),
+    ].map((input) => ({ input })),
+  )('accepts $input and preserves its identity', ({ input }) => {
+    expect(narrowers.is.bindingValue(input)).toBe(true)
+    expect(narrowers.assert.bindingValue(input)).toBe(input)
+  })
+
+  it.each([null, {}, { id: 'item' }, Symbol('item'), 1n, () => 'item'].map((input) => ({ input })))(
+    'rejects $input',
+    ({ input }) => {
+      expect(narrowers.is.bindingValue(input)).toBe(false)
+      expect(() => narrowers.assert.bindingValue(input)).toThrow('Expected a binding value.')
+    },
+  )
+})
