@@ -1,4 +1,4 @@
-import { pocketItems } from '../data/pocketItems'
+import { pocketItemTemplates } from '../data/pocketItemTemplates'
 import type { HasPocketItemSchema } from '../schemas/components'
 import type { EditableSchema } from '../schemas/editable'
 import type { IssuesSchema } from '../schemas/issues'
@@ -12,7 +12,7 @@ export const validatePocketItemSchema = (
   currentValue: HasPocketItemSchema,
   context: BaseValidationContextSchema,
 ): ValidationResultSchema<HasPocketItemSchema> => {
-  const id = validatePrimitiveUnion(input.itemId, currentValue.itemId, pocketItems, context, true)
+  const id = validatePrimitiveUnion(input.itemId, currentValue.itemId, pocketItemTemplates, context, true)
   const orientation = validatePrimitiveUnion(
     input.itemOrientation,
     currentValue.itemOrientation,

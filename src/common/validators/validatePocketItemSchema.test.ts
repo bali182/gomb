@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { defaultHasPocketItem } from '../defaultStates'
 import type { HasPocketItemSchema } from '../schemas/components'
-import type { PocketItemIdSchema } from '../schemas/pocketItem'
+import type { PocketItemTemplateIdSchema } from '../schemas/pocketItemTemplate'
 import type { BaseValidationContextSchema } from '../schemas/validation'
 import { EN } from '../translations/en'
 import { getEditableSchema } from '../utils/getEditableSchema'
@@ -11,7 +11,7 @@ import { validatePocketItemSchema } from './validatePocketItemSchema'
 const context: BaseValidationContextSchema = { language: 'en-GB', t: EN.validation }
 const current: HasPocketItemSchema = { ...defaultHasPocketItem, itemId: 'ID-1' }
 const input = getEditableSchema(current, { language: 'en-GB' })
-const ids: (PocketItemIdSchema | undefined)[] = ['ID-2', 'HUF', 'EUR', undefined]
+const ids: (PocketItemTemplateIdSchema | undefined)[] = ['ID-2', 'HUF', 'EUR', undefined]
 
 describe('validatePocketItemSchema', () => {
   it.each(ids)('accepts %s and commits independent orientation and offsets', (itemId) => {
@@ -29,7 +29,11 @@ describe('validatePocketItemSchema', () => {
     })
   })
   it('rejects an unknown ID and preserves the previous selection', () => {
-    const result = validatePocketItemSchema({ ...input, itemId: 'UNKNOWN' as PocketItemIdSchema }, current, context)
+    const result = validatePocketItemSchema(
+      { ...input, itemId: 'UNKNOWN' as PocketItemTemplateIdSchema },
+      current,
+      context,
+    )
     expect(result.isValid).toBe(false)
     expect(result.issues.itemId?.severity).toBe('error')
     expect(result.committedValue.itemId).toBe('ID-1')

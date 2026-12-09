@@ -4,7 +4,8 @@ import { narrowers } from '../utils/narrowers'
 
 import type { PocketOrientationSchema } from '../schemas/components'
 import type { RectSchema } from '../schemas/geometry'
-import type { PocketItemIdSchema, PocketItemOrientationSchema } from '../schemas/pocketItem'
+import type { PocketItemOrientationSchema } from '../schemas/pocketItem'
+import type { PocketItemTemplateIdSchema } from '../schemas/pocketItemTemplate'
 import { d } from '../testData'
 import { calculatePocketItem } from './calculatePocketItem'
 
@@ -17,7 +18,7 @@ const rect: RectSchema = {
 const orientations: PocketOrientationSchema[] = ['up', 'down', 'left', 'right']
 const itemOrientations: PocketItemOrientationSchema[] = ['landscape', 'portrait']
 
-type PocketItemCaseSchema = { id: PocketItemIdSchema; width: number; height: number; radius: number }
+type PocketItemCaseSchema = { id: PocketItemTemplateIdSchema; width: number; height: number; radius: number }
 const items: PocketItemCaseSchema[] = [
   { id: 'ID-1', width: 85.6, height: 53.98, radius: 3.18 },
   { id: 'HUF', width: 154, height: 70, radius: 0 },
@@ -81,7 +82,7 @@ describe('calculatePocketItem', () => {
     },
   )
   it('rejects an unknown catalog ID', () => {
-    const pocket = d.frontPocket({ id: 'pocket', itemId: 'unknown' as PocketItemIdSchema })
+    const pocket = d.frontPocket({ id: 'pocket', itemId: 'unknown' as PocketItemTemplateIdSchema })
     expect(() => calculatePocketItem(pocket, d.pocketCluster({ id: 'cluster' }), rect)).toThrow('Pocket item not found')
   })
 })

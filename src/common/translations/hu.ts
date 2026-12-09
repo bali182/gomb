@@ -1312,12 +1312,13 @@ export const HU = {
       selectionWhite: 'Fehér',
       transparent: 'Átlátszó',
     },
-    cards: {
+    pocketItemTemplates: {
+      // Cards
       'ID-1': 'Bankkártya',
       'ID-2': 'Nagy igazolvány',
       'ID-3': 'Útlevél',
-    },
-    currencies: {
+
+      // Currencies
       AED: 'EAE-dirham',
       AFN: 'Afgán afghani',
       ALL: 'Albán lek',

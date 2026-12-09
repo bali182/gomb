@@ -9,11 +9,12 @@ import { useTranslation } from '../../../hooks/useTranslation'
 import type { HasPocketItemSchema, PocketOrientationSchema } from '../../../schemas/components'
 import type { EditableSchema } from '../../../schemas/editable'
 import type { IssuesSchema } from '../../../schemas/issues'
-import type { PocketItemIdSchema, PocketItemOrientationSchema } from '../../../schemas/pocketItem'
+import type { PocketItemOrientationSchema } from '../../../schemas/pocketItem'
+import type { PocketItemTemplateIdSchema } from '../../../schemas/pocketItemTemplate'
 import { isDefined } from '../../../utils/isDefined'
 import { EditorNumberInput } from '../../common/EditorNumberInput'
-import { PocketItemCombobox } from '../../common/PocketItemCombobox'
 import { PocketItemOrientationSelect } from '../../common/PocketItemOrientationSelect'
+import { PocketItemTemplateCombobox } from '../../common/PocketItemTemplateCombobox'
 import { SectionGroup } from '../../common/SectionGroup'
 import { ItemCrossAxisOffsetIcon } from '../../icons/ItemCrossAxisOffsetIcon'
 import { ItemOffsetDownIcon } from '../../icons/ItemOffsetDownIcon'
@@ -40,7 +41,7 @@ export const ContentsSection = <T extends HasPocketItemSchema>({
   const hasItem = isDefined(editable.itemId)
 
   const handleItemIdChange = useCallback(
-    (itemId: PocketItemIdSchema): void => {
+    (itemId: PocketItemTemplateIdSchema): void => {
       onChange({ ...editable, itemId })
     },
     [editable, onChange],
@@ -94,7 +95,7 @@ export const ContentsSection = <T extends HasPocketItemSchema>({
         {t.project.editors.sections.components.contents.itemId.label}
       </SectionGroup.SectionRowTitle>
       <SectionGroup.SectionRowEditor issue={issues.itemId}>
-        <PocketItemCombobox
+        <PocketItemTemplateCombobox
           isResetEnabled={hasItem}
           issue={issues.itemId}
           onChange={handleItemIdChange}

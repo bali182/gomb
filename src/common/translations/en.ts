@@ -11,7 +11,7 @@ import type {
   HasAutoCornerRadiusSchema,
   HasAutoDimensionsSchema,
   HasCornerRadiusSchema,
-  HasName,
+  HasNameSchema,
   HasOffAxisAnchor,
   HasSizeSchema,
   HasStretchSchema,
@@ -27,7 +27,6 @@ import type {
   RootPanelFaceSideSchema,
   TPocketSchema,
 } from '../schemas/components'
-import type { CurrencyIdSchema } from '../schemas/currency'
 import type { ExportFormatSchema, PageLayoutSchema, PageOrientationSchema } from '../schemas/export'
 import type { IdPrefixSchema } from '../schemas/idGenerator'
 import type { LimitReasonSchema } from '../schemas/limits'
@@ -36,11 +35,11 @@ import {
   CloneRelatedBindingActionSchema,
   CloneRelatedModelActionSchema,
 } from '../schemas/operations'
+import type { PocketItemOrientationSchema } from '../schemas/pocketItem'
 import type {
-  CardSchemaId,
-  PocketItemOrientationSchema,
-  TranslatedPocketItemGroupIdSchema,
-} from '../schemas/pocketItem'
+  PocketItemTemplateIdSchema,
+  TranslatedPocketItemTemplateGroupIdSchema,
+} from '../schemas/pocketItemTemplate'
 import type {
   OpticalIllusionPocketOpeningCornerRadiusSchema,
   OpticalIllusionPocketOpeningGeometrySchema,
@@ -754,7 +753,7 @@ export const EN = {
               label: 'File path',
               tooltip: 'Shows where this project is saved on your computer.',
             },
-          } satisfies SectionTranslationSchema<HasName>,
+          } satisfies SectionTranslationSchema<HasNameSchema>,
           components: {
             title: 'Component colours',
             leatherColor: {
@@ -1348,7 +1347,7 @@ export const EN = {
       'north-american-banknotes': 'Banknotes - North America',
       'oceanian-banknotes': 'Banknotes - Australia and Oceania',
       'south-american-banknotes': 'Banknotes - South America',
-    } satisfies Record<TranslatedPocketItemGroupIdSchema, string>,
+    } satisfies Record<TranslatedPocketItemTemplateGroupIdSchema, string>,
     colors: {
       black: 'Black',
       darkGray: 'Dark grey',
@@ -1382,12 +1381,13 @@ export const EN = {
       selectionWhite: 'White',
       transparent: 'Transparent',
     } satisfies Record<ColorKey, string>,
-    cards: {
+    pocketItemTemplates: {
+      // Cards
       'ID-1': 'Bank card',
       'ID-2': 'Large identity card',
       'ID-3': 'Passport',
-    } satisfies Record<CardSchemaId, string>,
-    currencies: {
+
+      // Currencies
       AED: 'United Arab Emirates Dirham',
       AFN: 'Afghan Afghani',
       ALL: 'Albanian Lek',
@@ -1540,7 +1540,7 @@ export const EN = {
       ZAR: 'South African Rand',
       ZMW: 'Zambian Kwacha',
       ZWG: 'Zimbabwean Gold',
-    } satisfies Record<CurrencyIdSchema, string>,
+    } satisfies Record<PocketItemTemplateIdSchema, string>,
   },
   validation: {
     name: {

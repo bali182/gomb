@@ -17,12 +17,17 @@ import type {
   TPocketBindingFieldSchema,
   TPocketStitchLineBindingFieldSchema,
 } from './bindings'
-import type { HasComponentReferenceSchema, HasComponentTargetSchema, HasName, HasTargetSchema } from './common'
+import type {
+  HasColorSchema,
+  HasComponentReferenceSchema,
+  HasComponentTargetSchema,
+  HasNameSchema,
+  HasTargetSchema,
+} from './common'
 import type {
   ComponentSchema,
   FrontPocketSchema,
   GuideSchema,
-  HasColorSchema,
   PanelSchema,
   PocketClusterSchema,
   RootPanelFaceSchema,
@@ -83,7 +88,7 @@ export type ReadonlyCreateRootPanelParamsSchema = HasReadonlyForbiddenIdsSchema 
 
 export type ReadonlyCreateRootPanelFaceParamsSchema = HasReadonlyForbiddenIdsSchema &
   HasReadonlyForbiddenNamesSchema &
-  HasName
+  HasNameSchema
 
 export type ReadonlyCreatePanelParamsSchema = HasReadonlyForbiddenIdsSchema &
   HasReadonlyForbiddenNamesSchema &
@@ -232,7 +237,7 @@ export type CreateRootPanelParamsSchema = ReadonlyCreateRootPanelParamsSchema &
   HasForbiddenIdsSchema &
   HasForbiddenNamesSchema
 
-export type CreateRootPanelFaceParamsSchema = HasForbiddenIdsSchema & HasForbiddenNamesSchema & HasName
+export type CreateRootPanelFaceParamsSchema = HasForbiddenIdsSchema & HasForbiddenNamesSchema & HasNameSchema
 
 export type CreatePanelParamsSchema = ReadonlyCreatePanelParamsSchema & HasForbiddenIdsSchema & HasForbiddenNamesSchema
 

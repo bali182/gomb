@@ -3,7 +3,7 @@ import type BigNumber from 'bignumber.js'
 import { HasComponentReferenceSchema, HasStitchLineReferenceSchema, HasTargetSchema, HasTypeSchema } from './common'
 import type { HasChildrenSchema } from './components'
 import { CornerRadiusSchema, LineSchema, PathSchema, PointSchema, RectSchema } from './geometry'
-import { PocketItemSchema } from './pocketItem'
+import { PocketItemTemplateSchema } from './pocketItemTemplate'
 import {
   HasEntryComponentSchema,
   HasExitComponentSchema,
@@ -84,7 +84,7 @@ export type ComputedPocketItemSchema = HasTypeSchema<'computed-pocket-item'> &
   HasPathSchema &
   HasComputedCornerRadiusSchema &
   HasBoundingRectSchema & {
-    item: PocketItemSchema
+    item: PocketItemTemplateSchema
   }
 
 export type ComputedPocketClusterSchema = HasTypeSchema<'computed-pocket-cluster'> &

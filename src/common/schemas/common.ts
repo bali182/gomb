@@ -6,11 +6,11 @@ export type HasTypeSchema<T extends string> = {
   type: T
 }
 
-export type HasId = {
-  id: string
+export type HasIdSchema<Id extends string = string> = {
+  id: Id
 }
 
-export type HasName = {
+export type HasNameSchema = {
   name: string
 }
 
@@ -18,7 +18,11 @@ export type HasVersionSchema = {
   $version: number
 }
 
-export type HasIdentitySchema = HasId & HasName
+export type HasIdentitySchema = HasIdSchema & HasNameSchema
+
+export type HasColorSchema = {
+  color?: string
+}
 
 export type HasCornerRadiusSchema = {
   topLeftRadius: number

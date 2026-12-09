@@ -12,33 +12,28 @@ import {
   type ListCollection,
 } from '@chakra-ui/react'
 import { useCallback, useMemo, useState, type FC } from 'react'
-import type { IconType } from 'react-icons'
-import { PiArrowCounterClockwise, PiCreditCard, PiEmpty, PiMoney } from 'react-icons/pi'
+import { PiArrowCounterClockwise, PiEmpty } from 'react-icons/pi'
 
-import { pocketItems } from '../../data/pocketItems'
+import { pocketItemTemplates } from '../../data/pocketItemTemplates'
 import { useOptionalAssembly } from '../../hooks/useOptionalAssembly'
-import { usePocketItems } from '../../hooks/usePocketItems'
+import { usePocketItemTemplates } from '../../hooks/usePocketItemTemplates'
 import { useTranslation } from '../../hooks/useTranslation'
 import { portalRef } from '../../portalRefs'
 import type { IssueSchema } from '../../schemas/issues'
-import type { PocketItemIdSchema, PocketItemSchema, TranslatedPocketItemSchema } from '../../schemas/pocketItem'
+import type { PocketItemTemplateIdSchema, TranslatedPocketItemTemplateSchema } from '../../schemas/pocketItemTemplate'
 import { isDefined } from '../../utils/isDefined'
 import { EditorIconButton } from './EditorIconButton'
 
-type PocketItemComboboxProps = {
-  value: PocketItemIdSchema | undefined
+type PocketItemTemplateComboboxProps = {
+  value: PocketItemTemplateIdSchema | undefined
   issue: IssueSchema | undefined
-  onChange: (itemId: PocketItemIdSchema) => void
+  onChange: (itemId: PocketItemTemplateIdSchema) => void
   onReset?: () => void
   isResetEnabled: boolean
 }
 
-const itemIcons: Record<PocketItemSchema['type'], IconType> = {
-  card: PiCreditCard,
-  banknote: PiMoney,
-}
-
-export const PocketItemCombobox: FC<PocketItemComboboxProps> = ({
+// Keep this catalogue visualization for the upcoming pocket item template picker.
+export const PocketItemTemplateCombobox: FC<PocketItemTemplateComboboxProps> = ({
   isResetEnabled,
   issue,
   onChange,
@@ -50,11 +45,9 @@ export const PocketItemCombobox: FC<PocketItemComboboxProps> = ({
   const [searchValue, setSearchValue] = useState<string>('')
   const { contains } = useFilter({ sensitivity: 'base' })
   const isInvalid = isDefined(issue) && issue.severity === 'error'
-  const selectedItem = isDefined(value) ? pocketItems[value] : undefined
-  const selectedIcon = isDefined(selectedItem) ? itemIcons[selectedItem.type] : PiEmpty
 
   const filter = useCallback(
-    (item: TranslatedPocketItemSchema): boolean => {
+    (item: TranslatedPocketItemTemplateSchema): boolean => {
       const dimensions = t.formatters.dimensions(
         t.formatters.number.max2(Math.round(item.width)),
         t.formatters.number.max2(Math.round(item.height)),
@@ -63,11 +56,13 @@ export const PocketItemCombobox: FC<PocketItemComboboxProps> = ({
     },
     [contains, searchValue, t],
   )
-  const { filteredGroups } = usePocketItems(filter)
+  const { filteredGroups, getIcon } = usePocketItemTemplates(filter)
+  const selectedTemplate = isDefined(value) ? pocketItemTemplates[value] : undefined
+  const selectedIcon = isDefined(selectedTemplate) ? getIcon(selectedTemplate) : PiEmpty
 
-  const collection = useMemo<ListCollection<TranslatedPocketItemSchema>>(
+  const collection = useMemo<ListCollection<TranslatedPocketItemTemplateSchema>>(
     () =>
-      createListCollection<TranslatedPocketItemSchema>({
+      createListCollection<TranslatedPocketItemTemplateSchema>({
         itemToString: (item) => item.name,
         itemToValue: (item) => item.id,
         items: filteredGroups.flatMap((group) => group.items),
@@ -76,7 +71,7 @@ export const PocketItemCombobox: FC<PocketItemComboboxProps> = ({
   )
 
   const handleValueChange = useCallback(
-    (details: ComboboxValueChangeDetails<TranslatedPocketItemSchema>): void => {
+    (details: ComboboxValueChangeDetails<TranslatedPocketItemTemplateSchema>): void => {
       const item = details.items[0]
       if (isDefined(item) && !isComputing) {
         setEditingInputId(undefined)
@@ -155,7 +150,7 @@ export const PocketItemCombobox: FC<PocketItemComboboxProps> = ({
                   <Combobox.ItemGroupLabel>{group.name}</Combobox.ItemGroupLabel>
                   {group.items.map((item) => (
                     <Combobox.Item item={item} key={item.id}>
-                      <Icon as={itemIcons[item.type]} flexShrink="0" />
+                      <Icon as={getIcon(item)} flexShrink="0" />
                       <VStack flex="1" minWidth="0" align="stretch" gap="0">
                         <HStack justifyContent="space-between" gap="2" minWidth="0">
                           <Combobox.ItemText flex="1" minWidth="0" truncate>

@@ -1,5 +1,5 @@
 import { bindingFieldCompatibility } from '../../data/bindingFieldCompatibility'
-import { pocketItems } from '../../data/pocketItems'
+import { pocketItemTemplates } from '../../data/pocketItemTemplates'
 import type {
   BindingCompatibilityGroupSchema,
   BindingFieldNameSchema,
@@ -7,7 +7,7 @@ import type {
   BindingValueSchema,
 } from '../../schemas/bindings'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
-import { PocketItemIdSchema } from '../../schemas/pocketItem'
+import { PocketItemTemplateIdSchema } from '../../schemas/pocketItemTemplate'
 import type { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { has } from '../../utils/has'
@@ -84,7 +84,10 @@ const isCompatibleValue = (group: BindingCompatibilityGroupSchema, value: Bindin
     case 'boolean':
       return typeof value === 'boolean'
     case 'reference:pocket-item':
-      return !isDefined(value) || (typeof value === 'string' && has(pocketItems, value as PocketItemIdSchema))
+      return (
+        !isDefined(value) ||
+        (typeof value === 'string' && has(pocketItemTemplates, value as PocketItemTemplateIdSchema))
+      )
     case 'field:stitch-margin':
     case 'field:stitch-hole-length':
     case 'field:stitch-hole-distance':

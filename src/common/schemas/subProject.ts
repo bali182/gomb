@@ -1,5 +1,5 @@
 import type { BindingSchema } from './bindings'
-import { HasId, HasTypeSchema } from './common'
+import { HasIdSchema, HasTypeSchema } from './common'
 import type { ComponentSchema } from './components'
 import type { ComputedComponentSchema, ComputedHoleSchema, ComputedStitchLineSchema } from './computed'
 import type { RectSchema } from './geometry'
@@ -11,7 +11,7 @@ import type { StitchLineSchema } from './stitching'
 
 export type AssemblyItemSchema = ModelObjectSchema | BindingSchema
 
-export type AssemblySchema = HasId &
+export type AssemblySchema = HasIdSchema &
   HasTypeSchema<'assembly'> & {
     root: string
     defaultPocketOpening: string
@@ -22,7 +22,7 @@ export type AssemblySchema = HasId &
     stitchLines: StitchLineSchema[]
   }
 
-export type PatternSchema = HasId & HasTypeSchema<'pattern'>
+export type PatternSchema = HasIdSchema & HasTypeSchema<'pattern'>
 
 export type SubProjectSchema = AssemblySchema // | PatternSchema
 
@@ -39,6 +39,6 @@ export type ComputedAssemblySchema = ComputedAssemblyGeometrySchema & {
   limits: AssemblyLimitsSchema
 }
 
-export type ComputedPatternSchema = HasId & HasTypeSchema<'computed-pattern'>
+export type ComputedPatternSchema = HasIdSchema & HasTypeSchema<'computed-pattern'>
 
 export type ComputedSubProjectSchema = ComputedAssemblySchema // | ComputedPatternSchema

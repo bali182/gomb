@@ -1,13 +1,13 @@
 import BigNumber from 'bignumber.js'
 
-import { ZERO_CORNER_RADIUS } from '../constants/layout'
-import { pocketItems } from '../data/pocketItems'
+import { pocketItemTemplates } from '../data/pocketItemTemplates'
 import type { PocketClusterSchema, PocketSchema } from '../schemas/components'
 import type { ComputedPocketItemSchema } from '../schemas/computed'
-import type { CornerRadiusSchema, RectSchema } from '../schemas/geometry'
-import type { PocketItemSchema } from '../schemas/pocketItem'
+import type { RectSchema } from '../schemas/geometry'
+import type { PocketItemTemplateSchema } from '../schemas/pocketItemTemplate'
 import { isDefined } from '../utils/isDefined'
 import { calculateRectPath } from './calculateRectPath'
+import { getCornerRadius } from './cornerRadiusUtils'
 
 export const calculatePocketItem = (
   pocket: PocketSchema,
@@ -18,7 +18,7 @@ export const calculatePocketItem = (
     return undefined
   }
 
-  const item = pocketItems[pocket.itemId]
+  const item = pocketItemTemplates[pocket.itemId]
 
   if (!isDefined(item)) {
     throw new Error(`Pocket item not found: ${pocket.itemId}`)
@@ -26,15 +26,7 @@ export const calculatePocketItem = (
 
   const boundingRect = getItemBoundingRect(item, pocket, pocketCluster, pocketBoundingRect)
 
-  const cornerRadius: CornerRadiusSchema =
-    item.type === 'card'
-      ? {
-          topLeft: new BigNumber(item.radius),
-          topRight: new BigNumber(item.radius),
-          bottomRight: new BigNumber(item.radius),
-          bottomLeft: new BigNumber(item.radius),
-        }
-      : ZERO_CORNER_RADIUS
+  const cornerRadius = getCornerRadius(item)
 
   return {
     type: 'computed-pocket-item',
@@ -46,7 +38,7 @@ export const calculatePocketItem = (
 }
 
 const getItemBoundingRect = (
-  item: PocketItemSchema,
+  item: PocketItemTemplateSchema,
   pocket: PocketSchema,
   pocketCluster: PocketClusterSchema,
   pocketBoundingRect: RectSchema,

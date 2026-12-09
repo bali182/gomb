@@ -13,9 +13,9 @@ import type {
   HasAutoDimensionsSchema,
   HasComponentReferenceSchema,
   HasCornerRadiusSchema,
-  HasId,
+  HasIdSchema,
   HasIdentitySchema,
-  HasName,
+  HasNameSchema,
   HasOffAxisAnchor,
   HasStretchSchema,
   HasXYOffsetSchema,
@@ -112,14 +112,14 @@ export const defaultHasStretch: HasStretchSchema = {
   leftStretch: 0,
 }
 
-export const defaultRootPanel: Omit<RootPanelSchema, keyof HasId | keyof HasName | keyof HasFacesSchema> = {
+export const defaultRootPanel: Omit<RootPanelSchema, keyof HasIdSchema | keyof HasNameSchema | keyof HasFacesSchema> = {
   ...defaultHasCornerRadius,
   type: 'root-panel',
   width: 100,
   height: 100,
 }
 
-export const defaultPanel: Omit<PanelSchema, keyof HasId | keyof HasName> = {
+export const defaultPanel: Omit<PanelSchema, keyof HasIdSchema | keyof HasNameSchema> = {
   ...defaultHasLayout,
   ...defaultHasCornerRadius,
   ...defaultHasFillableSize,
@@ -156,21 +156,27 @@ export const defaultHasPocketItem: HasPocketItemSchema = {
   itemOpeningOffset: 0,
 }
 
-export const defaultFrontPocket: Omit<FrontPocketSchema, keyof HasId | keyof HasName | keyof HasPocketOpeningSchema> = {
+export const defaultFrontPocket: Omit<
+  FrontPocketSchema,
+  keyof HasIdSchema | keyof HasNameSchema | keyof HasPocketOpeningSchema
+> = {
   ...defaultHasPocketItem,
   ...defaultHasLayout,
   ...defaultHasCornerRadius,
   type: 'front-pocket',
   children: [],
 }
-export const defaultTPocket: Omit<TPocketSchema, keyof HasId | keyof HasName | keyof HasPocketOpeningSchema> = {
+export const defaultTPocket: Omit<
+  TPocketSchema,
+  keyof HasIdSchema | keyof HasNameSchema | keyof HasPocketOpeningSchema
+> = {
   ...defaultHasPocketItem,
   type: 't-pocket',
   children: [],
   tPocketTabWidth: 8,
   tPocketTaper: 20,
 }
-export const defaultPocketCluster: Omit<PocketClusterSchema, keyof HasId | keyof HasName> = {
+export const defaultPocketCluster: Omit<PocketClusterSchema, keyof HasIdSchema | keyof HasNameSchema> = {
   ...defaultHasFillableSize,
   ...defaultHasOffAxisAnchor,
   ...defaultHasStretch,
@@ -216,7 +222,10 @@ export const defaultHasXYOffsets: HasXYOffsetSchema = {
   yOffset: 0,
 }
 
-export const defaultHole: Omit<HoleSchema, keyof HasId | keyof HasName | keyof HasComponentReferenceSchema> = {
+export const defaultHole: Omit<
+  HoleSchema,
+  keyof HasIdSchema | keyof HasNameSchema | keyof HasComponentReferenceSchema
+> = {
   ...defaultHasAnchors,
   ...defaultHasXYOffsets,
   ...defaultHasCornerRadius,
