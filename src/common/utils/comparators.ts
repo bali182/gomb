@@ -10,6 +10,7 @@ import type {
   TPocketSchema,
 } from '../schemas/components'
 import type { HoleSchema } from '../schemas/hole'
+import type { PocketItemSchema } from '../schemas/pocketItem'
 import type { PocketOpeningSchema } from '../schemas/pocketOpening'
 import type { ProjectSchema } from '../schemas/project'
 import type { ColorSettingsSchema } from '../schemas/settings'
@@ -81,6 +82,10 @@ export const comparators = {
       Object.entries(a.pocketOpenings).every(
         ([id, opening]) =>
           id in b.pocketOpenings && comparators.pocketOpening(opening, accessor.pocketOpening.byId(id)),
+      ) &&
+      Object.keys(a.pocketItems).length === Object.keys(b.pocketItems).length &&
+      Object.entries(a.pocketItems).every(
+        ([id, item]) => id in b.pocketItems && comparators.pocketItem(item, accessor.pocketItem.byId(id)),
       ) &&
       Object.keys(a.components).length === Object.keys(b.components).length &&
       Object.entries(a.components).every(
@@ -210,6 +215,20 @@ export const comparators = {
       a.bottomRightRadius === b.bottomRightRadius
     )
   },
+  pocketItem: (a: PocketItemSchema, b: PocketItemSchema): boolean => {
+    return (
+      a.type === b.type &&
+      a.id === b.id &&
+      a.name === b.name &&
+      a.color === b.color &&
+      a.width === b.width &&
+      a.height === b.height &&
+      a.topLeftRadius === b.topLeftRadius &&
+      a.topRightRadius === b.topRightRadius &&
+      a.bottomLeftRadius === b.bottomLeftRadius &&
+      a.bottomRightRadius === b.bottomRightRadius
+    )
+  },
   pocketOpening: (a: PocketOpeningSchema, b: PocketOpeningSchema): boolean => {
     if (a.id !== b.id || a.name !== b.name) {
       return false
@@ -253,8 +272,7 @@ export const comparators = {
     a.bottomLeftRadius === b.bottomLeftRadius &&
     a.bottomRightRadius === b.bottomRightRadius &&
     areArraysEqual(a.children, b.children, (first, second) => first === second) &&
-    a.itemId === b.itemId &&
-    a.itemOrientation === b.itemOrientation &&
+    areArraysEqual(a.itemIds, b.itemIds, (first, second) => first === second) &&
     a.itemCrossAxisOffset === b.itemCrossAxisOffset &&
     a.itemOpeningOffset === b.itemOpeningOffset &&
     a.openingId === b.openingId,
@@ -265,8 +283,7 @@ export const comparators = {
     a.tPocketTabWidth === b.tPocketTabWidth &&
     a.tPocketTaper === b.tPocketTaper &&
     areArraysEqual(a.children, b.children, (first, second) => first === second) &&
-    a.itemId === b.itemId &&
-    a.itemOrientation === b.itemOrientation &&
+    areArraysEqual(a.itemIds, b.itemIds, (first, second) => first === second) &&
     a.itemCrossAxisOffset === b.itemCrossAxisOffset &&
     a.itemOpeningOffset === b.itemOpeningOffset &&
     a.openingId === b.openingId,

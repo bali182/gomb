@@ -32,7 +32,7 @@ export const getBindingLabel = (binding: BindingSchema, t: TranslationSchema): s
 
 export const getBindingModelPath = (model: ModelObjectSchema, assembly: AssemblySchema): ModelObjectSchema[] => {
   const accessor = accessors.assembly(assembly)
-  if (narrowers.is.pocketOpening(model)) {
+  if (narrowers.is.pocketOpening(model) || narrowers.is.pocketItem(model)) {
     return [model]
   }
   if (narrowers.is.hole(model)) {

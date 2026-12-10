@@ -543,19 +543,14 @@ export const HU = {
           },
           contents: {
             title: 'Tartalom',
-            itemId: {
-              label: 'Tartalom',
-              tooltip: 'Kiválasztja a zsebben megjelenő tárgyat.',
-            },
-            itemOrientation: {
-              label: 'Tartalom forgatása',
-              tooltip:
-                'A tárgy fektetett vagy állított megjelenését állítja a képernyőn, a zseb nyílásának irányától függetlenül.',
-            },
             itemsHidden: {
               label: 'A tartalom megjelenítése ki van kapcsolva.',
               tooltip:
                 'A módosítások nem látszanak, amíg a tartalom rejtve van. A Nézet → Elemek menüben kapcsold be a Zsebek tartalma opciót.',
+            },
+            itemIds: {
+              label: 'Zseb tartalma',
+              tooltip: 'A zsebben elhelyezett elemek.',
             },
             itemCrossAxisOffset: {
               label: 'Oldaleltolás',
@@ -810,8 +805,6 @@ export const HU = {
             pocketStep: 'Zsebek távolsága',
             orientation: 'Zsebnyílás iránya',
             openingId: 'Zsebnyílás',
-            itemId: 'Zseb tartalma',
-            itemOrientation: 'Tartalom tájolása',
             itemCrossAxisOffset: 'Tartalom oldaleltolása',
             itemOpeningOffset: 'Tartalom kiemelése',
             tPocketTabWidth: 'T-zseb fülszélessége',
@@ -896,8 +889,8 @@ export const HU = {
             right: 'Jobbra',
           },
           itemOrientation: {
-            landscape: 'Fektetett',
-            portrait: 'Állított',
+            landscape: 'Fekvő',
+            portrait: 'Álló',
           },
           layoutOrientation: {
             horizontal: 'Vízszintes',
@@ -1238,6 +1231,7 @@ export const HU = {
     },
   },
   defaultNames: {
+    'pocket-item': 'Zsebtartalom',
     'project': 'Projekt',
     'assembly': 'Terv',
     'root-panel-face': 'Face',

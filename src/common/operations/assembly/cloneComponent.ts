@@ -84,6 +84,7 @@ const cloneSelectedComponents = (
     result[cloned.id] = narrowers.is.pocket(cloned)
       ? {
           ...cloned,
+          itemIds: [...cloned.itemIds],
           openingId: getClonedOpeningId(assembly, params, cloned.openingId, idMappings),
         }
       : cloned

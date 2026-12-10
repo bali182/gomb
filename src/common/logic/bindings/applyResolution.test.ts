@@ -218,52 +218,6 @@ describe('applyResolution before patching', () => {
     const result = resolveEdit(before, input)
     expect(accessors.assembly(result).component.panel('a').mainAxisAnchor).toBe('end')
   })
-
-  it('clears linked item references while retaining each pocket orientation and offsets', () => {
-    const before = d.assembly({
-      frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
-      id: 'sub',
-      root: d.rootPanel({ id: 'root' }),
-      components: [
-        d.pocketCluster({ id: 'cluster', children: ['a', 'b'] }),
-        d.tPocket({
-          id: 'a',
-          itemId: 'ID-1',
-          itemOrientation: 'portrait',
-          itemCrossAxisOffset: 5,
-          itemOpeningOffset: 7,
-        }),
-        d.tPocket({
-          id: 'b',
-          itemId: 'ID-1',
-          itemOrientation: 'portrait',
-          itemCrossAxisOffset: 11,
-          itemOpeningOffset: 13,
-        }),
-      ],
-      bindings: {
-        linked: equal('linked', [
-          { id: 'a-item', type: 't-pocket-binding-field', modelId: 'a', field: 'itemId' },
-          { id: 'b-item', type: 't-pocket-binding-field', modelId: 'b', field: 'itemId' },
-        ]),
-      },
-    })
-    const input = updateComponent(createBaseOperationParams(before), {
-      component: { ...accessors.assembly(before).component.tPocket('a'), itemId: undefined },
-    })
-    const result = resolveEdit(before, input)
-    expect(accessors.assembly(result).component.tPocket('a')).toMatchObject({
-      itemOrientation: 'portrait',
-      itemCrossAxisOffset: 5,
-      itemOpeningOffset: 7,
-    })
-    expect(accessors.assembly(result).component.tPocket('b')).toMatchObject({
-      itemOrientation: 'portrait',
-      itemCrossAxisOffset: 11,
-      itemOpeningOffset: 13,
-    })
-    expect(accessors.assembly(result).component.tPocket('b')).not.toHaveProperty('itemId')
-  })
 })
 
 describe('applyResolution after patching', () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defaultSlantedPocketOpening, defaultStitchingSettings } from '../../defaultStates'
 import { getComputedAssembly } from '../../logic/getComputedAssembly'
+import type { PocketItemSchema } from '../../schemas/pocketItem'
 import { d } from '../../testData'
 import { EN } from '../../translations/en'
 import { accessors } from '../../utils/accessors'
@@ -309,4 +310,48 @@ it('retains unused definitions and the default reference when duplicating a subp
       expect(pocket.openingId).toBe(copiedShared?.id)
     }
   }
+})
+
+it('clones all pocket items and preserves sharing inside the cloned assembly', () => {
+  const item: PocketItemSchema = {
+    type: 'pocket-item',
+    id: 'item',
+    name: 'Custom',
+    width: 30,
+    height: 20,
+    topLeftRadius: 1,
+    topRightRadius: 2,
+    bottomLeftRadius: 3,
+    bottomRightRadius: 4,
+    color: '#123456',
+  }
+  const unused: PocketItemSchema = { ...item, id: 'unused', name: 'Unused' }
+  const source = d.assembly({
+    id: 'source',
+    root: d.rootPanel({ id: 'root' }),
+    frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
+    components: [
+      d.pocketCluster({ id: 'cluster', children: ['a', 'b'] }),
+      d.tPocket({ id: 'a', itemIds: ['item'] }),
+      d.frontPocket({ id: 'b', itemIds: ['item'] }),
+    ],
+    pocketItems: [item, unused],
+  })
+  const project = d.project({ id: 'project', subProjects: [source] })
+  const snapshot = structuredClone(project)
+  const result = cloneAssembly(project, { assembly: source, nameGenerator })
+  const cloned = narrowers.assert.assembly(result.subProjects[1])
+  const clonedItems = accessors.assembly(cloned).pocketItem.pocketItems()
+  expect(clonedItems).toHaveLength(2)
+  const clonedItem = clonedItems.find((candidate) => candidate.name === 'Custom')!
+  const clonedUnused = clonedItems.find((candidate) => candidate.name === 'Unused')!
+  expect(clonedItem).toEqual({ ...item, id: expect.stringMatching(/^pocket-item-/) })
+  expect(clonedUnused).toEqual({ ...unused, id: expect.stringMatching(/^pocket-item-/) })
+  expect(clonedItem.id).not.toBe(item.id)
+  expect(clonedItem).not.toBe(item)
+  const pockets = accessors.assembly(cloned).component.pockets()
+  expect(pockets.map((pocket) => pocket.itemIds)).toEqual([[clonedItem.id], [clonedItem.id]])
+  expect(pockets[0].itemIds).not.toBe(pockets[1].itemIds)
+  expect(pockets[0].itemIds).not.toBe(accessors.assembly(source).component.tPocket('a').itemIds)
+  expect(project).toEqual(snapshot)
 })

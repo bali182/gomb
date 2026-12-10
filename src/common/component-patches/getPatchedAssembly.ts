@@ -9,11 +9,13 @@ import { deleteOrphanedStitchLines } from './deleteOrphanedStitchLines'
 import { deleteTPocketChildren } from './deleteTPocketChildren'
 import { deleteUnsupportedHoles } from './deleteUnsupportedHoles'
 import { deleteUnsupportedStitchLines } from './deleteUnsupportedStitchLines'
+import { normalizePocketItemReferences } from './normalizePocketItemReferences'
 import { normalizeStitchLineComponents } from './normalizeStitchLineComponents'
 
 type PatcherFunctionSchema = (assembly: AssemblySchema, computedAssembly: ComputedAssemblySchema) => AssemblySchema
 
 const patchers: PatcherFunctionSchema[] = [
+  normalizePocketItemReferences,
   deleteTPocketChildren,
   addComputedSizes,
   deleteUnsupportedHoles,

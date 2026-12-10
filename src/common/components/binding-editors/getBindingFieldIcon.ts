@@ -7,7 +7,6 @@ import {
   PiArrowLineUp,
   PiArrowsHorizontal,
   PiArrowsVertical,
-  PiCreditCard,
   PiNeedle,
 } from 'react-icons/pi'
 import type { BindingFieldNameSchema } from '../../schemas/bindings'
@@ -56,8 +55,6 @@ const bindingFieldIcons: Record<BindingFieldNameSchema, IconType> = {
   pocketStep: StraightPocketOpeningStackIcon,
   orientation: PocketOrientationUpIcon,
   openingId: RecessedPocketOpeningIcon,
-  itemId: PiCreditCard,
-  itemOrientation: LayoutOrientationIcon,
   itemCrossAxisOffset: ItemCrossAxisOffsetIcon,
   itemOpeningOffset: ItemOpeningOffsetIcon,
   tPocketTabWidth: TPocketTabWidthIcon,

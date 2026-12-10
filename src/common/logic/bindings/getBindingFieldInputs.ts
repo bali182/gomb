@@ -139,8 +139,6 @@ export const getBindingFieldInputs = (model: ModelObjectSchema): BindingFieldInp
         'mainAxisAnchor',
         'layoutGap',
         'openingId',
-        'itemId',
-        'itemOrientation',
         'itemCrossAxisOffset',
         'itemOpeningOffset',
       ]
@@ -157,8 +155,6 @@ export const getBindingFieldInputs = (model: ModelObjectSchema): BindingFieldInp
         'tPocketTabWidth',
         'tPocketTaper',
         'openingId',
-        'itemId',
-        'itemOrientation',
         'itemCrossAxisOffset',
         'itemOpeningOffset',
       ]
@@ -271,6 +267,7 @@ export const getBindingFieldInputs = (model: ModelObjectSchema): BindingFieldInp
         }),
       )
     }
+    case 'pocket-item':
     case 'straight':
       return []
   }

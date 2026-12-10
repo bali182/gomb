@@ -59,7 +59,6 @@ export type ExportParamsSchema = {
   translation: TranslationSchema
 }
 
-export type PageOrientationSchema = 'portrait' | 'landscape'
 export type PageLayoutSchema = 'stacked' | 'compact'
 export type ExportPlacementRotation = 0 | 90
 

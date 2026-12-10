@@ -46,6 +46,10 @@ export const getAssemblyIds = (
     addId(ids, opening?.id)
   }
 
+  for (const item of Object.values(assembly.pocketItems ?? {})) {
+    addId(ids, item?.id)
+  }
+
   return ids
 }
 

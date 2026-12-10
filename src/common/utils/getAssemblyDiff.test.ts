@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createBaseOperationParams } from '../operations/assembly/testUtils'
 import { updateComponent } from '../operations/assembly/updateComponent'
 import type { EqualBindingSchema } from '../schemas/bindings'
+import type { PocketItemSchema } from '../schemas/pocketItem'
 import { d } from '../testData'
 import { accessors } from './accessors'
 import { getAssemblyDiff } from './getAssemblyDiff'
@@ -32,6 +33,7 @@ describe('getAssemblyDiff', () => {
       components: {},
       holes: {},
       stitchLines: {},
+      pocketItems: {},
       pocketOpenings: {},
       bindings: {},
     })
@@ -79,5 +81,55 @@ describe('getAssemblyDiff', () => {
     const diff = getAssemblyDiff(undefined, input)
     expect(diff.components.panel).toEqual({ before: undefined, after: input.components.panel })
     expect(diff.bindings.equal).toEqual({ before: undefined, after: input.bindings.equal })
+  })
+})
+
+it('detects pocket item additions, edits and removals using all source fields', () => {
+  const item: PocketItemSchema = {
+    type: 'pocket-item',
+    id: 'item',
+    name: 'Item',
+    width: 30,
+    height: 20,
+    topLeftRadius: 1,
+    topRightRadius: 2,
+    bottomLeftRadius: 3,
+    bottomRightRadius: 4,
+  }
+  const before = { ...fixture(), pocketItems: { item } }
+  expect(getAssemblyDiff(before, { ...before, pocketItems: { item: { ...item } } }).pocketItems).toEqual({})
+  const changes = [
+    { ...item, name: 'Renamed' },
+    { ...item, width: 31 },
+    { ...item, height: 21 },
+    { ...item, color: '#ffffff' },
+    { ...item, topLeftRadius: 5 },
+    { ...item, topRightRadius: 5 },
+    { ...item, bottomLeftRadius: 5 },
+    { ...item, bottomRightRadius: 5 },
+  ]
+  for (const changed of changes) {
+    const diff = getAssemblyDiff(before, { ...before, pocketItems: { item: changed } })
+    expect(diff.pocketItems.item).toEqual({ before: item, after: changed })
+  }
+  expect(getAssemblyDiff(before, { ...before, pocketItems: {} }).pocketItems.item).toEqual({
+    before: item,
+    after: undefined,
+  })
+  expect(getAssemblyDiff({ ...before, pocketItems: {} }, before).pocketItems.item).toEqual({
+    before: undefined,
+    after: item,
+  })
+})
+
+it('detects pocket content order changes while accepting separate equal arrays', () => {
+  const pocket = d.frontPocket({ id: 'pocket', itemIds: ['a', 'b'] })
+  const before = { ...fixture(), components: { pocket } }
+  const same = { ...pocket, itemIds: [...pocket.itemIds] }
+  expect(getAssemblyDiff(before, { ...before, components: { pocket: same } }).components).toEqual({})
+  const changed = { ...pocket, itemIds: ['b', 'a'] }
+  expect(getAssemblyDiff(before, { ...before, components: { pocket: changed } }).components.pocket).toEqual({
+    before: pocket,
+    after: changed,
   })
 })

@@ -16,6 +16,7 @@ import type {
   HasSizeSchema,
   HasStretchSchema,
   HasXYOffsetSchema,
+  OrientationSchema,
 } from '../schemas/common'
 import type {
   AutoDimensionModeSchema,
@@ -27,7 +28,7 @@ import type {
   RootPanelFaceSideSchema,
   TPocketSchema,
 } from '../schemas/components'
-import type { ExportFormatSchema, PageLayoutSchema, PageOrientationSchema } from '../schemas/export'
+import type { ExportFormatSchema, PageLayoutSchema } from '../schemas/export'
 import type { IdPrefixSchema } from '../schemas/idGenerator'
 import type { LimitReasonSchema } from '../schemas/limits'
 import {
@@ -35,7 +36,6 @@ import {
   CloneRelatedBindingActionSchema,
   CloneRelatedModelActionSchema,
 } from '../schemas/operations'
-import type { PocketItemOrientationSchema } from '../schemas/pocketItem'
 import type {
   PocketItemTemplateIdSchema,
   TranslatedPocketItemTemplateGroupIdSchema,
@@ -610,20 +610,15 @@ export const EN = {
           },
           contents: {
             title: 'Contents',
-            itemId: {
-              label: 'Item',
-              tooltip: 'Selects the item shown inside this pocket.',
-            },
-            itemOrientation: {
-              label: 'Orientation',
-              tooltip:
-                'Sets whether the item appears wider or taller on screen, independently of the pocket opening direction.',
-            },
             itemsHidden: {
               label: 'Contents are hidden.',
               tooltip:
                 'Your changes will not be visible while contents are hidden. Enable Pocket contents in View → Components to show them.',
             } satisfies EditorFieldTranslationSchema,
+            itemIds: {
+              label: 'Pocket contents',
+              tooltip: 'Items placed in this pocket.',
+            },
             itemCrossAxisOffset: {
               label: 'Offset',
               tooltip:
@@ -879,8 +874,6 @@ export const EN = {
             pocketStep: 'Pocket spacing',
             orientation: 'Pocket orientation',
             openingId: 'Pocket opening',
-            itemId: 'Pocket content',
-            itemOrientation: 'Pocket content orientation',
             itemCrossAxisOffset: 'Pocket content offset',
             itemOpeningOffset: 'Pocket content lift',
             tPocketTabWidth: 'T-pocket tab width',
@@ -967,7 +960,7 @@ export const EN = {
           itemOrientation: {
             landscape: 'Landscape',
             portrait: 'Portrait',
-          } satisfies EnumTranslationSchema<PocketItemOrientationSchema>,
+          } satisfies EnumTranslationSchema<OrientationSchema>,
           layoutOrientation: {
             horizontal: 'Horizontal',
             vertical: 'Vertical',
@@ -982,7 +975,7 @@ export const EN = {
           exportOrientation: {
             portrait: 'Portrait',
             landscape: 'Landscape',
-          } satisfies EnumTranslationSchema<PageOrientationSchema>,
+          } satisfies EnumTranslationSchema<OrientationSchema>,
           exportPageLayout: {
             stacked: 'Stacked',
             compact: 'Compact',
@@ -1307,6 +1300,7 @@ export const EN = {
     },
   } satisfies Record<string, NativeDialogTranslationSchema>,
   defaultNames: {
+    'pocket-item': 'Pocket item',
     'project': 'Project',
     'assembly': 'Assembly',
     'root-panel-face': 'Face',

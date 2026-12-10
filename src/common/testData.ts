@@ -12,6 +12,7 @@ import {
   TPocketSchema,
 } from './schemas/components'
 import { HoleSchema } from './schemas/hole'
+import type { PocketItemSchema } from './schemas/pocketItem'
 import type { PocketOpeningSchema } from './schemas/pocketOpening'
 import { ProjectSchema } from './schemas/project'
 import {
@@ -48,6 +49,7 @@ type CreateAssemblyConfig = HasIdSchema &
     components?: ComponentSchema[]
     stitchLines?: StitchLineSchema[]
     holes?: HoleSchema[]
+    pocketItems?: PocketItemSchema[]
     pocketOpenings?: PocketOpeningSchema[]
     bindings?: Record<string, BindingSchema>
   }
@@ -89,6 +91,7 @@ export const d = {
     components = [],
     stitchLines = [],
     holes = [],
+    pocketItems = [],
     pocketOpenings = [],
     bindings = {},
     stitchingSettings = defaultStitchingSettings,
@@ -113,6 +116,7 @@ export const d = {
       ...assembly.pocketOpenings,
       ...Object.fromEntries(pocketOpenings.map((opening) => [opening.id, opening])),
     }
+    assembly.pocketItems = Object.fromEntries(pocketItems.map((item) => [item.id, item]))
     assembly.bindings = bindings
     assembly.holes = holes
     const accessor = accessors.assembly(assembly)

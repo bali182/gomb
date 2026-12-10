@@ -14,7 +14,12 @@ export const SelectionBreadcrumb: FC = () => {
   const { selected } = selection
 
   const path = useMemo<ModelObjectSchema[]>(() => {
-    if (!isDefined(selected) || narrowers.is.binding(selected) || narrowers.is.pocketOpening(selected)) {
+    if (
+      !isDefined(selected) ||
+      narrowers.is.binding(selected) ||
+      narrowers.is.pocketOpening(selected) ||
+      narrowers.is.pocketItem(selected)
+    ) {
       return []
     }
     return getBindingModelPath(selected, assembly)

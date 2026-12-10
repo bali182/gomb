@@ -1,11 +1,11 @@
 import BigNumber from 'bignumber.js'
 import { pages } from '../../data/pages'
-import type { PageOrientationSchema } from '../../schemas/export'
+import type { OrientationSchema } from '../../schemas/common'
 import type { SizeSchema } from '../../schemas/geometry'
 import type { PageSchemaId } from '../../schemas/page'
 import { isDefined } from '../../utils/isDefined'
 
-export const getExportPageSize = (pageId: PageSchemaId, orientation: PageOrientationSchema): SizeSchema => {
+export const getExportPageSize = (pageId: PageSchemaId, orientation: OrientationSchema): SizeSchema => {
   const page = pages.find((candidate) => candidate.id === pageId)
   if (!isDefined(page)) {
     throw new Error(`Page not found: ${pageId}`)

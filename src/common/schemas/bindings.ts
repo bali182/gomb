@@ -94,21 +94,13 @@ export type FrontPocketBindingFieldNameSchema = CheckedBindingFieldNameSchema<
   | 'mainAxisAnchor'
   | 'layoutGap'
   | 'openingId'
-  | 'itemId'
-  | 'itemOrientation'
   | 'itemCrossAxisOffset'
   | 'itemOpeningOffset'
 >
 
 export type TPocketBindingFieldNameSchema = CheckedBindingFieldNameSchema<
   TPocketSchema,
-  | 'tPocketTabWidth'
-  | 'tPocketTaper'
-  | 'openingId'
-  | 'itemId'
-  | 'itemOrientation'
-  | 'itemCrossAxisOffset'
-  | 'itemOpeningOffset'
+  'tPocketTabWidth' | 'tPocketTaper' | 'openingId' | 'itemCrossAxisOffset' | 'itemOpeningOffset'
 >
 
 export type HoleBindingFieldNameSchema = CheckedBindingFieldNameSchema<
@@ -312,12 +304,10 @@ export type BindingCompatibilityGroupSchema =
   | 'enum:layout-orientation'
   | 'enum:anchor'
   | 'enum:pocket-orientation'
-  | 'enum:pocket-item-orientation'
   | 'enum:pocket-opening-side'
   | 'enum:stitch-direction'
   // References
   | 'reference:pocket-opening'
-  | 'reference:pocket-item'
   // Exact fields
   | 'field:stitch-margin'
   | 'field:stitch-hole-length'
@@ -329,6 +319,7 @@ export type ModelBindingFieldCompatibilitySchema<Fields extends BindingFieldName
   Readonly<Partial<Record<Fields, BindingCompatibilityGroupSchema>>>
 
 export type BindingFieldCompatibilityDefinitionsSchema = {
+  'pocket-item': Record<string, never>
   'root-panel': ModelBindingFieldCompatibilitySchema<RootPanelBindingFieldNameSchema>
   'root-panel-face': ModelBindingFieldCompatibilitySchema<RootPanelFaceBindingFieldNameSchema>
   'panel': ModelBindingFieldCompatibilitySchema<PanelBindingFieldNameSchema>
@@ -358,6 +349,7 @@ export type ModelBindingFieldBlockersSchema<Fields extends BindingFieldNameSchem
 >
 
 export type BindingFieldBlockerDefinitionsSchema = {
+  'pocket-item': Record<string, never>
   'root-panel': ModelBindingFieldBlockersSchema<RootPanelBindingFieldNameSchema>
   'root-panel-face': ModelBindingFieldBlockersSchema<RootPanelFaceBindingFieldNameSchema>
   'panel': ModelBindingFieldBlockersSchema<PanelBindingFieldNameSchema>

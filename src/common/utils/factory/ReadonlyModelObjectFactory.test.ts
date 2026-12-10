@@ -46,3 +46,20 @@ describe('createPocketOpening', () => {
     })
   })
 })
+
+describe('pocket contents defaults', () => {
+  it('creates independent empty content lists for each pocket', () => {
+    const first = modelFactory.createFrontPocket({ openingId: 'opening' })
+    const second = modelFactory.createFrontPocket({ openingId: 'opening' })
+    const third = modelFactory.createTPocket({ openingId: 'opening' })
+    const fourth = modelFactory.createTPocket({ openingId: 'opening' })
+    expect(first.itemIds).toEqual([])
+    expect(third.itemIds).toEqual([])
+    expect(first.itemIds).not.toBe(second.itemIds)
+    expect(third.itemIds).not.toBe(fourth.itemIds)
+    first.itemIds.push('item')
+    third.itemIds.push('other')
+    expect(second.itemIds).toEqual([])
+    expect(fourth.itemIds).toEqual([])
+  })
+})

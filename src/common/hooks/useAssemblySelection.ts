@@ -12,9 +12,11 @@ type ComponentSelectionSchema = HasTypeSchema<'component'> & { componentId: stri
 type StitchLineSelectionSchema = HasTypeSchema<'stitch-line'> & { stitchLineId: string }
 type HoleSelectionSchema = HasTypeSchema<'hole'> & { holeId: string }
 type PocketOpeningSelectionSchema = HasTypeSchema<'pocket-opening'> & { openingId: string }
+type PocketItemSelectionSchema = HasTypeSchema<'pocket-item'> & { itemId: string }
 type BindingSelectionSchema = HasTypeSchema<'binding'> & { bindingId: string }
 
 type SelectionSchema =
+  | PocketItemSelectionSchema
   | BindingSelectionSchema
   | ComponentSelectionSchema
   | StitchLineSelectionSchema
@@ -92,6 +94,9 @@ const getSelectionSchema = (model: AssemblyItemSchema): SelectionSchema | undefi
   if (narrowers.is.pocketOpening(model)) {
     return { type: 'pocket-opening', openingId: model.id }
   }
+  if (narrowers.is.pocketItem(model)) {
+    return { type: 'pocket-item', itemId: model.id }
+  }
   if (narrowers.is.binding(model)) {
     return { type: 'binding', bindingId: model.id }
   }
@@ -109,6 +114,8 @@ const getModelObject = (
   const optional = accessor.optional
 
   switch (selection.type) {
+    case 'pocket-item':
+      return optional.pocketItem.byId(selection.itemId)
     case 'binding':
       return optional.binding.byId(selection.bindingId)
     case 'component':

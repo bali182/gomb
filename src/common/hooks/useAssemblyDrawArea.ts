@@ -67,7 +67,7 @@ export const useAssemblyDrawArea = ({ isInteractive, editorTabs }: UseEditorDraw
       settings.view.pocketItemsVisible &&
       isDefined(selected) &&
       narrowers.is.pocket(selected) &&
-      isDefined(selected.itemId) &&
+      selected.itemIds.length > 0 &&
       editorTabs?.[selected.id] === PocketEditorTabs.contents
     )
   }, [isInteractive, settings.view.pocketItemsVisible, selected, editorTabs])
@@ -158,8 +158,8 @@ export const useAssemblyDrawArea = ({ isInteractive, editorTabs }: UseEditorDraw
   }, [leatherColor, strokeColor, selectionOpacities, accessor])
 
   const pocketItemStyles = useMemo<DrawAreaPocketItemStyles>(() => {
-    const getBackgroundColor = ({ owner }: DrawAreaPocketItemStyleParams): string => {
-      return applyOpacity(pocketItemColor, selectionOpacities.pocketItems[owner.id].fill)
+    const getBackgroundColor = ({ owner, pocketItem }: DrawAreaPocketItemStyleParams): string => {
+      return applyOpacity(pocketItem.color ?? pocketItemColor, selectionOpacities.pocketItems[owner.id].fill)
     }
     const getStrokeColor = ({ owner }: DrawAreaPocketItemStyleParams): string => {
       return applyOpacity(strokeColor, selectionOpacities.pocketItems[owner.id].stroke)

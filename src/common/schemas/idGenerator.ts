@@ -12,6 +12,7 @@ export type IdPrefixSchema =
   | 't-pocket-stitch-line'
   | 'component-bounds-stitch-line'
   | 'hole'
+  | 'pocket-item'
   | 'straight-pocket-opening'
   | 'recessed-pocket-opening'
   | 'slanted-pocket-opening'

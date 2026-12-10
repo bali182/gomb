@@ -21,6 +21,7 @@ export const flip = (base: BaseAssemblyOperationParamsSchema, { model, axis }: F
   const { assembly } = base
   const accessor = accessors.assembly(assembly)
   switch (model.type) {
+    case 'pocket-item':
     case 'straight':
     case 'slanted':
     case 'recessed':

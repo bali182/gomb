@@ -227,3 +227,30 @@ it.each([true, false])('preserves or regenerates names for both cloned faces, pr
   expect(result?.clonedComponents[idMappings['root-front']].name).toBe(preserveNames ? 'Outside' : 'Outside 1')
   expect(result?.clonedComponents[idMappings['root-back']].name).toBe(preserveNames ? 'Inside' : 'Inside 1')
 })
+
+it('copies each pocket content list while retaining the source object IDs', () => {
+  const source = d.assembly({
+    id: 'source',
+    root: d.rootPanel({ id: 'root' }),
+    frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
+    components: [
+      d.pocketCluster({ id: 'cluster', children: ['a', 'b'] }),
+      d.tPocket({ id: 'a', itemIds: ['item'] }),
+      d.frontPocket({ id: 'b', itemIds: ['item'] }),
+    ],
+  })
+  const idMappings = getCloneIdMappings(source, new IdGenerator())
+  const result = cloneComponentTree({
+    assembly: source,
+    componentId: 'cluster',
+    idMappings,
+    nameGenerator,
+    preserveNames: true,
+    settings: { cloneComponentTree: true, cloneHoles: false, cloneStitchLines: false },
+  })!
+  for (const id of ['a', 'b']) {
+    const copy = narrowers.assert.pocket(result.clonedComponents[idMappings[id]])
+    expect(copy.itemIds).toEqual(['item'])
+    expect(copy.itemIds).not.toBe(narrowers.assert.pocket(source.components[id]).itemIds)
+  }
+})

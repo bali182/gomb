@@ -35,6 +35,7 @@ export const Pocket: FC<PocketProps> = ({ componentId, nestingLevel }) => {
   const computed = computedAccessor.component.pocket(componentId)
   const { direction } = useSvgFace()
   const children = narrowers.is.computedFrontPocket(computed) ? computedAccessor.component.children(componentId) : []
+  const orderedItems = direction === 'reverse' ? [...computed.items].reverse() : computed.items
   const orderedChildren = direction === 'reverse' ? [...children].reverse() : children
   const path = usePath(computed.path)
 
@@ -70,7 +71,10 @@ export const Pocket: FC<PocketProps> = ({ componentId, nestingLevel }) => {
     <>
       <SvgComponentLayers
         before={
-          isShowingPocketItems && isDefined(computed.item) && <PocketItem owner={pocket} path={computed.item.path} />
+          isShowingPocketItems &&
+          orderedItems.map((item) => (
+            <PocketItem key={item.item.id} owner={pocket} pocketItem={item.item} path={item.path} />
+          ))
         }
         content={
           <SvgComponentLayers

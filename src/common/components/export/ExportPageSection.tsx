@@ -2,11 +2,12 @@ import { InputGroup, Select, Switch, createListCollection, type ListCollection }
 import { useCallback, useMemo, type ReactNode } from 'react'
 import type { IconType } from 'react-icons'
 import { PiFile, PiFilePdf, PiFilePng, PiFileSvg, PiGridFour, PiRows } from 'react-icons/pi'
+import type { OrientationSchema } from '../../schemas/common'
 
 import { pages } from '../../data/pages'
 import { useTranslation } from '../../hooks/useTranslation'
 import type { EditableSchema } from '../../schemas/editable'
-import type { ExportFormatSchema, PageLayoutSchema, PageOrientationSchema } from '../../schemas/export'
+import type { ExportFormatSchema, PageLayoutSchema } from '../../schemas/export'
 import type { IssuesSchema } from '../../schemas/issues'
 import type { PageSchema, PageSchemaId } from '../../schemas/page'
 import type { ExportSettingsSchema } from '../../schemas/settings'
@@ -58,7 +59,7 @@ export function ExportPageSection({ editable, issues, onChange, disabled }: Expo
     [editable, onChange],
   )
   const handleOrientationChange = useCallback(
-    (orientation: PageOrientationSchema): void => {
+    (orientation: OrientationSchema): void => {
       onChange({ ...editable, orientation })
     },
     [editable, onChange],
@@ -186,7 +187,7 @@ const createExportPageOption = (page: PageSchema): ExportPageOption => ({
 })
 
 const formats: ExportFormatSchema[] = ['pdf', 'svg', 'png']
-const orientations: PageOrientationSchema[] = ['portrait', 'landscape']
+const orientations: OrientationSchema[] = ['portrait', 'landscape']
 const layouts: PageLayoutSchema[] = ['stacked', 'compact']
 
 const formatIcons: Record<ExportFormatSchema, IconType> = {
@@ -198,7 +199,7 @@ const formatIcons: Record<ExportFormatSchema, IconType> = {
 const landscapeIconStyle = { transform: 'scaleY(-1) rotate(90deg)' }
 const LandscapeIcon: IconType = (props) => <PiFile {...props} style={landscapeIconStyle} />
 
-const orientationIcons: Record<PageOrientationSchema, IconType> = {
+const orientationIcons: Record<OrientationSchema, IconType> = {
   portrait: PiFile,
   landscape: LandscapeIcon,
 }

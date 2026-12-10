@@ -134,6 +134,8 @@ const EditablePocketOpeningProvider: FC<EditableModelProviderProps<PocketOpening
 
 export const EditableModelsProvider: FC<EditableModelProviderProps<ModelObjectSchema>> = ({ model, children }) => {
   switch (model.type) {
+    case 'pocket-item':
+      return null
     case 'root-panel':
     case 'root-panel-face':
       return <EditableRootPanelAndFaceProvider model={model}>{children}</EditableRootPanelAndFaceProvider>

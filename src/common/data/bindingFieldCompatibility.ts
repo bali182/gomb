@@ -1,6 +1,7 @@
 import type { BindingFieldCompatibilityDefinitionsSchema, BindingFieldCompatibilitySchema } from '../schemas/bindings'
 
 const definitions: BindingFieldCompatibilityDefinitionsSchema = {
+  'pocket-item': {},
   'root-panel': {
     width: 'number',
     height: 'number',
@@ -73,8 +74,6 @@ const definitions: BindingFieldCompatibilityDefinitionsSchema = {
     mainAxisAnchor: 'enum:anchor',
     layoutGap: 'number',
     openingId: 'reference:pocket-opening',
-    itemId: 'reference:pocket-item',
-    itemOrientation: 'enum:pocket-item-orientation',
     itemCrossAxisOffset: 'number',
     itemOpeningOffset: 'number',
   },
@@ -82,8 +81,6 @@ const definitions: BindingFieldCompatibilityDefinitionsSchema = {
     tPocketTabWidth: 'number',
     tPocketTaper: 'number',
     openingId: 'reference:pocket-opening',
-    itemId: 'reference:pocket-item',
-    itemOrientation: 'enum:pocket-item-orientation',
     itemCrossAxisOffset: 'number',
     itemOpeningOffset: 'number',
   },

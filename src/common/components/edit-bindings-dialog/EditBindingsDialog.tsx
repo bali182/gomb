@@ -338,5 +338,8 @@ const getSourceNodeId = (source: ModelObjectSchema): string => {
   if (narrowers.is.stitchLine(source)) {
     return getStitchLineNodeId(source.id)
   }
-  return getPocketOpeningNodeId(source.id)
+  if (narrowers.is.pocketOpening(source)) {
+    return getPocketOpeningNodeId(source.id)
+  }
+  throw new Error('Pocket item binding fields are not supported')
 }

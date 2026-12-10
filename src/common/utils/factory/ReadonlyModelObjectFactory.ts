@@ -160,6 +160,7 @@ export class ReadonlyModelObjectFactory implements Factory.ReadonlyModelObjectFa
     return {
       ...defaultFrontPocket,
       children: [],
+      itemIds: [],
       id: this.id.get('front-pocket', params.forbiddenIds),
       name: this.name.get('front-pocket', params.forbiddenNames),
       openingId: params.openingId,
@@ -171,6 +172,7 @@ export class ReadonlyModelObjectFactory implements Factory.ReadonlyModelObjectFa
     return {
       ...defaultTPocket,
       children: [],
+      itemIds: [],
       id: this.id.get('t-pocket', params.forbiddenIds),
       name: this.name.get('t-pocket', params.forbiddenNames),
       openingId: params.openingId,

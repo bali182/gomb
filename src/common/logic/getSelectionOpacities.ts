@@ -56,7 +56,9 @@ export const getSelectionOpacities = (
       const isRelatedItem =
         !hasSelection ||
         (isDefined(selection) &&
-          (narrowers.is.component(selection) || narrowers.is.pocketOpening(selection)) &&
+          (narrowers.is.component(selection) ||
+            narrowers.is.pocketOpening(selection) ||
+            narrowers.is.pocketItem(selection)) &&
           isRelated)
       opacities.pocketItems[component.id] = {
         fill: isRelatedItem ? ACTIVE_POCKET_ITEM_FILL_OPACITY : INACTIVE_POCKET_ITEM_FILL_OPACITY,
@@ -86,6 +88,13 @@ const getRelatedComponentIds = (
     return new Set<string>()
   }
   switch (selection.type) {
+    case 'pocket-item':
+      return new Set(
+        accessor.component
+          .pockets()
+          .filter((pocket) => pocket.itemIds.includes(selection.id))
+          .map((pocket) => pocket.id),
+      )
     case 'equal-binding':
       return new Set<string>()
     case 'straight':

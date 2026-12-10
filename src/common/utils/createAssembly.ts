@@ -42,6 +42,7 @@ export const createAssembly = ({ project, modelFactory, faceNames }: CreateAssem
     defaultPocketOpening: defaultPocketOpening.id,
     pocketOpenings: { [defaultPocketOpening.id]: defaultPocketOpening },
     components: { [root.id]: root, [frontFace.id]: frontFace, [backFace.id]: backFace },
+    pocketItems: {},
     bindings: {},
     holes: [],
     stitchLines: [],

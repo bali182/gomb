@@ -151,7 +151,7 @@ export const defaultSlantedPocketOpening: SlantedPocketOpeningOwnSchema = {
 }
 
 export const defaultHasPocketItem: HasPocketItemSchema = {
-  itemOrientation: 'portrait',
+  itemIds: [],
   itemCrossAxisOffset: 0,
   itemOpeningOffset: 0,
 }

@@ -1,6 +1,7 @@
 import { getExportPageSize } from '../logic/exports/getExportPageSize'
+import type { OrientationSchema } from '../schemas/common'
 import type { EditableSchema } from '../schemas/editable'
-import type { ExportFormatSchema, PageLayoutSchema, PageOrientationSchema } from '../schemas/export'
+import type { ExportFormatSchema, PageLayoutSchema } from '../schemas/export'
 import type { IssuesSchema } from '../schemas/issues'
 import type { PageSchemaId } from '../schemas/page'
 import type { ExportSettingsSchema } from '../schemas/settings'
@@ -23,7 +24,7 @@ const pageSchemaIds: Record<PageSchemaId, boolean> = {
   Executive: false,
 }
 
-const pageOrientations: Record<PageOrientationSchema, boolean> = {
+const pageOrientations: Record<OrientationSchema, boolean> = {
   landscape: true,
   portrait: true,
 }

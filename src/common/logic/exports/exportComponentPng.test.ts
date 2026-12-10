@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defaultDrawAreaContext } from '../../contexts/drawAreaContextDefaults'
 import { createBaseOperationParams } from '../../operations/assembly/testUtils'
+import type { DrawAreaContextValue, DrawAreaPocketItemStyleParams } from '../../schemas/drawArea'
+import type { PocketItemSchema } from '../../schemas/pocketItem'
 import type { AssemblySchema } from '../../schemas/subProject'
 import { d } from '../../testData'
 import { EN } from '../../translations/en'
@@ -76,5 +78,68 @@ describe('Guide PNG bounds', () => {
     await exportPng(source, 'guide')
     expect(vi.mocked(renderSvgComponentToString).mock.calls[1][0].boundingRect).toEqual(childRect)
     expect(downloadBlob).toHaveBeenCalledTimes(2)
+  })
+})
+
+describe('Pocket content PNG bounds', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it.each(['pocket', 'cluster'])('includes every item and its stroke when exporting %s', async (componentId) => {
+    const tall: PocketItemSchema = {
+      type: 'pocket-item',
+      id: 'tall',
+      name: 'Tall',
+      width: 10,
+      height: 500,
+      topLeftRadius: 0,
+      topRightRadius: 0,
+      bottomLeftRadius: 0,
+      bottomRightRadius: 0,
+    }
+    const wide: PocketItemSchema = { ...tall, id: 'wide', name: 'Wide', width: 800, height: 10 }
+    const assembly = d.assembly({
+      id: 'assembly',
+      root: d.rootPanel({ id: 'root', width: 100, height: 100 }),
+      frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
+      components: [
+        d.pocketCluster({ id: 'cluster', children: ['pocket'] }),
+        d.frontPocket({ id: 'pocket', itemIds: ['tall', 'wide'] }),
+      ],
+      pocketItems: [tall, wide],
+    })
+    const { project, settings } = createBaseOperationParams(assembly)
+    const getStrokeThickness = vi.fn(({ pocketItem }: DrawAreaPocketItemStyleParams): number =>
+      pocketItem.id === 'wide' ? 8 : 4,
+    )
+    const context: DrawAreaContextValue = {
+      ...defaultDrawAreaContext,
+      isShowingPocketItems: true,
+      pocketItemStyles: { ...defaultDrawAreaContext.pocketItemStyles, getStrokeThickness },
+    }
+    await exportComponentPng({ project, settings, assembly, componentId, context, translation: EN })
+    const rect = vi.mocked(renderSvgComponentToString).mock.calls[0][0].boundingRect
+    expect(rect.width.gte(808)).toBe(true)
+    expect(rect.height.gte(504)).toBe(true)
+    expect(getStrokeThickness).toHaveBeenCalledWith({
+      owner: expect.objectContaining({ id: 'pocket' }),
+      pocketItem: tall,
+    })
+    expect(getStrokeThickness).toHaveBeenCalledWith({
+      owner: expect.objectContaining({ id: 'pocket' }),
+      pocketItem: wide,
+    })
+    await exportComponentPng({
+      project,
+      settings,
+      assembly,
+      componentId,
+      context: { ...context, isShowingPocketItems: false },
+      translation: EN,
+    })
+    const hidden = vi.mocked(renderSvgComponentToString).mock.calls[1][0].boundingRect
+    expect(hidden.width.lt(rect.width)).toBe(true)
+    expect(hidden.height.lt(rect.height)).toBe(true)
   })
 })

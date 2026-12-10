@@ -4,11 +4,13 @@ import { BindingAccessor } from './BindingAccessor'
 import { ComponentAccessor } from './ComponentAccessor'
 import { HoleAccessor } from './HoleAccessor'
 import { OptionalAssemblyAccessor } from './OptionalAssemblyAccessor'
+import { PocketItemAccessor } from './PocketItemAccessor'
 import { PocketOpeningAccessor } from './PocketOpeningAccessor'
 import { StitchLineAccessor } from './StitchLineAccessor'
 
 export class AssemblyAccessor implements AssemblyAccessorSchema {
   readonly binding: BindingAccessor
+  readonly pocketItem: PocketItemAccessor
   readonly pocketOpening: PocketOpeningAccessor
   readonly optional: OptionalAssemblyAccessor
   readonly component: ComponentAccessor
@@ -19,6 +21,7 @@ export class AssemblyAccessor implements AssemblyAccessorSchema {
     const owner: AccessorOwnerSchema = { type: 'assembly', id: root.id }
     this.optional = new OptionalAssemblyAccessor(root)
     this.binding = new BindingAccessor(this.optional.binding, owner)
+    this.pocketItem = new PocketItemAccessor(this.optional.pocketItem, owner)
     this.pocketOpening = new PocketOpeningAccessor(this.optional.pocketOpening, owner)
     this.component = new ComponentAccessor(this.optional.component, owner)
     this.hole = new HoleAccessor(this.optional.hole, owner)

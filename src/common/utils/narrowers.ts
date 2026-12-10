@@ -35,6 +35,7 @@ import type {
 } from '../schemas/geometry'
 import type { HoleSchema } from '../schemas/hole'
 import type { IssueSchema } from '../schemas/issues'
+import type { PocketItemSchema } from '../schemas/pocketItem'
 import type {
   OpticalIllusionPocketOpeningSchema,
   PocketOpeningSchema,
@@ -109,6 +110,9 @@ export const narrowers = {
     },
     tPocket: (input: AssemblyItemSchema): input is TPocketSchema => {
       return hasType(input, 't-pocket')
+    },
+    pocketItem: (input: AssemblyItemSchema): input is PocketItemSchema => {
+      return hasType(input, 'pocket-item')
     },
     pocketOpening: (input: AssemblyItemSchema): input is PocketOpeningSchema => {
       return hasOneOfType(input, 'straight', 'slanted', 'recessed', 'optical-illusion')
@@ -234,6 +238,9 @@ export const narrowers = {
     },
     tPocket: (input: AssemblyItemSchema): TPocketSchema => {
       return assertType(input, 't-pocket')
+    },
+    pocketItem: (input: AssemblyItemSchema): PocketItemSchema => {
+      return assertType(input, 'pocket-item')
     },
     // Computed component
     computedRootPanel: (input: ComputedComponentSchema): ComputedRootPanelSchema => {

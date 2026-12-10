@@ -12,6 +12,7 @@ import type {
 } from './components'
 import type { HoleSchema } from './hole'
 import type { SeveritySchema } from './issues'
+import type { PocketItemSchema } from './pocketItem'
 import type {
   OpticalIllusionPocketOpeningSchema,
   RecessedPocketOpeningSchema,
@@ -126,7 +127,10 @@ export type CornerRadiusLimitsSchema = Partial<
 >
 export type StretchLimitsSchema = Record<keyof HasStretchSchema, NumericFieldLimitsSchema>
 export type PocketsLimitsSchema = Partial<Record<NumericFieldNameSchema<PocketsSchema>, NumericFieldLimitsSchema>>
+export type PocketItemLimitsSchema = NumericLimitsSchema<PocketItemSchema>
+
 export type AssemblyLimitsSchema = {
+  pocketItems: Record<string, PocketItemLimitsSchema>
   components: Record<string, ComponentLimitsSchema>
   holes: Record<string, HoleLimitsSchema>
   stitchLines: Record<string, StitchLineLimitsSchema>

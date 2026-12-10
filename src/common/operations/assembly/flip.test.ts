@@ -12,6 +12,7 @@ import type { AnchorSchema, FlipAxisSchema, HasCornerRadiusSchema } from '../../
 import type { LayoutOrientationSchema, PocketOrientationSchema } from '../../schemas/components'
 import type { PathSchema, RectSchema } from '../../schemas/geometry'
 import type { HoleSchema } from '../../schemas/hole'
+import type { PocketItemSchema } from '../../schemas/pocketItem'
 import type {
   OpticalIllusionPocketOpeningSchema,
   PocketOpeningSchema,
@@ -156,8 +157,7 @@ const createClusterAssembly = (orientation: PocketOrientationSchema): AssemblySc
       }),
       d.tPocket({
         id: 't',
-        itemId: 'ID-1',
-        itemOrientation: 'portrait',
+        itemIds: ['card'],
         itemCrossAxisOffset: 9,
         itemOpeningOffset: 13,
         tPocketTabWidth: 10,
@@ -167,7 +167,7 @@ const createClusterAssembly = (orientation: PocketOrientationSchema): AssemblySc
       d.frontPocket({
         id: 'front',
         ...radii,
-        itemId: 'ID-2',
+        itemIds: ['note'],
         itemCrossAxisOffset: -4,
         itemOpeningOffset: 7,
         openingId: 'front-opening',
@@ -665,16 +665,29 @@ describe.each(orientationCases)(
     })
 
     it.each(['ID-1', 'HUF'] as const)(
-      'preserves %s selection, orientation and dimensions when flipping the cluster',
+      'preserves %s references and explicit dimensions when flipping the cluster',
       (itemId) => {
         const fixture = createClusterAssembly(orientation)
         const source = accessors.assembly(fixture)
         const original: AssemblySchema = {
           ...fixture,
+          pocketItems: {
+            [itemId]: {
+              type: 'pocket-item',
+              id: itemId,
+              name: itemId,
+              width: 70,
+              height: 154,
+              topLeftRadius: 0,
+              topRightRadius: 0,
+              bottomLeftRadius: 0,
+              bottomRightRadius: 0,
+            },
+          } satisfies Record<string, PocketItemSchema>,
           components: {
             ...fixture.components,
-            t: { ...source.component.tPocket('t'), itemId },
-            front: { ...source.component.frontPocket('front'), itemId },
+            t: { ...source.component.tPocket('t'), itemIds: [itemId] },
+            front: { ...source.component.frontPocket('front'), itemIds: [itemId] },
           },
         }
         const cluster = accessors.assembly(original).component.pocketCluster('cluster')
@@ -683,25 +696,24 @@ describe.each(orientationCases)(
         const after = getComputedAssembly(flipped, defaultStitchingSettings)
         const beforeSource = accessors.computedAssembly(before)
         const afterSource = accessors.computedAssembly(after)
-        expect(afterSource.component.tPocket('t').item?.item.id).toBe(itemId)
-        expect(afterSource.component.frontPocket('front').item?.item.id).toBe(itemId)
+        expect(afterSource.component.tPocket('t').items[0]?.item.id).toBe(itemId)
+        expect(afterSource.component.frontPocket('front').items[0]?.item.id).toBe(itemId)
         expect(accessors.assembly(flipped).component.tPocket('t')).toMatchObject({
-          itemId,
-          itemOrientation: 'portrait',
+          itemIds: [itemId],
           itemCrossAxisOffset: swapsEnds ? -9 : 9,
           itemOpeningOffset: 13,
         })
-        expect(afterSource.component.tPocket('t').item?.boundingRect.width).toEqual(
-          beforeSource.component.tPocket('t').item?.boundingRect.width,
+        expect(afterSource.component.tPocket('t').items[0]?.boundingRect.width).toEqual(
+          beforeSource.component.tPocket('t').items[0]?.boundingRect.width,
         )
-        expect(afterSource.component.tPocket('t').item?.boundingRect.height).toEqual(
-          beforeSource.component.tPocket('t').item?.boundingRect.height,
+        expect(afterSource.component.tPocket('t').items[0]?.boundingRect.height).toEqual(
+          beforeSource.component.tPocket('t').items[0]?.boundingRect.height,
         )
-        expect(afterSource.component.frontPocket('front').item?.boundingRect.width).toEqual(
-          beforeSource.component.frontPocket('front').item?.boundingRect.width,
+        expect(afterSource.component.frontPocket('front').items[0]?.boundingRect.width).toEqual(
+          beforeSource.component.frontPocket('front').items[0]?.boundingRect.width,
         )
-        expect(afterSource.component.frontPocket('front').item?.boundingRect.height).toEqual(
-          beforeSource.component.frontPocket('front').item?.boundingRect.height,
+        expect(afterSource.component.frontPocket('front').items[0]?.boundingRect.height).toEqual(
+          beforeSource.component.frontPocket('front').items[0]?.boundingRect.height,
         )
       },
     )

@@ -31,6 +31,7 @@ const createFixture = (opening: PocketOpeningSchema, orientation: PocketOrientat
     children: [],
     componentId: source.id,
     type: 'computed-t-pocket',
+    items: [],
     boundingRect: rect,
     cornerRadius: ZERO_CORNER_RADIUS,
     path: createPocketCalculator(source, cluster, opening, rect, ZERO_CORNER_RADIUS).getTPocketPath(),

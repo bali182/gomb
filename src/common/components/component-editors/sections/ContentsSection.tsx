@@ -9,12 +9,7 @@ import { useTranslation } from '../../../hooks/useTranslation'
 import type { HasPocketItemSchema, PocketOrientationSchema } from '../../../schemas/components'
 import type { EditableSchema } from '../../../schemas/editable'
 import type { IssuesSchema } from '../../../schemas/issues'
-import type { PocketItemOrientationSchema } from '../../../schemas/pocketItem'
-import type { PocketItemTemplateIdSchema } from '../../../schemas/pocketItemTemplate'
-import { isDefined } from '../../../utils/isDefined'
 import { EditorNumberInput } from '../../common/EditorNumberInput'
-import { PocketItemOrientationSelect } from '../../common/PocketItemOrientationSelect'
-import { PocketItemTemplateCombobox } from '../../common/PocketItemTemplateCombobox'
 import { SectionGroup } from '../../common/SectionGroup'
 import { ItemCrossAxisOffsetIcon } from '../../icons/ItemCrossAxisOffsetIcon'
 import { ItemOffsetDownIcon } from '../../icons/ItemOffsetDownIcon'
@@ -38,21 +33,7 @@ export const ContentsSection = <T extends HasPocketItemSchema>({
 }: ContentsSectionProps<T>): ReactNode => {
   const { t } = useTranslation()
   const { settings } = useGlobalSettings()
-  const hasItem = isDefined(editable.itemId)
-
-  const handleItemIdChange = useCallback(
-    (itemId: PocketItemTemplateIdSchema): void => {
-      onChange({ ...editable, itemId })
-    },
-    [editable, onChange],
-  )
-
-  const handleItemIdReset = useCallback((): void => {
-    onChange({
-      ...editable,
-      itemId: undefined,
-    })
-  }, [editable, onChange])
+  const hasItem = editable.itemIds.length > 0
 
   const handleCardCrossAxisOffsetChange = useCallback(
     (itemCrossAxisOffset: string): void => {
@@ -64,13 +45,6 @@ export const ContentsSection = <T extends HasPocketItemSchema>({
   const handleCardOpeningOffsetChange = useCallback(
     (itemOpeningOffset: string): void => {
       onChange({ ...editable, itemOpeningOffset })
-    },
-    [editable, onChange],
-  )
-
-  const handleOrientationChange = useCallback(
-    (itemOrientation: PocketItemOrientationSchema): void => {
-      onChange({ ...editable, itemOrientation })
     },
     [editable, onChange],
   )
@@ -91,30 +65,6 @@ export const ContentsSection = <T extends HasPocketItemSchema>({
       >
         {t.project.editors.sections.components.contents.title}
       </SectionGroup.SectionHeader>
-      <SectionGroup.SectionRowTitle tooltip={t.project.editors.sections.components.contents.itemId.tooltip}>
-        {t.project.editors.sections.components.contents.itemId.label}
-      </SectionGroup.SectionRowTitle>
-      <SectionGroup.SectionRowEditor issue={issues.itemId}>
-        <PocketItemTemplateCombobox
-          isResetEnabled={hasItem}
-          issue={issues.itemId}
-          onChange={handleItemIdChange}
-          onReset={handleItemIdReset}
-          value={editable.itemId}
-        />
-      </SectionGroup.SectionRowEditor>
-
-      <SectionGroup.SectionRowTitle tooltip={t.project.editors.sections.components.contents.itemOrientation.tooltip}>
-        {t.project.editors.sections.components.contents.itemOrientation.label}
-      </SectionGroup.SectionRowTitle>
-      <SectionGroup.SectionRowEditor issue={issues.itemOrientation}>
-        <PocketItemOrientationSelect
-          disabled={!hasItem}
-          onChange={handleOrientationChange}
-          value={editable.itemOrientation}
-        />
-      </SectionGroup.SectionRowEditor>
-
       <SectionGroup.SectionRowTitle
         tooltip={t.project.editors.sections.components.contents.itemCrossAxisOffset.tooltip}
       >

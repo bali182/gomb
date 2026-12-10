@@ -2,6 +2,7 @@ import { AssemblySelectionContextValue } from '../contexts/AssemblySelectionCont
 import { ComponentSchema, PocketSchema } from './components'
 import type { ExportElementSchema } from './export'
 import { HoleSchema } from './hole'
+import type { PocketItemSchema } from './pocketItem'
 import { ResolvedStitchLineSchema, StitchLineSchema } from './stitching'
 
 export type DrawAreaComponentBackgroundStyleParams = {
@@ -15,6 +16,7 @@ export type DrawAreaComponentStyleParams = {
 }
 
 export type DrawAreaPocketItemStyleParams = {
+  pocketItem: PocketItemSchema
   owner: PocketSchema
 }
 

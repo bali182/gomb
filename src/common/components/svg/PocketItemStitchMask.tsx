@@ -18,7 +18,6 @@ import { usePath } from '../../hooks/usePath'
 import { getHorizontalReflectionTransform } from '../../logic/geometryUtils'
 import type { DrawAreaComponentBackgroundStyleParams, DrawAreaComponentStyleParams } from '../../schemas/drawArea'
 import type { PathSchema } from '../../schemas/geometry'
-import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
 import { SvgComponentLayers } from './SvgComponentLayers'
 
@@ -176,20 +175,23 @@ const PocketItemStitchMaskComponent: FC<PocketItemStitchMaskComponentProps> = ({
     }
     case 'computed-front-pocket':
     case 'computed-t-pocket': {
-      const itemStyleParams = { owner: accessor.component.pocket(componentId) }
+      const owner = accessor.component.pocket(componentId)
+      const items = direction === 'reverse' ? [...computed.items].reverse() : computed.items
       return (
         <SvgComponentLayers
           content={componentPath}
-          before={
-            isDefined(computed.item) && (
+          before={items.map((item) => {
+            const itemStyleParams = { owner, pocketItem: item.item }
+            return (
               <PocketItemStitchMaskPath
-                path={computed.item.path}
+                key={item.item.id}
+                path={item.path}
                 fill={pocketItemStyles.getMaskFillColor(itemStyleParams)}
                 stroke={pocketItemStyles.getMaskStrokeColor(itemStyleParams)}
                 strokeWidth={pocketItemStyles.getStrokeThickness(itemStyleParams)}
               />
             )
-          }
+          })}
           after={computed.type === 'computed-front-pocket' && children}
         />
       )

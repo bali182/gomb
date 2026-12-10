@@ -36,6 +36,7 @@ type FactoryCaseSchema = {
 }
 
 const translations: Record<IdPrefixSchema, string> = {
+  'pocket-item': 'Item',
   'project': 'Name',
   'assembly': 'Name',
   'root-panel-face': 'Face',
@@ -232,7 +233,7 @@ const cases: FactoryCaseSchema[] = [
         forbiddenIds: params.forbiddenIds,
         type: 't-pocket-binding-field',
         modelId: 'model',
-        field: 'itemId',
+        field: 'itemOpeningOffset',
       }),
   },
   {
@@ -497,7 +498,7 @@ describe('ReadonlyModelObjectFactory', () => {
     { id: 'unused', type: 'panel-binding-field', modelId: 'model', field: 'height' },
     { id: 'unused', type: 'pocket-cluster-binding-field', modelId: 'model', field: 'pocketStep' },
     { id: 'unused', type: 'front-pocket-binding-field', modelId: 'model', field: 'openingId' },
-    { id: 'unused', type: 't-pocket-binding-field', modelId: 'model', field: 'itemId' },
+    { id: 'unused', type: 't-pocket-binding-field', modelId: 'model', field: 'itemOpeningOffset' },
     { id: 'unused', type: 'hole-binding-field', modelId: 'model', field: 'xOffset' },
     { id: 'unused', type: 'recessed-binding-field', modelId: 'model', field: 'recessDepth' },
     { id: 'unused', type: 'slanted-binding-field', modelId: 'model', field: 'slantSide' },

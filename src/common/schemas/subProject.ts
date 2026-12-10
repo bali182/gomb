@@ -6,6 +6,7 @@ import type { RectSchema } from './geometry'
 import type { HoleSchema } from './hole'
 import type { AssemblyLimitsSchema } from './limits'
 import type { ModelObjectSchema } from './modelObject'
+import type { PocketItemSchema } from './pocketItem'
 import type { PocketOpeningSchema } from './pocketOpening'
 import type { StitchLineSchema } from './stitching'
 
@@ -17,6 +18,7 @@ export type AssemblySchema = HasIdSchema &
     defaultPocketOpening: string
     bindings: Record<string, BindingSchema>
     components: Record<string, ComponentSchema>
+    pocketItems: Record<string, PocketItemSchema>
     pocketOpenings: Record<string, PocketOpeningSchema>
     holes: HoleSchema[]
     stitchLines: StitchLineSchema[]

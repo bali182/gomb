@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { defaultOpticalIllusionPocketOpening, defaultStitchingSettings } from '../../defaultStates'
 import { getComputedAssembly } from '../../logic/getComputedAssembly'
+import type { PocketItemSchema } from '../../schemas/pocketItem'
 import { d } from '../../testData'
 import { EN } from '../../translations/en'
 import { accessors } from '../../utils/accessors'
@@ -496,4 +497,48 @@ describe('selective component cloning', () => {
     panelParams.bindings.linked.action = 'bind-separately'
     expect(cloneComponent(createBaseOperationParams(panels), panelParams).bindings).toBe(panels.bindings)
   })
+})
+
+it('keeps pocket item objects shared while copying content arrays', () => {
+  const item: PocketItemSchema = {
+    type: 'pocket-item',
+    id: 'item',
+    name: 'Item',
+    width: 30,
+    height: 20,
+    topLeftRadius: 0,
+    topRightRadius: 0,
+    bottomLeftRadius: 0,
+    bottomRightRadius: 0,
+  }
+  const source = d.assembly({
+    id: 'source',
+    root: d.rootPanel({ id: 'root' }),
+    frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
+    components: [
+      d.pocketCluster({ id: 'cluster', children: ['a', 'b'] }),
+      d.tPocket({ id: 'a', itemIds: ['item'] }),
+      d.frontPocket({ id: 'b', itemIds: ['item'] }),
+    ],
+    pocketItems: [item],
+  })
+  const result = cloneComponent(
+    createBaseOperationParams(source, { name: nameGenerator }),
+    createCloneComponentParams(source, 'cluster'),
+  )
+  expect(result.pocketItems).toBe(source.pocketItems)
+  const copies = accessors
+    .assembly(result)
+    .component.pockets()
+    .filter((pocket) => pocket.id !== 'a' && pocket.id !== 'b')
+  expect(copies).toHaveLength(2)
+  for (const copy of copies) {
+    expect(copy.itemIds).toEqual(['item'])
+    expect(copy.itemIds).not.toBe(
+      accessors.assembly(source).component.pocket(copy.type === 't-pocket' ? 'a' : 'b').itemIds,
+    )
+  }
+  copies[0].itemIds.push('other')
+  expect(copies[1].itemIds).toEqual(['item'])
+  expect(accessors.assembly(source).component.tPocket('a').itemIds).toEqual(['item'])
 })

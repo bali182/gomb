@@ -1,5 +1,4 @@
 import { bindingFieldCompatibility } from '../../data/bindingFieldCompatibility'
-import { pocketItemTemplates } from '../../data/pocketItemTemplates'
 import type {
   BindingCompatibilityGroupSchema,
   BindingFieldNameSchema,
@@ -7,10 +6,8 @@ import type {
   BindingValueSchema,
 } from '../../schemas/bindings'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
-import { PocketItemTemplateIdSchema } from '../../schemas/pocketItemTemplate'
 import type { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
-import { has } from '../../utils/has'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
 
@@ -83,11 +80,6 @@ const isCompatibleValue = (group: BindingCompatibilityGroupSchema, value: Bindin
       return typeof value === 'string'
     case 'boolean':
       return typeof value === 'boolean'
-    case 'reference:pocket-item':
-      return (
-        !isDefined(value) ||
-        (typeof value === 'string' && has(pocketItemTemplates, value as PocketItemTemplateIdSchema))
-      )
     case 'field:stitch-margin':
     case 'field:stitch-hole-length':
     case 'field:stitch-hole-distance':
@@ -100,8 +92,6 @@ const isCompatibleValue = (group: BindingCompatibilityGroupSchema, value: Bindin
       return value === 'horizontal' || value === 'vertical'
     case 'enum:pocket-orientation':
       return value === 'up' || value === 'down' || value === 'left' || value === 'right'
-    case 'enum:pocket-item-orientation':
-      return value === 'landscape' || value === 'portrait'
     case 'enum:pocket-opening-side':
       return value === 'start' || value === 'end'
     case 'enum:stitch-direction':
@@ -214,6 +204,8 @@ const replaceModel = (assembly: AssemblySchema, updated: ModelObjectSchema): Ass
         ...assembly,
         components: { ...assembly.components, [updated.id]: updated },
       }
+    case 'pocket-item':
+      return { ...assembly, pocketItems: { ...assembly.pocketItems, [updated.id]: updated } }
     case 'hole':
       return {
         ...assembly,
