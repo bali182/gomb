@@ -14,7 +14,7 @@ import { createBaseOperationParams } from './testUtils'
 
 const modelFactory: ReadonlyModelObjectFactorySchema = new ReadonlyModelObjectFactory(
   new IdGenerator(),
-  new NameGenerator(EN.defaultNames),
+  new NameGenerator(EN),
 )
 const fixture = (): AssemblySchema =>
   d.assembly({

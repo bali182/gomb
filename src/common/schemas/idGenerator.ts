@@ -1,3 +1,6 @@
+import type { OrientationSchema } from './common'
+import type { PocketItemTemplateIdSchema } from './pocketItemTemplate'
+
 export type IdPrefixSchema =
   | 'project'
   | 'assembly'
@@ -36,9 +39,32 @@ export type IdGeneratorSchema = {
   getAndForbid(prefix: IdPrefixSchema, forbidden: Set<string>): string
 }
 
+export type PocketItemNameParamsSchema = {
+  templateId: PocketItemTemplateIdSchema
+  orientation: OrientationSchema
+}
+
+export type NameParamsByPrefixSchema = {
+  'pocket-item': PocketItemNameParamsSchema
+}
+
+export type NamePrefixWithoutParamsSchema = Exclude<IdPrefixSchema, keyof NameParamsByPrefixSchema>
+
+export type DefaultNameRequestSchema = {
+  prefix: NamePrefixWithoutParamsSchema
+  params?: never
+}
+
+export type NameRequestWithParamsSchema<Prefix extends keyof NameParamsByPrefixSchema> = {
+  prefix: Prefix
+  params: NameParamsByPrefixSchema[Prefix]
+}
+
+export type NameRequestSchema = DefaultNameRequestSchema | NameRequestWithParamsSchema<'pocket-item'>
+
 export type NameGeneratorSchema = {
-  get(prefix: IdPrefixSchema, forbidden?: ReadonlySet<string>): string
+  get(request: NameRequestSchema, forbidden?: ReadonlySet<string>): string
   getByBaseName(baseName: string, forbidden?: ReadonlySet<string>): string
-  getAndForbid(prefix: IdPrefixSchema, forbidden: Set<string>): string
+  getAndForbid(request: NameRequestSchema, forbidden: Set<string>): string
   getByBaseNameAndForbid(baseName: string, forbidden: Set<string>): string
 }

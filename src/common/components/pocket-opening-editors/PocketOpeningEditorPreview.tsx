@@ -79,12 +79,12 @@ export const PocketOpeningEditorPreview: FC<PocketOpeningEditorPreviewProps> = (
   const maskId = `${previewId}-mask`
 
   const templates = useMemo<Record<PocketOpeningPreviewMode, AssemblySchema>>(() => {
-    const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(t.defaultNames))
+    const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(t))
     return {
       single: createPreviewAssembly('single', modelFactory),
       stack: createPreviewAssembly('stack', modelFactory),
     }
-  }, [t.defaultNames])
+  }, [t])
 
   const previewAssembly = useMemo<AssemblySchema>(() => {
     const template = templates[mode]

@@ -134,7 +134,7 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
   const { recordChange, recordThrottledChange: recordThrottledUpdate } = useSubProjectHistory()
   const { t } = useTranslation()
   const idGenerator = useMemo<IdGeneratorSchema>(() => new IdGenerator(), [])
-  const nameGenerator = useMemo<NameGeneratorSchema>(() => new NameGenerator(t.defaultNames), [t.defaultNames])
+  const nameGenerator = useMemo<NameGeneratorSchema>(() => new NameGenerator(t), [t])
   const readonlyFactory = useMemo<ReadonlyModelObjectFactorySchema>(
     () => new ReadonlyModelObjectFactory(idGenerator, nameGenerator),
     [idGenerator, nameGenerator],

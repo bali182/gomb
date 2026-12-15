@@ -1,4 +1,5 @@
-import { IdPrefixSchema, NameGeneratorSchema } from '../../schemas/idGenerator'
+import type { NameGeneratorSchema, NameRequestSchema } from '../../schemas/idGenerator'
+import type { TranslationSchema } from '../../translations/translationSchema'
 import { isDefined } from '../isDefined'
 
 const emptySet: ReadonlySet<string> = new Set()
@@ -7,16 +8,34 @@ export class NameGenerator implements NameGeneratorSchema {
   private static readonly trailingNumberPattern = /^(.+) (\d+)$/
   private readonly translated: ReadonlySet<string>
 
-  constructor(private readonly translation: Record<IdPrefixSchema, string>) {
-    this.translation = translation
-    this.translated = new Set(Object.values(translation))
+  constructor(private readonly translation: TranslationSchema) {
+    this.translated = new Set(Object.values(translation.defaultNames))
   }
 
-  public get(type: IdPrefixSchema, forbidden: ReadonlySet<string> = emptySet): string {
-    const baseName = this.translation[type]
-    const usedIndices = this.getUsedIndices(forbidden)
-    const number = (usedIndices[usedIndices.length - 1] ?? 0) + 1
-    return this.getNumberedName(baseName, number)
+  public get(request: NameRequestSchema, forbidden: ReadonlySet<string> = emptySet): string {
+    return this.generateName(request, forbidden)
+  }
+
+  private generateName(request: NameRequestSchema, forbidden: ReadonlySet<string>): string {
+    switch (request.prefix) {
+      case 'pocket-item': {
+        const orientationName =
+          this.translation.project.editors.enums.components.itemOrientation[request.params.orientation].toLowerCase()
+        const baseName =
+          request.params.templateId === 'custom'
+            ? this.translation.data.pocketItemTemplates.custom
+            : `${request.params.templateId} (${orientationName})`
+        const usedIndices = this.getUsedIndices(forbidden, false)
+        const number = (usedIndices[usedIndices.length - 1] ?? 0) + 1
+        return this.getNumberedName(baseName, number)
+      }
+      default: {
+        const baseName = this.translation.defaultNames[request.prefix]
+        const usedIndices = this.getUsedIndices(forbidden)
+        const number = (usedIndices[usedIndices.length - 1] ?? 0) + 1
+        return this.getNumberedName(baseName, number)
+      }
+    }
   }
 
   public getByBaseName(source: string, forbidden: ReadonlySet<string> = emptySet): string {
@@ -34,7 +53,7 @@ export class NameGenerator implements NameGeneratorSchema {
     return componentName
   }
 
-  private getUsedIndices(forbidden: ReadonlySet<string> = emptySet): number[] {
+  private getUsedIndices(forbidden: ReadonlySet<string> = emptySet, checkTranslated: boolean = true): number[] {
     const numbers: number[] = []
     for (const name of forbidden) {
       const sourceNameMatch = name.match(NameGenerator.trailingNumberPattern)
@@ -42,8 +61,7 @@ export class NameGenerator implements NameGeneratorSchema {
         continue
       }
       const baseName = sourceNameMatch[1]
-      // Only consider default names, if the user changes it's index manually, it's not our problem.
-      if (!this.translated.has(baseName)) {
+      if (checkTranslated && !this.translated.has(baseName)) {
         continue
       }
       const n = Number(sourceNameMatch[2])
@@ -55,8 +73,8 @@ export class NameGenerator implements NameGeneratorSchema {
     return numbers.sort((a, b) => a - b)
   }
 
-  public getAndForbid(type: IdPrefixSchema, forbidden: Set<string>): string {
-    const name = this.get(type, forbidden)
+  public getAndForbid(request: NameRequestSchema, forbidden: Set<string>): string {
+    const name = this.generateName(request, forbidden)
     forbidden.add(name)
     return name
   }

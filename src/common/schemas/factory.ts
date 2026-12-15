@@ -21,10 +21,9 @@ import type {
   HasColorSchema,
   HasComponentReferenceSchema,
   HasComponentTargetSchema,
-  HasCornerRadiusSchema,
   HasNameSchema,
-  HasSizeSchema,
   HasTargetSchema,
+  OrientationSchema,
 } from './common'
 import type {
   ComponentSchema,
@@ -38,6 +37,7 @@ import type {
 } from './components'
 import type { HoleSchema } from './hole'
 import type { PocketItemSchema } from './pocketItem'
+import type { PocketItemTemplateSchema } from './pocketItemTemplate'
 import type {
   OpticalIllusionPocketOpeningSchema,
   PocketOpeningSchema,
@@ -108,10 +108,10 @@ export type ReadonlyCreatePocketParamsSchema = HasReadonlyForbiddenIdsSchema &
   }
 export type ReadonlyCreatePocketItemParamsSchema = HasReadonlyForbiddenIdsSchema &
   HasReadonlyForbiddenNamesSchema &
-  HasNameSchema &
-  HasSizeSchema &
-  HasCornerRadiusSchema &
-  HasColorSchema
+  HasColorSchema & {
+    template: PocketItemTemplateSchema
+    orientation: OrientationSchema
+  }
 
 export type ReadonlyCreateHoleParamsSchema = HasReadonlyForbiddenIdsSchema &
   HasReadonlyForbiddenNamesSchema &

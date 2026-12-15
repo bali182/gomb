@@ -81,7 +81,7 @@ export const ElectronCreateProjectDialog: FC<ElectronCreateProjectDialogProps> =
     }
 
     const { project: createdProject, assembly: initialAssembly } = addAssembly(validationResult.value, {
-      modelFactory: new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(t.defaultNames)),
+      modelFactory: new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(t)),
       faceNames: t.project.editors.enums.components.rootPanelFaceName,
     })
 
@@ -98,17 +98,7 @@ export const ElectronCreateProjectDialog: FC<ElectronCreateProjectDialogProps> =
 
     onOpenChange(false)
     navigate(electronAppRoutes.subProject(createProjectFilePath.filePath, initialAssembly.id))
-  }, [
-    context,
-    createProjectFilePath.filePath,
-    editableValue,
-    navigate,
-    onOpenChange,
-    project,
-    showSaveFailedToast,
-    t.defaultNames,
-    t.project.editors.enums.components.rootPanelFaceName,
-  ])
+  }, [context, createProjectFilePath.filePath, editableValue, navigate, onOpenChange, project, showSaveFailedToast, t])
 
   return (
     <EditDialog

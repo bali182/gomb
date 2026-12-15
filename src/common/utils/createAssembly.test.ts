@@ -11,7 +11,7 @@ import { IdGenerator } from './random/IdGenerator'
 
 import { vi } from 'vitest'
 
-const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN.defaultNames))
+const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN))
 
 describe('createAssembly', () => {
   it('creates a root and straight default with factory-generated names', () => {
@@ -32,7 +32,7 @@ describe('createAssembly', () => {
       expect(assembly.id).toMatch(/^assembly-/)
       expect(assembly.root).toMatch(/^root-panel-/)
       expect(assembly.defaultPocketOpening).toMatch(/^straight-pocket-opening-/)
-      expect(assembly.components[assembly.root]).toMatchObject({ type: 'root-panel', name: 'Module 1' })
+      expect(assembly.components[assembly.root]).toMatchObject({ type: 'root-panel', name: 'Assembly 1' })
       expect(assembly.pocketOpenings[assembly.defaultPocketOpening]).toEqual({
         id: assembly.defaultPocketOpening,
         name: 'Straight 1',
@@ -49,8 +49,8 @@ describe('createAssembly', () => {
     const project = d.project({
       id: 'project',
       subProjects: [
-        d.assembly({ id: 'first', root: d.rootPanel({ id: 'root1', name: 'Module 1' }) }),
-        d.assembly({ id: 'second', root: d.rootPanel({ id: 'root2', name: 'Module 2' }) }),
+        d.assembly({ id: 'first', root: d.rootPanel({ id: 'root1', name: 'Assembly 1' }) }),
+        d.assembly({ id: 'second', root: d.rootPanel({ id: 'root2', name: 'Assembly 2' }) }),
       ],
     })
     const createRoot = vi.spyOn(modelFactory, 'createRootPanel')
@@ -60,7 +60,7 @@ describe('createAssembly', () => {
         modelFactory,
         faceNames: EN.project.editors.enums.components.rootPanelFaceName,
       })
-      expect(accessors.assembly(assembly).component.rootPanel().name).toBe('Module 3')
+      expect(accessors.assembly(assembly).component.rootPanel().name).toBe('Assembly 3')
       expect(createRoot).toHaveBeenCalledWith(expect.objectContaining({ stitchingSettings: project.stitchingSettings }))
     } finally {
       createRoot.mockRestore()
@@ -71,12 +71,12 @@ describe('createAssembly', () => {
 it('creates independent straight defaults using the factory language', () => {
   const first = createAssembly({
     project: createProject('Project'),
-    modelFactory: new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(HU.defaultNames)),
+    modelFactory: new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(HU)),
     faceNames: HU.project.editors.enums.components.rootPanelFaceName,
   })
   const second = createAssembly({
     project: createProject('Project'),
-    modelFactory: new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN.defaultNames)),
+    modelFactory: new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN)),
     faceNames: EN.project.editors.enums.components.rootPanelFaceName,
   })
   expect(first.defaultPocketOpening).not.toBe(second.defaultPocketOpening)
@@ -91,7 +91,7 @@ it('creates independent straight defaults using the factory language', () => {
 it('uses localized face names without root names or numbering', () => {
   const assembly = createAssembly({
     project: createProject('Project'),
-    modelFactory: new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(HU.defaultNames)),
+    modelFactory: new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(HU)),
     faceNames: HU.project.editors.enums.components.rootPanelFaceName,
   })
   const accessor = accessors.assembly(assembly).component

@@ -11,7 +11,7 @@ import { cloneAssembly } from './cloneAssembly'
 
 import { getProjectIds } from '../../utils/idCollectorUtils'
 
-const nameGenerator = new NameGenerator(EN.defaultNames)
+const nameGenerator = new NameGenerator(EN)
 
 describe('cloneAssembly', () => {
   it('builds a complete cloned subproject from the component tree result', () => {

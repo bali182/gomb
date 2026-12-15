@@ -13,7 +13,7 @@ import { addComponent } from './addComponent'
 import { createBaseOperationParams } from './testUtils'
 
 const createFactory = (component: ComponentSchema): ReadonlyModelObjectFactorySchema => {
-  const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN.defaultNames))
+  const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN))
   vi.spyOn(modelFactory, 'createComponent').mockReturnValue(component)
   return modelFactory
 }

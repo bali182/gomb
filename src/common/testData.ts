@@ -64,7 +64,7 @@ type CreateComponentBoundsStitchLineConfig = Partial<ComponentBoundsStitchLineSc
 type CreateTPocketStitchLineConfig = Partial<TPocketStitchLineSchema> & HasIdSchema & HasComponentTargetSchema
 
 const idGenerator = new IdGenerator()
-const modelFactory = new ReadonlyModelObjectFactory(idGenerator, new NameGenerator(EN.defaultNames))
+const modelFactory = new ReadonlyModelObjectFactory(idGenerator, new NameGenerator(EN))
 
 export const d = {
   project: ({ id, subProjects, stitchingSettings }: CreateTestProjectConfig): ProjectSchema => {

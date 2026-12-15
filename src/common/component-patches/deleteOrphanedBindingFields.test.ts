@@ -12,7 +12,7 @@ import { IdGenerator } from '../utils/random/IdGenerator'
 import { deleteOrphanedBindingFields } from './deleteOrphanedBindingFields'
 import { getPatchedAssembly } from './getPatchedAssembly'
 
-const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN.defaultNames))
+const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN))
 
 const fields: BindingFieldSchema[] = [
   { id: 'root-field', type: 'root-panel-binding-field', modelId: 'root', field: 'width' },

@@ -9,7 +9,7 @@ import { ReadonlyModelObjectFactory } from '../utils/factory/ReadonlyModelObject
 import { IdGenerator } from '../utils/random/IdGenerator'
 import { getSelectionOpacities } from './getSelectionOpacities'
 
-const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN.defaultNames))
+const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN))
 
 const fixture = () =>
   d.assembly({

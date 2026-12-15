@@ -5,7 +5,7 @@ import { NameGenerator } from '../../utils/factory/NameGenerator'
 import { cloneStitchLine } from './cloneStitchLine'
 import { createBaseOperationParams } from './testUtils'
 
-const nameGenerator = new NameGenerator(EN.defaultNames)
+const nameGenerator = new NameGenerator(EN)
 
 describe('cloneStitchLine', () => {
   it.each(['component', 'hole'] as const)('retains %s targets and entryComponentId references', (targetType) => {

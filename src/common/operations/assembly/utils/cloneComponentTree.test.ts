@@ -7,7 +7,7 @@ import { IdGenerator } from '../../../utils/random/IdGenerator'
 import { cloneComponentTree } from './cloneComponentTree'
 import { getCloneIdMappings } from './getCloneIdMappings'
 
-const nameGenerator = new NameGenerator(EN.defaultNames)
+const nameGenerator = new NameGenerator(EN)
 
 describe('cloneComponentTree', () => {
   it.each([

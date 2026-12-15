@@ -1,19 +1,13 @@
 import type { BindingPropertyEditSchema } from './bindingEditing'
 import { BindingSchema } from './bindings'
-import {
-  FlipAxisSchema,
-  HasColorSchema,
-  HasCornerRadiusSchema,
-  HasNameSchema,
-  HasSizeSchema,
-  HasStretchSchema,
-} from './common'
+import { FlipAxisSchema, HasColorSchema, HasCornerRadiusSchema, HasStretchSchema, OrientationSchema } from './common'
 import { ComponentSchema } from './components'
 import { BindingFieldInputSchema, ModelObjectFactorySchema, ReadonlyModelObjectFactorySchema } from './factory'
 import { HoleSchema } from './hole'
 import { IdGeneratorSchema, NameGeneratorSchema } from './idGenerator'
 import { ModelObjectSchema } from './modelObject'
 import type { PocketItemSchema } from './pocketItem'
+import type { PocketItemTemplateSchema } from './pocketItemTemplate'
 import { PocketOpeningSchema } from './pocketOpening'
 import { ProjectSchema } from './project'
 import { GlobalSettingsSchema } from './settings'
@@ -86,7 +80,10 @@ export type AddHoleParamsSchema = {
   targetId: string
 }
 
-export type AddPocketItemParamsSchema = HasNameSchema & HasSizeSchema & HasCornerRadiusSchema & HasColorSchema
+export type AddPocketItemParamsSchema = HasColorSchema & {
+  template: PocketItemTemplateSchema
+  orientation: OrientationSchema
+}
 
 export type AddPocketOpeningParamsSchema = {
   type: PocketOpeningSchema['type']

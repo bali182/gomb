@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import type { IconType } from 'react-icons'
-import { PiCreditCard, PiMoney } from 'react-icons/pi'
+import { PiCreditCard, PiEmpty, PiMoney } from 'react-icons/pi'
 
 import {
   africanBanknotes,
@@ -13,7 +13,7 @@ import {
 import { cards } from '../data/cards'
 import type { CurrencyIdSchema } from '../schemas/currency'
 import type {
-  PocketItemTemplateIdSchema,
+  CataloguePocketItemTemplateIdSchema,
   PocketItemTemplateSchema,
   TranslatedCurrencyTemplateGroupIdSchema,
   TranslatedPocketItemTemplateGroupIdSchema,
@@ -53,10 +53,12 @@ export const usePocketItemTemplates = (
     return [cardsGroup, ...banknoteGroups]
   }, [translation])
 
-  const groupIdByItemId = useMemo<Record<PocketItemTemplateIdSchema, TranslatedPocketItemTemplateGroupIdSchema>>(
+  const groupIdByItemId = useMemo<
+    Record<CataloguePocketItemTemplateIdSchema, TranslatedPocketItemTemplateGroupIdSchema>
+  >(
     () =>
       Object.fromEntries(groups.flatMap((group) => group.items.map((item) => [item.id, group.id]))) as Record<
-        PocketItemTemplateIdSchema,
+        CataloguePocketItemTemplateIdSchema,
         TranslatedPocketItemTemplateGroupIdSchema
       >,
     [groups],
@@ -64,6 +66,9 @@ export const usePocketItemTemplates = (
 
   const getIcon = useCallback(
     (template: PocketItemTemplateSchema): IconType => {
+      if (template.id === 'custom') {
+        return PiEmpty
+      }
       const groupId = groupIdByItemId[template.id]
       switch (groupId) {
         case 'cards':

@@ -2,6 +2,12 @@ import type { PocketItemTemplateIdSchema, PocketItemTemplateSchema } from '../sc
 import { banknotes } from './banknotes'
 import { cards } from './cards'
 
+const customPocketItemTemplate: PocketItemTemplateSchema<'custom'> = {
+  id: 'custom',
+  width: 100,
+  height: 60,
+}
+
 export const pocketItemTemplates: Record<PocketItemTemplateIdSchema, PocketItemTemplateSchema> = Object.fromEntries(
-  [...cards, ...banknotes].map((item) => [item.id, item]),
+  [...cards, ...banknotes, customPocketItemTemplate].map((item) => [item.id, item]),
 ) as Record<PocketItemTemplateIdSchema, PocketItemTemplateSchema>

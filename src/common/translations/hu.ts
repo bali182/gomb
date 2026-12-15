@@ -1465,6 +1465,9 @@ export const HU = {
       ZAR: 'Dél-afrikai rand',
       ZMW: 'Zambiai kwacha',
       ZWG: 'Zimbabwei arany',
+
+      // Custom
+      custom: 'Egyedi',
     },
   },
   validation: {

@@ -103,7 +103,7 @@ export class ReadonlyModelObjectFactory implements Factory.ReadonlyModelObjectFa
       frontFaceId: params.frontFaceId,
       backFaceId: params.backFaceId,
       id: this.id.get('root-panel', params.forbiddenIds),
-      name: this.name.get('root-panel', params.forbiddenNames),
+      name: this.name.get({ prefix: 'root-panel' }, params.forbiddenNames),
       width: 180,
       height: 110,
     }
@@ -132,7 +132,7 @@ export class ReadonlyModelObjectFactory implements Factory.ReadonlyModelObjectFa
       ...defaultPanel,
       children: [],
       id: this.id.get('panel', params.forbiddenIds),
-      name: this.name.get('panel', params.forbiddenNames),
+      name: this.name.get({ prefix: 'panel' }, params.forbiddenNames),
       ...(isDefined(params.color) ? { color: params.color } : {}),
     }
   }
@@ -142,7 +142,7 @@ export class ReadonlyModelObjectFactory implements Factory.ReadonlyModelObjectFa
       ...defaultGuide,
       children: [],
       id: this.id.get('guide', params.forbiddenIds),
-      name: this.name.get('guide', params.forbiddenNames),
+      name: this.name.get({ prefix: 'guide' }, params.forbiddenNames),
     }
   }
 
@@ -151,7 +151,7 @@ export class ReadonlyModelObjectFactory implements Factory.ReadonlyModelObjectFa
       ...defaultPocketCluster,
       children: [],
       id: this.id.get('pocket-cluster', params.forbiddenIds),
-      name: this.name.get('pocket-cluster', params.forbiddenNames),
+      name: this.name.get({ prefix: 'pocket-cluster' }, params.forbiddenNames),
       pocketStep: getClosestPocketStepSize(defaultPocketCluster.pocketStep, params.stitchingSettings),
       ...(isDefined(params.color) ? { color: params.color } : {}),
     }
@@ -163,7 +163,7 @@ export class ReadonlyModelObjectFactory implements Factory.ReadonlyModelObjectFa
       children: [],
       itemIds: [],
       id: this.id.get('front-pocket', params.forbiddenIds),
-      name: this.name.get('front-pocket', params.forbiddenNames),
+      name: this.name.get({ prefix: 'front-pocket' }, params.forbiddenNames),
       openingId: params.openingId,
       ...(isDefined(params.color) ? { color: params.color } : {}),
     }
@@ -175,7 +175,7 @@ export class ReadonlyModelObjectFactory implements Factory.ReadonlyModelObjectFa
       children: [],
       itemIds: [],
       id: this.id.get('t-pocket', params.forbiddenIds),
-      name: this.name.get('t-pocket', params.forbiddenNames),
+      name: this.name.get({ prefix: 't-pocket' }, params.forbiddenNames),
       openingId: params.openingId,
       ...(isDefined(params.color) ? { color: params.color } : {}),
     }
@@ -202,7 +202,7 @@ export class ReadonlyModelObjectFactory implements Factory.ReadonlyModelObjectFa
       targetId: params.targetId,
       targetType: params.targetType,
       id: this.id.get('component-bounds-stitch-line', params.forbiddenIds),
-      name: this.name.get('component-bounds-stitch-line', params.forbiddenNames),
+      name: this.name.get({ prefix: 'component-bounds-stitch-line' }, params.forbiddenNames),
     }
   }
 
@@ -213,21 +213,31 @@ export class ReadonlyModelObjectFactory implements Factory.ReadonlyModelObjectFa
       targetId: params.targetId,
       targetType: 'component',
       id: this.id.get('t-pocket-stitch-line', params.forbiddenIds),
-      name: this.name.get('t-pocket-stitch-line', params.forbiddenNames),
+      name: this.name.get({ prefix: 't-pocket-stitch-line' }, params.forbiddenNames),
     }
   }
 
   public createPocketItem(params: Factory.ReadonlyCreatePocketItemParamsSchema): PocketItemSchema {
+    const { template, orientation } = params
     return {
       type: 'pocket-item',
       id: this.id.get('pocket-item', params.forbiddenIds),
-      name: this.name.getByBaseName(params.name, params.forbiddenNames),
-      width: params.width,
-      height: params.height,
-      topLeftRadius: params.topLeftRadius,
-      topRightRadius: params.topRightRadius,
-      bottomLeftRadius: params.bottomLeftRadius,
-      bottomRightRadius: params.bottomRightRadius,
+      name: this.name.get(
+        {
+          prefix: 'pocket-item',
+          params: {
+            templateId: template.id,
+            orientation,
+          },
+        },
+        params.forbiddenNames,
+      ),
+      width: orientation === 'landscape' ? template.width : template.height,
+      height: orientation === 'landscape' ? template.height : template.width,
+      topLeftRadius: template.topLeftRadius ?? 0,
+      topRightRadius: template.topRightRadius ?? 0,
+      bottomLeftRadius: template.bottomLeftRadius ?? 0,
+      bottomRightRadius: template.bottomRightRadius ?? 0,
       ...(isDefined(params.color) ? { color: params.color } : {}),
     }
   }
@@ -237,7 +247,7 @@ export class ReadonlyModelObjectFactory implements Factory.ReadonlyModelObjectFa
       ...defaultHole,
       componentId: params.componentId,
       id: this.id.get('hole', params.forbiddenIds),
-      name: this.name.get('hole', params.forbiddenNames),
+      name: this.name.get({ prefix: 'hole' }, params.forbiddenNames),
     }
   }
 
@@ -260,7 +270,7 @@ export class ReadonlyModelObjectFactory implements Factory.ReadonlyModelObjectFa
     return {
       type: 'straight',
       id: this.id.get('straight-pocket-opening', params.forbiddenIds),
-      name: this.name.get('straight-pocket-opening', params.forbiddenNames),
+      name: this.name.get({ prefix: 'straight-pocket-opening' }, params.forbiddenNames),
     }
   }
 
@@ -271,7 +281,7 @@ export class ReadonlyModelObjectFactory implements Factory.ReadonlyModelObjectFa
       ...defaultRecessedPocketOpening,
       type: 'recessed',
       id: this.id.get('recessed-pocket-opening', params.forbiddenIds),
-      name: this.name.get('recessed-pocket-opening', params.forbiddenNames),
+      name: this.name.get({ prefix: 'recessed-pocket-opening' }, params.forbiddenNames),
     }
   }
 
@@ -282,7 +292,7 @@ export class ReadonlyModelObjectFactory implements Factory.ReadonlyModelObjectFa
       ...defaultSlantedPocketOpening,
       type: 'slanted',
       id: this.id.get('slanted-pocket-opening', params.forbiddenIds),
-      name: this.name.get('slanted-pocket-opening', params.forbiddenNames),
+      name: this.name.get({ prefix: 'slanted-pocket-opening' }, params.forbiddenNames),
     }
   }
 
@@ -293,7 +303,7 @@ export class ReadonlyModelObjectFactory implements Factory.ReadonlyModelObjectFa
       ...defaultOpticalIllusionPocketOpening,
       type: 'optical-illusion',
       id: this.id.get('optical-illusion-pocket-opening', params.forbiddenIds),
-      name: this.name.get('optical-illusion-pocket-opening', params.forbiddenNames),
+      name: this.name.get({ prefix: 'optical-illusion-pocket-opening' }, params.forbiddenNames),
     }
   }
 

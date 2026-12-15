@@ -49,7 +49,7 @@ describe('areBindingValuesEqual', () => {
   })
 })
 
-const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN.defaultNames))
+const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN))
 const fields: BindingFieldSchema[] = [
   { id: 'root-field', type: 'root-panel-binding-field', modelId: 'root', field: 'width' },
   { id: 'panel-field', type: 'panel-binding-field', modelId: 'panel', field: 'height' },

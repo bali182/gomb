@@ -20,14 +20,17 @@ import { usePocketItemTemplates } from '../../hooks/usePocketItemTemplates'
 import { useTranslation } from '../../hooks/useTranslation'
 import { portalRef } from '../../portalRefs'
 import type { IssueSchema } from '../../schemas/issues'
-import type { PocketItemTemplateIdSchema, TranslatedPocketItemTemplateSchema } from '../../schemas/pocketItemTemplate'
+import type {
+  CataloguePocketItemTemplateIdSchema,
+  TranslatedPocketItemTemplateSchema,
+} from '../../schemas/pocketItemTemplate'
 import { isDefined } from '../../utils/isDefined'
 import { EditorIconButton } from './EditorIconButton'
 
 type PocketItemTemplateComboboxProps = {
-  value: PocketItemTemplateIdSchema | undefined
+  value: CataloguePocketItemTemplateIdSchema | undefined
   issue: IssueSchema | undefined
-  onChange: (itemId: PocketItemTemplateIdSchema) => void
+  onChange: (itemId: CataloguePocketItemTemplateIdSchema) => void
   onReset?: () => void
   isResetEnabled: boolean
 }

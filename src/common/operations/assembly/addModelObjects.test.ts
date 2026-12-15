@@ -21,7 +21,7 @@ import { addPocketOpening } from './addPocketOpening'
 import { addStitchLine } from './addStitchLine'
 import { createBaseOperationParams } from './testUtils'
 
-const createFactory = () => new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN.defaultNames))
+const createFactory = () => new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN))
 const fixture = () =>
   d.assembly({
     frontFace: d.rootPanelFace({ id: 'root-front', children: ['panel', 'cluster'] }),
@@ -301,7 +301,7 @@ describe('model creation in add operations', () => {
       faceNames: EN.project.editors.enums.components.rootPanelFaceName,
     })
     expect(result.project.subProjects).toEqual([...project.subProjects, result.assembly])
-    expect(accessors.assembly(result.assembly).component.rootPanel().name).toBe('Module 2')
+    expect(accessors.assembly(result.assembly).component.rootPanel().name).toBe('Assembly 2')
     expect(project).toEqual(snapshot)
   })
 })

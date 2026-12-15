@@ -1534,6 +1534,9 @@ export const EN = {
       ZAR: 'South African Rand',
       ZMW: 'Zambian Kwacha',
       ZWG: 'Zimbabwean Gold',
+
+      // Custom
+      custom: 'Custom',
     } satisfies Record<PocketItemTemplateIdSchema, string>,
   },
   validation: {

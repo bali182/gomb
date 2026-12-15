@@ -13,7 +13,7 @@ export const createBaseOperationParams = (
   overrides: Partial<BaseAssemblyOperationParamsSchema> = {},
 ): BaseAssemblyOperationParamsSchema => {
   const id = new IdGenerator()
-  const name = new NameGenerator(EN.defaultNames)
+  const name = new NameGenerator(EN)
   return {
     project: d.project({ id: 'project', subProjects: [assembly] }),
     assembly,

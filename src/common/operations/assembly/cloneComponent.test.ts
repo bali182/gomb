@@ -13,7 +13,7 @@ import { createCloneComponentParams } from './utils/cloneComponentSelection'
 
 import { getProjectIds } from '../../utils/idCollectorUtils'
 
-const nameGenerator = new NameGenerator(EN.defaultNames)
+const nameGenerator = new NameGenerator(EN)
 
 const fixture = () =>
   d.assembly({

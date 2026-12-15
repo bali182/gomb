@@ -5,7 +5,7 @@ import { NameGenerator } from '../../utils/factory/NameGenerator'
 import { cloneHole } from './cloneHole'
 import { createBaseOperationParams } from './testUtils'
 
-const nameGenerator = new NameGenerator(EN.defaultNames)
+const nameGenerator = new NameGenerator(EN)
 
 const fixture = () =>
   d.assembly({

@@ -30,9 +30,9 @@ export const WebCreateProjectDialog: FC<WebCreateProjectDialogProps> = ({ isOpen
 
   const createEmptyProject = useCallback((): ProjectSchema => {
     return createProject(
-      new NameGenerator(t.defaultNames).get('project', new Set(projects.map((project): string => project.name))),
+      new NameGenerator(t).get({ prefix: 'project' }, new Set(projects.map((project): string => project.name))),
     )
-  }, [projects, t.defaultNames])
+  }, [projects, t])
 
   const [project, setProject] = useState<ProjectSchema>(() => createEmptyProject())
 
@@ -66,22 +66,13 @@ export const WebCreateProjectDialog: FC<WebCreateProjectDialogProps> = ({ isOpen
     }
 
     const { project: createdProject, assembly: initialAssembly } = addAssembly(validationResult.value, {
-      modelFactory: new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(t.defaultNames)),
+      modelFactory: new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(t)),
       faceNames: t.project.editors.enums.components.rootPanelFaceName,
     })
     addProject(createdProject)
     onOpenChange(false)
     navigate(webAppRoutes.subProject(createdProject.id, initialAssembly.id))
-  }, [
-    addProject,
-    context,
-    editableValue,
-    navigate,
-    onOpenChange,
-    project,
-    t.defaultNames,
-    t.project.editors.enums.components.rootPanelFaceName,
-  ])
+  }, [addProject, context, editableValue, navigate, onOpenChange, project, t])
 
   return (
     <EditDialog

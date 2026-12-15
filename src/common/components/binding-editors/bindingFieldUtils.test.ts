@@ -13,7 +13,7 @@ import { ReadonlyModelObjectFactory } from '../../utils/factory/ReadonlyModelObj
 import { IdGenerator } from '../../utils/random/IdGenerator'
 import { getBindingFieldLabel, getBindingLabel, getBindingModelPath } from './bindingFieldUtils'
 
-const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN.defaultNames))
+const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN))
 const models: ModelObjectSchema[] = [
   modelFactory.createRootPanel({
     frontFaceId: 'factory-front',
