@@ -84,6 +84,22 @@ const createGenerators = () => {
 
 const cases: FactoryCaseSchema[] = [
   {
+    label: 'createPocketItem',
+    prefix: 'pocket-item',
+    type: 'pocket-item',
+    create: (factory, params) =>
+      factory.createPocketItem({
+        ...params,
+        name: 'Name',
+        width: 85.6,
+        height: 53.98,
+        topLeftRadius: 1,
+        topRightRadius: 2,
+        bottomLeftRadius: 3,
+        bottomRightRadius: 4,
+      }),
+  },
+  {
     label: 'createRootPanel',
     prefix: 'root-panel',
     type: 'root-panel',
@@ -569,6 +585,7 @@ it('requires name exclusions only for objects that have a name', () => {
 
 const getNamedModel = (model: FactoryResultSchema): ModelObjectSchema | undefined => {
   switch (model.type) {
+    case 'pocket-item':
     case 'root-panel':
     case 'root-panel-face':
     case 'guide':

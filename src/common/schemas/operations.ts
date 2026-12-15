@@ -1,11 +1,19 @@
 import type { BindingPropertyEditSchema } from './bindingEditing'
 import { BindingSchema } from './bindings'
-import { FlipAxisSchema, HasCornerRadiusSchema, HasStretchSchema } from './common'
+import {
+  FlipAxisSchema,
+  HasColorSchema,
+  HasCornerRadiusSchema,
+  HasNameSchema,
+  HasSizeSchema,
+  HasStretchSchema,
+} from './common'
 import { ComponentSchema } from './components'
 import { BindingFieldInputSchema, ModelObjectFactorySchema, ReadonlyModelObjectFactorySchema } from './factory'
 import { HoleSchema } from './hole'
 import { IdGeneratorSchema, NameGeneratorSchema } from './idGenerator'
 import { ModelObjectSchema } from './modelObject'
+import type { PocketItemSchema } from './pocketItem'
 import { PocketOpeningSchema } from './pocketOpening'
 import { ProjectSchema } from './project'
 import { GlobalSettingsSchema } from './settings'
@@ -78,6 +86,8 @@ export type AddHoleParamsSchema = {
   targetId: string
 }
 
+export type AddPocketItemParamsSchema = HasNameSchema & HasSizeSchema & HasCornerRadiusSchema & HasColorSchema
+
 export type AddPocketOpeningParamsSchema = {
   type: PocketOpeningSchema['type']
 }
@@ -149,6 +159,10 @@ export type DeleteStitchLineParamsSchema = {
   id: string
 }
 
+export type DeletePocketItemParamsSchema = {
+  id: string
+}
+
 export type DeletePocketOpeningParamsSchema = {
   id: string
 }
@@ -217,6 +231,10 @@ export type UpdateStitchLineParamsSchema = {
   stitchLine: StitchLineSchema
 }
 
+export type UpdatePocketItemParamsSchema = {
+  pocketItem: PocketItemSchema
+}
+
 export type UpdatePocketOpeningParamsSchema = {
   opening: PocketOpeningSchema
 }
@@ -226,6 +244,6 @@ export type FlipParamsSchema = {
   axis: FlipAxisSchema
 }
 
-export type AssemblyHistoryEntitySchema = 'component' | 'hole' | 'stitch-line' | 'opening'
+export type AssemblyHistoryEntitySchema = 'component' | 'hole' | 'stitch-line' | 'opening' | 'pocket-item'
 
 export type AssemblyHistoryThrottleKeySchema = `${AssemblyHistoryEntitySchema}:${string}`

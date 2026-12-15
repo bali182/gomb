@@ -63,3 +63,38 @@ describe('pocket contents defaults', () => {
     expect(fourth.itemIds).toEqual([])
   })
 })
+
+describe('createPocketItem', () => {
+  const data = {
+    name: 'EUR (fekvő)',
+    width: 160,
+    height: 82,
+    topLeftRadius: 1,
+    topRightRadius: 2,
+    bottomLeftRadius: 3,
+    bottomRightRadius: 4,
+  }
+
+  it('preserves explicit geometry and color and appends the number after orientation', () => {
+    const forbiddenIds = new Set(['existing'])
+    const forbiddenNames = new Set(['EUR (fekvő) 1', 'EUR (fekvő) 3'])
+    const pocketItem = modelFactory.createPocketItem({ ...data, color: '#123456', forbiddenIds, forbiddenNames })
+    expect(pocketItem).toEqual({
+      ...data,
+      type: 'pocket-item',
+      id: expect.stringMatching(/^pocket-item-/),
+      name: 'EUR (fekvő) 2',
+      color: '#123456',
+    })
+    expect(forbiddenIds).toEqual(new Set(['existing']))
+    expect(forbiddenNames).toEqual(new Set(['EUR (fekvő) 1', 'EUR (fekvő) 3']))
+  })
+
+  it('supports omitted exclusion sets and leaves absent color unset', () => {
+    const pocketItem = modelFactory.createPocketItem(data)
+    expect(pocketItem.name).toBe('EUR (fekvő) 1')
+    expect(pocketItem).not.toHaveProperty('color')
+    const next = modelFactory.createPocketItem({ ...data, name: 'Custom 7' })
+    expect(next.name).toBe('Custom 8')
+  })
+})

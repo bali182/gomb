@@ -21,7 +21,9 @@ import type {
   HasColorSchema,
   HasComponentReferenceSchema,
   HasComponentTargetSchema,
+  HasCornerRadiusSchema,
   HasNameSchema,
+  HasSizeSchema,
   HasTargetSchema,
 } from './common'
 import type {
@@ -35,6 +37,7 @@ import type {
   TPocketSchema,
 } from './components'
 import type { HoleSchema } from './hole'
+import type { PocketItemSchema } from './pocketItem'
 import type {
   OpticalIllusionPocketOpeningSchema,
   PocketOpeningSchema,
@@ -103,6 +106,13 @@ export type ReadonlyCreatePocketParamsSchema = HasReadonlyForbiddenIdsSchema &
   HasColorSchema & {
     openingId: string
   }
+export type ReadonlyCreatePocketItemParamsSchema = HasReadonlyForbiddenIdsSchema &
+  HasReadonlyForbiddenNamesSchema &
+  HasNameSchema &
+  HasSizeSchema &
+  HasCornerRadiusSchema &
+  HasColorSchema
+
 export type ReadonlyCreateHoleParamsSchema = HasReadonlyForbiddenIdsSchema &
   HasReadonlyForbiddenNamesSchema &
   HasComponentReferenceSchema
@@ -251,6 +261,10 @@ export type CreatePocketParamsSchema = ReadonlyCreatePocketParamsSchema &
   HasForbiddenIdsSchema &
   HasForbiddenNamesSchema
 
+export type CreatePocketItemParamsSchema = ReadonlyCreatePocketItemParamsSchema &
+  HasForbiddenIdsSchema &
+  HasForbiddenNamesSchema
+
 export type CreateHoleParamsSchema = ReadonlyCreateHoleParamsSchema & HasForbiddenIdsSchema & HasForbiddenNamesSchema
 
 export type CreateStitchLineParamsSchema = ReadonlyCreateStitchLineParamsSchema &
@@ -348,6 +362,7 @@ export type ReadonlyModelObjectFactorySchema = {
     params: ReadonlyCreateComponentBoundsStitchLineParamsSchema,
   ): ComponentBoundsStitchLineSchema
   createTPocketStitchLine(params: ReadonlyCreateTPocketStitchLineParamsSchema): TPocketStitchLineSchema
+  createPocketItem(params: ReadonlyCreatePocketItemParamsSchema): PocketItemSchema
   createHole(params: ReadonlyCreateHoleParamsSchema): HoleSchema
   createPocketOpening(params: ReadonlyCreatePocketOpeningParamsSchema): PocketOpeningSchema
   createStraightPocketOpening(params: ReadonlyCreateStraightPocketOpeningParamsSchema): StraightPocketOpeningSchema
@@ -402,6 +417,7 @@ export type ModelObjectFactorySchema = {
   createStitchLine(params: CreateStitchLineParamsSchema): StitchLineSchema
   createComponentBoundsStitchLine(params: CreateComponentBoundsStitchLineParamsSchema): ComponentBoundsStitchLineSchema
   createTPocketStitchLine(params: CreateTPocketStitchLineParamsSchema): TPocketStitchLineSchema
+  createPocketItem(params: CreatePocketItemParamsSchema): PocketItemSchema
   createHole(params: CreateHoleParamsSchema): HoleSchema
   createPocketOpening(params: CreatePocketOpeningParamsSchema): PocketOpeningSchema
   createStraightPocketOpening(params: CreateStraightPocketOpeningParamsSchema): StraightPocketOpeningSchema

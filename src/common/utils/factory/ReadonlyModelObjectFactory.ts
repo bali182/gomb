@@ -45,6 +45,7 @@ import type {
 import type * as Factory from '../../schemas/factory'
 import type { HoleSchema } from '../../schemas/hole'
 import type { IdGeneratorSchema, NameGeneratorSchema } from '../../schemas/idGenerator'
+import type { PocketItemSchema } from '../../schemas/pocketItem'
 import type {
   OpticalIllusionPocketOpeningSchema,
   PocketOpeningSchema,
@@ -213,6 +214,21 @@ export class ReadonlyModelObjectFactory implements Factory.ReadonlyModelObjectFa
       targetType: 'component',
       id: this.id.get('t-pocket-stitch-line', params.forbiddenIds),
       name: this.name.get('t-pocket-stitch-line', params.forbiddenNames),
+    }
+  }
+
+  public createPocketItem(params: Factory.ReadonlyCreatePocketItemParamsSchema): PocketItemSchema {
+    return {
+      type: 'pocket-item',
+      id: this.id.get('pocket-item', params.forbiddenIds),
+      name: this.name.getByBaseName(params.name, params.forbiddenNames),
+      width: params.width,
+      height: params.height,
+      topLeftRadius: params.topLeftRadius,
+      topRightRadius: params.topRightRadius,
+      bottomLeftRadius: params.bottomLeftRadius,
+      bottomRightRadius: params.bottomRightRadius,
+      ...(isDefined(params.color) ? { color: params.color } : {}),
     }
   }
 
