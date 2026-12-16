@@ -1259,6 +1259,7 @@ export const HU = {
     'slanted-pocket-opening': 'Ferde',
     'optical-illusion-pocket-opening': 'Optikai illúzió',
     'equal-binding': 'Kötés',
+    'pocket-item-binding-field': 'Mező',
     'root-panel-binding-field': 'Mező',
     'root-panel-face-binding-field': 'Mező',
     'panel-binding-field': 'Mező',

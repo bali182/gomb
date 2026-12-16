@@ -321,6 +321,13 @@ export class ReadonlyModelObjectFactory implements Factory.ReadonlyModelObjectFa
 
   public createBindingField(params: Factory.ReadonlyCreateBindingFieldParamsSchema): BindingFieldSchema {
     switch (params.type) {
+      case 'pocket-item-binding-field':
+        return {
+          id: this.id.get('pocket-item-binding-field', params.forbiddenIds),
+          type: 'pocket-item-binding-field',
+          modelId: params.modelId,
+          field: params.field,
+        }
       case 'root-panel-face-binding-field':
         return this.createRootPanelFaceBindingField(params)
       case 'root-panel-binding-field':

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { defaultStitchingSettings } from '../defaultStates'
 import { getComputedAssembly } from '../logic/getComputedAssembly'
 import { deleteComponent } from '../operations/assembly/deleteComponent'
+import { deletePocketItem } from '../operations/assembly/deletePocketItem'
 import { createBaseOperationParams } from '../operations/assembly/testUtils'
 import type { BindingFieldSchema, BindingSchema } from '../schemas/bindings'
 import { d } from '../testData'
@@ -17,6 +18,7 @@ const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameG
 const fields: BindingFieldSchema[] = [
   { id: 'root-field', type: 'root-panel-binding-field', modelId: 'root', field: 'width' },
   { id: 'panel-field', type: 'panel-binding-field', modelId: 'panel', field: 'width' },
+  { id: 'item-field', type: 'pocket-item-binding-field', modelId: 'item', field: 'width' },
   { id: 'cluster-field', type: 'pocket-cluster-binding-field', modelId: 'cluster', field: 'width' },
   { id: 'front-field', type: 'front-pocket-binding-field', modelId: 'front', field: 'topLeftRadius' },
   { id: 't-field', type: 't-pocket-binding-field', modelId: 't', field: 'tPocketTabWidth' },
@@ -48,6 +50,19 @@ const fixture = () =>
       d.componentBoundsStitchLine({ id: 'bounds', targetId: 'hole', targetType: 'hole' }),
       d.tPocketStitchLine({ id: 'stitch', targetId: 't', targetType: 'component' }),
     ],
+    pocketItems: [
+      {
+        id: 'item',
+        type: 'pocket-item',
+        name: 'Card',
+        width: 10,
+        height: 10,
+        topLeftRadius: 0,
+        topRightRadius: 0,
+        bottomLeftRadius: 0,
+        bottomRightRadius: 0,
+      },
+    ],
     pocketOpenings: [
       { ...modelFactory.createPocketOpening({ type: 'recessed' }), id: 'recessed', name: 'Recessed' },
       { ...modelFactory.createPocketOpening({ type: 'slanted' }), id: 'slanted', name: 'Slanted' },
@@ -60,6 +75,14 @@ describe('deleteOrphanedBindingFields', () => {
   it('keeps all supported model types and preserves references when unchanged', () => {
     const source = fixture()
     expect(deleteOrphanedBindingFields(source, getComputedAssembly(source, defaultStitchingSettings))).toBe(source)
+  })
+
+  it('removes the deleted pocket item field and preserves the other binding members', () => {
+    const source = fixture()
+    const afterDelete = deletePocketItem(createBaseOperationParams(source), { id: 'item' })
+    const computed = getComputedAssembly(afterDelete, defaultStitchingSettings)
+    const result = deleteOrphanedBindingFields(afterDelete, computed)
+    expect(result.bindings.linked.fields).toEqual(fields.filter((field) => field.modelId !== 'item'))
   })
 
   it.each(fields)('removes missing and wrong model types for $type', (field) => {

@@ -80,6 +80,8 @@ const getBindingModelChange = (
   field: BindingFieldSchema,
 ): ChangeSchema<ModelObjectSchema> | undefined => {
   switch (field.type) {
+    case 'pocket-item-binding-field':
+      return diff.pocketItems[field.modelId]
     case 'root-panel-binding-field':
     case 'guide-binding-field':
     case 'panel-binding-field':

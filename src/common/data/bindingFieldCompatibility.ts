@@ -1,7 +1,14 @@
 import type { BindingFieldCompatibilityDefinitionsSchema, BindingFieldCompatibilitySchema } from '../schemas/bindings'
 
 const definitions: BindingFieldCompatibilityDefinitionsSchema = {
-  'pocket-item': {},
+  'pocket-item': {
+    width: 'number',
+    height: 'number',
+    topLeftRadius: 'number',
+    topRightRadius: 'number',
+    bottomLeftRadius: 'number',
+    bottomRightRadius: 'number',
+  },
   'root-panel': {
     width: 'number',
     height: 'number',

@@ -6,6 +6,7 @@ import type {
   OpticalIllusionPocketOpeningBindingFieldNameSchema,
   PanelBindingFieldNameSchema,
   PocketClusterBindingFieldNameSchema,
+  PocketItemBindingFieldNameSchema,
   RecessedPocketOpeningBindingFieldNameSchema,
   RootPanelBindingFieldNameSchema,
   RootPanelFaceBindingFieldNameSchema,
@@ -22,6 +23,7 @@ import type {
   OpticalIllusionPocketOpeningBindingFieldInputSchema,
   PanelBindingFieldInputSchema,
   PocketClusterBindingFieldInputSchema,
+  PocketItemBindingFieldInputSchema,
   RecessedPocketOpeningBindingFieldInputSchema,
   RootPanelBindingFieldInputSchema,
   RootPanelFaceBindingFieldInputSchema,
@@ -269,7 +271,23 @@ export const getBindingFieldInputs = (model: ModelObjectSchema): BindingFieldInp
         }),
       )
     }
-    case 'pocket-item':
+    case 'pocket-item': {
+      const fields: PocketItemBindingFieldNameSchema[] = [
+        'width',
+        'height',
+        'topLeftRadius',
+        'topRightRadius',
+        'bottomLeftRadius',
+        'bottomRightRadius',
+      ]
+      return fields.map(
+        (field): PocketItemBindingFieldInputSchema => ({
+          type: 'pocket-item-binding-field',
+          modelId: model.id,
+          field,
+        }),
+      )
+    }
     case 'straight':
       return []
   }

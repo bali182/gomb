@@ -9,6 +9,7 @@ import type {
 } from './components'
 import type { HoleSchema } from './hole'
 import type { ModelObjectSchema, ModelObjectTypeSchema } from './modelObject'
+import type { PocketItemSchema } from './pocketItem'
 import type {
   OpticalIllusionPocketOpeningSchema,
   RecessedPocketOpeningSchema,
@@ -17,6 +18,11 @@ import type {
 import type { ComponentBoundsStitchLineSchema, TPocketStitchLineSchema } from './stitching'
 
 type CheckedBindingFieldNameSchema<Model, Field extends keyof Model> = Field
+
+export type PocketItemBindingFieldNameSchema = CheckedBindingFieldNameSchema<
+  PocketItemSchema,
+  'width' | 'height' | 'topLeftRadius' | 'topRightRadius' | 'bottomLeftRadius' | 'bottomRightRadius'
+>
 
 export type RootPanelBindingFieldNameSchema = CheckedBindingFieldNameSchema<
   RootPanelSchema,
@@ -166,6 +172,7 @@ export type TPocketStitchLineBindingFieldNameSchema = CheckedBindingFieldNameSch
 >
 
 export type BindingFieldNameSchema =
+  | PocketItemBindingFieldNameSchema
   | RootPanelBindingFieldNameSchema
   | RootPanelFaceBindingFieldNameSchema
   | PanelBindingFieldNameSchema
@@ -179,6 +186,13 @@ export type BindingFieldNameSchema =
   | OpticalIllusionPocketOpeningBindingFieldNameSchema
   | ComponentBoundsStitchLineBindingFieldNameSchema
   | TPocketStitchLineBindingFieldNameSchema
+
+export type PocketItemBindingFieldSchema = {
+  id: string
+  type: 'pocket-item-binding-field'
+  modelId: string
+  field: PocketItemBindingFieldNameSchema
+}
 
 export type RootPanelBindingFieldSchema = {
   id: string
@@ -272,6 +286,7 @@ export type TPocketStitchLineBindingFieldSchema = {
 }
 
 export type BindingFieldSchema =
+  | PocketItemBindingFieldSchema
   | RootPanelBindingFieldSchema
   | RootPanelFaceBindingFieldSchema
   | PanelBindingFieldSchema
@@ -321,7 +336,7 @@ export type ModelBindingFieldCompatibilitySchema<Fields extends BindingFieldName
   Readonly<Partial<Record<Fields, BindingCompatibilityGroupSchema>>>
 
 export type BindingFieldCompatibilityDefinitionsSchema = {
-  'pocket-item': Record<string, never>
+  'pocket-item': ModelBindingFieldCompatibilitySchema<PocketItemBindingFieldNameSchema>
   'root-panel': ModelBindingFieldCompatibilitySchema<RootPanelBindingFieldNameSchema>
   'root-panel-face': ModelBindingFieldCompatibilitySchema<RootPanelFaceBindingFieldNameSchema>
   'panel': ModelBindingFieldCompatibilitySchema<PanelBindingFieldNameSchema>
@@ -351,7 +366,7 @@ export type ModelBindingFieldBlockersSchema<Fields extends BindingFieldNameSchem
 >
 
 export type BindingFieldBlockerDefinitionsSchema = {
-  'pocket-item': Record<string, never>
+  'pocket-item': ModelBindingFieldBlockersSchema<PocketItemBindingFieldNameSchema>
   'root-panel': ModelBindingFieldBlockersSchema<RootPanelBindingFieldNameSchema>
   'root-panel-face': ModelBindingFieldBlockersSchema<RootPanelFaceBindingFieldNameSchema>
   'panel': ModelBindingFieldBlockersSchema<PanelBindingFieldNameSchema>

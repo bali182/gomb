@@ -16,6 +16,7 @@ import { IdGenerator } from '../../utils/random/IdGenerator'
  * - Replaced HasPocketItemSchema.itemId (optional catalogue ID) with itemIds (string[]).
  * - Removed HasPocketItemSchema.itemOrientation ('landscape' | 'portrait').
  * - Removed itemId and itemOrientation from pocket binding fields.
+ * - Added PocketItemBindingFieldSchema to BindingFieldSchema for dimensions and corner radii.
  * - Added itemIds to front-pocket and T-pocket binding fields.
  *
  * Data changes:

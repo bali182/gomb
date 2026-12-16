@@ -30,6 +30,8 @@ export const getBindingFieldValue = (
   bindingField: BindingFieldSchema,
 ): BindingValueSchema => {
   switch (bindingField.type) {
+    case 'pocket-item-binding-field':
+      return getField(narrowers.assert.pocketItem(model), bindingField.field)
     case 'root-panel-face-binding-field':
       return getField(narrowers.assert.rootPanelFace(model), bindingField.field)
     case 'root-panel-binding-field':
@@ -142,6 +144,9 @@ export const setBindingFieldValue = (
   const model = accessors.assembly(assembly).binding.model(bindingField)
   let updated: ModelObjectSchema
   switch (bindingField.type) {
+    case 'pocket-item-binding-field':
+      updated = setField(narrowers.assert.pocketItem(model), bindingField.field, value)
+      break
     case 'root-panel-face-binding-field':
       updated = setField(narrowers.assert.rootPanelFace(model), bindingField.field, value)
       break

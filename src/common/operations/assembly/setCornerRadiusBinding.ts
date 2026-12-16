@@ -41,7 +41,8 @@ export const setCornerRadiusBinding = (
   const model =
     accessor.optional.component.byId(modelId) ??
     accessor.optional.hole.byId(modelId) ??
-    accessor.optional.stitchLine.byId(modelId)
+    accessor.optional.stitchLine.byId(modelId) ??
+    accessor.optional.pocketItem.byId(modelId)
   if (!isDefined(model)) {
     return assembly
   }

@@ -21,6 +21,7 @@ export type IdPrefixSchema =
   | 'slanted-pocket-opening'
   | 'optical-illusion-pocket-opening'
   | 'equal-binding'
+  | 'pocket-item-binding-field'
   | 'root-panel-binding-field'
   | 'panel-binding-field'
   | 'guide-binding-field'

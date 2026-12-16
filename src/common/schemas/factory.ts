@@ -9,6 +9,7 @@ import type {
   OpticalIllusionPocketOpeningBindingFieldSchema,
   PanelBindingFieldSchema,
   PocketClusterBindingFieldSchema,
+  PocketItemBindingFieldSchema,
   RecessedPocketOpeningBindingFieldSchema,
   RootPanelBindingFieldSchema,
   RootPanelFaceBindingFieldNameSchema,
@@ -135,6 +136,8 @@ export type ReadonlyCreateBindingParamsSchema = HasReadonlyForbiddenIdsSchema & 
   type: BindingSchema['type']
 }
 
+export type PocketItemBindingFieldInputSchema = Omit<PocketItemBindingFieldSchema, 'id'>
+
 export type RootPanelBindingFieldInputSchema = Omit<RootPanelBindingFieldSchema, 'id'>
 
 export type RootPanelFaceBindingFieldInputSchema = {
@@ -169,6 +172,7 @@ export type ComponentBoundsStitchLineBindingFieldInputSchema = Omit<ComponentBou
 export type TPocketStitchLineBindingFieldInputSchema = Omit<TPocketStitchLineBindingFieldSchema, 'id'>
 
 export type BindingFieldInputSchema =
+  | PocketItemBindingFieldInputSchema
   | RootPanelBindingFieldInputSchema
   | RootPanelFaceBindingFieldInputSchema
   | PanelBindingFieldInputSchema

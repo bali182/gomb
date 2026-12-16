@@ -3,6 +3,7 @@ import type {
   ComponentAccessorSchema,
   HoleAccessorSchema,
   OptionalAccessorSchema,
+  PocketItemAccessorSchema,
   PocketOpeningAccessorSchema,
   StitchLineAccessorSchema,
 } from '../../schemas/accessors'
@@ -24,6 +25,7 @@ export class OptionalBindingAccessor implements OptionalAccessorSchema<BindingAc
     private readonly component: OptionalAccessorSchema<ComponentAccessorSchema>,
     private readonly hole: OptionalAccessorSchema<HoleAccessorSchema>,
     private readonly stitchLine: OptionalAccessorSchema<StitchLineAccessorSchema>,
+    private readonly pocketItem: OptionalAccessorSchema<PocketItemAccessorSchema>,
     private readonly pocketOpening: OptionalAccessorSchema<PocketOpeningAccessorSchema>,
   ) {
     this.allBindings = Object.values(root.bindings)
@@ -63,6 +65,8 @@ export class OptionalBindingAccessor implements OptionalAccessorSchema<BindingAc
 
   model(field: BindingFieldInputSchema): ModelObjectSchema | undefined {
     switch (field.type) {
+      case 'pocket-item-binding-field':
+        return this.pocketItem.byId(field.modelId)
       case 'root-panel-face-binding-field':
         return this.component.rootPanelFace(field.modelId)
       case 'root-panel-binding-field':

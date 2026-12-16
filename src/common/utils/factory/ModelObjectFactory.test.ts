@@ -57,6 +57,7 @@ const translations: Record<IdPrefixSchema, string> = {
   'slanted-pocket-opening': 'Name',
   'optical-illusion-pocket-opening': 'Name',
   'equal-binding': 'Name',
+  'pocket-item-binding-field': 'Name',
   'root-panel-binding-field': 'Name',
   'panel-binding-field': 'Name',
   'guide-binding-field': 'Name',

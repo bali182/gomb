@@ -1329,6 +1329,7 @@ export const EN = {
     'slanted-pocket-opening': 'Slanted',
     'optical-illusion-pocket-opening': 'Optical illusion',
     'equal-binding': 'Equality',
+    'pocket-item-binding-field': 'Field',
     'root-panel-binding-field': 'Field',
     'panel-binding-field': 'Field',
     'guide-binding-field': 'Field',

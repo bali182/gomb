@@ -52,6 +52,12 @@ describe('areBindingValuesEqual', () => {
 const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN))
 const fields: BindingFieldSchema[] = [
   { id: 'root-field', type: 'root-panel-binding-field', modelId: 'root', field: 'width' },
+  { id: 'item-width', type: 'pocket-item-binding-field', modelId: 'item', field: 'width' },
+  { id: 'item-height', type: 'pocket-item-binding-field', modelId: 'item', field: 'height' },
+  { id: 'item-topLeftRadius', type: 'pocket-item-binding-field', modelId: 'item', field: 'topLeftRadius' },
+  { id: 'item-topRightRadius', type: 'pocket-item-binding-field', modelId: 'item', field: 'topRightRadius' },
+  { id: 'item-bottomLeftRadius', type: 'pocket-item-binding-field', modelId: 'item', field: 'bottomLeftRadius' },
+  { id: 'item-bottomRightRadius', type: 'pocket-item-binding-field', modelId: 'item', field: 'bottomRightRadius' },
   { id: 'panel-field', type: 'panel-binding-field', modelId: 'panel', field: 'height' },
   { id: 'cluster-field', type: 'pocket-cluster-binding-field', modelId: 'cluster', field: 'width' },
   { id: 'front-field', type: 'front-pocket-binding-field', modelId: 'front', field: 'topLeftRadius' },
@@ -83,6 +89,19 @@ const fixture = () =>
     stitchLines: [
       d.componentBoundsStitchLine({ id: 'bounds', targetId: 'panel', targetType: 'component', topLeftRadius: 10 }),
       d.tPocketStitchLine({ id: 'stitch', targetId: 'pocket', targetType: 'component', startOffset: 10 }),
+    ],
+    pocketItems: [
+      {
+        id: 'item',
+        type: 'pocket-item',
+        name: 'Card',
+        width: 10,
+        height: 10,
+        topLeftRadius: 10,
+        topRightRadius: 10,
+        bottomLeftRadius: 10,
+        bottomRightRadius: 10,
+      },
     ],
     pocketOpenings: [
       { ...modelFactory.createRecessedPocketOpening({}), id: 'recessed', recessDepth: 10 },

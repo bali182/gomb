@@ -21,6 +21,13 @@ export class OptionalAssemblyAccessor implements OptionalAssemblyAccessorSchema 
     this.component = new OptionalComponentAccessor(root)
     this.hole = new OptionalHoleAccessor(root)
     this.stitchLine = new OptionalStitchLineAccessor(root, this.hole, this.component)
-    this.binding = new OptionalBindingAccessor(root, this.component, this.hole, this.stitchLine, this.pocketOpening)
+    this.binding = new OptionalBindingAccessor(
+      root,
+      this.component,
+      this.hole,
+      this.stitchLine,
+      this.pocketItem,
+      this.pocketOpening,
+    )
   }
 }
