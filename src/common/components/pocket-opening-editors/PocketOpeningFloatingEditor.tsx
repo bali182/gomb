@@ -10,7 +10,6 @@ import { FloatingEditor } from '../common/FloatingEditor'
 import { IdentityFloatingEditorHeader } from '../common/IdentityFloatingEditorHeader'
 import { PocketOpeningEditor } from './PocketOpeningEditor'
 import { PocketOpeningIcon } from './PocketOpeningIcon'
-import { PocketOpeningTargetCombobox } from './PocketOpeningTargetCombobox'
 
 type PocketOpeningFloatingEditorProps = {
   onClose: () => void
@@ -26,7 +25,7 @@ export const PocketOpeningFloatingEditor: FC<PocketOpeningFloatingEditorProps> =
   const issues = validationIssues[selectedModelId]
   const setOpening = setModel[selectedModelId]
 
-  const { pocket: referencePocket, pockets, setPocketReference } = usePocketOpeningEditorReference(selectedModelId)
+  const { pocket: referencePocket } = usePocketOpeningEditorReference(selectedModelId)
 
   const pocketAnchor = isDefined(referencePocket)
     ? floatingEditorAnchors.component(referencePocket, assembly)
@@ -52,9 +51,6 @@ export const PocketOpeningFloatingEditor: FC<PocketOpeningFloatingEditorProps> =
         issues={issues}
         menu={<PocketOpeningActionsMenu opening={editedOpening} size="xs" onDelete={onClose} />}
         onChange={setOpening}
-        rightAddon={
-          <PocketOpeningTargetCombobox pockets={pockets} pocket={referencePocket} onChange={setPocketReference} />
-        }
       />
       <PocketOpeningEditor />
     </FloatingEditor>

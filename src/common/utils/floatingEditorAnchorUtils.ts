@@ -32,7 +32,7 @@ const getComponentAnchor = (model: ComponentSchema, assembly: AssemblySchema): F
     ? narrowers.assert.rootPanel(accessor.component.parent(model.id))
     : model
   const componentElement = getComponentSvgElement(component.id)
-  return isDefined(componentElement) ? getSvgElementAnchor(componentElement) : undefined
+  return isDefined(componentElement) ? getElementAnchor(componentElement) : undefined
 }
 
 const getStitchLineAnchor = (model: StitchLineSchema, assembly: AssemblySchema): FloatingEditorAnchor | undefined => {
@@ -62,25 +62,27 @@ const getHoleAnchor = (model: HoleSchema, assembly: AssemblySchema): FloatingEdi
   return getFallbackAnchor(componentAnchor, () => getHoleHighlightElement(model.id)?.getBoundingClientRect())
 }
 
+const getPocketItemOccurrenceAnchor = (itemId: string, pocketId: string): FloatingEditorAnchor | undefined => {
+  const itemSelector = `[data-pocket-item-occurrence-id="${CSS.escape(itemId)}"]`
+  const pocketSelector = `[data-pocket-item-owner-id="${CSS.escape(pocketId)}"]`
+  const element = document.querySelector<SVGPathElement>(itemSelector + pocketSelector)
+  return isDefined(element) ? getElementAnchor(element) : undefined
+}
+
+const getPocketItemAnchor = (itemId: string): FloatingEditorAnchor | undefined => {
+  const element = document.querySelector<HTMLElement>(`[data-pocket-item-id="${CSS.escape(itemId)}"]`)
+  return isDefined(element) ? getElementAnchor(element) : undefined
+}
+
 const getPocketOpeningAnchor = (model: PocketOpeningSchema): FloatingEditorAnchor | undefined => {
   const element = document.querySelector<HTMLElement>(`[data-pocket-opening-id="${CSS.escape(model.id)}"]`)
 
-  if (!isDefined(element)) {
-    return undefined
-  }
-
-  return {
-    contextElement: element,
-    getBoundingClientRect: () => element.getBoundingClientRect(),
-  }
+  return isDefined(element) ? getElementAnchor(element) : undefined
 }
 
 const getBindingAnchor = (model: BindingSchema): FloatingEditorAnchor | undefined => {
   const element = document.querySelector<HTMLElement>(`[data-binding-id="${CSS.escape(model.id)}"]`)
-  if (!isDefined(element)) {
-    return undefined
-  }
-  return { contextElement: element, getBoundingClientRect: () => element.getBoundingClientRect() }
+  return isDefined(element) ? getElementAnchor(element) : undefined
 }
 
 const getTargetAnchor = (target: HasTargetSchema, assembly: AssemblySchema): FloatingEditorAnchor | undefined => {
@@ -96,7 +98,7 @@ const getTargetAnchor = (target: HasTargetSchema, assembly: AssemblySchema): Flo
   }
 }
 
-const getSvgElementAnchor = (element: SVGGraphicsElement): FloatingEditorAnchor => {
+const getElementAnchor = (element: Element): FloatingEditorAnchor => {
   return {
     contextElement: element,
     getBoundingClientRect: () => element.getBoundingClientRect(),
@@ -137,5 +139,7 @@ export const floatingEditorAnchors = {
   component: getComponentAnchor,
   stitchLine: getStitchLineAnchor,
   hole: getHoleAnchor,
+  pocketItem: getPocketItemAnchor,
+  pocketItemOccurrence: getPocketItemOccurrenceAnchor,
   pocketOpening: getPocketOpeningAnchor,
 }

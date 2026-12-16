@@ -8,6 +8,7 @@ import { EditableModelsProvider } from './EditableModelsProvider'
 import { BindingFloatingEditor } from './binding-editors/BindingFloatingEditor'
 import { ComponentFloatingEditor } from './component-editors/ComponentFloatingEditor'
 import { HoleFloatingEditor } from './hole-editors/HoleFloatingEditor'
+import { PocketItemFloatingEditor } from './pocket-item-editors/PocketItemFloatingEditor'
 import { PocketOpeningFloatingEditor } from './pocket-opening-editors/PocketOpeningFloatingEditor'
 import { StitchLineFloatingEditor } from './stitch-line-editors/StitchLineFloatingEditor'
 
@@ -47,6 +48,14 @@ export const FloatingEditors: FC = () => {
         <HoleFloatingEditor anchorElement={anchorElement} onClose={selection.clearSelection} />
       </EditableModelsProvider>
     ) : null
+  }
+
+  if (narrowers.is.pocketItem(selection.selected)) {
+    return (
+      <EditableModelsProvider key={selection.selected.id} model={selection.selected}>
+        <PocketItemFloatingEditor onClose={selection.clearSelection} />
+      </EditableModelsProvider>
+    )
   }
 
   if (narrowers.is.pocketOpening(selection.selected)) {

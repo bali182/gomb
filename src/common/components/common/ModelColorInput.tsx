@@ -1,34 +1,36 @@
 import { ColorSwatch, HStack, type PopoverRootProps } from '@chakra-ui/react'
 import { useCallback, useMemo, useRef, type FC } from 'react'
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
-import { leatherColors } from '../../data/colors'
-import { useColors } from '../../hooks/useColors'
+import type { ColorKey } from '../../data/colors'
+import { useColors, type ColorValue } from '../../hooks/useColors'
 import { useOptionalAssembly } from '../../hooks/useOptionalAssembly'
-import { useProject } from '../../hooks/useProject'
-import type { BaseComponentSchema, ComponentSchema } from '../../schemas/components'
+import type { HasColorSchema } from '../../schemas/common'
 import type { IssueSchema } from '../../schemas/issues'
+import type { ModelObjectSchema } from '../../schemas/modelObject'
 import { isDefined } from '../../utils/isDefined'
 import { ColorSwatchPicker } from './ColorSwatchPicker'
 import { EditorButton } from './EditorButton'
 import { EditorTextInput } from './EditorTextInput'
 
-type ComponentColorInputProps = {
+type ModelColorInputProps = {
   modelId: string
+  palette: Partial<Record<ColorKey, string>>
+  defaultColor: string
 }
 
-export const ComponentColorInput: FC<ComponentColorInputProps> = ({ modelId }) => {
-  const { editableModels, validationIssues, setModel } = useEditableModelsContext<
-    ComponentSchema & BaseComponentSchema
-  >()
-  const { project } = useProject()
+export const ModelColorInput: FC<ModelColorInputProps> = ({ modelId, palette, defaultColor }) => {
+  const { editableModels, validationIssues, setModel } = useEditableModelsContext<ModelObjectSchema & HasColorSchema>()
+  const colors = useColors(palette)
   const editable = editableModels[modelId]
   const onChange = setModel[modelId]
+
   const handleColorChange = useCallback(
     (color: string): void => {
       onChange({ ...editable, color })
     },
     [editable, onChange],
   )
+
   const handleColorReset = useCallback((): void => {
     const updated = { ...editable }
     delete updated.color
@@ -36,19 +38,21 @@ export const ComponentColorInput: FC<ComponentColorInputProps> = ({ modelId }) =
   }, [editable, onChange])
 
   return (
-    <HeaderColorInput
+    <HeaderColorControl
       modelId={modelId}
+      colors={colors}
       isResetEnabled={isDefined(editable.color)}
       issue={validationIssues[modelId].color}
       onChange={handleColorChange}
       onReset={handleColorReset}
-      value={editable.color ?? project.colorSettings.leatherColor}
+      value={editable.color ?? defaultColor}
     />
   )
 }
 
-type HeaderColorInputProps = {
+type HeaderColorControlProps = {
   modelId: string
+  colors: ColorValue[]
   isResetEnabled: boolean
   issue: IssueSchema | undefined
   onChange: (value: string) => void
@@ -56,11 +60,20 @@ type HeaderColorInputProps = {
   value: string
 }
 
-const HeaderColorInput = ({ modelId, isResetEnabled, issue, onChange, onReset, value }: HeaderColorInputProps) => {
+const HeaderColorControl = ({
+  modelId,
+  colors,
+  isResetEnabled,
+  issue,
+  onChange,
+  onReset,
+  value,
+}: HeaderColorControlProps) => {
   const { isComputing, editingInputId, setEditingInputId } = useOptionalAssembly()
   const inputId = `${modelId}:color`
   const readOnly = isComputing && editingInputId !== inputId
   const inputRef = useRef<HTMLDivElement>(null)
+
   const positioning = useMemo<PopoverRootProps['positioning']>(
     () => ({
       getAnchorElement: () => inputRef.current,
@@ -68,6 +81,7 @@ const HeaderColorInput = ({ modelId, isResetEnabled, issue, onChange, onReset, v
     }),
     [],
   )
+
   const handlePopoverChange = useCallback(
     (color: string | undefined): void => {
       setEditingInputId(inputId)
@@ -79,7 +93,6 @@ const HeaderColorInput = ({ modelId, isResetEnabled, issue, onChange, onReset, v
     },
     [onChange, onReset, setEditingInputId, inputId],
   )
-  const popoverLeatherColors = useColors(leatherColors)
   const isInvalid = isDefined(issue) && issue.severity === 'error'
 
   return (
@@ -88,7 +101,7 @@ const HeaderColorInput = ({ modelId, isResetEnabled, issue, onChange, onReset, v
         readOnly={readOnly}
         canReset={isResetEnabled}
         value={value}
-        colors={popoverLeatherColors}
+        colors={colors}
         onChange={handlePopoverChange}
         positioning={positioning}
         trigger={

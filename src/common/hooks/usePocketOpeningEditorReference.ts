@@ -7,7 +7,6 @@ import { useAssembly } from './useAssembly'
 
 export type UsePocketOpeningEditorReferenceResult = {
   pocket: PocketSchema | undefined
-  pockets: PocketSchema[]
   setPocketReference: (pocketId: string) => void
 }
 
@@ -44,7 +43,6 @@ export const usePocketOpeningEditorReference = (openingId: string): UsePocketOpe
 
   return {
     pocket,
-    pockets,
     setPocketReference,
   }
 }
