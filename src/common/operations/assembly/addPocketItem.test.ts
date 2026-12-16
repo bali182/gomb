@@ -68,7 +68,7 @@ describe('addPocketItem', () => {
     expect(other.pocketItems.existing).toBe(existing)
   })
 
-  it('uses only pocket item names when creating a portrait custom item', () => {
+  it('keeps the custom template size and uses only pocket item names when portrait is selected', () => {
     const renamedItem: PocketItemSchema = { ...existing, name: 'Saját kártya 99' }
     const source = d.assembly({
       id: 'assembly',
@@ -87,8 +87,8 @@ describe('addPocketItem', () => {
       id: expect.stringMatching(/^pocket-item-/),
       type: 'pocket-item',
       name: 'Custom 100',
-      width: 60,
-      height: 100,
+      width: 100,
+      height: 60,
       topLeftRadius: 0,
       topRightRadius: 0,
       bottomLeftRadius: 0,

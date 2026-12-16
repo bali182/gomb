@@ -63,6 +63,7 @@ export type TreeSectionStateSchema = {
 
 export type TreeSectionsSettingsSchema = {
   components: TreeSectionStateSchema
+  pocketItems: TreeSectionStateSchema
   openings: TreeSectionStateSchema
   bindings: TreeSectionStateSchema
 }
@@ -75,6 +76,7 @@ export type UISettingsSchema = {
 export type EditSettingSchema = {
   step: NumberEditorStepSchema
   addBaseColor: boolean
+  pocketItemOrientation: OrientationSchema
 }
 
 export type ViewSettingsSchema = {

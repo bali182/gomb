@@ -140,6 +140,10 @@ export type CloneStitchLineParamsSchema = {
   id: string
 }
 
+export type ClonePocketItemParamsSchema = {
+  id: string
+}
+
 export type ClonePocketOpeningParamsSchema = {
   id: string
 }

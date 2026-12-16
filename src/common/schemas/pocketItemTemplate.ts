@@ -15,15 +15,14 @@ export type TranslatedCurrencyTemplateGroupIdSchema =
   | 'oceanian-banknotes'
   | 'south-american-banknotes'
 
-export type TranslatedPocketItemTemplateGroupIdSchema = TranslatedCurrencyTemplateGroupIdSchema | 'cards'
+export type TranslatedPocketItemTemplateGroupIdSchema = TranslatedCurrencyTemplateGroupIdSchema | 'cards' | 'custom'
 
 export type PocketItemTemplateSchema<Id extends PocketItemTemplateIdSchema = PocketItemTemplateIdSchema> =
   HasIdSchema<Id> & Partial<HasCornerRadiusSchema> & HasSizeSchema
 
-export type TranslatedPocketItemTemplateSchema = PocketItemTemplateSchema<CataloguePocketItemTemplateIdSchema> &
-  HasNameSchema
+export type TranslatedPocketItemTemplateSchema = PocketItemTemplateSchema & HasNameSchema
 
-export type TranslatedPocketItemTemplateGroupSchema = HasNameSchema &
+export type TranslatedPocketItemTemplateGroupSchema = Partial<HasNameSchema> &
   HasIdSchema<TranslatedPocketItemTemplateGroupIdSchema> & {
     items: TranslatedPocketItemTemplateSchema[]
   }

@@ -26,10 +26,12 @@ export const getSelectionOpacities = (
 ): SelectionOpacitiesSchema => {
   const accessor = accessors.assembly(assembly)
   const relatedComponentIds = getRelatedComponentIds(selection, assembly, accessor)
+  const requiresPocketReference =
+    isDefined(selection) && (narrowers.is.pocketOpening(selection) || narrowers.is.pocketItem(selection))
   const hasSelection =
     isDefined(selection) &&
     selection.type !== 'equal-binding' &&
-    (!narrowers.is.pocketOpening(selection) || relatedComponentIds.size > 0)
+    (!requiresPocketReference || relatedComponentIds.size > 0)
   const opacities: SelectionOpacitiesSchema = {
     components: {},
     pocketItems: {},

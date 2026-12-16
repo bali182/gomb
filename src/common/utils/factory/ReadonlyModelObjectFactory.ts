@@ -219,6 +219,7 @@ export class ReadonlyModelObjectFactory implements Factory.ReadonlyModelObjectFa
 
   public createPocketItem(params: Factory.ReadonlyCreatePocketItemParamsSchema): PocketItemSchema {
     const { template, orientation } = params
+    const swapDimensions = template.id !== 'custom' && orientation === 'portrait'
     return {
       type: 'pocket-item',
       id: this.id.get('pocket-item', params.forbiddenIds),
@@ -232,8 +233,8 @@ export class ReadonlyModelObjectFactory implements Factory.ReadonlyModelObjectFa
         },
         params.forbiddenNames,
       ),
-      width: orientation === 'landscape' ? template.width : template.height,
-      height: orientation === 'landscape' ? template.height : template.width,
+      width: swapDimensions ? template.height : template.width,
+      height: swapDimensions ? template.width : template.height,
       topLeftRadius: template.topLeftRadius ?? 0,
       topRightRadius: template.topRightRadius ?? 0,
       bottomLeftRadius: template.bottomLeftRadius ?? 0,

@@ -50,14 +50,9 @@ export const PocketItemTemplateCombobox: FC<PocketItemTemplateComboboxProps> = (
   const isInvalid = isDefined(issue) && issue.severity === 'error'
 
   const filter = useCallback(
-    (item: TranslatedPocketItemTemplateSchema): boolean => {
-      const dimensions = t.formatters.dimensions(
-        t.formatters.number.max2(Math.round(item.width)),
-        t.formatters.number.max2(Math.round(item.height)),
-      )
-      return contains(item.name, searchValue) || contains(item.id, searchValue) || contains(dimensions, searchValue)
-    },
-    [contains, searchValue, t],
+    (item: TranslatedPocketItemTemplateSchema): boolean =>
+      item.id !== 'custom' && (contains(item.name, searchValue) || contains(item.id, searchValue)),
+    [contains, searchValue],
   )
   const { filteredGroups, getIcon } = usePocketItemTemplates(filter)
   const selectedTemplate = isDefined(value) ? pocketItemTemplates[value] : undefined
@@ -76,7 +71,7 @@ export const PocketItemTemplateCombobox: FC<PocketItemTemplateComboboxProps> = (
   const handleValueChange = useCallback(
     (details: ComboboxValueChangeDetails<TranslatedPocketItemTemplateSchema>): void => {
       const item = details.items[0]
-      if (isDefined(item) && !isComputing) {
+      if (isDefined(item) && item.id !== 'custom' && !isComputing) {
         setEditingInputId(undefined)
         onChange(item.id)
       }

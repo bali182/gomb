@@ -85,8 +85,13 @@ export const HU = {
     tree: {
       sections: {
         components: 'Elemek',
+        pocketItems: 'Zsebtartalom',
         pocketOpenings: 'Zsebnyílások',
         bindings: 'Kötések',
+      },
+      noPocketItems: {
+        title: 'Még nincs zsebtartalom.',
+        description: 'A Létrehozás gombbal választhatsz sablont.',
       },
       noModuleSelected: {
         title: 'Nincs kiválasztott terv',
@@ -218,6 +223,10 @@ export const HU = {
       actions: {
         bindings: {
           add: 'Létrehozás',
+        },
+        pocketItems: {
+          add: 'Létrehozás',
+          searchTemplates: 'Sablon keresése…',
         },
         pocketOpenings: {
           add: 'Létrehozás',

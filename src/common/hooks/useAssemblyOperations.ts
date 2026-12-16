@@ -12,6 +12,7 @@ import { addStitchLine as addStitchLinePure } from '../operations/assembly/addSt
 import { attachPocketOpening as attachPocketOpeningPure } from '../operations/assembly/attachPocketOpening'
 import { cloneComponent as cloneComponentPure } from '../operations/assembly/cloneComponent'
 import { cloneHole as cloneHolePure } from '../operations/assembly/cloneHole'
+import { clonePocketItem as clonePocketItemPure } from '../operations/assembly/clonePocketItem'
 import { clonePocketOpening as clonePocketOpeningPure } from '../operations/assembly/clonePocketOpening'
 import { cloneStitchLine as cloneStitchLinePure } from '../operations/assembly/cloneStitchLine'
 import { deleteBinding as deleteBindingPure } from '../operations/assembly/deleteBinding'
@@ -55,6 +56,7 @@ import type {
   BaseAssemblyOperationParamsSchema,
   CloneComponentParamsSchema,
   CloneHoleParamsSchema,
+  ClonePocketItemParamsSchema,
   ClonePocketOpeningParamsSchema,
   CloneStitchLineParamsSchema,
   DeleteBindingFieldParamsSchema,
@@ -108,6 +110,7 @@ export type UseAssemblyOperationsOutput = {
   attachPocketOpening: (params: AttachPocketOpeningParamsSchema) => void
   cloneComponent: (params: CloneComponentParamsSchema) => void
   cloneHole: (params: CloneHoleParamsSchema) => void
+  clonePocketItem: (params: ClonePocketItemParamsSchema) => void
   cloneStitchLine: (params: CloneStitchLineParamsSchema) => void
   clonePocketOpening: (params: ClonePocketOpeningParamsSchema) => void
   deleteComponent: (params: DeleteComponentParamsSchema) => void
@@ -284,6 +287,13 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
   const cloneStitchLine = useCallback(
     (params: CloneStitchLineParamsSchema): void => {
       executeOperation(cloneStitchLinePure, params)
+    },
+    [executeOperation],
+  )
+
+  const clonePocketItem = useCallback(
+    (params: ClonePocketItemParamsSchema): void => {
+      executeOperation(clonePocketItemPure, params)
     },
     [executeOperation],
   )
@@ -472,6 +482,7 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
       cloneComponent,
       cloneHole,
       cloneStitchLine,
+      clonePocketItem,
       clonePocketOpening,
       deleteComponent,
       deleteHole,
@@ -511,6 +522,7 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
       cloneComponent,
       cloneHole,
       cloneStitchLine,
+      clonePocketItem,
       clonePocketOpening,
       deleteComponent,
       deleteHole,

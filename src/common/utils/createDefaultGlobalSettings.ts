@@ -13,12 +13,14 @@ export const createDefaultGlobalSettings = ({ language, theme }: AppSettingsSche
       splitterSizes: ['auto', '350px'],
       treeSections: {
         components: { open: true, size: 1 },
+        pocketItems: { open: false, size: 1 },
         openings: { open: false, size: 1 },
         bindings: { open: false, size: 1 },
       },
     },
     edit: {
       addBaseColor: false,
+      pocketItemOrientation: 'landscape',
       step: 1,
     },
     export: defaultExportParams,

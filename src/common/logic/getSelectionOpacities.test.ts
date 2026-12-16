@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { pocketItemTemplates } from '../data/pocketItemTemplates'
 import type { BindingSchema } from '../schemas/bindings'
 import type { ModelObjectSchema } from '../schemas/modelObject'
+import type { PocketItemSchema } from '../schemas/pocketItem'
 import type { PocketOpeningSchema } from '../schemas/pocketOpening'
 import { d } from '../testData'
 import { EN } from '../translations/en'
@@ -10,8 +12,9 @@ import { IdGenerator } from '../utils/random/IdGenerator'
 import { getSelectionOpacities } from './getSelectionOpacities'
 
 const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN))
+const pocketItem = modelFactory.createPocketItem({ template: pocketItemTemplates['ID-1'], orientation: 'landscape' })
 
-const fixture = () =>
+const fixture = (pocketItems: PocketItemSchema[] = [], tPocketItemIds: string[] = []) =>
   d.assembly({
     frontFace: d.rootPanelFace({ id: 'root-front', children: ['panel', 'cluster'] }),
     id: 'sub',
@@ -19,9 +22,10 @@ const fixture = () =>
     components: [
       d.panel({ id: 'panel' }),
       d.pocketCluster({ id: 'cluster', children: ['t', 'front'] }),
-      d.tPocket({ id: 't', openingId: 'opening' }),
+      d.tPocket({ id: 't', openingId: 'opening', itemIds: tPocketItemIds }),
       d.frontPocket({ id: 'front', openingId: 'opening' }),
     ],
+    pocketItems,
     holes: [d.hole({ id: 'hole', componentId: 'panel' })],
     stitchLines: [
       d.componentBoundsStitchLine({ id: 'bounds', targetId: 'panel', targetType: 'component' }),
@@ -97,6 +101,22 @@ describe('getSelectionOpacities', () => {
     expect(getSelectionOpacities({ ...opening, id: 'unused' }, source, false)).toEqual(
       getSelectionOpacities(undefined, source, false),
     )
+  })
+
+  it('does not dim the drawing when selecting an unreferenced pocket item', () => {
+    const source = fixture([pocketItem])
+
+    expect(getSelectionOpacities(pocketItem, source, false)).toEqual(getSelectionOpacities(undefined, source, false))
+  })
+
+  it('retains highlighting for pockets that reference the selected pocket item', () => {
+    const source = fixture([pocketItem], [pocketItem.id])
+    const result = getSelectionOpacities(pocketItem, source, false)
+
+    expect(result.components.t.fill).toBe(1)
+    expect(result.components.front.fill).toBe(0)
+    expect(result.pocketItems.t.fill).toBe(1)
+    expect(result.pocketItems.front.fill).toBe(0)
   })
 
   it('keeps only the selected stitch line highlighted', () => {

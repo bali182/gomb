@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react'
 import type { IconType } from 'react-icons'
-import { PiCreditCard, PiEmpty, PiMoney } from 'react-icons/pi'
+import { PiCreditCard, PiMoney, PiSelection } from 'react-icons/pi'
 
 import {
   africanBanknotes,
@@ -11,9 +11,11 @@ import {
   southAmericanBanknotes,
 } from '../data/banknotes'
 import { cards } from '../data/cards'
+import { customPocketItemTemplate } from '../data/pocketItemTemplates'
+import type { HasNameSchema } from '../schemas/common'
 import type { CurrencyIdSchema } from '../schemas/currency'
 import type {
-  CataloguePocketItemTemplateIdSchema,
+  PocketItemTemplateIdSchema,
   PocketItemTemplateSchema,
   TranslatedCurrencyTemplateGroupIdSchema,
   TranslatedPocketItemTemplateGroupIdSchema,
@@ -36,6 +38,10 @@ export const usePocketItemTemplates = (
   const translation = useTranslation()
 
   const groups = useMemo<TranslatedPocketItemTemplateGroupSchema[]>(() => {
+    const customGroup: TranslatedPocketItemTemplateGroupSchema = {
+      id: 'custom',
+      items: [{ ...customPocketItemTemplate, name: translation.t.data.pocketItemTemplates.custom }],
+    }
     const cardsGroup: TranslatedPocketItemTemplateGroupSchema = {
       id: 'cards',
       name: translation.t.data.pocketItemGroups.cards,
@@ -50,15 +56,13 @@ export const usePocketItemTemplates = (
       createBanknoteGroup('oceanian-banknotes', oceanianBanknotes, translation),
       createBanknoteGroup('south-american-banknotes', southAmericanBanknotes, translation),
     ].sort((first, second) => first.name.localeCompare(second.name, translation.language))
-    return [cardsGroup, ...banknoteGroups]
+    return [customGroup, cardsGroup, ...banknoteGroups]
   }, [translation])
 
-  const groupIdByItemId = useMemo<
-    Record<CataloguePocketItemTemplateIdSchema, TranslatedPocketItemTemplateGroupIdSchema>
-  >(
+  const groupIdByItemId = useMemo<Record<PocketItemTemplateIdSchema, TranslatedPocketItemTemplateGroupIdSchema>>(
     () =>
       Object.fromEntries(groups.flatMap((group) => group.items.map((item) => [item.id, group.id]))) as Record<
-        CataloguePocketItemTemplateIdSchema,
+        PocketItemTemplateIdSchema,
         TranslatedPocketItemTemplateGroupIdSchema
       >,
     [groups],
@@ -66,11 +70,10 @@ export const usePocketItemTemplates = (
 
   const getIcon = useCallback(
     (template: PocketItemTemplateSchema): IconType => {
-      if (template.id === 'custom') {
-        return PiEmpty
-      }
       const groupId = groupIdByItemId[template.id]
       switch (groupId) {
+        case 'custom':
+          return PiSelection
         case 'cards':
           return PiCreditCard
         case 'african-banknotes':
@@ -101,7 +104,7 @@ const createBanknoteGroup = (
   id: TranslatedCurrencyTemplateGroupIdSchema,
   items: Partial<Record<CurrencyIdSchema, PocketItemTemplateSchema<CurrencyIdSchema>>>,
   { t, language }: TranslationResult,
-): TranslatedPocketItemTemplateGroupSchema => ({
+): TranslatedPocketItemTemplateGroupSchema & HasNameSchema => ({
   id,
   name: t.data.pocketItemGroups[id],
   items: Object.values(items)

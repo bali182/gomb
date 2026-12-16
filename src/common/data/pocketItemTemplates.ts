@@ -2,7 +2,7 @@ import type { PocketItemTemplateIdSchema, PocketItemTemplateSchema } from '../sc
 import { banknotes } from './banknotes'
 import { cards } from './cards'
 
-const customPocketItemTemplate: PocketItemTemplateSchema<'custom'> = {
+export const customPocketItemTemplate: PocketItemTemplateSchema<'custom'> = {
   id: 'custom',
   width: 100,
   height: 60,

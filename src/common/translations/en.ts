@@ -151,8 +151,13 @@ export const EN = {
     tree: {
       sections: {
         components: 'Components',
+        pocketItems: 'Pocket items',
         pocketOpenings: 'Pocket openings',
         bindings: 'Bindings',
+      },
+      noPocketItems: {
+        title: 'No pocket items yet.',
+        description: 'Choose a template with the Create button.',
       },
       noModuleSelected: {
         title: 'No assembly selected',
@@ -284,6 +289,10 @@ export const EN = {
       actions: {
         bindings: {
           add: 'Create',
+        },
+        pocketItems: {
+          add: 'Create',
+          searchTemplates: 'Search templates…',
         },
         pocketOpenings: {
           add: 'Create',
@@ -1342,7 +1351,7 @@ export const EN = {
       'north-american-banknotes': 'Banknotes - North America',
       'oceanian-banknotes': 'Banknotes - Australia and Oceania',
       'south-american-banknotes': 'Banknotes - South America',
-    } satisfies Record<TranslatedPocketItemTemplateGroupIdSchema, string>,
+    } satisfies Record<Exclude<TranslatedPocketItemTemplateGroupIdSchema, 'custom'>, string>,
     colors: {
       black: 'Black',
       darkGray: 'Dark grey',

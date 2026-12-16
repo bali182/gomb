@@ -110,7 +110,7 @@ describe('createPocketItem', () => {
       ['EUR', 'landscape', 160, 82, 0, 'EUR (landscape) 1'],
       ['EUR', 'portrait', 82, 160, 0, 'EUR (portrait) 1'],
       ['custom', 'landscape', 100, 60, 0, 'Custom 1'],
-      ['custom', 'portrait', 60, 100, 0, 'Custom 1'],
+      ['custom', 'portrait', 100, 60, 0, 'Custom 1'],
     ] as const)(
       'creates %s %s without retaining template references',
       (templateId, orientation, width, height, radius, name) => {

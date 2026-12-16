@@ -7,10 +7,12 @@ import { useAssembly } from '../hooks/useAssembly'
 import { useAssemblyOperations } from '../hooks/useAssemblyOperations'
 import { useGlobalSettings } from '../hooks/useGlobalSettings'
 import { useTranslation } from '../hooks/useTranslation'
+import type { AddPocketItemParamsSchema } from '../schemas/operations'
 import type { PocketOpeningSchema } from '../schemas/pocketOpening'
 import type { TreeSectionsSettingsSchema } from '../schemas/settings'
 import { isDefined } from '../utils/isDefined'
 import { narrowers } from '../utils/narrowers'
+import { AddPocketItemPopover } from './action-menus/AddPocketItemPopover'
 import { AddPocketOpeningMenu } from './action-menus/AddPocketOpeningMenu'
 import { EditorBindingTree } from './binding-tree/EditorBindingTree'
 import {
@@ -29,10 +31,12 @@ import { getNextExpandedNodeIds } from './component-tree/utils/getNextExpandedNo
 import { CollapseAllIcon } from './icons/CollapseAllIcon'
 import { ExpandAllIcon } from './icons/ExpandAllIcon'
 import { RootPanelTurnIcon } from './icons/RootPanelTurnIcon'
+import { EditorPocketItemTree } from './pocket-item-tree/EditorPocketItemTree'
 import { EditorPocketOpeningTree } from './pocket-opening-tree/EditorPocketOpeningTree'
 
 type ItemCounts = {
   components: number
+  pocketItems: number
   pocketOpenings: number
   bindings: number
 }
@@ -40,7 +44,7 @@ type ItemCounts = {
 export const AssemblyEditorTree: FC = () => {
   const { t } = useTranslation()
   const { assembly, accessor, isComputing, setEditingInputId } = useAssembly()
-  const { addBinding, addPocketOpening } = useAssemblyOperations(assembly.id)
+  const { addBinding, addPocketItem, addPocketOpening } = useAssemblyOperations(assembly.id)
   const { setUISettings, settings } = useGlobalSettings()
   const [treeSections, setTreeSections] = useState<TreeSectionsSettingsSchema>(() => settings.ui.treeSections)
   const accordionRef = useRef<ResizableAccordionHandle>(null)
@@ -58,6 +62,7 @@ export const AssemblyEditorTree: FC = () => {
     (event: ResizableAccordionChangeEvent): void => {
       const next: TreeSectionsSettingsSchema = {
         components: event.value.components,
+        pocketItems: event.value.pocketItems,
         openings: event.value.openings,
         bindings: event.value.bindings,
       }
@@ -82,6 +87,8 @@ export const AssemblyEditorTree: FC = () => {
     }
     if (narrowers.is.pocketOpening(selected)) {
       accordionRef.current?.setItemState('openings', { open: true })
+    } else if (narrowers.is.pocketItem(selected)) {
+      accordionRef.current?.setItemState('pocketItems', { open: true })
     } else if (narrowers.is.binding(selected)) {
       accordionRef.current?.setItemState('bindings', { open: true })
     }
@@ -110,9 +117,19 @@ export const AssemblyEditorTree: FC = () => {
     [addPocketOpening, setEditingInputId],
   )
 
+  const handleAddPocketItem = useCallback(
+    (params: AddPocketItemParamsSchema): void => {
+      setEditingInputId(undefined)
+      addPocketItem(params)
+      accordionRef.current?.setItemState('pocketItems', { open: true })
+    },
+    [addPocketItem, setEditingInputId],
+  )
+
   const itemCounts = useMemo<ItemCounts>(() => {
     return {
       components: accessor.component.components().length,
+      pocketItems: accessor.pocketItem.pocketItems().length,
       bindings: accessor.binding.bindings().length,
       pocketOpenings: accessor.pocketOpening.pocketOpenings().length,
     }
@@ -152,6 +169,20 @@ export const AssemblyEditorTree: FC = () => {
               expandedNodeIds={expandedNodeIds}
               onExpandedChange={setExpandedNodeIds}
             />
+          </ResizableAccordionItem>
+          <ResizableAccordionItem
+            id="pocketItems"
+            title={
+              <HStack gap="2">
+                {t.project.tree.sections.pocketItems}
+                <Badge bg="bg" variant="surface">
+                  {itemCounts.pocketItems}
+                </Badge>
+              </HStack>
+            }
+            actions={<AddPocketItemPopover onAdd={handleAddPocketItem} />}
+          >
+            <EditorPocketItemTree />
           </ResizableAccordionItem>
           <ResizableAccordionItem
             id="openings"
