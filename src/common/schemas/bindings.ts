@@ -94,13 +94,14 @@ export type FrontPocketBindingFieldNameSchema = CheckedBindingFieldNameSchema<
   | 'mainAxisAnchor'
   | 'layoutGap'
   | 'openingId'
+  | 'itemIds'
   | 'itemCrossAxisOffset'
   | 'itemOpeningOffset'
 >
 
 export type TPocketBindingFieldNameSchema = CheckedBindingFieldNameSchema<
   TPocketSchema,
-  'tPocketTabWidth' | 'tPocketTaper' | 'openingId' | 'itemCrossAxisOffset' | 'itemOpeningOffset'
+  'tPocketTabWidth' | 'tPocketTaper' | 'openingId' | 'itemIds' | 'itemCrossAxisOffset' | 'itemOpeningOffset'
 >
 
 export type HoleBindingFieldNameSchema = CheckedBindingFieldNameSchema<
@@ -298,6 +299,7 @@ export type BindingValueSchema = string | number | boolean | undefined | string[
 export type BindingCompatibilityGroupSchema =
   // Loose types
   | 'string'
+  | 'string[]'
   | 'number'
   | 'boolean'
   // Enum values

@@ -197,6 +197,17 @@ export type MoveComponentParamsSchema = {
   beforeComponentId: string | undefined
 }
 
+export type InsertPocketItemParamsSchema = {
+  id: string
+  pocketId: string
+  beforeItemId: string | undefined
+}
+
+export type RemovePocketItemParamsSchema = {
+  id: string
+  pocketId: string
+}
+
 export type MoveHoleParamsSchema = {
   id: string
   targetComponentId: string

@@ -875,6 +875,7 @@ export const EN = {
             orientation: 'Pocket orientation',
             openingId: 'Pocket opening',
             itemCrossAxisOffset: 'Pocket content offset',
+            itemIds: 'Pocket contents',
             itemOpeningOffset: 'Pocket content lift',
             tPocketTabWidth: 'T-pocket tab width',
             tPocketTaper: 'T-pocket taper',

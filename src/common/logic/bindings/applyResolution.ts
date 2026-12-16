@@ -148,10 +148,16 @@ const isValidReference = (
   value: BindingValueSchema,
 ): boolean => {
   const accessor = accessors.assembly(assembly)
-  const model = accessor.binding.model(bindingField)
-  const group = bindingFieldCompatibility[model.type][bindingField.field]
-  if (group === 'reference:pocket-opening') {
-    return typeof value === 'string' && isDefined(accessor.optional.pocketOpening.byId(value))
+  switch (bindingField.field) {
+    case 'openingId':
+      return typeof value === 'string' && isDefined(accessor.optional.pocketOpening.byId(value))
+    case 'itemIds':
+      return (
+        Array.isArray(value) &&
+        new Set(value).size === value.length &&
+        value.every((id) => isDefined(accessor.optional.pocketItem.byId(id)))
+      )
+    default:
+      return true
   }
-  return true
 }

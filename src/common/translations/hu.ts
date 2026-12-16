@@ -806,6 +806,7 @@ export const HU = {
             orientation: 'Zsebnyílás iránya',
             openingId: 'Zsebnyílás',
             itemCrossAxisOffset: 'Tartalom oldaleltolása',
+            itemIds: 'Zseb tartalma',
             itemOpeningOffset: 'Tartalom kiemelése',
             tPocketTabWidth: 'T-zseb fülszélessége',
             tPocketTaper: 'T-zseb keskenyedése',

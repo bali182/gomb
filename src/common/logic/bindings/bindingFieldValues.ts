@@ -78,6 +78,8 @@ const isCompatibleValue = (group: BindingCompatibilityGroupSchema, value: Bindin
     case 'string':
     case 'reference:pocket-opening':
       return typeof value === 'string'
+    case 'string[]':
+      return Array.isArray(value)
     case 'boolean':
       return typeof value === 'boolean'
     case 'field:stitch-margin':
@@ -115,13 +117,17 @@ const setField = <Model extends ModelObjectSchema, Field extends keyof Model & B
   field: Field,
   value: BindingValueSchema,
 ): Model => {
-  assertFieldValue(model, field, value)
-  if (areBindingValuesEqual(getField(model, field), value)) {
+  const unchanged = areBindingValuesEqual(getField(model, field), value)
+  // Give each updated field its own array without allocating one for an unchanged field.
+  const updatedValue = !unchanged && Array.isArray(value) ? [...value] : value
+  // Validate even on a no-op, and narrow the exact value that will be assigned.
+  assertFieldValue(model, field, updatedValue)
+  if (unchanged) {
     return model
   }
   const updated = { ...model }
-  if (isDefined(value)) {
-    updated[field] = value
+  if (isDefined(updatedValue)) {
+    updated[field] = updatedValue
   } else {
     delete updated[field]
   }

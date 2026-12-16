@@ -139,6 +139,7 @@ export const getBindingFieldInputs = (model: ModelObjectSchema): BindingFieldInp
         'mainAxisAnchor',
         'layoutGap',
         'openingId',
+        'itemIds',
         'itemCrossAxisOffset',
         'itemOpeningOffset',
       ]
@@ -155,6 +156,7 @@ export const getBindingFieldInputs = (model: ModelObjectSchema): BindingFieldInp
         'tPocketTabWidth',
         'tPocketTaper',
         'openingId',
+        'itemIds',
         'itemCrossAxisOffset',
         'itemOpeningOffset',
       ]

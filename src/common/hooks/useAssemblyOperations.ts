@@ -24,9 +24,11 @@ import { deletePocketOpening as deletePocketOpeningPure } from '../operations/as
 import { deleteStitchLine as deleteStitchLinePure } from '../operations/assembly/deleteStitchLine'
 import { editBindings as editBindingsPure } from '../operations/assembly/editBindings'
 import { flip as flipPure } from '../operations/assembly/flip'
+import { insertPocketItem as insertPocketItemPure } from '../operations/assembly/insertPocketItem'
 import { moveComponent as moveComponentPure } from '../operations/assembly/moveComponent'
 import { moveHole as moveHolePure } from '../operations/assembly/moveHole'
 import { moveStitchLine as moveStitchLinePure } from '../operations/assembly/moveStitchLine'
+import { removePocketItem as removePocketItemPure } from '../operations/assembly/removePocketItem'
 import { setCornerRadiusBinding as setCornerRadiusBindingPure } from '../operations/assembly/setCornerRadiusBinding'
 import { setDefaultPocketOpening as setDefaultPocketOpeningPure } from '../operations/assembly/setDefaultPocketOpening'
 import { setStretchBinding as setStretchBindingPure } from '../operations/assembly/setStretchBinding'
@@ -65,9 +67,11 @@ import type {
   DeleteStitchLineParamsSchema,
   EditBindingsParamsSchema,
   FlipParamsSchema,
+  InsertPocketItemParamsSchema,
   MoveComponentParamsSchema,
   MoveHoleParamsSchema,
   MoveStitchLineParamsSchema,
+  RemovePocketItemParamsSchema,
   SetCornerRadiusBindingParamsSchema,
   SetDefaultPocketOpeningParamsSchema,
   SetStretchBindingParamsSchema,
@@ -110,6 +114,8 @@ export type UseAssemblyOperationsOutput = {
   deleteHole: (params: DeleteHoleParamsSchema) => void
   deleteStitchLine: (params: DeleteStitchLineParamsSchema) => void
   deletePocketItem: (params: DeletePocketItemParamsSchema) => void
+  insertPocketItem: (params: InsertPocketItemParamsSchema) => void
+  removePocketItem: (params: RemovePocketItemParamsSchema) => void
   deletePocketOpening: (params: DeletePocketOpeningParamsSchema) => void
   deleteBinding: (params: DeleteBindingParamsSchema) => void
   deleteBindingField: (params: DeleteBindingFieldParamsSchema) => void
@@ -317,6 +323,20 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
     [executeOperation],
   )
 
+  const insertPocketItem = useCallback(
+    (params: InsertPocketItemParamsSchema): void => {
+      executeOperation(insertPocketItemPure, params)
+    },
+    [executeOperation],
+  )
+
+  const removePocketItem = useCallback(
+    (params: RemovePocketItemParamsSchema): void => {
+      executeOperation(removePocketItemPure, params)
+    },
+    [executeOperation],
+  )
+
   const deletePocketOpening = useCallback(
     (params: DeletePocketOpeningParamsSchema): void => {
       executeOperation(deletePocketOpeningPure, params)
@@ -457,6 +477,8 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
       deleteHole,
       deleteStitchLine,
       deletePocketItem,
+      insertPocketItem,
+      removePocketItem,
       deletePocketOpening,
       deleteBinding,
       deleteBindingField,
@@ -494,6 +516,8 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
       deleteHole,
       deleteStitchLine,
       deletePocketItem,
+      insertPocketItem,
+      removePocketItem,
       deletePocketOpening,
       deleteBinding,
       deleteBindingField,
