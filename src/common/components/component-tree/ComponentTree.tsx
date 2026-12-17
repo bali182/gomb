@@ -5,8 +5,10 @@ import { Tree, type TreeNodeRenderProps, type TreeSelectionMode } from '../commo
 import { ComponentTreeItem } from './ComponentTreeItem'
 import { EditorComponentTreeItem } from './EditorComponentTreeItem'
 import { EditorHoleTreeItem } from './EditorHoleTreeItem'
+import { EditorPocketItemReferenceTreeItem } from './EditorPocketItemReferenceTreeItem'
 import { EditorStitchLineTreeItem } from './EditorStitchLineTreeItem'
 import { HoleTreeItem } from './HoleTreeItem'
+import { PocketItemReferenceTreeItem } from './PocketItemReferenceTreeItem'
 import { StitchLineTreeItem } from './StitchLineTreeItem'
 import type { ProjectTreeNode } from './types/nodeTypes'
 
@@ -20,6 +22,7 @@ export type ComponentTreeProps = {
   expandedNodeIds: string[]
   onExpandedChange: (nodeIds: string[]) => void
   hasDragAndDrop: boolean
+  isComputing: boolean
   renderMenu?: (node: ProjectTreeNode) => ReactNode
   renderIconBadge?: (node: ProjectTreeNode) => ReactNode
 }
@@ -34,6 +37,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
   expandedNodeIds,
   onExpandedChange,
   hasDragAndDrop,
+  isComputing,
   renderMenu,
   renderIconBadge,
 }) => {
@@ -51,6 +55,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
           return hasDragAndDrop ? (
             <EditorComponentTreeItem
               node={node}
+              isComputing={isComputing}
               indexPath={indexPath}
               nodeState={nodeState}
               assembly={assembly}
@@ -74,6 +79,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
           return hasDragAndDrop ? (
             <EditorHoleTreeItem
               node={node}
+              isComputing={isComputing}
               indexPath={indexPath}
               selectionMode={selectionMode}
               isSelectable={isSelectable}
@@ -90,10 +96,34 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
               renderMenu={renderMenu}
             />
           )
+        case 'pocket-item-reference':
+          return hasDragAndDrop ? (
+            <EditorPocketItemReferenceTreeItem
+              node={node}
+              isComputing={isComputing}
+              indexPath={indexPath}
+              assembly={assembly}
+              selectionMode={selectionMode}
+              isSelectable={isSelectable}
+              onSelect={onSelect}
+              renderMenu={renderMenu}
+            />
+          ) : (
+            <PocketItemReferenceTreeItem
+              node={node}
+              iconBadge={renderIconBadge?.(node)}
+              assembly={assembly}
+              selectionMode={selectionMode}
+              isSelectable={isSelectable}
+              onSelect={onSelect}
+              renderMenu={renderMenu}
+            />
+          )
         case 'stitch-line':
           return hasDragAndDrop ? (
             <EditorStitchLineTreeItem
               node={node}
+              isComputing={isComputing}
               indexPath={indexPath}
               selectionMode={selectionMode}
               isSelectable={isSelectable}
@@ -112,7 +142,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
           )
       }
     },
-    [hasDragAndDrop, renderMenu, renderIconBadge, assembly],
+    [hasDragAndDrop, isComputing, renderMenu, renderIconBadge, assembly],
   )
   return (
     <Tree<ProjectTreeNode>

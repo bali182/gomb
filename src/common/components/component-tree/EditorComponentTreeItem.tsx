@@ -5,7 +5,6 @@ import { PiDotsSixVertical, PiEyeBold } from 'react-icons/pi'
 import { narrowers } from '../../utils/narrowers'
 
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
-import { useOptionalAssembly } from '../../hooks/useOptionalAssembly'
 import { canAddHole, canAddStitchLine, canMoveComponent } from '../../operations/assembly/utils/componentRules'
 import { isDefined } from '../../utils/isDefined'
 import { DropInsideIndicator, ReorderDropIndicator } from './ComponentTreeDropIndicators'
@@ -21,19 +20,20 @@ import { getProjectTreeNodeIcon } from './utils/getProjectTreeNodeIcon'
 
 export type EditorComponentTreeItemProps = ComponentTreeItemProps & {
   indexPath: number[]
+  isComputing: boolean
   nodeState: TreeViewNodeState
 }
 
 export const EditorComponentTreeItem: FC<EditorComponentTreeItemProps> = ({
   node,
   indexPath,
+  isComputing,
   nodeState,
   assembly,
   ...props
 }) => {
   const { activeDragData } = useTreeDragAndDropContext()
   const { selection, rootPanelFaceId } = useDrawAreaContext()
-  const { isComputing } = useOptionalAssembly()
   const { component } = node
   const ModelIcon = getProjectTreeNodeIcon(node, assembly)
   const isActiveFace = narrowers.is.rootPanelFace(component) && component.id === rootPanelFaceId
@@ -67,6 +67,8 @@ export const EditorComponentTreeItem: FC<EditorComponentTreeItemProps> = ({
         return canAddStitchLine(component, assembly, activeDragData.stitchLineType)
       case 'pocket-opening':
         return node.hasPocketInSubtree
+      case 'pocket-item':
+        return narrowers.is.pocket(component) || (activeDragData.node.kind === 'pocket-item' && node.hasPocketInSubtree)
     }
   }, [activeDragData, component, assembly, node.hasPocketInSubtree])
 
@@ -83,8 +85,10 @@ export const EditorComponentTreeItem: FC<EditorComponentTreeItemProps> = ({
         return !canAddStitchLine(component, assembly, activeDragData.stitchLineType)
       case 'pocket-opening':
         return !node.hasPocketInSubtree
+      case 'pocket-item':
+        return !canAcceptAttachment
     }
-  }, [activeDragData, component, isActiveComponent, assembly, node.hasPocketInSubtree])
+  }, [activeDragData, component, isActiveComponent, assembly, node.hasPocketInSubtree, canAcceptAttachment])
 
   const insideBeforeComponentId = useMemo<string | undefined>(() => {
     if (!narrowers.is.pocketCluster(component)) {

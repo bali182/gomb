@@ -318,7 +318,7 @@ describe('pocket contents bindings', () => {
     const bound = bindPocketContents(pocketContentsFixture())
     const inserted = insertPocketItem(createBaseOperationParams(bound), {
       id: 'extra',
-      pocketId: 'back',
+      componentId: 'back',
       beforeItemId: 'second',
     })
     const afterInsert = processAssemblyComputation(inserted, defaultStitchingSettings, bound).assembly
@@ -326,7 +326,7 @@ describe('pocket contents bindings', () => {
 
     const reordered = insertPocketItem(createBaseOperationParams(afterInsert), {
       id: 'second',
-      pocketId: 'front',
+      componentId: 'front',
       beforeItemId: 'first',
     })
     const afterReorder = processAssemblyComputation(reordered, defaultStitchingSettings, afterInsert).assembly

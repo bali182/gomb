@@ -16,4 +16,14 @@ export type HoleStitchLineDropData = {
   holeId: string
 }
 
-export type TreeDropData = ComponentReorderDropData | ComponentAttachmentDropData | HoleStitchLineDropData
+export type PocketItemInsertionDropData = {
+  kind: 'pocket-item-insertion'
+  componentId: string
+  beforeItemId?: string
+}
+
+export type TreeDropData =
+  | ComponentReorderDropData
+  | ComponentAttachmentDropData
+  | HoleStitchLineDropData
+  | PocketItemInsertionDropData

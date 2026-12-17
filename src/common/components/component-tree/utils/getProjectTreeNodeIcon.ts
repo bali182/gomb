@@ -11,5 +11,7 @@ export const getProjectTreeNodeIcon = (node: ProjectTreeNode, assembly: Assembly
       return getModelIconByType(node.hole.type)
     case 'stitch-line':
       return getModelIconByType(node.stitchLine.type)
+    case 'pocket-item-reference':
+      return getModelIconByType(node.item.type)
   }
 }

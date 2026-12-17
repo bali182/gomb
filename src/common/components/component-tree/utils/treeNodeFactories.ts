@@ -6,20 +6,31 @@ import { AssemblySchema } from '../../../schemas/subProject'
 import { accessors } from '../../../utils/accessors'
 import { isDefined } from '../../../utils/isDefined'
 import { narrowers } from '../../../utils/narrowers'
-import { ComponentTreeNode, HoleTreeNode, StitchLineTreeNode } from '../types/nodeTypes'
-import { getComponentNodeId, getHoleNodeId, getStitchLineNodeId } from './treeNodeIds'
+import { ComponentTreeNode, HoleTreeNode, PocketItemReferenceTreeNode, StitchLineTreeNode } from '../types/nodeTypes'
+import { getComponentNodeId, getHoleNodeId, getPocketItemReferenceNodeId, getStitchLineNodeId } from './treeNodeIds'
 
 export const createTreeRootNode = (
   assembly: AssemblySchema,
   showStitchLines: boolean,
   showHoles: boolean,
+  showPocketItems: boolean,
 ): ComponentTreeNode => {
   const accessor = accessors.assembly(assembly)
   const rootComponent = accessor.component.byId(assembly.root)
   const hasPockets = collectPocketParentIds(rootComponent.id, accessor)
 
   return {
-    children: [createComponentTreeNode(assembly, rootComponent, showStitchLines, showHoles, accessor, hasPockets)],
+    children: [
+      createComponentTreeNode(
+        assembly,
+        rootComponent,
+        showStitchLines,
+        showHoles,
+        showPocketItems,
+        accessor,
+        hasPockets,
+      ),
+    ],
     component: rootComponent,
     hasPocketInSubtree: hasPockets.has(rootComponent.id),
     id: 'component-tree-root',
@@ -34,6 +45,7 @@ const createComponentTreeNode = (
   component: ComponentSchema,
   showStitchLines: boolean,
   showHoles: boolean,
+  showPocketItems: boolean,
   accessor: AssemblyAccessorSchema,
   hasPockets: ReadonlySet<string>,
 ): ComponentTreeNode => {
@@ -44,7 +56,9 @@ const createComponentTreeNode = (
 
   const childComponentNodes = accessor.component
     .children(component.id)
-    .map((child) => createComponentTreeNode(assembly, child, showStitchLines, showHoles, accessor, hasPockets))
+    .map((child) =>
+      createComponentTreeNode(assembly, child, showStitchLines, showHoles, showPocketItems, accessor, hasPockets),
+    )
 
   const holeNodes = showHoles
     ? assembly.holes
@@ -58,8 +72,27 @@ const createComponentTreeNode = (
         .map((stitchLine) => createStitchLineTreeNode(assembly, stitchLine, accessor))
     : []
 
+  const pocketItemNodes = (showPocketItems && narrowers.is.pocket(component) ? component.itemIds : []).flatMap(
+    (itemId, index, itemIds: string[]): PocketItemReferenceTreeNode[] => {
+      const item = accessor.optional.pocketItem.byId(itemId)
+      if (!isDefined(item)) {
+        return []
+      }
+      return [
+        {
+          kind: 'pocket-item-reference',
+          id: getPocketItemReferenceNodeId(component.id, itemId),
+          item,
+          pocketId: component.id,
+          nextItemId: itemIds[index + 1],
+          children: [],
+        },
+      ]
+    },
+  )
+
   return {
-    children: [...childComponentNodes, ...holeNodes, ...stitchLineNodes],
+    children: [...childComponentNodes, ...holeNodes, ...stitchLineNodes, ...pocketItemNodes],
     component,
     hasPocketInSubtree: hasPockets.has(component.id),
     id: getComponentNodeId(component.id),

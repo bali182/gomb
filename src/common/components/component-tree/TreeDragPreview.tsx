@@ -2,6 +2,7 @@ import { Box, Icon, IconButton, type SystemStyleObject } from '@chakra-ui/react'
 import type { FC } from 'react'
 import { PiCaretRight, PiDotsSixVertical } from 'react-icons/pi'
 import type { AssemblySchema } from '../../schemas/subProject'
+import { getModelIconByType } from '../../utils/getModelIcon'
 import { TreeItemLabel, TreeItemVisual } from '../common/tree/TreeItemVisual'
 import { PocketOpeningIcon } from '../pocket-opening-editors/PocketOpeningIcon'
 import type { TreeDragData } from './types/dragDataTypes'
@@ -43,7 +44,11 @@ export const TreeDragPreview: FC<TreeDragPreviewProps> = ({ dragData, assembly }
         }
         label={
           <TreeItemLabel>
-            {node.kind === 'pocket-opening' ? node.opening.name : getProjectTreeNodeLabel(node)}
+            {node.kind === 'pocket-opening'
+              ? node.opening.name
+              : node.kind === 'pocket-item'
+                ? node.item.name
+                : getProjectTreeNodeLabel(node)}
           </TreeItemLabel>
         }
         leading={
@@ -63,6 +68,7 @@ const TreeDragPreviewIcon: FC<TreeDragPreviewProps> = ({ dragData, assembly }) =
     return <PocketOpeningIcon type={node.opening.type} isDefault={assembly.defaultPocketOpening === node.opening.id} />
   }
 
-  const ModelIcon = getProjectTreeNodeIcon(node, assembly)
+  const ModelIcon =
+    node.kind === 'pocket-item' ? getModelIconByType(node.item.type) : getProjectTreeNodeIcon(node, assembly)
   return <Icon as={ModelIcon} size="sm" />
 }

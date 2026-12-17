@@ -8,5 +8,7 @@ export const getProjectTreeNodeLabel = (node: ProjectTreeNode): string => {
       return node.hole.name
     case 'stitch-line':
       return node.stitchLine.name
+    case 'pocket-item-reference':
+      return node.item.name
   }
 }

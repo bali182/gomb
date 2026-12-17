@@ -4,7 +4,6 @@ import { useCallback, type FC, type MouseEvent } from 'react'
 import { PiDotsSixVertical } from 'react-icons/pi'
 
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
-import { useOptionalAssembly } from '../../hooks/useOptionalAssembly'
 import { isDefined } from '../../utils/isDefined'
 import { useTreeDragAndDropContext } from './TreeDragAndDropContext'
 
@@ -12,12 +11,17 @@ import { StitchLineTreeItem, type StitchLineTreeItemProps } from './StitchLineTr
 
 export type EditorStitchLineTreeItemProps = StitchLineTreeItemProps & {
   indexPath: number[]
+  isComputing: boolean
 }
 
-export const EditorStitchLineTreeItem: FC<EditorStitchLineTreeItemProps> = ({ node, indexPath, ...props }) => {
+export const EditorStitchLineTreeItem: FC<EditorStitchLineTreeItemProps> = ({
+  node,
+  indexPath,
+  isComputing,
+  ...props
+}) => {
   const { activeDragData } = useTreeDragAndDropContext()
   const { selection } = useDrawAreaContext()
-  const { isComputing } = useOptionalAssembly()
   const { stitchLine } = node
   const isActiveStitchLine = activeDragData?.kind === 'stitch-line' && activeDragData.stitchLineId === stitchLine.id
   const isDisabledForActiveDrag = isDefined(activeDragData) && !isActiveStitchLine

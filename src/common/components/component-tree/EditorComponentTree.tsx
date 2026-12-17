@@ -3,6 +3,7 @@ import { useCallback, useMemo, type FC, type ReactNode, type SetStateAction } fr
 
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
 import { useAssembly } from '../../hooks/useAssembly'
+import { usePocketItemEditorReference } from '../../hooks/usePocketItemEditorReference'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
 import { ComponentActionsMenu } from '../action-menus/ComponentActionsMenu'
@@ -10,7 +11,12 @@ import { HoleActionsMenu } from '../action-menus/HoleActionsMenu'
 import { StitchLineActionsMenu } from '../action-menus/StitchLineActionsMenu'
 import { ComponentTree } from './ComponentTree'
 import type { ProjectTreeNode } from './types/nodeTypes'
-import { getComponentNodeId, getHoleNodeId, getStitchLineNodeId } from './utils/treeNodeIds'
+import {
+  getComponentNodeId,
+  getHoleNodeId,
+  getPocketItemReferenceNodeId,
+  getStitchLineNodeId,
+} from './utils/treeNodeIds'
 
 type EditorComponentTreeProps = {
   collection: TreeCollection<ProjectTreeNode>
@@ -24,8 +30,10 @@ export const EditorComponentTree: FC<EditorComponentTreeProps> = ({
   onExpandedChange,
 }) => {
   const { selection } = useDrawAreaContext()
-  const { assembly } = useAssembly()
+  const { assembly, isComputing } = useAssembly()
   const { selected } = selection
+  const selectedPocketItemId = isDefined(selected) && narrowers.is.pocketItem(selected) ? selected.id : undefined
+  const { pocket } = usePocketItemEditorReference(selectedPocketItemId)
 
   const selectedNodeIds = useMemo<string[]>(() => {
     if (!isDefined(selected)) {
@@ -40,8 +48,11 @@ export const EditorComponentTree: FC<EditorComponentTreeProps> = ({
     if (narrowers.is.stitchLine(selected)) {
       return [getStitchLineNodeId(selected.id)]
     }
+    if (isDefined(selectedPocketItemId) && isDefined(pocket)) {
+      return [getPocketItemReferenceNodeId(pocket.id, selectedPocketItemId)]
+    }
     return []
-  }, [selected])
+  }, [selected, pocket, selectedPocketItemId])
 
   const handleSelectionChange = useCallback(
     (nodeIds: string[]): void => {
@@ -57,6 +68,8 @@ export const EditorComponentTree: FC<EditorComponentTreeProps> = ({
           return selection.select(node.hole)
         case 'stitch-line':
           return selection.select(node.stitchLine)
+        case 'pocket-item-reference':
+          return selection.select(node.item)
       }
     },
     [collection, selection],
@@ -89,6 +102,8 @@ export const EditorComponentTree: FC<EditorComponentTreeProps> = ({
           return <HoleActionsMenu hole={node.hole} onDelete={handleHoleDelete} size="2xs" />
         case 'stitch-line':
           return <StitchLineActionsMenu onDelete={handleStitchLineDelete} size="2xs" stitchLine={node.stitchLine} />
+        case 'pocket-item-reference':
+          return null
       }
     },
     [handleHoleDelete, handleStitchLineDelete, assembly],
@@ -99,6 +114,7 @@ export const EditorComponentTree: FC<EditorComponentTreeProps> = ({
       collection={collection}
       expandedNodeIds={expandedNodeIds}
       hasDragAndDrop={true}
+      isComputing={isComputing}
       renderMenu={renderMenu}
       selection={selectedNodeIds}
       onSelectionChange={handleSelectionChange}

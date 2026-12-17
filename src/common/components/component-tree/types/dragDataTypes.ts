@@ -1,6 +1,12 @@
 import type { StitchLineSchema } from '../../../schemas/stitching'
 import type { PocketOpeningTreeItemNode } from '../../pocket-opening-tree/types/nodeTypes'
-import type { ComponentTreeNode, HoleTreeNode, StitchLineTreeNode } from './nodeTypes'
+import type {
+  ComponentTreeNode,
+  HoleTreeNode,
+  PocketItemReferenceTreeNode,
+  PocketItemTreeItemNode,
+  StitchLineTreeNode,
+} from './nodeTypes'
 
 export type ComponentTreeDragData = {
   kind: 'component'
@@ -31,4 +37,15 @@ export type PocketOpeningTreeDragData = {
   node: PocketOpeningTreeItemNode
 }
 
-export type TreeDragData = ComponentTreeDragData | HoleTreeDragData | StitchLineTreeDragData | PocketOpeningTreeDragData
+export type PocketItemTreeDragData = {
+  kind: 'pocket-item'
+  indexPath: number[]
+  node: PocketItemTreeItemNode | PocketItemReferenceTreeNode
+}
+
+export type TreeDragData =
+  | ComponentTreeDragData
+  | HoleTreeDragData
+  | StitchLineTreeDragData
+  | PocketOpeningTreeDragData
+  | PocketItemTreeDragData

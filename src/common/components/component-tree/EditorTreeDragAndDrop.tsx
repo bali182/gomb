@@ -25,7 +25,7 @@ type EditorTreeDragAndDropProps = {
 }
 
 export const EditorTreeDragAndDrop: FC<EditorTreeDragAndDropProps> = ({ children }) => {
-  const { assembly, accessor, isComputing, setEditingInputId } = useAssembly()
+  const { assembly, isComputing, setEditingInputId } = useAssembly()
   const operations = useAssemblyOperations(assembly.id)
   const [activeDragData, setActiveDragData] = useState<TreeDragData | undefined>(undefined)
   const { dropTargetRectRef, handleDropAnimation } = useTreeDropAnimation()
@@ -36,22 +36,27 @@ export const EditorTreeDragAndDrop: FC<EditorTreeDragAndDropProps> = ({ children
     (dragData: TreeDragData, dropData: TreeDropData): boolean => {
       switch (dropData.kind) {
         case 'component-reorder': {
-          if (dragData.kind === 'component') {
-            operations.moveComponent({
-              id: dragData.componentId,
-              targetParentId: dropData.targetParentId,
-              beforeComponentId: dropData.beforeComponentId,
-            })
-            return true
+          switch (dragData.kind) {
+            case 'component':
+              operations.moveComponent({
+                id: dragData.componentId,
+                targetParentId: dropData.targetParentId,
+                beforeComponentId: dropData.beforeComponentId,
+              })
+              return true
+            default:
+              return false
           }
-          return false
         }
         case 'component-attachment': {
           switch (dragData.kind) {
             case 'component':
               return false
             case 'hole':
-              operations.moveHole({ id: dragData.holeId, targetComponentId: dropData.componentId })
+              operations.moveHole({
+                id: dragData.holeId,
+                targetComponentId: dropData.componentId,
+              })
               return true
             case 'stitch-line':
               operations.moveStitchLine({
@@ -60,30 +65,49 @@ export const EditorTreeDragAndDrop: FC<EditorTreeDragAndDropProps> = ({ children
                 targetId: dropData.componentId,
               })
               return true
-            case 'pocket-opening': {
-              if (!isDefined(accessor)) {
-                return false
-              }
-              const component = accessor.optional.component.byId(dropData.componentId)
-              const opening = accessor.optional.pocketOpening.byId(dragData.openingId)
-              if (!isDefined(component) || !isDefined(opening)) {
-                return false
-              }
-              operations.attachPocketOpening({ openingId: opening.id, componentId: component.id })
+            case 'pocket-item':
+              operations.insertPocketItem({
+                id: dragData.node.item.id,
+                componentId: dropData.componentId,
+              })
               return true
-            }
+            case 'pocket-opening':
+              operations.attachPocketOpening({
+                openingId: dragData.openingId,
+                componentId: dropData.componentId,
+              })
+              return true
+          }
+        }
+        case 'pocket-item-insertion': {
+          switch (dragData.kind) {
+            case 'pocket-item':
+              operations.insertPocketItem({
+                id: dragData.node.item.id,
+                componentId: dropData.componentId,
+                beforeItemId: dropData.beforeItemId,
+              })
+              return true
+            default:
+              return false
           }
         }
         case 'hole-stitch-line': {
-          if (dragData.kind === 'stitch-line' && dragData.stitchLineType === 'component-bounds-stitch-line') {
-            operations.moveStitchLine({ id: dragData.stitchLineId, targetType: 'hole', targetId: dropData.holeId })
-            return true
+          switch (dragData.kind) {
+            case 'stitch-line':
+              operations.moveStitchLine({
+                id: dragData.stitchLineId,
+                targetType: 'hole',
+                targetId: dropData.holeId,
+              })
+              return true
+            default:
+              return false
           }
-          return false
         }
       }
     },
-    [operations, accessor],
+    [operations],
   )
 
   const handleDragStart = useCallback(

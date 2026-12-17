@@ -28,6 +28,8 @@ const getBindingTreeModel = (node: ProjectTreeNode): ModelObjectSchema => {
       return node.hole
     case 'stitch-line':
       return node.stitchLine
+    case 'pocket-item-reference':
+      return node.item
   }
 }
 

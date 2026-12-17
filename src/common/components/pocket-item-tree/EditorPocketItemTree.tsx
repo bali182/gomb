@@ -3,24 +3,18 @@ import { useCallback, useMemo, type FC, type ReactNode } from 'react'
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
 import { useAssembly } from '../../hooks/useAssembly'
 import { useTranslation } from '../../hooks/useTranslation'
-import type { PocketItemSchema } from '../../schemas/pocketItem'
 import { getModelIconByType } from '../../utils/getModelIcon'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
 import { CommonEmptyState } from '../common/CommonEmptyState'
 import { Tree, type TreeNodeRenderProps } from '../common/tree/Tree'
+import type { PocketItemTreeItemNode } from '../component-tree/types/nodeTypes'
 import { PocketItemTreeItem } from './PocketItemTreeItem'
 
 type PocketItemTreeRootNode = {
   kind: 'root'
   id: string
   children: PocketItemTreeItemNode[]
-}
-
-type PocketItemTreeItemNode = {
-  kind: 'pocket-item'
-  id: string
-  item: PocketItemSchema
 }
 
 type PocketItemTreeNode = PocketItemTreeRootNode | PocketItemTreeItemNode
@@ -73,11 +67,11 @@ export const EditorPocketItemTree: FC = () => {
   )
 
   const renderNode = useCallback(
-    ({ node, onSelect }: TreeNodeRenderProps<PocketItemTreeNode>): ReactNode => {
+    ({ node, indexPath, onSelect }: TreeNodeRenderProps<PocketItemTreeNode>): ReactNode => {
       if (node.kind === 'root') {
         return null
       }
-      return <PocketItemTreeItem item={node.item} onSelect={onSelect} onDelete={handleDelete} />
+      return <PocketItemTreeItem node={node} indexPath={indexPath} onSelect={onSelect} onDelete={handleDelete} />
     },
     [handleDelete],
   )

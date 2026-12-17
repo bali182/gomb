@@ -266,6 +266,7 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, assemb
               expandedNodeIds={expandedNodeIds}
               onExpandedChange={setExpandedNodeIds}
               hasDragAndDrop={false}
+              isComputing={false}
               renderIconBadge={renderComponentBindingBadge}
             />
           ) : (
@@ -325,6 +326,8 @@ const getProjectTreeModel = (node: ProjectTreeNode): ModelObjectSchema => {
       return node.hole
     case 'stitch-line':
       return node.stitchLine
+    case 'pocket-item-reference':
+      return node.item
   }
 }
 

@@ -203,8 +203,8 @@ export type MoveComponentParamsSchema = {
 
 export type InsertPocketItemParamsSchema = {
   id: string
-  pocketId: string
-  beforeItemId: string | undefined
+  componentId: string
+  beforeItemId?: string
 }
 
 export type RemovePocketItemParamsSchema = {

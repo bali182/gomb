@@ -1,5 +1,6 @@
 import type { ComponentSchema } from '../../../schemas/components'
 import type { HoleSchema } from '../../../schemas/hole'
+import type { PocketItemSchema } from '../../../schemas/pocketItem'
 import type { StitchLineSchema } from '../../../schemas/stitching'
 
 export type ComponentTreeNode = {
@@ -26,4 +27,19 @@ export type StitchLineTreeNode = {
   children: []
 }
 
-export type ProjectTreeNode = ComponentTreeNode | HoleTreeNode | StitchLineTreeNode
+export type PocketItemTreeItemNode = {
+  kind: 'pocket-item'
+  id: string
+  item: PocketItemSchema
+}
+
+export type PocketItemReferenceTreeNode = {
+  kind: 'pocket-item-reference'
+  id: string
+  item: PocketItemSchema
+  pocketId: string
+  nextItemId: string | undefined
+  children: []
+}
+
+export type ProjectTreeNode = ComponentTreeNode | HoleTreeNode | StitchLineTreeNode | PocketItemReferenceTreeNode
