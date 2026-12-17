@@ -14,9 +14,9 @@ import { HasEntryComponentSchema, HasExitComponentSchema } from '../../schemas/s
 import { getModelIcon } from '../../utils/getModelIcon'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
+import { useComponentTreeCollection } from '../assembly-trees/component-tree/utils/useComponentTreeCollection'
 import { EditorIconButton } from '../common/EditorIconButton'
 import { TreeCombobox, type TreeComboboxItem } from '../common/TreeCombobox'
-import { useComponentTreeCollection } from '../component-tree/utils/useComponentTreeCollection'
 
 const startAddonProps: InputAddonProps = { px: '1.5', size: 'xs' }
 const endAddonProps: InputAddonProps = { px: 0, size: 'xs' }

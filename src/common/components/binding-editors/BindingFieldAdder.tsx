@@ -9,9 +9,9 @@ import { getBindingFieldInputs } from '../../logic/bindings/getBindingFieldInput
 import type { BindingSchema } from '../../schemas/bindings'
 import type { BindingFieldInputSchema } from '../../schemas/factory'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
+import type { ComponentTreeNodeSchema, ComponentTreeRootNodeSchema } from '../../schemas/treeNodes'
 import { isDefined } from '../../utils/isDefined'
-import type { ProjectTreeNode } from '../component-tree/types/nodeTypes'
-import { useComponentTreeCollection } from '../component-tree/utils/useComponentTreeCollection'
+import { useComponentTreeCollection } from '../assembly-trees/component-tree/utils/useComponentTreeCollection'
 import { BindingFieldCombobox, type BindingModelChoice, type BindingPropertyChoice } from './BindingFieldCombobox'
 import type { BindingFieldAdderState } from './bindingFieldUtils'
 import { getBindingFieldLabel } from './bindingFieldUtils'
@@ -20,7 +20,9 @@ type BindingFieldAdderProps = {
   binding: BindingSchema
 }
 
-const getBindingTreeModel = (node: ProjectTreeNode): ModelObjectSchema => {
+const getBindingTreeModel = (
+  node: Exclude<ComponentTreeNodeSchema, ComponentTreeRootNodeSchema>,
+): ModelObjectSchema => {
   switch (node.kind) {
     case 'component':
       return node.component
@@ -62,7 +64,7 @@ export const BindingFieldAdder: FC<BindingFieldAdderProps> = ({ binding }) => {
   const modelChoices = useMemo<BindingModelChoice[]>(() => {
     const components = componentTree
       .flatten()
-      .filter((node) => !componentTree.isRootNode(node))
+      .filter((node) => node.kind !== 'component-tree-root')
       .map((node): BindingModelChoice => {
         const model = getBindingTreeModel(node)
         return {

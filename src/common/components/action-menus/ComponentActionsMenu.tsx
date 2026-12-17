@@ -25,10 +25,10 @@ import type { ComponentSchema } from '../../schemas/components'
 import type { StitchLineSchema } from '../../schemas/stitching'
 import { AssemblySchema, SubProjectSchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
+import { treeNodeIdFactory } from '../../utils/factory/treeIdFactory'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
 import { noop } from '../../utils/noop'
-import { getComponentNodeId } from '../component-tree/utils/treeNodeIds'
 import { toaster } from '../Toaster'
 import { ActionsMenuSection } from './ActionsMenuSection'
 import {
@@ -111,7 +111,7 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, siz
   const handleAddChild = useCallback(
     (type: ComponentSchema['type']): void => {
       addComponent({ parentId: component.id, type, position: type === 't-pocket' ? 'start' : 'end' })
-      expand(getComponentNodeId(component.id))
+      expand(treeNodeIdFactory.components.component(component.id))
     },
     [addComponent, component.id, expand],
   )
@@ -162,14 +162,14 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, siz
   const handleAddStitchLine = useCallback(
     (type: StitchLineSchema['type']): void => {
       addStitchLine({ targetType: 'component', targetId: component.id, type })
-      expand(getComponentNodeId(component.id))
+      expand(treeNodeIdFactory.components.component(component.id))
     },
     [addStitchLine, component.id, expand],
   )
 
   const handleAddHole = useCallback((): void => {
     addHole({ targetId: component.id })
-    expand(getComponentNodeId(component.id))
+    expand(treeNodeIdFactory.components.component(component.id))
   }, [addHole, component.id, expand])
 
   const handleExportPng = useCallback(async (): Promise<void> => {

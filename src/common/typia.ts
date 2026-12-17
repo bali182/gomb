@@ -2,17 +2,17 @@
 
 import typia from 'typia'
 
-import type { TreeDragData } from './components/component-tree/types/dragDataTypes'
-import type { TreeDropData } from './components/component-tree/types/dropDataTypes'
+import type { AssemblyTreeDragDataSchema } from './schemas/dragData'
+import type { ComponentTreeDropDataSchema } from './schemas/dropData'
 import type { ProjectReferenceSchema, ProjectSchema } from './schemas/project'
 import type { GlobalSettingsSchema } from './schemas/settings'
 
-export const isTreeDragData = (input: unknown): input is TreeDragData => {
-  return typia.is<TreeDragData>(input)
+export const isAssemblyTreeDragData = (input: unknown): input is AssemblyTreeDragDataSchema => {
+  return typia.is<AssemblyTreeDragDataSchema>(input)
 }
 
-export const isTreeDropData = (input: unknown): input is TreeDropData => {
-  return typia.is<TreeDropData>(input)
+export const isComponentTreeDropData = (input: unknown): input is ComponentTreeDropDataSchema => {
+  return typia.is<ComponentTreeDropDataSchema>(input)
 }
 
 export const assertAndPruneProjectSchema = typia.misc.createAssertPrune<ProjectSchema>()

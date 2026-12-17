@@ -1,16 +1,16 @@
 import type { TreeCollection } from '@chakra-ui/react'
 import { useAtom } from 'jotai'
 import { createContext, useCallback, useContext, useMemo, type FC, type ReactNode, type SetStateAction } from 'react'
-import type { ProjectTreeNode } from '../components/component-tree/types/nodeTypes'
-import { uniqueExpandedIds } from '../components/component-tree/utils/getNextExpandedNodeIds'
-import { getComponentNodeId } from '../components/component-tree/utils/treeNodeIds'
-import { useComponentTreeCollection } from '../components/component-tree/utils/useComponentTreeCollection'
+import { uniqueExpandedIds } from '../components/assembly-trees/component-tree/utils/getNextExpandedNodeIds'
+import { useComponentTreeCollection } from '../components/assembly-trees/component-tree/utils/useComponentTreeCollection'
 import { useAssembly } from '../hooks/useAssembly'
+import type { ComponentTreeNodeSchema } from '../schemas/treeNodes'
 import { assemblyTreeExpandedNodeIdsAtom } from '../state/assemblyTreeExpandedNodeIdsAtom'
+import { treeNodeIdFactory } from '../utils/factory/treeIdFactory'
 import { isDefined } from '../utils/isDefined'
 
 type AssemblyTreeContextValue = {
-  collection: TreeCollection<ProjectTreeNode>
+  collection: TreeCollection<ComponentTreeNodeSchema>
   expandedNodeIds: string[]
   setExpandedNodeIds: (update: SetStateAction<string[]>) => void
   setOpen: (nodeId: string, open: boolean) => void
@@ -33,7 +33,10 @@ export const AssemblyTreeProvider: FC<AssemblyTreeProviderProps> = ({ children }
     showPocketItems: true,
   })
   const [expandedNodeIdsByAssemblyId, setExpandedNodeIdsByAssemblyId] = useAtom(assemblyTreeExpandedNodeIdsAtom)
-  const defaultExpandedNodeIds = useMemo<string[]>(() => [getComponentNodeId(assembly.root)], [assembly.root])
+  const defaultExpandedNodeIds = useMemo<string[]>(
+    () => [treeNodeIdFactory.components.component(assembly.root)],
+    [assembly.root],
+  )
   const openNodeIds = expandedNodeIdsByAssemblyId[assembly.id] ?? defaultExpandedNodeIds
 
   const setExpandedNodeIds = useCallback(
@@ -107,7 +110,7 @@ export const useAssemblyTree = (): AssemblyTreeContextValue => {
 }
 
 const getOpenNodeIds = (
-  collection: TreeCollection<ProjectTreeNode>,
+  collection: TreeCollection<ComponentTreeNodeSchema>,
   expandedNodeIds: string[],
   nodeId: string,
   open: boolean,
@@ -115,6 +118,6 @@ const getOpenNodeIds = (
   if (!open) {
     return expandedNodeIds.filter((id: string): boolean => id !== nodeId)
   }
-  const parentIds = collection.getParentNodes(nodeId).map((node: ProjectTreeNode): string => node.id)
+  const parentIds = collection.getParentNodes(nodeId).map((node: ComponentTreeNodeSchema): string => node.id)
   return uniqueExpandedIds(expandedNodeIds, [...parentIds, nodeId])
 }
