@@ -551,7 +551,9 @@ export const HU = {
             },
           },
           contents: {
-            title: 'Tartalom',
+            title: 'Elhelyezés',
+            emptyTitle: 'Üres a zseb',
+            emptyDescription: 'Húzz egy elemet a Zsebtartalom szekcióból erre a zsebre az Elemek fájában.',
             itemsHidden: {
               label: 'A tartalom megjelenítése ki van kapcsolva.',
               tooltip:

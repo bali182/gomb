@@ -1,10 +1,7 @@
-import { HStack, Icon, Text } from '@chakra-ui/react'
+import { Icon } from '@chakra-ui/react'
 import { useCallback, type ReactNode } from 'react'
-import { PiInfo } from 'react-icons/pi'
-import { useGlobalSettings } from '../../../hooks/useGlobalSettings'
-import { Tooltip } from '../../common/Tooltip'
-
 import type { IconType } from 'react-icons'
+import { useAssembly } from '../../../hooks/useAssembly'
 import { useTranslation } from '../../../hooks/useTranslation'
 import type { HasPocketItemSchema, PocketOrientationSchema } from '../../../schemas/components'
 import type { EditableSchema } from '../../../schemas/editable'
@@ -16,7 +13,7 @@ import { ItemOffsetDownIcon } from '../../icons/ItemOffsetDownIcon'
 import { ItemOffsetLeftIcon } from '../../icons/ItemOffsetLeftIcon'
 import { ItemOpeningOffsetIcon } from '../../icons/ItemOpeningOffsetIcon'
 
-type ContentsSectionProps<T extends HasPocketItemSchema> = {
+type PocketContentsPlacementSectionProps<T extends HasPocketItemSchema> = {
   modelId: string
   orientation: PocketOrientationSchema
   editable: EditableSchema<T>
@@ -24,25 +21,24 @@ type ContentsSectionProps<T extends HasPocketItemSchema> = {
   onChange: (updated: EditableSchema<T>) => void
 }
 
-export const ContentsSection = <T extends HasPocketItemSchema>({
+export const PocketContentsPlacementSection = <T extends HasPocketItemSchema>({
   modelId,
   orientation,
   editable,
   issues,
   onChange,
-}: ContentsSectionProps<T>): ReactNode => {
+}: PocketContentsPlacementSectionProps<T>): ReactNode => {
   const { t } = useTranslation()
-  const { settings } = useGlobalSettings()
-  const hasItem = editable.itemIds.length > 0
+  const { isComputing } = useAssembly()
 
-  const handleCardCrossAxisOffsetChange = useCallback(
+  const handleItemCrossAxisOffsetChange = useCallback(
     (itemCrossAxisOffset: string): void => {
       onChange({ ...editable, itemCrossAxisOffset })
     },
     [editable, onChange],
   )
 
-  const handleCardOpeningOffsetChange = useCallback(
+  const handleItemOpeningOffsetChange = useCallback(
     (itemOpeningOffset: string): void => {
       onChange({ ...editable, itemOpeningOffset })
     },
@@ -51,20 +47,7 @@ export const ContentsSection = <T extends HasPocketItemSchema>({
 
   return (
     <SectionGroup.Section>
-      <SectionGroup.SectionHeader
-        rightAddon={
-          !settings.view.pocketItemsVisible && (
-            <Tooltip content={t.project.editors.sections.components.contents.itemsHidden.tooltip}>
-              <HStack gap="1" color="fg.muted">
-                <PiInfo />
-                <Text textStyle="xs">{t.project.editors.sections.components.contents.itemsHidden.label}</Text>
-              </HStack>
-            </Tooltip>
-          )
-        }
-      >
-        {t.project.editors.sections.components.contents.title}
-      </SectionGroup.SectionHeader>
+      <SectionGroup.SectionHeader>{t.project.editors.sections.components.contents.title}</SectionGroup.SectionHeader>
       <SectionGroup.SectionRowTitle
         tooltip={t.project.editors.sections.components.contents.itemCrossAxisOffset.tooltip}
       >
@@ -75,9 +58,9 @@ export const ContentsSection = <T extends HasPocketItemSchema>({
           modelId={modelId}
           field="itemCrossAxisOffset"
           startAddon={<Icon as={itemCrossAxisOffsetIcons[orientation]} size="sm" />}
-          disabled={!hasItem}
+          readOnly={isComputing}
           issue={issues.itemCrossAxisOffset}
-          onChange={handleCardCrossAxisOffsetChange}
+          onChange={handleItemCrossAxisOffsetChange}
           unit="mm"
           value={editable.itemCrossAxisOffset}
         />
@@ -91,9 +74,9 @@ export const ContentsSection = <T extends HasPocketItemSchema>({
           modelId={modelId}
           field="itemOpeningOffset"
           startAddon={<Icon as={itemOpeningOffsetIcons[orientation]} size="sm" />}
-          disabled={!hasItem}
+          readOnly={isComputing}
           issue={issues.itemOpeningOffset}
-          onChange={handleCardOpeningOffsetChange}
+          onChange={handleItemOpeningOffsetChange}
           unit="mm"
           value={editable.itemOpeningOffset}
         />

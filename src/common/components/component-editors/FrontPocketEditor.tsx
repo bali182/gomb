@@ -1,5 +1,6 @@
 import { Tabs } from '@chakra-ui/react'
 import { useCallback, useMemo, type FC } from 'react'
+import { PiInfo } from 'react-icons/pi'
 import { PocketEditorTabs } from '../../constants/editorTabs'
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
 import { useAssembly } from '../../hooks/useAssembly'
@@ -10,11 +11,14 @@ import { useTranslation } from '../../hooks/useTranslation'
 import type { HasCornerRadiusSchema } from '../../schemas/common'
 import type { FrontPocketSchema } from '../../schemas/components'
 import type { IssuesSchema } from '../../schemas/issues'
+import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
+import { CommonEmptyState } from '../common/CommonEmptyState'
 import { SectionGroup } from '../common/SectionGroup'
-import { ContentsSection } from './sections/ContentsSection'
 import { CornerRadiusSection } from './sections/CornerRadiusSection'
 import { LayoutSection } from './sections/LayoutSection'
+import { PocketContentsPlacementSection } from './sections/PocketContentsPlacementSection'
+import { PocketItemsSection } from './sections/PocketItemsSection'
 import { PocketOpeningSection } from './sections/PocketOpeningSection'
 
 export const FrontPocketEditor: FC = () => {
@@ -23,6 +27,7 @@ export const FrontPocketEditor: FC = () => {
     useEditableModelsContext<FrontPocketSchema>()
   const component = models[selectedModelId]
   const { accessor } = useAssembly()
+  const items = component.itemIds.map(accessor.optional.pocketItem.byId).filter(isDefined)
   const parent = narrowers.assert.pocketCluster(accessor.component.parent(component.id))
   const editable = editableModels[selectedModelId]
   const onChange = setModel[selectedModelId]
@@ -86,15 +91,25 @@ export const FrontPocketEditor: FC = () => {
         </SectionGroup.Root>
       </Tabs.Content>
       <Tabs.Content value={PocketEditorTabs.contents} pt={0}>
-        <SectionGroup.Root>
-          <ContentsSection<FrontPocketSchema>
-            modelId={editable.id}
-            orientation={parent.orientation}
-            editable={editable}
-            issues={issues}
-            onChange={onChange}
+        {items.length === 0 ? (
+          <CommonEmptyState
+            size="sm"
+            icon={<PiInfo />}
+            title={t.project.editors.sections.components.contents.emptyTitle}
+            description={t.project.editors.sections.components.contents.emptyDescription}
           />
-        </SectionGroup.Root>
+        ) : (
+          <SectionGroup.Root>
+            <PocketItemsSection pocketId={editable.id} items={items} />
+            <PocketContentsPlacementSection<FrontPocketSchema>
+              modelId={editable.id}
+              orientation={parent.orientation}
+              editable={editable}
+              issues={issues}
+              onChange={onChange}
+            />
+          </SectionGroup.Root>
+        )}
       </Tabs.Content>
     </Tabs.Root>
   )

@@ -618,7 +618,9 @@ export const EN = {
             } satisfies SectionTranslationSchema<SlantedPocketOpeningOwnSchema>,
           },
           contents: {
-            title: 'Contents',
+            title: 'Placement',
+            emptyTitle: 'This pocket is empty',
+            emptyDescription: 'Drag an item from the Pocket items section onto this pocket in the Components tree.',
             itemsHidden: {
               label: 'Contents are hidden.',
               tooltip:

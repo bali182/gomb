@@ -10,6 +10,7 @@ import { isDefined } from '../../../utils/isDefined'
 import { narrowers } from '../../../utils/narrowers'
 import { ComponentActionsMenu } from '../../action-menus/ComponentActionsMenu'
 import { HoleActionsMenu } from '../../action-menus/HoleActionsMenu'
+import { PocketItemReferenceActionsMenu } from '../../action-menus/PocketItemReferenceActionsMenu'
 import { StitchLineActionsMenu } from '../../action-menus/StitchLineActionsMenu'
 import { ComponentTree } from './ComponentTree'
 
@@ -102,7 +103,7 @@ export const EditorComponentTree: FC<EditorComponentTreeProps> = ({
         case 'stitch-line':
           return <StitchLineActionsMenu onDelete={handleStitchLineDelete} size="2xs" stitchLine={node.stitchLine} />
         case 'pocket-item-reference':
-          return null
+          return <PocketItemReferenceActionsMenu itemId={node.item.id} pocketId={node.pocketId} />
       }
     },
     [handleHoleDelete, handleStitchLineDelete, assembly],
