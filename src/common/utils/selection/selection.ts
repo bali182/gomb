@@ -1,9 +1,27 @@
 import { AssemblyAccessorSchema } from '../../schemas/accessors'
 import { BindingSchema } from '../../schemas/bindings'
-import { ComponentSchema, PocketSchema } from '../../schemas/components'
-import { PocketItemSchema } from '../../schemas/pocketItem'
-import { PocketOpeningSchema } from '../../schemas/pocketOpening'
 import {
+  ComponentSchema,
+  FrontPocketSchema,
+  GuideSchema,
+  PanelSchema,
+  PocketClusterSchema,
+  PocketSchema,
+  RootPanelFaceSchema,
+  RootPanelSchema,
+  TPocketSchema,
+} from '../../schemas/components'
+import { HoleSchema } from '../../schemas/hole'
+import { PocketItemSchema } from '../../schemas/pocketItem'
+import {
+  OpticalIllusionPocketOpeningSchema,
+  PocketOpeningSchema,
+  RecessedPocketOpeningSchema,
+  SlantedPocketOpeningSchema,
+  StraightPocketOpeningSchema,
+} from '../../schemas/pocketOpening'
+import {
+  AssemblyItemSelectionIdSchema,
   BindingSelectionIdSchema,
   ComponentBoundsStitchLineSelectionIdSchema,
   ComponentSelectionIdSchema,
@@ -27,9 +45,10 @@ import {
   TPocketSelectionIdSchema,
   TPocketStitchLineSelectionIdSchema,
 } from '../../schemas/selectionId'
-import { StitchLineSchema } from '../../schemas/stitching'
+import { ComponentBoundsStitchLineSchema, StitchLineSchema, TPocketStitchLineSchema } from '../../schemas/stitching'
 import { AssemblyItemSchema } from '../../schemas/subProject'
 import { isDefined } from '../isDefined'
+import { narrowers } from '../narrowers'
 
 export const selection = {
   create: {
@@ -114,18 +133,13 @@ export const selection = {
   },
 
   resolve: {
-    assemblyItem(accessor: AssemblyAccessorSchema, s: SelectionIdSchema): AssemblyItemSchema | undefined {
-      const parts = s.split(':')
-      if (parts.length !== 2) {
+    assemblyItem(accessor: AssemblyAccessorSchema, s: AssemblyItemSelectionIdSchema): AssemblyItemSchema | undefined {
+      const parsed = parseAssemblyItemSelectionId(s)
+      if (!isDefined(parsed)) {
         return undefined
       }
 
-      const [type, encodedId] = parts
-      const id = decode(encodedId)
-      if (!isDefined(id)) {
-        return undefined
-      }
-
+      const { type, id } = parsed
       switch (type) {
         case 'root-panel':
           return accessor.optional.component.rootPanel(id)
@@ -161,9 +175,146 @@ export const selection = {
       }
     },
 
+    component(accessor: AssemblyAccessorSchema, s: ComponentSelectionIdSchema): ComponentSchema | undefined {
+      const parsed = parseAssemblyItemSelectionId(s)
+      if (!isDefined(parsed)) {
+        return undefined
+      }
+
+      const model = accessor.optional.component.byId(parsed.id)
+      return model?.type === parsed.type ? model : undefined
+    },
+
+    stitchLine(accessor: AssemblyAccessorSchema, s: StitchLineSelectionIdSchema): StitchLineSchema | undefined {
+      const parsed = parseAssemblyItemSelectionId(s)
+      if (!isDefined(parsed)) {
+        return undefined
+      }
+
+      const model = accessor.optional.stitchLine.byId(parsed.id)
+      return model?.type === parsed.type ? model : undefined
+    },
+
+    pocketOpening(
+      accessor: AssemblyAccessorSchema,
+      s: PocketOpeningSelectionIdSchema,
+    ): PocketOpeningSchema | undefined {
+      const parsed = parseAssemblyItemSelectionId(s)
+      if (!isDefined(parsed)) {
+        return undefined
+      }
+
+      const model = accessor.optional.pocketOpening.byId(parsed.id)
+      return model?.type === parsed.type ? model : undefined
+    },
+
+    rootPanel(accessor: AssemblyAccessorSchema, s: RootPanelSelectionIdSchema): RootPanelSchema | undefined {
+      const parsed = parseAssemblyItemSelectionId(s)
+      return isDefined(parsed) ? accessor.optional.component.rootPanel(parsed.id) : undefined
+    },
+
+    rootPanelFace(
+      accessor: AssemblyAccessorSchema,
+      s: RootPanelFaceSelectionIdSchema,
+    ): RootPanelFaceSchema | undefined {
+      const parsed = parseAssemblyItemSelectionId(s)
+      return isDefined(parsed) ? accessor.optional.component.rootPanelFace(parsed.id) : undefined
+    },
+
+    panel(accessor: AssemblyAccessorSchema, s: PanelSelectionIdSchema): PanelSchema | undefined {
+      const parsed = parseAssemblyItemSelectionId(s)
+      return isDefined(parsed) ? accessor.optional.component.panel(parsed.id) : undefined
+    },
+
+    pocketCluster(
+      accessor: AssemblyAccessorSchema,
+      s: PocketClusterSelectionIdSchema,
+    ): PocketClusterSchema | undefined {
+      const parsed = parseAssemblyItemSelectionId(s)
+      return isDefined(parsed) ? accessor.optional.component.pocketCluster(parsed.id) : undefined
+    },
+
+    frontPocket(accessor: AssemblyAccessorSchema, s: FrontPocketSelectionIdSchema): FrontPocketSchema | undefined {
+      const parsed = parseAssemblyItemSelectionId(s)
+      return isDefined(parsed) ? accessor.optional.component.frontPocket(parsed.id) : undefined
+    },
+
+    tPocket(accessor: AssemblyAccessorSchema, s: TPocketSelectionIdSchema): TPocketSchema | undefined {
+      const parsed = parseAssemblyItemSelectionId(s)
+      return isDefined(parsed) ? accessor.optional.component.tPocket(parsed.id) : undefined
+    },
+
+    guide(accessor: AssemblyAccessorSchema, s: GuideSelectionIdSchema): GuideSchema | undefined {
+      const parsed = parseAssemblyItemSelectionId(s)
+      return isDefined(parsed) ? accessor.optional.component.guide(parsed.id) : undefined
+    },
+
+    componentBoundsStitchLine(
+      accessor: AssemblyAccessorSchema,
+      s: ComponentBoundsStitchLineSelectionIdSchema,
+    ): ComponentBoundsStitchLineSchema | undefined {
+      const parsed = parseAssemblyItemSelectionId(s)
+      return isDefined(parsed) ? accessor.optional.stitchLine.bounds(parsed.id) : undefined
+    },
+
+    tPocketStitchLine(
+      accessor: AssemblyAccessorSchema,
+      s: TPocketStitchLineSelectionIdSchema,
+    ): TPocketStitchLineSchema | undefined {
+      const parsed = parseAssemblyItemSelectionId(s)
+      return isDefined(parsed) ? accessor.optional.stitchLine.tPocket(parsed.id) : undefined
+    },
+
+    hole(accessor: AssemblyAccessorSchema, s: HoleSelectionIdSchema): HoleSchema | undefined {
+      const parsed = parseAssemblyItemSelectionId(s)
+      return isDefined(parsed) ? accessor.optional.hole.byId(parsed.id) : undefined
+    },
+
+    binding(accessor: AssemblyAccessorSchema, s: BindingSelectionIdSchema): BindingSchema | undefined {
+      const parsed = parseAssemblyItemSelectionId(s)
+      return isDefined(parsed) ? accessor.optional.binding.byId(parsed.id) : undefined
+    },
+
+    pocketItem(accessor: AssemblyAccessorSchema, s: PocketItemSelectionIdSchema): PocketItemSchema | undefined {
+      const parsed = parseAssemblyItemSelectionId(s)
+      return isDefined(parsed) ? accessor.optional.pocketItem.byId(parsed.id) : undefined
+    },
+
+    straightPocketOpening(
+      accessor: AssemblyAccessorSchema,
+      s: StraightPocketOpeningSelectionIdSchema,
+    ): StraightPocketOpeningSchema | undefined {
+      const opening = selection.resolve.pocketOpening(accessor, s)
+      return isDefined(opening) && narrowers.is.straightPocketOpening(opening) ? opening : undefined
+    },
+
+    recessedPocketOpening(
+      accessor: AssemblyAccessorSchema,
+      s: RecessedPocketOpeningSelectionIdSchema,
+    ): RecessedPocketOpeningSchema | undefined {
+      const opening = selection.resolve.pocketOpening(accessor, s)
+      return isDefined(opening) && narrowers.is.recessedPocketOpening(opening) ? opening : undefined
+    },
+
+    slantedPocketOpening(
+      accessor: AssemblyAccessorSchema,
+      s: SlantedPocketOpeningSelectionIdSchema,
+    ): SlantedPocketOpeningSchema | undefined {
+      const opening = selection.resolve.pocketOpening(accessor, s)
+      return isDefined(opening) && narrowers.is.slantedPocketOpening(opening) ? opening : undefined
+    },
+
+    opticalIllusionPocketOpening(
+      accessor: AssemblyAccessorSchema,
+      s: OpticalIllusionPocketOpeningSelectionIdSchema,
+    ): OpticalIllusionPocketOpeningSchema | undefined {
+      const opening = selection.resolve.pocketOpening(accessor, s)
+      return isDefined(opening) && narrowers.is.opticalIllusionPocketOpening(opening) ? opening : undefined
+    },
+
     pocketItemReference(
       accessor: AssemblyAccessorSchema,
-      s: SelectionIdSchema,
+      s: PocketItemReferenceSelectionIdSchema,
     ): [PocketSchema, PocketItemSchema] | undefined {
       if (!selection.is.pocketItemReference(s)) {
         return undefined
@@ -201,4 +352,29 @@ const decode = (id: string): string | undefined => {
   } catch {
     return undefined
   }
+}
+
+type AssemblyItemSelectionType<S extends AssemblyItemSelectionIdSchema> =
+  S extends `${infer Type extends AssemblyItemSchema['type']}:${string}` ? Type : never
+
+type ParsedAssemblyItemSelectionId<S extends AssemblyItemSelectionIdSchema> = {
+  type: AssemblyItemSelectionType<S>
+  id: string
+}
+
+const parseAssemblyItemSelectionId = <S extends AssemblyItemSelectionIdSchema>(
+  s: S,
+): ParsedAssemblyItemSelectionId<S> | undefined => {
+  const parts = s.split(':')
+  if (parts.length !== 2) {
+    return undefined
+  }
+
+  const [type, encodedId] = parts
+  const id = decode(encodedId)
+  if (!isDefined(id)) {
+    return undefined
+  }
+
+  return { type: type as AssemblyItemSelectionType<S>, id }
 }

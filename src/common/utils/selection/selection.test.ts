@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 import { customPocketItemTemplate } from '../../data/pocketItemTemplates'
+import type { AssemblyItemSelectionIdSchema, PocketItemReferenceSelectionIdSchema } from '../../schemas/selectionId'
 import { d } from '../../testData'
 import { EN } from '../../translations/en'
 import { accessors } from '../accessors'
@@ -86,7 +87,7 @@ describe('selection', () => {
     expect(selection.resolve.assemblyItem(accessor, id)).toBe(model)
   })
 
-  it('creates and identifies IDs by group', () => {
+  it('creates, identifies and resolves IDs by group', () => {
     const allComponents = [root, frontFace, ...components]
     const componentIds = allComponents.map(selection.create.component)
     const stitchLineIds = stitchLines.map(selection.create.stitchLine)
@@ -103,6 +104,73 @@ describe('selection', () => {
     expect(selection.is.component(selection.create.hole(hole.id))).toBe(false)
     expect(selection.is.stitchLine(selection.create.panel(panel.id))).toBe(false)
     expect(selection.is.pocketOpening(selection.create.pocketItem(item.id))).toBe(false)
+    expect(componentIds.map((id) => selection.resolve.component(accessor, id))).toEqual(allComponents)
+    expect(stitchLineIds.map((id) => selection.resolve.stitchLine(accessor, id))).toEqual(stitchLines)
+    expect(pocketOpeningIds.map((id) => selection.resolve.pocketOpening(accessor, id))).toEqual(pocketOpenings)
+  })
+
+  it('resolves each concrete model type through its own resolver', () => {
+    expect(selection.resolve.rootPanel(accessor, selection.create.rootPanel(root.id))).toBe(root)
+    expect(selection.resolve.rootPanelFace(accessor, selection.create.rootPanelFace(frontFace.id))).toBe(frontFace)
+    expect(selection.resolve.panel(accessor, selection.create.panel(panel.id))).toBe(panel)
+    expect(selection.resolve.pocketCluster(accessor, selection.create.pocketCluster(cluster.id))).toBe(cluster)
+    expect(selection.resolve.frontPocket(accessor, selection.create.frontPocket(frontPocket.id))).toBe(frontPocket)
+    expect(selection.resolve.tPocket(accessor, selection.create.tPocket(tPocket.id))).toBe(tPocket)
+    expect(selection.resolve.guide(accessor, selection.create.guide(guide.id))).toBe(guide)
+    expect(
+      selection.resolve.componentBoundsStitchLine(
+        accessor,
+        selection.create.componentBoundsStitchLine(boundsStitchLine.id),
+      ),
+    ).toBe(boundsStitchLine)
+    expect(
+      selection.resolve.tPocketStitchLine(accessor, selection.create.tPocketStitchLine(tPocketStitchLine.id)),
+    ).toBe(tPocketStitchLine)
+    expect(selection.resolve.hole(accessor, selection.create.hole(hole.id))).toBe(hole)
+    expect(selection.resolve.binding(accessor, selection.create.equalBinding(binding.id))).toBe(binding)
+    expect(selection.resolve.straightPocketOpening(accessor, selection.create.straightPocketOpening(straight.id))).toBe(
+      straight,
+    )
+    expect(selection.resolve.recessedPocketOpening(accessor, selection.create.recessedPocketOpening(recessed.id))).toBe(
+      recessed,
+    )
+    expect(selection.resolve.slantedPocketOpening(accessor, selection.create.slantedPocketOpening(slanted.id))).toBe(
+      slanted,
+    )
+    expect(
+      selection.resolve.opticalIllusionPocketOpening(
+        accessor,
+        selection.create.opticalIllusionPocketOpening(opticalIllusion.id),
+      ),
+    ).toBe(opticalIllusion)
+    expect(selection.resolve.pocketItem(accessor, selection.create.pocketItem(item.id))).toBe(item)
+  })
+
+  it('rejects a prefix that disagrees with the stored model type', () => {
+    expect(selection.resolve.component(accessor, selection.create.frontPocket(tPocket.id))).toBeUndefined()
+    expect(
+      selection.resolve.stitchLine(accessor, selection.create.tPocketStitchLine(boundsStitchLine.id)),
+    ).toBeUndefined()
+    expect(
+      selection.resolve.pocketOpening(accessor, selection.create.slantedPocketOpening(straight.id)),
+    ).toBeUndefined()
+    expect(selection.resolve.frontPocket(accessor, selection.create.frontPocket(tPocket.id))).toBeUndefined()
+    expect(
+      selection.resolve.slantedPocketOpening(accessor, selection.create.slantedPocketOpening(straight.id)),
+    ).toBeUndefined()
+  })
+
+  it('requires the selection ID category for each general resolver', () => {
+    expectTypeOf(selection.resolve.assemblyItem).parameter(1).toEqualTypeOf<AssemblyItemSelectionIdSchema>()
+    expectTypeOf(selection.resolve.pocketItemReference)
+      .parameter(1)
+      .toEqualTypeOf<PocketItemReferenceSelectionIdSchema>()
+  })
+
+  it('rejects malformed or missing IDs in the specific resolvers', () => {
+    expect(selection.resolve.component(accessor, 'panel:bad%ZZ')).toBeUndefined()
+    expect(selection.resolve.panel(accessor, 'panel:too:many')).toBeUndefined()
+    expect(selection.resolve.hole(accessor, selection.create.hole('missing'))).toBeUndefined()
   })
 
   it('matches and resolves each occurrence of a shared item separately', () => {
@@ -132,7 +200,6 @@ describe('selection', () => {
     selection.create.panel('missing'),
     selection.create.panel(root.id),
     selection.create.slantedPocketOpening(straight.id),
-    selection.create.pocketItemReference(frontPocket.id, item.id),
   ] as const)('rejects invalid or unresolved model ID %s', (id) => {
     expect(selection.resolve.assemblyItem(accessor, id)).toBeUndefined()
   })
@@ -141,7 +208,6 @@ describe('selection', () => {
     'pocket-item-reference:bad%ZZ:item',
     'pocket-item-reference:pocket:bad%ZZ',
     'pocket-item-reference:too:many:parts',
-    selection.create.pocketItem(item.id),
     selection.create.pocketItemReference('missing-pocket', item.id),
     selection.create.pocketItemReference(panel.id, item.id),
     selection.create.pocketItemReference(emptyPocket.id, item.id),
