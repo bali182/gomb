@@ -1,8 +1,7 @@
 import { useCallback, useMemo } from 'react'
 
 import type { TabsValueChangeDetails } from '@chakra-ui/react'
-import { useAtom } from 'jotai'
-import { floatingEditorTabsAtom } from '../state/floatingEditorTabsAtom'
+import { useFloatingEditorTabs } from './useFloatingEditorTabs'
 
 type UseFloatingEditorTabResult = {
   activeTab: string
@@ -20,21 +19,16 @@ export const useFloatingEditorTab = ({
   defaultTab,
   tabs,
 }: UseFloatingEditorTabParams): UseFloatingEditorTabResult => {
-  const [storedTabs, setTabs] = useAtom(floatingEditorTabsAtom)
+  const { tabs: storedTabs, setTab } = useFloatingEditorTabs()
   const activeTab = storedTabs[modelId] ?? defaultTab
 
   const possibleTabs = useMemo<Set<string>>(() => new Set(Object.values(tabs)), [tabs])
 
   const onTabChange = useCallback(
     (details: TabsValueChangeDetails): void => {
-      setTabs((current: Partial<Record<string, string>>): Partial<Record<string, string>> => {
-        if (current[modelId] === details.value) {
-          return current
-        }
-        return { ...current, [modelId]: details.value }
-      })
+      setTab(modelId, details.value)
     },
-    [modelId, setTabs],
+    [modelId, setTab],
   )
 
   return { activeTab: possibleTabs.has(activeTab) ? activeTab : defaultTab, onTabChange }
