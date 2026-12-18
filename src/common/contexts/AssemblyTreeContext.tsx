@@ -26,7 +26,7 @@ type AssemblyTreeProviderProps = {
 const AssemblyTreeContext = createContext<AssemblyTreeContextValue | undefined>(undefined)
 
 export const AssemblyTreeProvider: FC<AssemblyTreeProviderProps> = ({ children }) => {
-  const { assembly } = useAssembly()
+  const { assembly, accessor } = useAssembly()
   const collection = useComponentTreeCollection(assembly, {
     showHoles: true,
     showStitchLines: true,
@@ -34,8 +34,8 @@ export const AssemblyTreeProvider: FC<AssemblyTreeProviderProps> = ({ children }
   })
   const [expandedNodeIdsByAssemblyId, setExpandedNodeIdsByAssemblyId] = useAtom(assemblyTreeExpandedNodeIdsAtom)
   const defaultExpandedNodeIds = useMemo<string[]>(
-    () => [treeNodeIdFactory.components.component(assembly.root)],
-    [assembly.root],
+    () => [treeNodeIdFactory.components.component(accessor.component.rootPanel())],
+    [accessor],
   )
   const openNodeIds = expandedNodeIdsByAssemblyId[assembly.id] ?? defaultExpandedNodeIds
 

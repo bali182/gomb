@@ -5,9 +5,8 @@ import { useDrawAreaContext } from '../../../contexts/DrawAreaContext'
 import { useAssembly } from '../../../hooks/useAssembly'
 import { usePocketItemEditorReference } from '../../../hooks/usePocketItemEditorReference'
 import type { ComponentTreeNodeSchema } from '../../../schemas/treeNodes'
-import { treeNodeIdFactory } from '../../../utils/factory/treeIdFactory'
 import { isDefined } from '../../../utils/isDefined'
-import { narrowers } from '../../../utils/narrowers'
+import { selection as selectionIds } from '../../../utils/selection/selection'
 import { ComponentActionsMenu } from '../../action-menus/ComponentActionsMenu'
 import { HoleActionsMenu } from '../../action-menus/HoleActionsMenu'
 import { PocketItemReferenceActionsMenu } from '../../action-menus/PocketItemReferenceActionsMenu'
@@ -26,29 +25,23 @@ export const EditorComponentTree: FC<EditorComponentTreeProps> = ({
   onExpandedChange,
 }) => {
   const { selection } = useDrawAreaContext()
-  const { assembly, isComputing } = useAssembly()
+  const { assembly, accessor, isComputing } = useAssembly()
   const { selected } = selection
-  const selectedPocketItemId = isDefined(selected) && narrowers.is.pocketItem(selected) ? selected.id : undefined
-  const { pocket } = usePocketItemEditorReference(selectedPocketItemId)
+  const selectedPocketItem =
+    isDefined(selected) && selectionIds.is.pocketItem(selected)
+      ? selectionIds.resolve.pocketItem(accessor, selected)
+      : undefined
+  const { pocket } = usePocketItemEditorReference(selectedPocketItem?.id)
 
   const selectedNodeIds = useMemo<string[]>(() => {
-    if (!isDefined(selected)) {
-      return []
+    if (isDefined(selected) && isDefined(collection.findNode(selected))) {
+      return [selected]
     }
-    if (narrowers.is.component(selected)) {
-      return [treeNodeIdFactory.components.component(selected.id)]
-    }
-    if (narrowers.is.hole(selected)) {
-      return [treeNodeIdFactory.components.hole(selected.id)]
-    }
-    if (narrowers.is.stitchLine(selected)) {
-      return [treeNodeIdFactory.components.stitchLine(selected.id)]
-    }
-    if (isDefined(selectedPocketItemId) && isDefined(pocket)) {
-      return [treeNodeIdFactory.components.pocketItemReference(pocket.id, selectedPocketItemId)]
+    if (isDefined(selectedPocketItem) && isDefined(pocket)) {
+      return [selectionIds.create.pocketItemReference(pocket.id, selectedPocketItem.id)]
     }
     return []
-  }, [selected, pocket, selectedPocketItemId])
+  }, [selected, collection, pocket, selectedPocketItem])
 
   const handleSelectionChange = useCallback(
     (nodeIds: string[]): void => {
@@ -61,13 +54,10 @@ export const EditorComponentTree: FC<EditorComponentTreeProps> = ({
         case 'component-tree-root':
           return
         case 'component':
-          return selection.select(node.component)
         case 'hole':
-          return selection.select(node.hole)
         case 'stitch-line':
-          return selection.select(node.stitchLine)
         case 'pocket-item-reference':
-          return selection.select(node.item)
+          return selection.select(node.id)
       }
     },
     [collection, selection],
@@ -75,7 +65,7 @@ export const EditorComponentTree: FC<EditorComponentTreeProps> = ({
 
   const handleHoleDelete = useCallback(
     (holeId: string): void => {
-      if (selection.selected?.id === holeId) {
+      if (isDefined(selection.selected) && selectionIds.matches.hole(selection.selected, holeId)) {
         selection.clearSelection()
       }
     },
@@ -84,11 +74,16 @@ export const EditorComponentTree: FC<EditorComponentTreeProps> = ({
 
   const handleStitchLineDelete = useCallback(
     (stitchLineId: string): void => {
-      if (selection.selected?.id === stitchLineId) {
+      const stitchLine = accessor.optional.stitchLine.byId(stitchLineId)
+      if (
+        isDefined(stitchLine) &&
+        isDefined(selection.selected) &&
+        selectionIds.matches.stitchLine(selection.selected, stitchLine)
+      ) {
         selection.clearSelection()
       }
     },
-    [selection],
+    [accessor, selection],
   )
 
   const renderMenu = useCallback(

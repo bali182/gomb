@@ -3,6 +3,15 @@ import type { ComponentSchema } from './components'
 import type { HoleSchema } from './hole'
 import type { PocketItemSchema } from './pocketItem'
 import type { PocketOpeningSchema } from './pocketOpening'
+import type {
+  BindingSelectionIdSchema,
+  ComponentSelectionIdSchema,
+  HoleSelectionIdSchema,
+  PocketItemReferenceSelectionIdSchema,
+  PocketItemSelectionIdSchema,
+  PocketOpeningSelectionIdSchema,
+  StitchLineSelectionIdSchema,
+} from './selectionId'
 import type { StitchLineSchema } from './stitching'
 
 export type ComponentTreeRootNodeSchema = {
@@ -13,7 +22,7 @@ export type ComponentTreeRootNodeSchema = {
 
 export type ComponentTreeItemNodeSchema = {
   kind: 'component'
-  id: string
+  id: ComponentSelectionIdSchema
   component: ComponentSchema
   hasPocketInSubtree: boolean
   parentId: string | undefined
@@ -23,21 +32,21 @@ export type ComponentTreeItemNodeSchema = {
 
 export type HoleTreeNodeSchema = {
   kind: 'hole'
-  id: string
+  id: HoleSelectionIdSchema
   hole: HoleSchema
   children: ComponentTreeNodeSchema[]
 }
 
 export type StitchLineTreeNodeSchema = {
   kind: 'stitch-line'
-  id: string
+  id: StitchLineSelectionIdSchema
   stitchLine: StitchLineSchema
   children: ComponentTreeNodeSchema[]
 }
 
 export type PocketItemReferenceTreeNodeSchema = {
   kind: 'pocket-item-reference'
-  id: string
+  id: PocketItemReferenceSelectionIdSchema
   item: PocketItemSchema
   pocketId: string
   nextItemId: string | undefined
@@ -59,7 +68,7 @@ export type PocketItemTreeRootNodeSchema = {
 
 export type PocketItemTreeItemNodeSchema = {
   kind: 'pocket-item'
-  id: string
+  id: PocketItemSelectionIdSchema
   item: PocketItemSchema
 }
 
@@ -73,7 +82,7 @@ export type PocketOpeningTreeRootNodeSchema = {
 
 export type PocketOpeningTreeItemNodeSchema = {
   kind: 'pocket-opening'
-  id: string
+  id: PocketOpeningSelectionIdSchema
   opening: PocketOpeningSchema
 }
 
@@ -86,7 +95,7 @@ export type BindingTreeRootNodeSchema = {
 }
 export type BindingTreeItemNodeSchema = {
   kind: 'binding'
-  id: string
+  id: BindingSelectionIdSchema
   binding: BindingSchema
 }
 export type BindingTreeNodeSchema = BindingTreeRootNodeSchema | BindingTreeItemNodeSchema

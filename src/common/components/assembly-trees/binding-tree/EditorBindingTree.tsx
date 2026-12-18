@@ -3,7 +3,7 @@ import { useDrawAreaContext } from '../../../contexts/DrawAreaContext'
 import { useAssembly } from '../../../hooks/useAssembly'
 import type { BindingTreeItemNodeSchema } from '../../../schemas/treeNodes'
 import { isDefined } from '../../../utils/isDefined'
-import { narrowers } from '../../../utils/narrowers'
+import { selection as selectionIds } from '../../../utils/selection/selection'
 import { BindingActionsMenu } from '../../action-menus/BindingActionsMenu'
 import { BindingTree } from './BindingTree'
 import { useBindingTreeCollection } from './utils/useBindingTreeCollection'
@@ -15,11 +15,7 @@ export const EditorBindingTree: FC = () => {
 
   const handleDelete = useCallback(
     (bindingId: string): void => {
-      if (
-        isDefined(selection.selected) &&
-        narrowers.is.binding(selection.selected) &&
-        selection.selected.id === bindingId
-      ) {
+      if (isDefined(selection.selected) && selectionIds.matches.equalBinding(selection.selected, bindingId)) {
         selection.clearSelection()
       }
     },

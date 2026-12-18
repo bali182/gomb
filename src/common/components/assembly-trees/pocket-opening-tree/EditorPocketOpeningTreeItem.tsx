@@ -36,8 +36,8 @@ export const EditorPocketOpeningTreeItem: FC<EditorPocketOpeningTreeItemProps> =
   }, [])
 
   const handlePointerEnter = useCallback((): void => {
-    selection.hover(opening)
-  }, [opening, selection])
+    selection.hover(node.id)
+  }, [node.id, selection])
 
   const handlePointerLeave = useCallback((): void => {
     selection.clearHover()

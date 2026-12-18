@@ -58,6 +58,7 @@ const childTypes: ComponentSchema['type'][] = ['panel', 'guide', 'pocket-cluster
 export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, size, assembly, onDelete = noop }) => {
   const { openDialog } = useEditorDialogsContext()
   const { expand } = useAssemblyTree()
+  const componentNodeId = treeNodeIdFactory.components.component(component)
   const { t } = useTranslation()
   const { project } = useProject()
   const { settings } = useGlobalSettings()
@@ -111,9 +112,9 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, siz
   const handleAddChild = useCallback(
     (type: ComponentSchema['type']): void => {
       addComponent({ parentId: component.id, type, position: type === 't-pocket' ? 'start' : 'end' })
-      expand(treeNodeIdFactory.components.component(component.id))
+      expand(componentNodeId)
     },
-    [addComponent, component.id, expand],
+    [addComponent, component.id, componentNodeId, expand],
   )
 
   const handleDelete = useCallback((): void => {
@@ -162,15 +163,15 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, siz
   const handleAddStitchLine = useCallback(
     (type: StitchLineSchema['type']): void => {
       addStitchLine({ targetType: 'component', targetId: component.id, type })
-      expand(treeNodeIdFactory.components.component(component.id))
+      expand(componentNodeId)
     },
-    [addStitchLine, component.id, expand],
+    [addStitchLine, component.id, componentNodeId, expand],
   )
 
   const handleAddHole = useCallback((): void => {
     addHole({ targetId: component.id })
-    expand(treeNodeIdFactory.components.component(component.id))
-  }, [addHole, component.id, expand])
+    expand(componentNodeId)
+  }, [addHole, component.id, componentNodeId, expand])
 
   const handleExportPng = useCallback(async (): Promise<void> => {
     try {

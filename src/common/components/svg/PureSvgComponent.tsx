@@ -1,12 +1,13 @@
 import { memo, useMemo, type MouseEvent, type PointerEvent } from 'react'
 import type { RectSchema } from '../../schemas/geometry'
+import type { ComponentSelectionIdSchema } from '../../schemas/selectionId'
 import type { SvgDrawingModeSchema } from '../../schemas/svg'
 import { isDefined } from '../../utils/isDefined'
 import { SelectionShadow, type SelectionShadowPath } from './SelectionShadow'
 
 type PureSvgComponentProps = {
   mode: SvgDrawingModeSchema
-  componentId: string
+  selectionId: ComponentSelectionIdSchema
   path: string
   boundingRect: RectSchema
   fillColor: string | undefined
@@ -23,7 +24,7 @@ type PureSvgComponentProps = {
 
 export const PureSvgComponent = memo(function PureSvgComponent({
   mode,
-  componentId,
+  selectionId,
   path,
   boundingRect,
   fillColor,
@@ -59,7 +60,7 @@ export const PureSvgComponent = memo(function PureSvgComponent({
       )}
       <path
         d={path}
-        data-component-id={componentId}
+        data-tree-draw-area-selection-id={selectionId}
         fill={isSelected ? 'none' : fillColor}
         stroke={isHitArea ? 'transparent' : isSelected ? selectionColor : strokeColor}
         strokeWidth={isHitArea ? (hitAreaStrokeWidth ?? strokeWidth) : strokeWidth}
@@ -72,7 +73,7 @@ export const PureSvgComponent = memo(function PureSvgComponent({
       {hasSeparateHitArea && (
         <path
           d={path}
-          data-component-id={componentId}
+          data-tree-draw-area-selection-id={selectionId}
           fill="transparent"
           stroke="transparent"
           strokeWidth={hitAreaStrokeWidth}

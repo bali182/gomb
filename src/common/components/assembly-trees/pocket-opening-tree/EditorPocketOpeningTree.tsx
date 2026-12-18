@@ -4,20 +4,19 @@ import { PiStarDuotone } from 'react-icons/pi'
 import { useDrawAreaContext } from '../../../contexts/DrawAreaContext'
 import { useAssembly } from '../../../hooks/useAssembly'
 import type { PocketOpeningTreeItemNodeSchema } from '../../../schemas/treeNodes'
-import { treeNodeIdFactory } from '../../../utils/factory/treeIdFactory'
 import { isDefined } from '../../../utils/isDefined'
-import { narrowers } from '../../../utils/narrowers'
+import { selection as selectionIds } from '../../../utils/selection/selection'
 import { PocketOpeningActionsMenu } from '../../action-menus/PocketOpeningActionsMenu'
 import { PocketOpeningTree } from './PocketOpeningTree'
 import { usePocketOpeningTreeCollection } from './utils/usePocketOpeningTreeCollection'
 
 export const EditorPocketOpeningTree: FC = () => {
-  const { assembly, isComputing } = useAssembly()
+  const { assembly, accessor, isComputing } = useAssembly()
   const { selection } = useDrawAreaContext()
   const collection = usePocketOpeningTreeCollection(assembly)
   const selectedNodeIds = useMemo<string[]>(() => {
-    if (isDefined(selection.selected) && narrowers.is.pocketOpening(selection.selected)) {
-      return [treeNodeIdFactory.pocketOpenings.pocketOpening(selection.selected.id)]
+    if (isDefined(selection.selected) && selectionIds.is.pocketOpening(selection.selected)) {
+      return [selection.selected]
     }
     return []
   }, [selection.selected])
@@ -27,7 +26,7 @@ export const EditorPocketOpeningTree: FC = () => {
       const nodeId = nodeIds[0]
       const node = isDefined(nodeId) ? collection.findNode(nodeId) : undefined
       if (isDefined(node) && node.kind === 'pocket-opening') {
-        selection.select(node.opening)
+        selection.select(node.id)
       }
     },
     [collection, selection],
@@ -35,15 +34,16 @@ export const EditorPocketOpeningTree: FC = () => {
 
   const handleDelete = useCallback(
     (openingId: string): void => {
+      const opening = accessor.optional.pocketOpening.byId(openingId)
       if (
+        isDefined(opening) &&
         isDefined(selection.selected) &&
-        narrowers.is.pocketOpening(selection.selected) &&
-        selection.selected.id === openingId
+        selectionIds.matches.pocketOpening(selection.selected, opening)
       ) {
         selection.clearSelection()
       }
     },
-    [selection],
+    [accessor, selection],
   )
   const renderMenu = useCallback(
     (node: PocketOpeningTreeItemNodeSchema): ReactNode => (

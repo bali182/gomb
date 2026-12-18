@@ -31,8 +31,8 @@ export const EditorHoleTreeItem: FC<EditorHoleTreeItemProps> = ({ node, indexPat
   }, [])
 
   const handlePointerEnter = useCallback((): void => {
-    selection.hover(hole)
-  }, [hole, selection])
+    selection.hover(node.id)
+  }, [node.id, selection])
 
   const handlePointerLeave = useCallback((): void => {
     selection.clearHover()

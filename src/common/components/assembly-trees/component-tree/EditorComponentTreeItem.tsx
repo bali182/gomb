@@ -46,8 +46,8 @@ export const EditorComponentTreeItem: FC<EditorComponentTreeItemProps> = ({
   }, [])
 
   const handlePointerEnter = useCallback((): void => {
-    selection.hover(component)
-  }, [component, selection])
+    selection.hover(node.id)
+  }, [node.id, selection])
 
   const handlePointerLeave = useCallback((): void => {
     selection.clearHover()

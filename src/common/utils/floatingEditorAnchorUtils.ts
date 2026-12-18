@@ -3,27 +3,40 @@ import type { HasTargetSchema } from '../schemas/common'
 import type { ComponentSchema } from '../schemas/components'
 import type { HoleSchema } from '../schemas/hole'
 import type { PocketOpeningSchema } from '../schemas/pocketOpening'
+import type {
+  ComponentSelectionIdSchema,
+  HoleSelectionIdSchema,
+  SelectionIdSchema,
+  StitchLineSelectionIdSchema,
+} from '../schemas/selectionId'
 import type { StitchLineSchema } from '../schemas/stitching'
 import type { AssemblySchema } from '../schemas/subProject'
 import { accessors } from './accessors'
 import { isDefined } from './isDefined'
 import { narrowers } from './narrowers'
+import { selection } from './selection/selection'
 
 export type FloatingEditorAnchor = {
   contextElement: Element
   getBoundingClientRect: () => DOMRect
 }
 
-const getComponentSvgElement = (componentId: string): SVGGraphicsElement | undefined => {
-  return document.querySelector<SVGGraphicsElement>(`[data-component-id="${CSS.escape(componentId)}"]`) ?? undefined
+const getDrawAreaSelector = (selectionId: SelectionIdSchema): string =>
+  `[data-tree-draw-area-selection-id="${CSS.escape(selectionId)}"]`
+
+const getTreeNodeSelector = (selectionId: SelectionIdSchema): string =>
+  `[data-tree-selection-id="${CSS.escape(selectionId)}"]`
+
+const getComponentSvgElement = (selectionId: ComponentSelectionIdSchema): SVGGraphicsElement | undefined => {
+  return document.querySelector<SVGGraphicsElement>(getDrawAreaSelector(selectionId)) ?? undefined
 }
 
-const getHoleHighlightElement = (holeId: string): SVGPathElement | undefined => {
-  return document.querySelector<SVGPathElement>(`[data-hole-id="${CSS.escape(holeId)}"]`) ?? undefined
+const getHoleHighlightElement = (selectionId: HoleSelectionIdSchema): SVGPathElement | undefined => {
+  return document.querySelector<SVGPathElement>(getDrawAreaSelector(selectionId)) ?? undefined
 }
 
-const getStitchLineRouteElements = (stitchLineId: string): SVGGElement[] => {
-  return Array.from(document.querySelectorAll<SVGGElement>(`[data-stitch-line-id="${CSS.escape(stitchLineId)}"]`))
+const getStitchLineRouteElements = (selectionId: StitchLineSelectionIdSchema): SVGGElement[] => {
+  return Array.from(document.querySelectorAll<SVGGElement>(getDrawAreaSelector(selectionId)))
 }
 
 const getComponentAnchor = (model: ComponentSchema, assembly: AssemblySchema): FloatingEditorAnchor | undefined => {
@@ -31,7 +44,7 @@ const getComponentAnchor = (model: ComponentSchema, assembly: AssemblySchema): F
   const component = narrowers.is.rootPanelFace(model)
     ? narrowers.assert.rootPanel(accessor.component.parent(model.id))
     : model
-  const componentElement = getComponentSvgElement(component.id)
+  const componentElement = getComponentSvgElement(selection.create.component(component))
   return isDefined(componentElement) ? getElementAnchor(componentElement) : undefined
 }
 
@@ -45,7 +58,7 @@ const getStitchLineAnchor = (model: StitchLineSchema, assembly: AssemblySchema):
   return getFallbackAnchor(targetAnchor, () => {
     return getBoundingClientRect([
       targetAnchor.getBoundingClientRect(),
-      ...getStitchLineRouteElements(model.id).map((e) => e.getBoundingClientRect()),
+      ...getStitchLineRouteElements(selection.create.stitchLine(model)).map((e) => e.getBoundingClientRect()),
     ])
   })
 }
@@ -59,29 +72,31 @@ const getHoleAnchor = (model: HoleSchema, assembly: AssemblySchema): FloatingEdi
     return undefined
   }
 
-  return getFallbackAnchor(componentAnchor, () => getHoleHighlightElement(model.id)?.getBoundingClientRect())
+  return getFallbackAnchor(componentAnchor, () =>
+    getHoleHighlightElement(selection.create.hole(model.id))?.getBoundingClientRect(),
+  )
 }
 
 const getPocketItemOccurrenceAnchor = (itemId: string, pocketId: string): FloatingEditorAnchor | undefined => {
-  const itemSelector = `[data-pocket-item-occurrence-id="${CSS.escape(itemId)}"]`
-  const pocketSelector = `[data-pocket-item-owner-id="${CSS.escape(pocketId)}"]`
-  const element = document.querySelector<SVGPathElement>(itemSelector + pocketSelector)
+  const element = document.querySelector<SVGPathElement>(
+    getDrawAreaSelector(selection.create.pocketItemReference(pocketId, itemId)),
+  )
   return isDefined(element) ? getElementAnchor(element) : undefined
 }
 
 const getPocketItemAnchor = (itemId: string): FloatingEditorAnchor | undefined => {
-  const element = document.querySelector<HTMLElement>(`[data-pocket-item-id="${CSS.escape(itemId)}"]`)
+  const element = document.querySelector<HTMLElement>(getTreeNodeSelector(selection.create.pocketItem(itemId)))
   return isDefined(element) ? getElementAnchor(element) : undefined
 }
 
 const getPocketOpeningAnchor = (model: PocketOpeningSchema): FloatingEditorAnchor | undefined => {
-  const element = document.querySelector<HTMLElement>(`[data-pocket-opening-id="${CSS.escape(model.id)}"]`)
+  const element = document.querySelector<HTMLElement>(getTreeNodeSelector(selection.create.pocketOpening(model)))
 
   return isDefined(element) ? getElementAnchor(element) : undefined
 }
 
 const getBindingAnchor = (model: BindingSchema): FloatingEditorAnchor | undefined => {
-  const element = document.querySelector<HTMLElement>(`[data-binding-id="${CSS.escape(model.id)}"]`)
+  const element = document.querySelector<HTMLElement>(getTreeNodeSelector(selection.create.binding(model)))
   return isDefined(element) ? getElementAnchor(element) : undefined
 }
 

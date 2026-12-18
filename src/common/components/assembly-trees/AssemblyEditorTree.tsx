@@ -11,7 +11,7 @@ import type { AddPocketItemParamsSchema } from '../../schemas/operations'
 import type { PocketOpeningSchema } from '../../schemas/pocketOpening'
 import type { TreeSectionsSettingsSchema } from '../../schemas/settings'
 import { isDefined } from '../../utils/isDefined'
-import { narrowers } from '../../utils/narrowers'
+import { selection as selectionIds } from '../../utils/selection/selection'
 import { AddPocketItemPopover } from '../action-menus/AddPocketItemPopover'
 import { AddPocketOpeningMenu } from '../action-menus/AddPocketOpeningMenu'
 import {
@@ -85,11 +85,11 @@ export const AssemblyEditorTree: FC = () => {
     if (!isDefined(selected)) {
       return
     }
-    if (narrowers.is.pocketOpening(selected)) {
+    if (selectionIds.is.pocketOpening(selected)) {
       accordionRef.current?.setItemState('openings', { open: true })
-    } else if (narrowers.is.pocketItem(selected)) {
+    } else if (selectionIds.is.pocketItem(selected)) {
       accordionRef.current?.setItemState('pocketItems', { open: true })
-    } else if (narrowers.is.binding(selected)) {
+    } else if (selectionIds.is.binding(selected)) {
       accordionRef.current?.setItemState('bindings', { open: true })
     }
   }, [selected])

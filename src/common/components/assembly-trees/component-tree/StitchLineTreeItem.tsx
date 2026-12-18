@@ -65,6 +65,7 @@ export const StitchLineTreeItem: FC<StitchLineTreeItemProps> = ({
 
   return (
     <TreeView.Item
+      data-tree-selection-id={node.id}
       {...controlProps}
       aria-disabled={!isSelectable}
       opacity={!isSelectable ? 0.4 : controlProps?.opacity}

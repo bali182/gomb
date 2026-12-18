@@ -4,10 +4,9 @@ import { useDrawAreaContext } from '../../../contexts/DrawAreaContext'
 import { useAssembly } from '../../../hooks/useAssembly'
 import { useTranslation } from '../../../hooks/useTranslation'
 import type { PocketItemTreeNodeSchema } from '../../../schemas/treeNodes'
-import { treeNodeIdFactory } from '../../../utils/factory/treeIdFactory'
 import { getModelIconByType } from '../../../utils/getModelIcon'
 import { isDefined } from '../../../utils/isDefined'
-import { narrowers } from '../../../utils/narrowers'
+import { selection as selectionIds } from '../../../utils/selection/selection'
 import { CommonEmptyState } from '../../common/CommonEmptyState'
 import { Tree, type TreeNodeRenderProps } from '../../common/tree/Tree'
 import { PocketItemTreeItem } from './PocketItemTreeItem'
@@ -19,8 +18,8 @@ export const EditorPocketItemTree: FC = () => {
   const { t } = useTranslation()
   const collection = usePocketItemTreeCollection(assembly)
   const selectedNodeIds = useMemo<string[]>(() => {
-    if (isDefined(selection.selected) && narrowers.is.pocketItem(selection.selected)) {
-      return [treeNodeIdFactory.pocketItems.pocketItem(selection.selected.id)]
+    if (isDefined(selection.selected) && selectionIds.is.pocketItem(selection.selected)) {
+      return [selection.selected]
     }
     return []
   }, [selection.selected])
@@ -30,7 +29,7 @@ export const EditorPocketItemTree: FC = () => {
       const id = nodeIds[0]
       const node = isDefined(id) ? collection.findNode(id) : undefined
       if (isDefined(node) && node.kind === 'pocket-item') {
-        selection.select(node.item)
+        selection.select(node.id)
       }
     },
     [collection, selection],
@@ -39,7 +38,7 @@ export const EditorPocketItemTree: FC = () => {
   const handleDelete = useCallback(
     (id: string): void => {
       const { selected } = selection
-      if (isDefined(selected) && narrowers.is.pocketItem(selected) && selected.id === id) {
+      if (isDefined(selected) && selectionIds.matches.pocketItem(selected, id)) {
         selection.clearSelection()
       }
     },

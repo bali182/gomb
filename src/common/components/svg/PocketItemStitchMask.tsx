@@ -18,7 +18,9 @@ import { usePath } from '../../hooks/usePath'
 import { getHorizontalReflectionTransform } from '../../logic/geometryUtils'
 import type { DrawAreaComponentBackgroundStyleParams, DrawAreaComponentStyleParams } from '../../schemas/drawArea'
 import type { PathSchema } from '../../schemas/geometry'
+import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
+import { selection as selectionIds } from '../../utils/selection/selection'
 import { SvgComponentLayers } from './SvgComponentLayers'
 
 type PocketItemStitchMaskProps = {
@@ -165,7 +167,10 @@ const PocketItemStitchMaskComponent: FC<PocketItemStitchMaskComponentProps> = ({
       return <SvgComponentLayers content={componentPath} after={children} />
     case 'computed-pocket-cluster': {
       const isEmpty = computed.children.length === 0
-      const isActive = selection.isSelected(component) || selection.isHovered(component)
+      const { selected, hovered } = selection
+      const isActive =
+        (isDefined(selected) && selectionIds.matches.component(selected, component)) ||
+        (isDefined(hovered) && selectionIds.matches.component(hovered, component))
       return (
         <>
           {(isEmpty ? isInteractive : isActive) && componentPath}

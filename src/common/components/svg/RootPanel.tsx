@@ -6,6 +6,7 @@ import { useGlobalSettings } from '../../hooks/useGlobalSettings'
 import { usePath } from '../../hooks/usePath'
 import type { RootPanelSchema } from '../../schemas/components'
 import type { DrawAreaComponentBackgroundStyleParams, DrawAreaComponentStyleParams } from '../../schemas/drawArea'
+import { selection as selectionIds } from '../../utils/selection/selection'
 import { PureSvgComponent } from './PureSvgComponent'
 import { RootPanelFace } from './RootPanelFace'
 import { SelectionPortal } from './SelectionPortal'
@@ -32,8 +33,10 @@ export const RootPanel: FC<RootPanelProps> = ({ componentId, nestingLevel, faceI
   const inactiveFaceId = faceIdAboveRoot === rootPanel.frontFaceId ? rootPanel.backFaceId : rootPanel.frontFaceId
   const computedFace = computedAccessor.component.rootPanelFace(faceIdAboveRoot)
   const path = usePath(computedFace.path)
-  const isRootActive = selection.isSelected(rootPanel) || selection.isHovered(rootPanel)
-  const isActive = isRootActive || selection.isSelected(visibleFace) || selection.isHovered(visibleFace)
+  const rootSelectionId = selectionIds.create.rootPanel(rootPanel.id)
+  const faceSelectionId = selectionIds.create.rootPanelFace(visibleFace.id)
+  const isRootActive = selection.selected === rootSelectionId || selection.hovered === rootSelectionId
+  const isActive = isRootActive || selection.selected === faceSelectionId || selection.hovered === faceSelectionId
   const backgroundStyleParams: DrawAreaComponentBackgroundStyleParams = {
     component: rootPanel,
     nestingLevel,
@@ -44,8 +47,8 @@ export const RootPanel: FC<RootPanelProps> = ({ componentId, nestingLevel, faceI
   }
 
   const handlePointerEnter = useCallback((): void => {
-    hover(visibleFace)
-  }, [visibleFace, hover])
+    hover(faceSelectionId)
+  }, [faceSelectionId, hover])
 
   const handlePointerLeave = useCallback((): void => {
     clearHover()
@@ -54,9 +57,9 @@ export const RootPanel: FC<RootPanelProps> = ({ componentId, nestingLevel, faceI
   const handleClick = useCallback(
     (event: MouseEvent<SVGPathElement>): void => {
       event.stopPropagation()
-      select(visibleFace)
+      select(faceSelectionId)
     },
-    [visibleFace, select],
+    [faceSelectionId, select],
   )
 
   return (
@@ -69,7 +72,7 @@ export const RootPanel: FC<RootPanelProps> = ({ componentId, nestingLevel, faceI
       />
       <PureSvgComponent
         mode={isActive ? 'hit-area' : 'normal'}
-        componentId={rootPanel.id}
+        selectionId={rootSelectionId}
         path={path}
         boundingRect={computedFace.boundingRect}
         fillColor={componentStyles.getBackgroundColor(backgroundStyleParams)}
@@ -85,7 +88,7 @@ export const RootPanel: FC<RootPanelProps> = ({ componentId, nestingLevel, faceI
         <SelectionPortal>
           <PureSvgComponent
             mode="selected"
-            componentId={rootPanel.id}
+            selectionId={rootSelectionId}
             path={path}
             boundingRect={computedFace.boundingRect}
             fillColor={componentStyles.getBackgroundColor(backgroundStyleParams)}

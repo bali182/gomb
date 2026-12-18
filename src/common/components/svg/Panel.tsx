@@ -1,4 +1,5 @@
 import { useCallback, useMemo, type FC, type MouseEvent } from 'react'
+import { selection as selectionIds } from '../../utils/selection/selection'
 import { Guide } from './Guide'
 
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
@@ -36,7 +37,8 @@ export const Panel: FC<PanelProps> = ({ componentId, nestingLevel }) => {
 
   const panel = useMemo<PanelSchema>(() => accessor.component.panel(componentId), [accessor.component, componentId])
 
-  const isActive = selection.isSelected(panel) || selection.isHovered(panel)
+  const selectionId = selectionIds.create.panel(panel.id)
+  const isActive = selection.selected === selectionId || selection.hovered === selectionId
   const backgroundStyleParams: DrawAreaComponentBackgroundStyleParams = {
     component: panel,
     nestingLevel,
@@ -44,8 +46,8 @@ export const Panel: FC<PanelProps> = ({ componentId, nestingLevel }) => {
   const styleParams: DrawAreaComponentStyleParams = { component: panel }
 
   const handlePointerEnter = useCallback((): void => {
-    hover(panel)
-  }, [panel, hover])
+    hover(selectionId)
+  }, [selectionId, hover])
 
   const handlePointerLeave = useCallback((): void => {
     clearHover()
@@ -54,9 +56,9 @@ export const Panel: FC<PanelProps> = ({ componentId, nestingLevel }) => {
   const handleClick = useCallback(
     (event: MouseEvent<SVGPathElement>): void => {
       event.stopPropagation()
-      select(panel)
+      select(selectionId)
     },
-    [panel, select],
+    [selectionId, select],
   )
 
   return (
@@ -70,7 +72,7 @@ export const Panel: FC<PanelProps> = ({ componentId, nestingLevel }) => {
               <>
                 <PureSvgComponent
                   mode={isActive ? 'hit-area' : 'normal'}
-                  componentId={panel.id}
+                  selectionId={selectionId}
                   path={path}
                   boundingRect={computedPanel.boundingRect}
                   fillColor={componentStyles.getBackgroundColor(backgroundStyleParams)}
@@ -86,7 +88,7 @@ export const Panel: FC<PanelProps> = ({ componentId, nestingLevel }) => {
                   <SelectionPortal>
                     <PureSvgComponent
                       mode="selected"
-                      componentId={panel.id}
+                      selectionId={selectionId}
                       path={path}
                       boundingRect={computedPanel.boundingRect}
                       fillColor={componentStyles.getBackgroundColor(backgroundStyleParams)}

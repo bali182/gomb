@@ -65,6 +65,7 @@ export const PocketItemReferenceTreeItem: FC<PocketItemReferenceTreeItemProps> =
 
   return (
     <TreeView.Item
+      data-tree-selection-id={node.id}
       {...controlProps}
       aria-disabled={!isSelectable}
       opacity={!isSelectable ? 0.4 : controlProps?.opacity}

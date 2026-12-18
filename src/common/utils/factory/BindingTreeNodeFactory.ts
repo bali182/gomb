@@ -21,10 +21,11 @@ export class BindingTreeNodeFactory implements BindingTreeNodeFactorySchema {
   }
 
   public binding(bindingId: string): BindingTreeItemNodeSchema {
+    const binding = this.accessor.byId(bindingId)
     return {
       kind: 'binding',
-      id: treeNodeIdFactory.bindings.binding(bindingId),
-      binding: this.accessor.byId(bindingId),
+      id: treeNodeIdFactory.bindings.binding(binding),
+      binding,
     }
   }
 }

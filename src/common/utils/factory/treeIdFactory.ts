@@ -1,23 +1,24 @@
 import type { TreeIdFactorySchema } from '../../schemas/treeIdFactory'
+import { selection } from '../selection/selection'
 
 export const treeNodeIdFactory: TreeIdFactorySchema = {
   components: {
     root: (): string => 'component-tree-root',
-    component: (componentId: string): string => `component:${componentId}`,
-    hole: (holeId: string): string => `hole:${holeId}`,
-    stitchLine: (stitchLineId: string): string => `stitch-line:${stitchLineId}`,
-    pocketItemReference: (pocketId: string, itemId: string): string => `pocket-item-reference:${pocketId}:${itemId}`,
+    component: (component) => selection.create.component(component),
+    hole: (holeId) => selection.create.hole(holeId),
+    stitchLine: (stitchLine) => selection.create.stitchLine(stitchLine),
+    pocketItemReference: (pocketId, itemId) => selection.create.pocketItemReference(pocketId, itemId),
   },
   pocketItems: {
     root: (): string => 'pocket-item-tree-root',
-    pocketItem: (itemId: string): string => `pocket-item:${itemId}`,
+    pocketItem: (itemId) => selection.create.pocketItem(itemId),
   },
   pocketOpenings: {
     root: (): string => 'pocket-opening-tree-root',
-    pocketOpening: (openingId: string): string => `pocket-opening:${openingId}`,
+    pocketOpening: (opening) => selection.create.pocketOpening(opening),
   },
   bindings: {
     root: (): string => 'binding-tree-root',
-    binding: (bindingId: string): string => `binding:${bindingId}`,
+    binding: (binding) => selection.create.binding(binding),
   },
 }

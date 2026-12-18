@@ -1,29 +1,23 @@
 import type { TreeCollection } from '@chakra-ui/react'
 import { useCallback, useMemo, type FC, type ReactNode } from 'react'
-import {
-  AssemblySelectionContext,
-  type AssemblySelectionContextValue,
-} from '../../../contexts/AssemblySelectionContext'
+import { AssemblySelectionContext } from '../../../contexts/AssemblySelectionContext'
+import type { AssemblySelectionSchema } from '../../../schemas/selection'
 import type { AssemblySchema } from '../../../schemas/subProject'
 import type { BindingTreeItemNodeSchema, BindingTreeNodeSchema } from '../../../schemas/treeNodes'
-import { treeNodeIdFactory } from '../../../utils/factory/treeIdFactory'
 import { isDefined } from '../../../utils/isDefined'
-import { narrowers } from '../../../utils/narrowers'
+import { selection as selectionIds } from '../../../utils/selection/selection'
 import { Tree, type TreeNodeRenderProps } from '../../common/tree/Tree'
 import { BindingTreeItem } from './BindingTreeItem'
 
 type BindingTreeProps = {
   collection: TreeCollection<BindingTreeNodeSchema>
   assembly: AssemblySchema
-  selection: AssemblySelectionContextValue
+  selection: AssemblySelectionSchema
   renderMenu: (node: BindingTreeItemNodeSchema) => ReactNode
 }
 export const BindingTree: FC<BindingTreeProps> = ({ collection, assembly, selection, renderMenu }) => {
   const selectedValue = useMemo<string[]>(
-    () =>
-      isDefined(selection.selected) && narrowers.is.binding(selection.selected)
-        ? [treeNodeIdFactory.bindings.binding(selection.selected.id)]
-        : [],
+    () => (isDefined(selection.selected) && selectionIds.is.binding(selection.selected) ? [selection.selected] : []),
     [selection.selected],
   )
 
@@ -32,7 +26,7 @@ export const BindingTree: FC<BindingTreeProps> = ({ collection, assembly, select
       const nodeId = nodeIds[0]
       const node = isDefined(nodeId) ? collection.findNode(nodeId) : undefined
       if (isDefined(node) && node.kind === 'binding') {
-        selection.select(node.binding)
+        selection.select(node.id)
       }
     },
     [collection, selection],

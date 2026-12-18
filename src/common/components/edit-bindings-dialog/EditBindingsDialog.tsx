@@ -17,6 +17,7 @@ import type {
 } from '../../schemas/bindingEditing'
 import type { BindingFieldNameSchema } from '../../schemas/bindings'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
+import type { AssemblyItemSelectionIdSchema } from '../../schemas/selectionId'
 import type { AssemblySchema } from '../../schemas/subProject'
 import type {
   ComponentTreeNodeSchema,
@@ -66,7 +67,9 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, assemb
     : t.project.editors.emptyStates.selectBindingComponent
   const sourceNodeId = getSourceNodeId(source)
   const [selection, setSelection] = useState<EditBindingsSelection>({ treeNodeIds: [sourceNodeId], changes: [] })
-  const [expandedNodeIds, setExpandedNodeIds] = useState<string[]>(() => getNextExpandedNodeIds(source, assembly, []))
+  const [expandedNodeIds, setExpandedNodeIds] = useState<string[]>(() =>
+    getNextExpandedNodeIds(sourceNodeId, assembly, []),
+  )
 
   const modelsByNodeId = useMemo<Map<string, ModelObjectSchema>>(() => {
     const models = new Map<string, ModelObjectSchema>()
@@ -115,8 +118,8 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, assemb
 
   const handleReset = useCallback((): void => {
     setSelection({ treeNodeIds: [sourceNodeId], changes: [] })
-    setExpandedNodeIds(getNextExpandedNodeIds(source, assembly, []))
-  }, [sourceNodeId, source, assembly])
+    setExpandedNodeIds(getNextExpandedNodeIds(sourceNodeId, assembly, []))
+  }, [sourceNodeId, assembly])
 
   const handleSelectionChange = useCallback(
     (nodeIds: string[]): void => {
@@ -336,18 +339,18 @@ const getComponentTreeModel = (
   }
 }
 
-const getSourceNodeId = (source: ModelObjectSchema): string => {
+const getSourceNodeId = (source: ModelObjectSchema): AssemblyItemSelectionIdSchema => {
   if (narrowers.is.component(source)) {
-    return treeNodeIdFactory.components.component(source.id)
+    return treeNodeIdFactory.components.component(source)
   }
   if (narrowers.is.hole(source)) {
     return treeNodeIdFactory.components.hole(source.id)
   }
   if (narrowers.is.stitchLine(source)) {
-    return treeNodeIdFactory.components.stitchLine(source.id)
+    return treeNodeIdFactory.components.stitchLine(source)
   }
   if (narrowers.is.pocketOpening(source)) {
-    return treeNodeIdFactory.pocketOpenings.pocketOpening(source.id)
+    return treeNodeIdFactory.pocketOpenings.pocketOpening(source)
   }
   throw new Error('Pocket item binding fields are not supported')
 }

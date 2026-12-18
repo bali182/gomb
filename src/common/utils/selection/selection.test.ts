@@ -53,41 +53,75 @@ const accessor = accessors.assembly(assembly)
 
 describe('selection', () => {
   it.each([
-    [root, selection.create.rootPanel(root.id), selection.is.rootPanel],
-    [frontFace, selection.create.rootPanelFace(frontFace.id), selection.is.rootPanelFace],
-    [panel, selection.create.panel(panel.id), selection.is.panel],
-    [cluster, selection.create.pocketCluster(cluster.id), selection.is.pocketCluster],
-    [frontPocket, selection.create.frontPocket(frontPocket.id), selection.is.frontPocket],
-    [tPocket, selection.create.tPocket(tPocket.id), selection.is.tPocket],
-    [guide, selection.create.guide(guide.id), selection.is.guide],
+    [root, selection.create.rootPanel(root.id), selection.is.rootPanel, selection.matches.rootPanel],
+    [
+      frontFace,
+      selection.create.rootPanelFace(frontFace.id),
+      selection.is.rootPanelFace,
+      selection.matches.rootPanelFace,
+    ],
+    [panel, selection.create.panel(panel.id), selection.is.panel, selection.matches.panel],
+    [cluster, selection.create.pocketCluster(cluster.id), selection.is.pocketCluster, selection.matches.pocketCluster],
+    [
+      frontPocket,
+      selection.create.frontPocket(frontPocket.id),
+      selection.is.frontPocket,
+      selection.matches.frontPocket,
+    ],
+    [tPocket, selection.create.tPocket(tPocket.id), selection.is.tPocket, selection.matches.tPocket],
+    [guide, selection.create.guide(guide.id), selection.is.guide, selection.matches.guide],
     [
       boundsStitchLine,
       selection.create.componentBoundsStitchLine(boundsStitchLine.id),
       selection.is.componentBoundsStitchLine,
+      selection.matches.componentBoundsStitchLine,
     ],
-    [tPocketStitchLine, selection.create.tPocketStitchLine(tPocketStitchLine.id), selection.is.tPocketStitchLine],
-    [hole, selection.create.hole(hole.id), selection.is.hole],
-    [binding, selection.create.equalBinding(binding.id), selection.is.binding],
-    [straight, selection.create.straightPocketOpening(straight.id), selection.is.straightPocketOpening],
-    [recessed, selection.create.recessedPocketOpening(recessed.id), selection.is.recessedPocketOpening],
-    [slanted, selection.create.slantedPocketOpening(slanted.id), selection.is.slantedPocketOpening],
+    [
+      tPocketStitchLine,
+      selection.create.tPocketStitchLine(tPocketStitchLine.id),
+      selection.is.tPocketStitchLine,
+      selection.matches.tPocketStitchLine,
+    ],
+    [hole, selection.create.hole(hole.id), selection.is.hole, selection.matches.hole],
+    [binding, selection.create.equalBinding(binding.id), selection.is.binding, selection.matches.equalBinding],
+    [
+      straight,
+      selection.create.straightPocketOpening(straight.id),
+      selection.is.straightPocketOpening,
+      selection.matches.straightPocketOpening,
+    ],
+    [
+      recessed,
+      selection.create.recessedPocketOpening(recessed.id),
+      selection.is.recessedPocketOpening,
+      selection.matches.recessedPocketOpening,
+    ],
+    [
+      slanted,
+      selection.create.slantedPocketOpening(slanted.id),
+      selection.is.slantedPocketOpening,
+      selection.matches.slantedPocketOpening,
+    ],
     [
       opticalIllusion,
       selection.create.opticalIllusionPocketOpening(opticalIllusion.id),
       selection.is.opticalIllusionPocketOpening,
+      selection.matches.opticalIllusionPocketOpening,
     ],
-    [item, selection.create.pocketItem(item.id), selection.is.pocketItem],
-  ] as const)('creates, identifies, matches and resolves model %s', (model, id, isModelType) => {
+    [item, selection.create.pocketItem(item.id), selection.is.pocketItem, selection.matches.pocketItem],
+  ] as const)('creates, identifies, matches and resolves model %s', (model, id, isModelType, matchesModelType) => {
     expect(id).toBe(`${model.type}:${model.id.replace(':%', '%3A%25')}`)
     expect(selection.create.assemblyItem(model)).toBe(id)
     expect(isModelType(id)).toBe(true)
     expect(isModelType('unrelated:other')).toBe(false)
+    expect(matchesModelType(id, model.id)).toBe(true)
+    expect(matchesModelType(id, 'different')).toBe(false)
     expect(selection.matches.assemblyItem(id, model)).toBe(true)
     expect(selection.matches.assemblyItem(id, { ...model, id: 'different' })).toBe(false)
     expect(selection.resolve.assemblyItem(accessor, id)).toBe(model)
   })
 
-  it('creates, identifies and resolves IDs by group', () => {
+  it('creates, identifies, matches and resolves IDs by group', () => {
     const allComponents = [root, frontFace, ...components]
     const componentIds = allComponents.map(selection.create.component)
     const stitchLineIds = stitchLines.map(selection.create.stitchLine)
@@ -97,6 +131,21 @@ describe('selection', () => {
     expect(stitchLineIds).toEqual(stitchLines.map(selection.create.assemblyItem))
     expect(pocketOpeningIds).toEqual(pocketOpenings.map(selection.create.assemblyItem))
     expect(selection.create.binding(binding)).toBe(selection.create.equalBinding(binding.id))
+    expect(
+      allComponents.every((model) => selection.matches.component(selection.create.assemblyItem(model), model)),
+    ).toBe(true)
+    expect(
+      stitchLines.every((model) => selection.matches.stitchLine(selection.create.assemblyItem(model), model)),
+    ).toBe(true)
+    expect(
+      pocketOpenings.every((model) => selection.matches.pocketOpening(selection.create.assemblyItem(model), model)),
+    ).toBe(true)
+    expect(selection.matches.binding(selection.create.equalBinding(binding.id), binding)).toBe(true)
+    const holeId = selection.create.hole(hole.id)
+    expect(selection.matches.component(holeId, panel)).toBe(false)
+    expect(selection.matches.stitchLine(holeId, boundsStitchLine)).toBe(false)
+    expect(selection.matches.pocketOpening(holeId, straight)).toBe(false)
+    expect(selection.matches.binding(holeId, binding)).toBe(false)
 
     expect(componentIds.every(selection.is.component)).toBe(true)
     expect(stitchLineIds.every(selection.is.stitchLine)).toBe(true)

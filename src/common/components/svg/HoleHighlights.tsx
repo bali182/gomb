@@ -7,6 +7,7 @@ import { usePath } from '../../hooks/usePath'
 import type { ComputedHoleSchema } from '../../schemas/computed'
 import type { DrawAreaHoleStyleParams } from '../../schemas/drawArea'
 import type { HoleSchema } from '../../schemas/hole'
+import { selection as selectionIds } from '../../utils/selection/selection'
 import { PureSvgHole } from './PureSvgHole'
 import { SelectionPortal } from './SelectionPortal'
 
@@ -40,11 +41,12 @@ const HoleHighlight: FC<HoleHighlightProps> = ({ computedHole, hole }) => {
   const { hover, clearHover, select } = selection
   const path = usePath(computedHole.highlightPath)
   const styleParams: DrawAreaHoleStyleParams = { hole }
-  const isActive = selection.isSelected(hole) || selection.isHovered(hole)
+  const selectionId = selectionIds.create.hole(hole.id)
+  const isActive = selection.selected === selectionId || selection.hovered === selectionId
 
   const handlePointerEnter = useCallback((): void => {
-    hover(hole)
-  }, [hole, hover])
+    hover(selectionId)
+  }, [selectionId, hover])
 
   const handlePointerLeave = useCallback((): void => {
     clearHover()
@@ -53,9 +55,9 @@ const HoleHighlight: FC<HoleHighlightProps> = ({ computedHole, hole }) => {
   const handleClick = useCallback(
     (event: MouseEvent<SVGPathElement>): void => {
       event.stopPropagation()
-      select(hole)
+      select(selectionId)
     },
-    [hole, select],
+    [selectionId, select],
   )
 
   if (computedHole.highlightPath.commands.length === 0) {
@@ -66,7 +68,7 @@ const HoleHighlight: FC<HoleHighlightProps> = ({ computedHole, hole }) => {
     <>
       <PureSvgHole
         mode={isActive ? 'hit-area' : 'normal'}
-        holeId={hole.id}
+        selectionId={selectionId}
         path={path}
         boundingRect={computedHole.boundingRect}
         fillColor={holeStyles.getFillColor(styleParams)}
@@ -83,7 +85,7 @@ const HoleHighlight: FC<HoleHighlightProps> = ({ computedHole, hole }) => {
         <SelectionPortal>
           <PureSvgHole
             mode="selected"
-            holeId={hole.id}
+            selectionId={selectionId}
             path={path}
             boundingRect={computedHole.boundingRect}
             fillColor={holeStyles.getFillColor(styleParams)}

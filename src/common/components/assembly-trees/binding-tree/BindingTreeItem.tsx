@@ -19,7 +19,7 @@ export const BindingTreeItem: FC<BindingTreeItemProps> = ({ node, assembly, onSe
   const { t } = useTranslation()
   const label = getAssemblyTreeNodeLabel({ node, assembly, t })
   const selection = useAssemblySelectionContext()
-  const handlePointerEnter = useCallback((): void => selection.hover(node.binding), [node.binding, selection])
+  const handlePointerEnter = useCallback((): void => selection.hover(node.id), [node.id, selection])
   const handlePointerLeave = useCallback((): void => selection.clearHover(), [selection])
   const handleClick = useCallback(
     (event: MouseEvent<HTMLDivElement>): void => {
@@ -30,7 +30,7 @@ export const BindingTreeItem: FC<BindingTreeItemProps> = ({ node, assembly, onSe
   )
   return (
     <TreeView.Item
-      data-binding-id={node.binding.id}
+      data-tree-selection-id={node.id}
       h="9"
       py="0"
       onClick={handleClick}

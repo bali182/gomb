@@ -66,7 +66,7 @@ export const PocketOpeningTreeItem: FC<PocketOpeningTreeItemProps> = ({
   return (
     <TreeView.Item
       {...controlProps}
-      data-pocket-opening-id={node.opening.id}
+      data-tree-selection-id={node.id}
       aria-disabled={!isSelectable}
       opacity={!isSelectable ? 0.4 : controlProps?.opacity}
       cursor={controlProps?.cursor}

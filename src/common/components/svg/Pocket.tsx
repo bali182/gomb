@@ -10,6 +10,7 @@ import type { PocketSchema } from '../../schemas/components'
 import type { DrawAreaComponentBackgroundStyleParams, DrawAreaComponentStyleParams } from '../../schemas/drawArea'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
+import { selection as selectionIds } from '../../utils/selection/selection'
 import { Guide } from './Guide'
 import { HoleHighlights } from './HoleHighlights'
 import { Panel } from './Panel'
@@ -48,22 +49,25 @@ export const Pocket: FC<PocketProps> = ({ componentId, nestingLevel }) => {
   }
   const style: DrawAreaComponentStyleParams = { component: pocket }
 
-  const enter = useCallback((): void => hover(pocket), [pocket, hover])
+  const pocketSelectionId = selectionIds.create.component(pocket)
+  const enter = useCallback((): void => hover(pocketSelectionId), [pocketSelectionId, hover])
 
   const leave = useCallback((): void => clearHover(), [clearHover])
 
   const click = useCallback(
     (event: MouseEvent<SVGPathElement>): void => {
       event.stopPropagation()
-      select(pocket)
+      select(pocketSelectionId)
     },
-    [pocket, select],
+    [pocketSelectionId, select],
   )
-  const active = selection.isSelected(pocket) || selection.isHovered(pocket)
+  const active = selection.selected === pocketSelectionId || selection.hovered === pocketSelectionId
   const isReferencePocket = isDefined(referencePocket) && referencePocket.id === pocket.id
+  const opening = accessor.optional.pocketOpening.byId(pocket.openingId)
   const isOpeningSelected =
-    isDefined(selected) && narrowers.is.pocketOpening(selected) && selected.id === pocket.openingId
-  const isOpeningHovered = isDefined(hovered) && narrowers.is.pocketOpening(hovered) && hovered.id === pocket.openingId
+    isDefined(opening) && isDefined(selected) && selectionIds.matches.pocketOpening(selected, opening)
+  const isOpeningHovered =
+    isDefined(opening) && isDefined(hovered) && selectionIds.matches.pocketOpening(hovered, opening)
 
   const isHighlighted = active || (isReferencePocket && (isOpeningSelected || isOpeningHovered))
 
@@ -84,7 +88,7 @@ export const Pocket: FC<PocketProps> = ({ componentId, nestingLevel }) => {
               <>
                 <PureSvgComponent
                   mode={isHighlighted ? 'hit-area' : 'normal'}
-                  componentId={pocket.id}
+                  selectionId={pocketSelectionId}
                   path={path}
                   boundingRect={computed.boundingRect}
                   fillColor={componentStyles.getBackgroundColor(backgroundStyleParams)}
@@ -100,7 +104,7 @@ export const Pocket: FC<PocketProps> = ({ componentId, nestingLevel }) => {
                   <SelectionPortal>
                     <PureSvgComponent
                       mode="selected"
-                      componentId={pocket.id}
+                      selectionId={pocketSelectionId}
                       path={path}
                       boundingRect={computed.boundingRect}
                       fillColor={componentStyles.getBackgroundColor(backgroundStyleParams)}

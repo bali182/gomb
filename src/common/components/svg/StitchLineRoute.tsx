@@ -4,15 +4,16 @@ import { useCallback, useMemo, type FC, type MouseEvent, type PointerEvent } fro
 import { POCKET_ITEM_STITCH_MASK_ID, POCKET_ITEM_STITCH_MASK_REVERSE_ID } from '../../constants/drawing'
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
 import { useSvgFace } from '../../contexts/SvgFaceContext'
-import { useAssembly } from '../../hooks/useAssembly'
 import { useComputedAssembly } from '../../hooks/useComputedAssembly'
 import { useGlobalSettings } from '../../hooks/useGlobalSettings'
 import { useStitchLineRoutePaths } from '../../hooks/useStitchLineRoutePaths'
 import { reflectRectHorizontally } from '../../logic/geometryUtils'
 import type { ComputedStitchRouteSchema } from '../../schemas/computed'
 import type { RectSchema } from '../../schemas/geometry'
+import type { StitchLineSelectionIdSchema } from '../../schemas/selectionId'
 import type { ResolvedStitchLineSchema } from '../../schemas/stitching'
 import { isDefined } from '../../utils/isDefined'
+import { selection as selectionIds } from '../../utils/selection/selection'
 import { PureSvgStitchLine } from './PureSvgStitchLine'
 import { SelectionPortal } from './SelectionPortal'
 import { StitchRouteLabel } from './StitchRouteLabel'
@@ -28,7 +29,6 @@ export const StitchLineRoute: FC<StitchLineRouteProps> = ({ route, stitchLine, p
   const { hover, clearHover, select } = selection
   const { settings } = useGlobalSettings()
   const { direction, faceId } = useSvgFace()
-  const { accessor } = useAssembly()
   const { computedAccessor } = useComputedAssembly()
   const reflectionAxisX = useMemo<BigNumber | undefined>(() => {
     if (route.faceId === faceId) {
@@ -64,37 +64,38 @@ export const StitchLineRoute: FC<StitchLineRouteProps> = ({ route, stitchLine, p
     reflectionAxisX,
   ])
 
-  const isStitchLineActive = selection.isSelected(stitchLine) || selection.isHovered(stitchLine)
+  const selectionId = selectionIds.create.stitchLine(stitchLine)
+  const isStitchLineActive = selection.selected === selectionId || selection.hovered === selectionId
   const hitAreaThickness =
     1 + Math.max(stitchLineThickness ?? 0, stitchLine.stitchHoleLength / Math.SQRT2 + (stitchHoleThickness ?? 0))
 
   const handlePointerEnter = useCallback((): void => {
-    hover(accessor.stitchLine.byId(stitchLine.id))
-  }, [hover, accessor, stitchLine.id])
+    hover(selectionId)
+  }, [hover, selectionId])
 
   const handlePointerLeave = useCallback(
     (event: PointerEvent<SVGGElement>): void => {
-      if (isSameStitchLineRoute(event.relatedTarget, stitchLine.id)) {
+      if (isSameStitchLineRoute(event.relatedTarget, selectionId)) {
         return
       }
       clearHover()
     },
-    [clearHover, stitchLine.id],
+    [clearHover, selectionId],
   )
 
   const handleClick = useCallback(
     (event: MouseEvent<SVGGElement>): void => {
       event.stopPropagation()
-      select(accessor.stitchLine.byId(stitchLine.id))
+      select(selectionId)
     },
-    [select, accessor, stitchLine.id],
+    [select, selectionId],
   )
 
   return (
     <g mask={isShowingPocketItems && !isStitchLineActive ? `url(#${maskId})` : undefined}>
       <PureSvgStitchLine
         mode={isStitchLineActive ? 'hit-area' : 'normal'}
-        stitchLineId={stitchLine.id}
+        selectionId={selectionId}
         stitchLinePath={stitchLinePath}
         stitchHolesPath={stitchHolesPath}
         threadPath={threadPath}
@@ -120,7 +121,7 @@ export const StitchLineRoute: FC<StitchLineRouteProps> = ({ route, stitchLine, p
         <SelectionPortal>
           <PureSvgStitchLine
             mode="selected"
-            stitchLineId={stitchLine.id}
+            selectionId={selectionId}
             stitchLinePath={stitchLinePath}
             stitchHolesPath={stitchHolesPath}
             threadPath={threadPath}
@@ -146,10 +147,10 @@ export const StitchLineRoute: FC<StitchLineRouteProps> = ({ route, stitchLine, p
   )
 }
 
-const isSameStitchLineRoute = (target: EventTarget | null, stitchLineId: string): boolean => {
+const isSameStitchLineRoute = (target: EventTarget | null, selectionId: StitchLineSelectionIdSchema): boolean => {
   if (!(target instanceof Element)) {
     return false
   }
 
-  return target.closest(`[data-stitch-line-id="${CSS.escape(stitchLineId)}"]`) !== null
+  return target.closest(`[data-tree-draw-area-selection-id="${CSS.escape(selectionId)}"]`) !== null
 }

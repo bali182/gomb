@@ -3,7 +3,7 @@ import { useDrawAreaContext } from '../contexts/DrawAreaContext'
 import { useAssembly } from '../hooks/useAssembly'
 import { floatingEditorAnchors } from '../utils/floatingEditorAnchorUtils'
 import { isDefined } from '../utils/isDefined'
-import { narrowers } from '../utils/narrowers'
+import { selection as selectionIds } from '../utils/selection/selection'
 import { EditableModelsProvider } from './EditableModelsProvider'
 import { BindingFloatingEditor } from './binding-editors/BindingFloatingEditor'
 import { ComponentFloatingEditor } from './component-editors/ComponentFloatingEditor'
@@ -14,66 +14,102 @@ import { StitchLineFloatingEditor } from './stitch-line-editors/StitchLineFloati
 
 export const FloatingEditors: FC = () => {
   const { selection } = useDrawAreaContext()
-  const { assembly } = useAssembly()
+  const { assembly, accessor } = useAssembly()
+  const { selected } = selection
 
-  if (!isDefined(selection.selected)) {
+  if (!isDefined(selected)) {
     return null
   }
 
-  if (narrowers.is.component(selection.selected)) {
-    const anchorElement = floatingEditorAnchors.component(selection.selected, assembly)
+  if (selectionIds.is.component(selected)) {
+    const component = selectionIds.resolve.component(accessor, selected)
+    if (!isDefined(component)) {
+      return null
+    }
+    const anchorElement = floatingEditorAnchors.component(component, assembly)
 
     return isDefined(anchorElement) ? (
-      <EditableModelsProvider key={selection.selected.id} model={selection.selected}>
+      <EditableModelsProvider key={component.id} model={component}>
         <ComponentFloatingEditor anchorElement={anchorElement} onClose={selection.clearSelection} />
       </EditableModelsProvider>
     ) : null
   }
 
-  if (narrowers.is.stitchLine(selection.selected)) {
-    const anchorElement = floatingEditorAnchors.stitchLine(selection.selected, assembly)
+  if (selectionIds.is.pocketItemReference(selected)) {
+    const reference = selectionIds.resolve.pocketItemReference(accessor, selected)
+    if (!isDefined(reference)) {
+      return null
+    }
+    const [pocket] = reference
+    const anchorElement = floatingEditorAnchors.component(pocket, assembly)
 
     return isDefined(anchorElement) ? (
-      <EditableModelsProvider key={selection.selected.id} model={selection.selected}>
+      <EditableModelsProvider key={pocket.id} model={pocket}>
+        <ComponentFloatingEditor anchorElement={anchorElement} onClose={selection.clearSelection} />
+      </EditableModelsProvider>
+    ) : null
+  }
+
+  if (selectionIds.is.stitchLine(selected)) {
+    const stitchLine = selectionIds.resolve.stitchLine(accessor, selected)
+    if (!isDefined(stitchLine)) {
+      return null
+    }
+    const anchorElement = floatingEditorAnchors.stitchLine(stitchLine, assembly)
+
+    return isDefined(anchorElement) ? (
+      <EditableModelsProvider key={stitchLine.id} model={stitchLine}>
         <StitchLineFloatingEditor anchorElement={anchorElement} onClose={selection.clearSelection} />
       </EditableModelsProvider>
     ) : null
   }
 
-  if (narrowers.is.hole(selection.selected)) {
-    const anchorElement = floatingEditorAnchors.hole(selection.selected, assembly)
+  if (selectionIds.is.hole(selected)) {
+    const hole = selectionIds.resolve.hole(accessor, selected)
+    if (!isDefined(hole)) {
+      return null
+    }
+    const anchorElement = floatingEditorAnchors.hole(hole, assembly)
 
     return isDefined(anchorElement) ? (
-      <EditableModelsProvider key={selection.selected.id} model={selection.selected}>
+      <EditableModelsProvider key={hole.id} model={hole}>
         <HoleFloatingEditor anchorElement={anchorElement} onClose={selection.clearSelection} />
       </EditableModelsProvider>
     ) : null
   }
 
-  if (narrowers.is.pocketItem(selection.selected)) {
+  if (selectionIds.is.pocketItem(selected)) {
+    const pocketItem = selectionIds.resolve.pocketItem(accessor, selected)
+    if (!isDefined(pocketItem)) {
+      return null
+    }
     return (
-      <EditableModelsProvider key={selection.selected.id} model={selection.selected}>
+      <EditableModelsProvider key={pocketItem.id} model={pocketItem}>
         <PocketItemFloatingEditor onClose={selection.clearSelection} />
       </EditableModelsProvider>
     )
   }
 
-  if (narrowers.is.pocketOpening(selection.selected)) {
+  if (selectionIds.is.pocketOpening(selected)) {
+    const pocketOpening = selectionIds.resolve.pocketOpening(accessor, selected)
+    if (!isDefined(pocketOpening)) {
+      return null
+    }
     return (
-      <EditableModelsProvider key={selection.selected.id} model={selection.selected}>
+      <EditableModelsProvider key={pocketOpening.id} model={pocketOpening}>
         <PocketOpeningFloatingEditor onClose={selection.clearSelection} />
       </EditableModelsProvider>
     )
   }
 
-  if (narrowers.is.binding(selection.selected)) {
-    const anchorElement = floatingEditorAnchors.binding(selection.selected)
+  if (selectionIds.is.binding(selected)) {
+    const binding = selectionIds.resolve.binding(accessor, selected)
+    if (!isDefined(binding)) {
+      return null
+    }
+    const anchorElement = floatingEditorAnchors.binding(binding)
     return isDefined(anchorElement) ? (
-      <BindingFloatingEditor
-        binding={selection.selected}
-        anchorElement={anchorElement}
-        onClose={selection.clearSelection}
-      />
+      <BindingFloatingEditor binding={binding} anchorElement={anchorElement} onClose={selection.clearSelection} />
     ) : null
   }
 

@@ -7,6 +7,7 @@ import { useGlobalSettings } from '../../hooks/useGlobalSettings'
 import { usePath } from '../../hooks/usePath'
 import type { PocketClusterSchema } from '../../schemas/components'
 import type { DrawAreaComponentBackgroundStyleParams, DrawAreaComponentStyleParams } from '../../schemas/drawArea'
+import { selection as selectionIds } from '../../utils/selection/selection'
 import { Pocket } from './Pocket'
 import { PureSvgComponent } from './PureSvgComponent'
 import { SelectionPortal } from './SelectionPortal'
@@ -36,12 +37,13 @@ export const PocketCluster: FC<PocketClusterProps> = ({ componentId, nestingLeve
     [accessor.component, componentId],
   )
 
-  const active = selection.isSelected(cluster) || selection.isHovered(cluster)
+  const selectionId = selectionIds.create.pocketCluster(cluster.id)
+  const active = selection.selected === selectionId || selection.hovered === selectionId
   const isEmpty = computed.children.length === 0
 
   const onPointerEnter = useCallback((): void => {
-    hover(cluster)
-  }, [cluster, hover])
+    hover(selectionId)
+  }, [selectionId, hover])
 
   const onPointerLeave = useCallback((): void => {
     clearHover()
@@ -53,19 +55,19 @@ export const PocketCluster: FC<PocketClusterProps> = ({ componentId, nestingLeve
   const onClick = useCallback(
     (event: MouseEvent<SVGPathElement>): void => {
       event.stopPropagation()
-      select(cluster)
+      select(selectionId)
     },
-    [cluster, select],
+    [selectionId, select],
   )
 
   return (
     <>
-      <g data-component-id={componentId}>
+      <g data-tree-draw-area-selection-id={selectionId}>
         {(isEmpty ? isInteractive : active) && (
           <>
             <PureSvgComponent
               mode={active ? 'hit-area' : 'normal'}
-              componentId={cluster.id}
+              selectionId={selectionId}
               path={path}
               boundingRect={computed.boundingRect}
               fillColor={isEmpty ? 'none' : componentStyles.getBackgroundColor(backgroundStyleParams)}
@@ -83,7 +85,7 @@ export const PocketCluster: FC<PocketClusterProps> = ({ componentId, nestingLeve
               <SelectionPortal>
                 <PureSvgComponent
                   mode="selected"
-                  componentId={cluster.id}
+                  selectionId={selectionId}
                   path={path}
                   boundingRect={computed.boundingRect}
                   fillColor={isEmpty ? 'none' : componentStyles.getBackgroundColor(backgroundStyleParams)}

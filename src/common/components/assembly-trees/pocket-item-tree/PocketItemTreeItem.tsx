@@ -62,7 +62,7 @@ export const PocketItemTreeItem: FC<PocketItemTreeItemProps> = ({
   return (
     <TreeView.Item
       ref={setNodeRef}
-      data-pocket-item-id={item.id}
+      data-tree-selection-id={node.id}
       h="9"
       py="0"
       onClick={handleClick}

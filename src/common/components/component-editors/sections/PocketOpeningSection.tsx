@@ -8,6 +8,7 @@ import { useTranslation } from '../../../hooks/useTranslation'
 import { portalRef } from '../../../portalRefs'
 import { getModelIconByType } from '../../../utils/getModelIcon'
 import { isDefined } from '../../../utils/isDefined'
+import { selection as selectionIds } from '../../../utils/selection/selection'
 import { EditorButton } from '../../common/EditorButton'
 import { MiniButton } from '../../common/MiniButton'
 import { SectionGroup } from '../../common/SectionGroup'
@@ -30,7 +31,7 @@ export const PocketOpeningSection: FC<PocketOpeningSectionProps> = ({ pocketId, 
   const handleEditOpening = useCallback((): void => {
     setEditingInputId(undefined)
     setPocketReference(pocketId)
-    selection.select(opening)
+    selection.select(selectionIds.create.pocketOpening(opening))
   }, [opening, pocketId, selection, setEditingInputId, setPocketReference])
 
   const handleOpeningChange = useCallback(

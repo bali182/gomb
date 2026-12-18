@@ -1,47 +1,47 @@
-import type { AssemblyItemSchema, AssemblySchema } from '../../../../schemas/subProject'
+import type { SelectionIdSchema } from '../../../../schemas/selectionId'
+import type { StitchLineSchema } from '../../../../schemas/stitching'
+import type { AssemblySchema } from '../../../../schemas/subProject'
 import { accessors } from '../../../../utils/accessors'
 import { treeNodeIdFactory } from '../../../../utils/factory/treeIdFactory'
 import { isDefined } from '../../../../utils/isDefined'
-import { narrowers } from '../../../../utils/narrowers'
+import { selection } from '../../../../utils/selection/selection'
 
 export const getNextExpandedNodeIds = (
-  selection: AssemblyItemSchema,
+  selected: SelectionIdSchema,
   assembly: AssemblySchema,
   expandedIds: string[],
 ): string[] => {
-  if (narrowers.is.pocketOpening(selection)) {
-    return expandedIds
+  const accessor = accessors.assembly(assembly)
+  if (selection.is.component(selected)) {
+    const component = selection.resolve.component(accessor, selected)
+    return isDefined(component)
+      ? uniqueExpandedIds(expandedIds, getComponentRelatedIds(component.id, assembly, false))
+      : expandedIds
   }
-  if (narrowers.is.component(selection)) {
-    return getNextExpandedNodeIdsForComponent(selection.id, assembly, expandedIds)
+  if (selection.is.stitchLine(selected)) {
+    const stitchLine = selection.resolve.stitchLine(accessor, selected)
+    return isDefined(stitchLine) ? getNextExpandedIdsForStitchLine(stitchLine, assembly, expandedIds) : expandedIds
   }
-  if (narrowers.is.stitchLine(selection)) {
-    return getNextExpandedIdsForStitchLine(selection.id, assembly, expandedIds)
+  if (selection.is.hole(selected)) {
+    const hole = selection.resolve.hole(accessor, selected)
+    return isDefined(hole)
+      ? uniqueExpandedIds(expandedIds, getComponentRelatedIds(hole.componentId, assembly, true))
+      : expandedIds
   }
-  if (narrowers.is.hole(selection)) {
-    return getNextExpandedIdsForHole(selection.id, assembly, expandedIds)
+  if (selection.is.pocketItemReference(selected)) {
+    const reference = selection.resolve.pocketItemReference(accessor, selected)
+    return isDefined(reference)
+      ? uniqueExpandedIds(expandedIds, getComponentRelatedIds(reference[0].id, assembly, true))
+      : expandedIds
   }
   return expandedIds
 }
 
-const getNextExpandedNodeIdsForComponent = (
-  componentId: string,
-  assembly: AssemblySchema,
-  expandedIds: string[],
-): string[] => {
-  return uniqueExpandedIds(expandedIds, getComponentRelatedIds(componentId, assembly, false))
-}
-
 const getNextExpandedIdsForStitchLine = (
-  stitchLineId: string,
+  stitchLine: StitchLineSchema,
   assembly: AssemblySchema,
   expandedIds: string[],
 ): string[] => {
-  const stitchLine = accessors.assembly(assembly).optional.stitchLine.byId(stitchLineId)
-  if (!isDefined(stitchLine)) {
-    return expandedIds
-  }
-
   switch (stitchLine.targetType) {
     case 'component': {
       return uniqueExpandedIds(expandedIds, getComponentRelatedIds(stitchLine.targetId, assembly, true))
@@ -62,22 +62,13 @@ const getNextExpandedIdsForStitchLine = (
   }
 }
 
-const getNextExpandedIdsForHole = (holeId: string, assembly: AssemblySchema, expandedIds: string[]): string[] => {
-  const hole = accessors.assembly(assembly).optional.hole.byId(holeId)
-
-  if (!isDefined(hole)) {
-    return expandedIds
-  }
-
-  return uniqueExpandedIds(expandedIds, getComponentRelatedIds(hole.componentId, assembly, true))
-}
-
 const getComponentRelatedIds = (componentId: string, assembly: AssemblySchema, includeComponent: boolean): string[] => {
-  const ancestorNodeIds = accessors
-    .assembly(assembly)
-    .component.ancestorIds(componentId)
-    .map(treeNodeIdFactory.components.component)
-  return includeComponent ? [...ancestorNodeIds, treeNodeIdFactory.components.component(componentId)] : ancestorNodeIds
+  const accessor = accessors.assembly(assembly)
+  const ancestorNodeIds = accessor.component.ancestors(componentId).map(treeNodeIdFactory.components.component)
+  const component = includeComponent ? accessor.optional.component.byId(componentId) : undefined
+  return isDefined(component)
+    ? [...ancestorNodeIds, treeNodeIdFactory.components.component(component)]
+    : ancestorNodeIds
 }
 
 export const uniqueExpandedIds = (expandedIds: string[], newExpandedIds: string[]): string[] => {

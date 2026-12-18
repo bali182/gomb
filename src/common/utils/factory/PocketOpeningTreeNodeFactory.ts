@@ -21,10 +21,11 @@ export class PocketOpeningTreeNodeFactory implements PocketOpeningTreeNodeFactor
   }
 
   public pocketOpening(openingId: string): PocketOpeningTreeItemNodeSchema {
+    const opening = this.accessor.byId(openingId)
     return {
       kind: 'pocket-opening',
-      id: treeNodeIdFactory.pocketOpenings.pocketOpening(openingId),
-      opening: this.accessor.byId(openingId),
+      id: treeNodeIdFactory.pocketOpenings.pocketOpening(opening),
+      opening,
     }
   }
 }

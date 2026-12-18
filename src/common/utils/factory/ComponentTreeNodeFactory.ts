@@ -62,7 +62,7 @@ export class ComponentTreeNodeFactory implements ComponentTreeNodeFactorySchema 
 
     return {
       kind: 'component',
-      id: this.ids.component(componentId),
+      id: this.ids.component(component),
       component,
       parentId: parent?.id,
       nextSiblingId,
@@ -91,10 +91,11 @@ export class ComponentTreeNodeFactory implements ComponentTreeNodeFactorySchema 
   }
 
   public stitchLine(stitchLineId: string): StitchLineTreeNodeSchema {
+    const stitchLine = this.accessor.stitchLine.byId(stitchLineId)
     return {
       kind: 'stitch-line',
-      id: this.ids.stitchLine(stitchLineId),
-      stitchLine: this.accessor.stitchLine.byId(stitchLineId),
+      id: this.ids.stitchLine(stitchLine),
+      stitchLine,
       children: [],
     }
   }

@@ -30,8 +30,8 @@ export const EditorStitchLineTreeItem: FC<EditorStitchLineTreeItemProps> = ({
     event.stopPropagation()
   }, [])
   const handlePointerEnter = useCallback((): void => {
-    selection.hover(stitchLine)
-  }, [selection, stitchLine])
+    selection.hover(node.id)
+  }, [selection, node.id])
 
   const handlePointerLeave = useCallback((): void => {
     selection.clearHover()

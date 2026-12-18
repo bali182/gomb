@@ -126,6 +126,35 @@ export const selection = {
   },
 
   matches: {
+    rootPanel: (s: SelectionIdSchema, id: string): boolean => s === selection.create.rootPanel(id),
+    rootPanelFace: (s: SelectionIdSchema, id: string): boolean => s === selection.create.rootPanelFace(id),
+    panel: (s: SelectionIdSchema, id: string): boolean => s === selection.create.panel(id),
+    pocketCluster: (s: SelectionIdSchema, id: string): boolean => s === selection.create.pocketCluster(id),
+    frontPocket: (s: SelectionIdSchema, id: string): boolean => s === selection.create.frontPocket(id),
+    tPocket: (s: SelectionIdSchema, id: string): boolean => s === selection.create.tPocket(id),
+    guide: (s: SelectionIdSchema, id: string): boolean => s === selection.create.guide(id),
+    componentBoundsStitchLine: (s: SelectionIdSchema, id: string): boolean =>
+      s === selection.create.componentBoundsStitchLine(id),
+    tPocketStitchLine: (s: SelectionIdSchema, id: string): boolean => s === selection.create.tPocketStitchLine(id),
+    hole: (s: SelectionIdSchema, id: string): boolean => s === selection.create.hole(id),
+    equalBinding: (s: SelectionIdSchema, id: string): boolean => s === selection.create.equalBinding(id),
+    straightPocketOpening: (s: SelectionIdSchema, id: string): boolean =>
+      s === selection.create.straightPocketOpening(id),
+    recessedPocketOpening: (s: SelectionIdSchema, id: string): boolean =>
+      s === selection.create.recessedPocketOpening(id),
+    slantedPocketOpening: (s: SelectionIdSchema, id: string): boolean =>
+      s === selection.create.slantedPocketOpening(id),
+    opticalIllusionPocketOpening: (s: SelectionIdSchema, id: string): boolean =>
+      s === selection.create.opticalIllusionPocketOpening(id),
+    pocketItem: (s: SelectionIdSchema, id: string): boolean => s === selection.create.pocketItem(id),
+
+    binding: (s: SelectionIdSchema, binding: BindingSchema): boolean => s === selection.create.binding(binding),
+    component: (s: SelectionIdSchema, component: ComponentSchema): boolean =>
+      s === selection.create.component(component),
+    stitchLine: (s: SelectionIdSchema, stitchLine: StitchLineSchema): boolean =>
+      s === selection.create.stitchLine(stitchLine),
+    pocketOpening: (s: SelectionIdSchema, opening: PocketOpeningSchema): boolean =>
+      s === selection.create.pocketOpening(opening),
     assemblyItem: (s: SelectionIdSchema, item: AssemblyItemSchema): boolean =>
       s === selection.create.assemblyItem(item),
     pocketItemReference: (s: SelectionIdSchema, pocket: PocketSchema, item: PocketItemSchema): boolean =>

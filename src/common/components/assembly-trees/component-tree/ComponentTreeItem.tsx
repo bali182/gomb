@@ -71,6 +71,7 @@ export const ComponentTreeItem: FC<ComponentTreeItemProps> = ({
 
   return (
     <TreeView.BranchControl
+      data-tree-selection-id={node.id}
       {...controlProps}
       aria-disabled={!isSelectable}
       opacity={!isSelectable ? 0.4 : controlProps?.opacity}
