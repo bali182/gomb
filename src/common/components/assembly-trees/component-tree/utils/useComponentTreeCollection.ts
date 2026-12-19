@@ -17,7 +17,7 @@ export const useComponentTreeCollection = (
       nodeToChildren: (node) => node.children,
       nodeToChildrenCount: (node) =>
         node.kind === 'stitch-line' || node.kind === 'pocket-item-reference' ? undefined : node.children.length,
-      nodeToString: (node) => getAssemblyTreeNodeLabel({ node, assembly, t }),
+      nodeToString: (node) => getAssemblyTreeNodeLabel(node, { t }),
       nodeToValue: (node) => node.id,
       rootNode: new ComponentTreeNodeFactory(assembly, { showHoles, showStitchLines, showPocketItems }).root(),
     })

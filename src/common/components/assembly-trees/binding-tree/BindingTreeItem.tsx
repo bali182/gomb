@@ -1,8 +1,9 @@
 import { TreeView } from '@chakra-ui/react'
 import { useCallback, type FC, type MouseEvent, type ReactNode } from 'react'
 import { useAssemblySelectionContext } from '../../../contexts/AssemblySelectionContext'
+import { usePocketItemTemplates } from '../../../contexts/PocketItemTemplatesContext'
 import { useTranslation } from '../../../hooks/useTranslation'
-import type { AssemblySchema } from '../../../schemas/subProject'
+import type { AssemblyAccessorSchema } from '../../../schemas/accessors'
 import type { BindingTreeItemNodeSchema } from '../../../schemas/treeNodes'
 import { TreeItemLabel, TreeItemVisual } from '../../common/tree/TreeItemVisual'
 import { getAssemblyTreeNodeIcon } from '../getAssemblyTreeNodeIcon'
@@ -11,13 +12,14 @@ import { TreeNodeIcon } from '../TreeNodeIcon'
 
 type BindingTreeItemProps = {
   node: BindingTreeItemNodeSchema
-  assembly: AssemblySchema
+  accessor: AssemblyAccessorSchema
   onSelect: () => void
   renderMenu: (node: BindingTreeItemNodeSchema) => ReactNode
 }
-export const BindingTreeItem: FC<BindingTreeItemProps> = ({ node, assembly, onSelect, renderMenu }) => {
+export const BindingTreeItem: FC<BindingTreeItemProps> = ({ node, accessor, onSelect, renderMenu }) => {
   const { t } = useTranslation()
-  const label = getAssemblyTreeNodeLabel({ node, assembly, t })
+  const { inferPocketItemType } = usePocketItemTemplates()
+  const label = getAssemblyTreeNodeLabel(node, { t })
   const selection = useAssemblySelectionContext()
   const handlePointerEnter = useCallback((): void => selection.hover(node.id), [node.id, selection])
   const handlePointerLeave = useCallback((): void => selection.clearHover(), [selection])
@@ -38,7 +40,7 @@ export const BindingTreeItem: FC<BindingTreeItemProps> = ({ node, assembly, onSe
       onPointerLeave={handlePointerLeave}
     >
       <TreeItemVisual
-        icon={<TreeNodeIcon icon={getAssemblyTreeNodeIcon({ node, assembly })} />}
+        icon={<TreeNodeIcon icon={getAssemblyTreeNodeIcon(node, { accessor, inferPocketItemType })} />}
         isPositioned={false}
         leading={null}
         label={

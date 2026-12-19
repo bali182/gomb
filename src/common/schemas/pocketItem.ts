@@ -5,3 +5,5 @@ export type PocketItemSchema = HasTypeSchema<'pocket-item'> &
   HasSizeSchema &
   HasColorSchema &
   HasCornerRadiusSchema
+
+export type PocketItemInferedTypeSchema = 'card' | 'banknote' | 'custom'

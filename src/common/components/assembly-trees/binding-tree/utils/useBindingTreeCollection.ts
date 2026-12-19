@@ -14,7 +14,7 @@ export const useBindingTreeCollection = (assembly: AssemblySchema): TreeCollecti
         rootNode: new BindingTreeNodeFactory(assembly).root(),
         nodeToChildren: (node) => (node.kind === 'binding-tree-root' ? node.children : []),
         nodeToChildrenCount: (node) => (node.kind === 'binding-tree-root' ? node.children.length : undefined),
-        nodeToString: (node) => getAssemblyTreeNodeLabel({ node, assembly, t }),
+        nodeToString: (node) => getAssemblyTreeNodeLabel(node, { t }),
         nodeToValue: (node) => node.id,
       }),
     [assembly, t],

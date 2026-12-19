@@ -2,7 +2,7 @@ import { type FC } from 'react'
 
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
 import type { HoleSchema } from '../../schemas/hole'
-import { getModelIconByType } from '../../utils/getModelIcon'
+import { getModelIconByType } from '../../utils/getModelIconByType'
 import { HoleActionsMenu } from '../action-menus/HoleActionsMenu'
 import { FloatingEditor } from '../common/FloatingEditor'
 import { IdentityFloatingEditorHeader } from '../common/IdentityFloatingEditorHeader'

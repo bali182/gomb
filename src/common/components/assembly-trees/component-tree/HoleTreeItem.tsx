@@ -2,8 +2,9 @@ import { TreeView, type TreeViewBranchControlProps } from '@chakra-ui/react'
 import { useCallback, type FC, type KeyboardEvent, type MouseEvent, type ReactNode, type RefAttributes } from 'react'
 import type { IconType } from 'react-icons'
 import { PiCheck } from 'react-icons/pi'
+import { usePocketItemTemplates } from '../../../contexts/PocketItemTemplatesContext'
 import { useTranslation } from '../../../hooks/useTranslation'
-import type { AssemblySchema } from '../../../schemas/subProject'
+import type { AssemblyAccessorSchema } from '../../../schemas/accessors'
 import type { HoleTreeNodeSchema } from '../../../schemas/treeNodes'
 import type { TreeSelectionMode } from '../../common/tree/Tree'
 import { TreeBranchTrigger } from '../../common/tree/TreeBranchTrigger'
@@ -17,7 +18,7 @@ type HoleTreeItemControlProps = TreeViewBranchControlProps & RefAttributes<HTMLD
 
 export type HoleTreeItemProps = {
   node: HoleTreeNodeSchema
-  assembly: AssemblySchema
+  accessor: AssemblyAccessorSchema
   selectionMode: TreeSelectionMode
   isSelectable: boolean
   onSelect: () => void
@@ -30,7 +31,7 @@ export type HoleTreeItemProps = {
 
 export const HoleTreeItem: FC<HoleTreeItemProps> = ({
   node,
-  assembly,
+  accessor,
   selectionMode,
   isSelectable,
   onSelect,
@@ -41,7 +42,8 @@ export const HoleTreeItem: FC<HoleTreeItemProps> = ({
   renderMenu,
 }) => {
   const { t } = useTranslation()
-  const label = getAssemblyTreeNodeLabel({ node, assembly, t })
+  const { inferPocketItemType } = usePocketItemTemplates()
+  const label = getAssemblyTreeNodeLabel(node, { t })
   const isExpandable = node.children.length > 0
 
   const handleClick = useCallback(
@@ -85,7 +87,9 @@ export const HoleTreeItem: FC<HoleTreeItemProps> = ({
     >
       {dropIndicators}
       <TreeItemVisual
-        icon={<TreeNodeIcon icon={getAssemblyTreeNodeIcon({ node, assembly })} badge={iconBadge} />}
+        icon={
+          <TreeNodeIcon icon={getAssemblyTreeNodeIcon(node, { accessor, inferPocketItemType })} badge={iconBadge} />
+        }
         trigger={<TreeBranchTrigger isExpandable={isExpandable} />}
         isPositioned={true}
         label={

@@ -28,7 +28,7 @@ export const EditorComponentTreeItem: FC<EditorComponentTreeItemProps> = ({
   indexPath,
   isComputing,
   nodeState,
-  assembly,
+  accessor,
   iconBadge,
   ...props
 }) => {
@@ -63,7 +63,7 @@ export const EditorComponentTreeItem: FC<EditorComponentTreeItemProps> = ({
       case 'hole':
         return canAddHole(component)
       case 'stitch-line':
-        return canAddStitchLine(component, assembly, activeDragData.stitchLineType)
+        return canAddStitchLine(component, accessor, activeDragData.stitchLineType)
       case 'pocket-opening':
         return node.hasPocketInSubtree
       case 'pocket-item':
@@ -71,7 +71,7 @@ export const EditorComponentTreeItem: FC<EditorComponentTreeItemProps> = ({
       case 'pocket-item-reference':
         return narrowers.is.pocket(component)
     }
-  }, [activeDragData, component, assembly, node.hasPocketInSubtree])
+  }, [activeDragData, component, accessor, node.hasPocketInSubtree])
 
   const isDisabledForActiveDrag = useMemo<boolean>(() => {
     if (!isDefined(activeDragData) || isActiveComponent) {
@@ -83,14 +83,14 @@ export const EditorComponentTreeItem: FC<EditorComponentTreeItemProps> = ({
       case 'hole':
         return false
       case 'stitch-line':
-        return !canAddStitchLine(component, assembly, activeDragData.stitchLineType)
+        return !canAddStitchLine(component, accessor, activeDragData.stitchLineType)
       case 'pocket-opening':
         return !node.hasPocketInSubtree
       case 'pocket-item':
       case 'pocket-item-reference':
         return !canAcceptAttachment
     }
-  }, [activeDragData, component, isActiveComponent, assembly, node.hasPocketInSubtree, canAcceptAttachment])
+  }, [activeDragData, component, isActiveComponent, accessor, node.hasPocketInSubtree, canAcceptAttachment])
 
   const insideBeforeComponentId = useMemo<string | undefined>(() => {
     if (!narrowers.is.pocketCluster(component)) {
@@ -120,7 +120,7 @@ export const EditorComponentTreeItem: FC<EditorComponentTreeItemProps> = ({
       if (position === 'after' && narrowers.is.frontPocket(component)) {
         return false
       }
-      return canMoveComponent(assembly, {
+      return canMoveComponent(accessor, {
         id: activeDragData.componentId,
         targetParentId: position === 'inside' ? component.id : (node.parentId ?? component.id),
         beforeComponentId:
@@ -131,7 +131,7 @@ export const EditorComponentTreeItem: FC<EditorComponentTreeItemProps> = ({
     dropPositionsByType,
     component,
     activeDragData,
-    assembly,
+    accessor,
     node.parentId,
     node.nextSiblingId,
     insideBeforeComponentId,
@@ -257,7 +257,7 @@ export const EditorComponentTreeItem: FC<EditorComponentTreeItemProps> = ({
     <ComponentTreeItem
       {...props}
       node={node}
-      assembly={assembly}
+      accessor={accessor}
       iconBadge={isActiveFace ? PiEyeBold : iconBadge}
       dropIndicators={
         <>

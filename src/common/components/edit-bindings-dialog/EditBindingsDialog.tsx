@@ -262,7 +262,7 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, isOpen
           {!isPocketOpeningSource ? (
             <ComponentTree
               collection={componentTree}
-              assembly={assembly}
+              accessor={accessor}
               selection={selection.treeNodeIds}
               onSelectionChange={handleSelectionChange}
               selectionMode="multiple"
@@ -276,7 +276,7 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, isOpen
           ) : (
             <PocketOpeningTree
               collection={openingTree}
-              assembly={assembly}
+              accessor={accessor}
               selection={selection.treeNodeIds}
               onSelectionChange={handleSelectionChange}
               selectionMode="multiple"

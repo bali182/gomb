@@ -60,7 +60,7 @@ export const EditorPocketOpeningTree: FC = () => {
   return (
     <PocketOpeningTree
       collection={collection}
-      assembly={assembly}
+      accessor={accessor}
       selection={selectedNodeIds}
       onSelectionChange={handleSelectionChange}
       selectionMode="single"

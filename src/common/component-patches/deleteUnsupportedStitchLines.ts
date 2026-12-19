@@ -14,7 +14,7 @@ export const deleteUnsupportedStitchLines = (
       return narrowers.is.componentBoundsStitchLine(line)
     }
     const component = accessor.optional.component.byId(line.targetId)
-    return !isDefined(component) || canAddStitchLine(component, assembly, line.type)
+    return !isDefined(component) || canAddStitchLine(component, accessor, line.type)
   })
   return stitchLines.length === assembly.stitchLines.length ? assembly : { ...assembly, stitchLines }
 }

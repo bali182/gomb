@@ -4,7 +4,7 @@ import { PiImage } from 'react-icons/pi'
 import { useTranslation } from '../../hooks/useTranslation'
 import type { ComponentSchema } from '../../schemas/components'
 import type { StitchLineSchema } from '../../schemas/stitching'
-import { getModelIconByType } from '../../utils/getModelIcon'
+import { getModelIconByType } from '../../utils/getModelIconByType'
 import { EditorActionMenuItem } from '../common/EditorActionMenuItem'
 
 type AddComponentMenuItemProps = {

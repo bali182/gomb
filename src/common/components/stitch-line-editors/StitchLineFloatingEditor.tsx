@@ -2,7 +2,7 @@ import { type FC } from 'react'
 
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
 import type { StitchLineSchema } from '../../schemas/stitching'
-import { getModelIconByType } from '../../utils/getModelIcon'
+import { getModelIconByType } from '../../utils/getModelIconByType'
 import { StitchLineActionsMenu } from '../action-menus/StitchLineActionsMenu'
 import { FloatingEditor } from '../common/FloatingEditor'
 import { IdentityFloatingEditorHeader } from '../common/IdentityFloatingEditorHeader'

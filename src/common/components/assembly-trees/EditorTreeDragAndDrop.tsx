@@ -25,7 +25,7 @@ type EditorTreeDragAndDropProps = {
 }
 
 export const EditorTreeDragAndDrop: FC<EditorTreeDragAndDropProps> = ({ children }) => {
-  const { assembly, isComputing, setEditingInputId } = useAssembly()
+  const { assembly, accessor, isComputing, setEditingInputId } = useAssembly()
   const operations = useAssemblyOperations(assembly.id)
   const [activeDragData, setActiveDragData] = useState<AssemblyTreeDragDataSchema | undefined>(undefined)
   const { dropTargetRectRef, handleDropAnimation } = useTreeDropAnimation()
@@ -171,7 +171,7 @@ export const EditorTreeDragAndDrop: FC<EditorTreeDragAndDropProps> = ({ children
         {children}
         <DragOverlay dropAnimation={handleDropAnimation}>
           {isDefined(activeDragData) && isDefined(assembly) && (
-            <TreeDragPreview dragData={activeDragData} assembly={assembly} />
+            <TreeDragPreview dragData={activeDragData} accessor={accessor} />
           )}
         </DragOverlay>
       </TreeDragAndDropContext.Provider>

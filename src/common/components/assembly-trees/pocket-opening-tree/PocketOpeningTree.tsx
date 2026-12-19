@@ -1,7 +1,7 @@
 import type { TreeCollection } from '@chakra-ui/react'
 import { useCallback, type FC, type ReactNode } from 'react'
 import type { IconType } from 'react-icons'
-import type { AssemblySchema } from '../../../schemas/subProject'
+import type { AssemblyAccessorSchema } from '../../../schemas/accessors'
 import type { PocketOpeningTreeItemNodeSchema, PocketOpeningTreeNodeSchema } from '../../../schemas/treeNodes'
 import { Tree, type TreeNodeRenderProps, type TreeSelectionMode } from '../../common/tree/Tree'
 import { EditorPocketOpeningTreeItem } from './EditorPocketOpeningTreeItem'
@@ -9,7 +9,7 @@ import { PocketOpeningTreeItem } from './PocketOpeningTreeItem'
 
 type PocketOpeningTreeProps = {
   collection: TreeCollection<PocketOpeningTreeNodeSchema>
-  assembly: AssemblySchema
+  accessor: AssemblyAccessorSchema
   selection: string[]
   onSelectionChange: (selection: string[]) => void
   selectionMode: TreeSelectionMode
@@ -22,7 +22,7 @@ type PocketOpeningTreeProps = {
 
 export const PocketOpeningTree: FC<PocketOpeningTreeProps> = ({
   collection,
-  assembly,
+  accessor,
   selection,
   onSelectionChange,
   selectionMode,
@@ -48,7 +48,7 @@ export const PocketOpeningTree: FC<PocketOpeningTreeProps> = ({
           return hasDragAndDrop ? (
             <EditorPocketOpeningTreeItem
               node={node}
-              assembly={assembly}
+              accessor={accessor}
               iconBadge={iconBadge}
               indexPath={indexPath}
               isComputing={isComputing}
@@ -60,7 +60,7 @@ export const PocketOpeningTree: FC<PocketOpeningTreeProps> = ({
           ) : (
             <PocketOpeningTreeItem
               node={node}
-              assembly={assembly}
+              accessor={accessor}
               iconBadge={iconBadge}
               selectionMode={selectionMode}
               isSelectable={isSelectable}
@@ -71,7 +71,7 @@ export const PocketOpeningTree: FC<PocketOpeningTreeProps> = ({
         }
       }
     },
-    [assembly, hasDragAndDrop, isComputing, renderMenu, getIconBadge],
+    [accessor, hasDragAndDrop, isComputing, renderMenu, getIconBadge],
   )
   return (
     <Tree<PocketOpeningTreeNodeSchema>

@@ -131,9 +131,10 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, siz
     }
   }, [onDelete, component.id, component.type, deleteComponent, deleteRoot])
 
+  const accessor = accessors.assembly(assembly)
   const hasBindings = useMemo<boolean>(
-    () => accessors.assembly(assembly).binding.byModel(component.id).length > 0,
-    [assembly, component.id],
+    () => accessor.binding.byModel(component.id).length > 0,
+    [accessor, component.id],
   )
 
   const handleDeleteBindings = useCallback((): void => {
@@ -193,12 +194,12 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, siz
     if (narrowers.is.pocketCluster(component)) {
       return type === 't-pocket' || type === 'front-pocket'
     }
-    return canAddChild(component, type, assembly)
+    return canAddChild(component, type, accessor)
   })
   const stitchLineTypes = getComponentStitchLineTypes(component)
 
   const canClone = narrowers.is.rootPanel(component) || canCloneComponent(component)
-  const canDelete = narrowers.is.rootPanel(component) || canDeleteComponent(component, assembly)
+  const canDelete = narrowers.is.rootPanel(component) || canDeleteComponent(component, accessor)
   const handleFlipHorizontal = useCallback((): void => {
     flip({ model: component, axis: 'horizontal' })
   }, [component, flip])
@@ -221,7 +222,7 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, siz
                   <AddComponentMenuItem
                     key={type}
                     type={type}
-                    disabled={!canAddChild(component, type, assembly)}
+                    disabled={!canAddChild(component, type, accessor)}
                     onSelect={handleAddChild}
                   />
                 ))}
@@ -234,7 +235,7 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, siz
                   <AddComponentStitchLineMenuItem
                     key={type}
                     type={type}
-                    disabled={!canAddStitchLine(component, assembly, type)}
+                    disabled={!canAddStitchLine(component, accessor, type)}
                     onSelect={handleAddStitchLine}
                   />
                 ))}

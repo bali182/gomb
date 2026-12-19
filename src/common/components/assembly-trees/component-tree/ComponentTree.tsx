@@ -1,7 +1,7 @@
 import type { TreeCollection } from '@chakra-ui/react'
 import { useCallback, type FC, type ReactNode } from 'react'
 import type { IconType } from 'react-icons'
-import type { AssemblySchema } from '../../../schemas/subProject'
+import type { AssemblyAccessorSchema } from '../../../schemas/accessors'
 import type { ComponentTreeNodeSchema } from '../../../schemas/treeNodes'
 import { Tree, type TreeNodeRenderProps, type TreeSelectionMode } from '../../common/tree/Tree'
 import { ComponentTreeItem } from './ComponentTreeItem'
@@ -15,7 +15,7 @@ import { StitchLineTreeItem } from './StitchLineTreeItem'
 
 export type ComponentTreeProps = {
   collection: TreeCollection<ComponentTreeNodeSchema>
-  assembly: AssemblySchema
+  accessor: AssemblyAccessorSchema
   selection: string[]
   onSelectionChange: (selection: string[]) => void
   selectionMode: TreeSelectionMode
@@ -30,7 +30,7 @@ export type ComponentTreeProps = {
 
 export const ComponentTree: FC<ComponentTreeProps> = ({
   collection,
-  assembly,
+  accessor,
   selection,
   onSelectionChange,
   selectionMode,
@@ -58,7 +58,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
           return hasDragAndDrop ? (
             <EditorComponentTreeItem
               node={node}
-              assembly={assembly}
+              accessor={accessor}
               isComputing={isComputing}
               indexPath={indexPath}
               nodeState={nodeState}
@@ -70,7 +70,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
           ) : (
             <ComponentTreeItem
               node={node}
-              assembly={assembly}
+              accessor={accessor}
               iconBadge={getIconBadge?.(node)}
               selectionMode={selectionMode}
               isSelectable={isSelectable}
@@ -82,7 +82,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
           return hasDragAndDrop ? (
             <EditorHoleTreeItem
               node={node}
-              assembly={assembly}
+              accessor={accessor}
               isComputing={isComputing}
               indexPath={indexPath}
               selectionMode={selectionMode}
@@ -93,7 +93,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
           ) : (
             <HoleTreeItem
               node={node}
-              assembly={assembly}
+              accessor={accessor}
               iconBadge={getIconBadge?.(node)}
               selectionMode={selectionMode}
               isSelectable={isSelectable}
@@ -105,7 +105,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
           return hasDragAndDrop ? (
             <EditorPocketItemReferenceTreeItem
               node={node}
-              assembly={assembly}
+              accessor={accessor}
               isComputing={isComputing}
               indexPath={indexPath}
               selectionMode={selectionMode}
@@ -116,7 +116,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
           ) : (
             <PocketItemReferenceTreeItem
               node={node}
-              assembly={assembly}
+              accessor={accessor}
               iconBadge={getIconBadge?.(node)}
               selectionMode={selectionMode}
               isSelectable={isSelectable}
@@ -128,7 +128,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
           return hasDragAndDrop ? (
             <EditorStitchLineTreeItem
               node={node}
-              assembly={assembly}
+              accessor={accessor}
               isComputing={isComputing}
               indexPath={indexPath}
               selectionMode={selectionMode}
@@ -139,7 +139,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
           ) : (
             <StitchLineTreeItem
               node={node}
-              assembly={assembly}
+              accessor={accessor}
               iconBadge={getIconBadge?.(node)}
               selectionMode={selectionMode}
               isSelectable={isSelectable}
@@ -149,7 +149,7 @@ export const ComponentTree: FC<ComponentTreeProps> = ({
           )
       }
     },
-    [hasDragAndDrop, isComputing, renderMenu, getIconBadge, assembly],
+    [hasDragAndDrop, isComputing, renderMenu, getIconBadge, accessor],
   )
   return (
     <Tree<ComponentTreeNodeSchema>

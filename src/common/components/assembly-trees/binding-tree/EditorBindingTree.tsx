@@ -9,7 +9,7 @@ import { BindingTree } from './BindingTree'
 import { useBindingTreeCollection } from './utils/useBindingTreeCollection'
 
 export const EditorBindingTree: FC = () => {
-  const { assembly } = useAssembly()
+  const { assembly, accessor } = useAssembly()
   const { selection } = useDrawAreaContext()
   const collection = useBindingTreeCollection(assembly)
 
@@ -28,5 +28,5 @@ export const EditorBindingTree: FC = () => {
     ),
     [handleDelete],
   )
-  return <BindingTree collection={collection} assembly={assembly} selection={selection} renderMenu={renderMenu} />
+  return <BindingTree collection={collection} accessor={accessor} selection={selection} renderMenu={renderMenu} />
 }

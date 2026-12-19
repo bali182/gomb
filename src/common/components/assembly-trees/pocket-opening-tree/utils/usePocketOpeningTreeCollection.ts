@@ -16,7 +16,7 @@ export const usePocketOpeningTreeCollection = (
         rootNode: new PocketOpeningTreeNodeFactory(assembly).root(),
         nodeToChildren: (node) => (node.kind === 'pocket-opening-tree-root' ? node.children : []),
         nodeToChildrenCount: (node) => (node.kind === 'pocket-opening-tree-root' ? node.children.length : undefined),
-        nodeToString: (node) => getAssemblyTreeNodeLabel({ node, assembly, t }),
+        nodeToString: (node) => getAssemblyTreeNodeLabel(node, { t }),
         nodeToValue: (node) => node.id,
       }),
     [assembly, t],

@@ -337,10 +337,11 @@ describe('Guide layout and geometry', () => {
 
   it('restricts Guide parents, accepts physical children and disallows holes', () => {
     const source = fixture()
-    const guide = accessors.assembly(source).component.guide('guide')
-    expect(canAddChild(guide, 'guide', source)).toBe(false)
-    expect(canAddChild(guide, 'panel', source)).toBe(true)
-    expect(canAddChild(guide, 'pocket-cluster', source)).toBe(true)
+    const accessor = accessors.assembly(source)
+    const guide = accessor.component.guide('guide')
+    expect(canAddChild(guide, 'guide', accessor)).toBe(false)
+    expect(canAddChild(guide, 'panel', accessor)).toBe(true)
+    expect(canAddChild(guide, 'pocket-cluster', accessor)).toBe(true)
     expect(canAddHole(guide)).toBe(false)
     expect(addComponent(createBaseOperationParams(source), { parentId: 'guide', position: 'end', type: 'guide' })).toBe(
       source,

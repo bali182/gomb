@@ -2,9 +2,10 @@ import { IconButton, TreeView } from '@chakra-ui/react'
 import { useDraggable } from '@dnd-kit/core'
 import { useCallback, type FC, type KeyboardEvent, type MouseEvent } from 'react'
 import { PiDotsSixVertical } from 'react-icons/pi'
+import { usePocketItemTemplates } from '../../../contexts/PocketItemTemplatesContext'
 import { useTranslation } from '../../../hooks/useTranslation'
+import type { AssemblyAccessorSchema } from '../../../schemas/accessors'
 import type { PocketItemTreeDragDataSchema } from '../../../schemas/dragData'
-import type { AssemblySchema } from '../../../schemas/subProject'
 import type { PocketItemTreeItemNodeSchema } from '../../../schemas/treeNodes'
 import { PocketItemActionsMenu } from '../../action-menus/PocketItemActionsMenu'
 import { TreeItemLabel, TreeItemVisual } from '../../common/tree/TreeItemVisual'
@@ -14,7 +15,7 @@ import { TreeNodeIcon } from '../TreeNodeIcon'
 
 type PocketItemTreeItemProps = {
   node: PocketItemTreeItemNodeSchema
-  assembly: AssemblySchema
+  accessor: AssemblyAccessorSchema
   indexPath: number[]
   isComputing: boolean
   onSelect: () => void
@@ -23,14 +24,15 @@ type PocketItemTreeItemProps = {
 
 export const PocketItemTreeItem: FC<PocketItemTreeItemProps> = ({
   node,
-  assembly,
+  accessor,
   indexPath,
   isComputing,
   onSelect,
   onDelete,
 }) => {
   const { t } = useTranslation()
-  const label = getAssemblyTreeNodeLabel({ node, assembly, t })
+  const { inferPocketItemType } = usePocketItemTemplates()
+  const label = getAssemblyTreeNodeLabel(node, { t })
   const { item } = node
   const { attributes, isDragging, listeners, setActivatorNodeRef, setNodeRef } = useDraggable({
     data: { kind: 'pocket-item', indexPath, node } satisfies PocketItemTreeDragDataSchema,
@@ -69,7 +71,7 @@ export const PocketItemTreeItem: FC<PocketItemTreeItemProps> = ({
       onKeyDown={handleKeyDown}
     >
       <TreeItemVisual
-        icon={<TreeNodeIcon icon={getAssemblyTreeNodeIcon({ node, assembly })} />}
+        icon={<TreeNodeIcon icon={getAssemblyTreeNodeIcon(node, { accessor, inferPocketItemType })} />}
         isPositioned={false}
         leading={
           <IconButton

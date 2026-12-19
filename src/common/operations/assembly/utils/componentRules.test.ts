@@ -31,71 +31,69 @@ const fixture = () => {
 describe('canAddChild', () => {
   it('leaves child type and duplicate front restrictions to the component rules', () => {
     const source = fixture()
-    expect(canAddChild(source.components.first, 't-pocket', source)).toBe(true)
-    expect(canAddChild(source.components.first, 'front-pocket', source)).toBe(false)
-    expect(canAddChild(source.components.first, 'panel', source)).toBe(false)
-    expect(canAddChild(source.components.a, 'panel', source)).toBe(false)
+    const accessor = accessors.assembly(source)
+    expect(canAddChild(source.components.first, 't-pocket', accessor)).toBe(true)
+    expect(canAddChild(source.components.first, 'front-pocket', accessor)).toBe(false)
+    expect(canAddChild(source.components.first, 'panel', accessor)).toBe(false)
+    expect(canAddChild(source.components.a, 'panel', accessor)).toBe(false)
   })
   it('only permits adding a front pocket while a cluster has no front pocket', () => {
     const source = fixture()
+    const accessor = accessors.assembly(source)
     source.components.empty = d.pocketCluster({ id: 'empty' })
-    accessors
-      .assembly(source)
-      .component.childIds(accessors.assembly(source).component.rootPanel().frontFaceId)
-      .push('empty')
+    accessor.component.childIds(accessor.component.rootPanel().frontFaceId).push('empty')
     const cluster = source.components.empty
-    expect(canAddChild(cluster, 't-pocket', source)).toBe(false)
-    expect(canAddChild(cluster, 'front-pocket', source)).toBe(true)
-    expect(canAddChild(cluster, 'panel', source)).toBe(false)
+    expect(canAddChild(cluster, 't-pocket', accessor)).toBe(false)
+    expect(canAddChild(cluster, 'front-pocket', accessor)).toBe(true)
+    expect(canAddChild(cluster, 'panel', accessor)).toBe(false)
     source.components.empty = { ...source.components.empty, children: ['new-front'] }
     source.components['new-front'] = d.frontPocket({ id: 'new-front' })
-    expect(canAddChild(source.components.empty, 't-pocket', source)).toBe(true)
-    expect(canAddChild(source.components.empty, 'front-pocket', source)).toBe(false)
+    expect(canAddChild(source.components.empty, 't-pocket', accessor)).toBe(true)
+    expect(canAddChild(source.components.empty, 'front-pocket', accessor)).toBe(false)
   })
   it('also rejects T-pockets when existing children contain no front pocket', () => {
     const source = fixture()
-    accessors
-      .assembly(source)
-      .component.childIds('first')
-      .splice(0, accessors.assembly(source).component.childIds('first').length, ...['a'])
-    expect(canAddChild(source.components.first, 't-pocket', source)).toBe(false)
-    expect(canAddChild(source.components.first, 'front-pocket', source)).toBe(true)
+    const accessor = accessors.assembly(source)
+    accessor.component.childIds('first').splice(0, accessor.component.childIds('first').length, ...['a'])
+    expect(canAddChild(source.components.first, 't-pocket', accessor)).toBe(false)
+    expect(canAddChild(source.components.first, 'front-pocket', accessor)).toBe(true)
   })
 })
 
 describe('canAddStitchLine', () => {
   it('permits stitching only on supported components and clusters with a front pocket', () => {
     const source = fixture()
+    const accessor = accessors.assembly(source)
     const empty = d.pocketCluster({ id: 'empty' })
     const withoutFront = d.pocketCluster({ id: 'without-front', children: ['a'] })
-    expect(canAddStitchLine(empty, source, 'component-bounds-stitch-line')).toBe(false)
-    expect(canAddStitchLine(withoutFront, source, 'component-bounds-stitch-line')).toBe(false)
-    expect(canAddStitchLine(source.components.first, source, 'component-bounds-stitch-line')).toBe(true)
-    expect(canAddStitchLine(source.components['front-a'], source, 'component-bounds-stitch-line')).toBe(true)
-    expect(canAddStitchLine(source.components.a, source, 't-pocket-stitch-line')).toBe(true)
-    expect(canAddStitchLine(source.components['root-front'], source, 'component-bounds-stitch-line')).toBe(true)
-    expect(canAddStitchLine(source.components.child, source, 'component-bounds-stitch-line')).toBe(true)
+    expect(canAddStitchLine(empty, accessor, 'component-bounds-stitch-line')).toBe(false)
+    expect(canAddStitchLine(withoutFront, accessor, 'component-bounds-stitch-line')).toBe(false)
+    expect(canAddStitchLine(source.components.first, accessor, 'component-bounds-stitch-line')).toBe(true)
+    expect(canAddStitchLine(source.components['front-a'], accessor, 'component-bounds-stitch-line')).toBe(true)
+    expect(canAddStitchLine(source.components.a, accessor, 't-pocket-stitch-line')).toBe(true)
+    expect(canAddStitchLine(source.components['root-front'], accessor, 'component-bounds-stitch-line')).toBe(true)
+    expect(canAddStitchLine(source.components.child, accessor, 'component-bounds-stitch-line')).toBe(true)
   })
   it('permits both stitch types on a populated pocket cluster', () => {
     const source = fixture()
-    expect(canAddStitchLine(source.components.first, source, 't-pocket-stitch-line')).toBe(true)
-    expect(canAddStitchLine(source.components.first, source, 'component-bounds-stitch-line')).toBe(true)
+    const accessor = accessors.assembly(source)
+    expect(canAddStitchLine(source.components.first, accessor, 't-pocket-stitch-line')).toBe(true)
+    expect(canAddStitchLine(source.components.first, accessor, 'component-bounds-stitch-line')).toBe(true)
   })
 })
 
 describe('canDeleteComponent', () => {
   it('protects a front pocket while its cluster contains T-pockets', () => {
     const source = fixture()
-    expect(canDeleteComponent(accessors.assembly(source).component.frontPocket('front-a'), source)).toBe(false)
+    const accessor = accessors.assembly(source)
+    expect(canDeleteComponent(accessor.component.frontPocket('front-a'), accessor)).toBe(false)
   })
   it('permits deleting a lone front pocket', () => {
     const source = fixture()
-    accessors
-      .assembly(source)
-      .component.childIds('first')
-      .splice(0, accessors.assembly(source).component.childIds('first').length, ...['front-a'])
+    const accessor = accessors.assembly(source)
+    accessor.component.childIds('first').splice(0, accessor.component.childIds('first').length, ...['front-a'])
     delete source.components.a
-    expect(canDeleteComponent(accessors.assembly(source).component.frontPocket('front-a'), source)).toBe(true)
+    expect(canDeleteComponent(accessor.component.frontPocket('front-a'), accessor)).toBe(true)
   })
 })
 
@@ -114,32 +112,25 @@ describe('canCloneComponent', () => {
 describe('canMoveComponent', () => {
   it('only permits moving T-pockets into a cluster after its front pocket exists', () => {
     const source = fixture()
+    const accessor = accessors.assembly(source)
     source.components.empty = d.pocketCluster({ id: 'empty' })
-    accessors
-      .assembly(source)
-      .component.childIds(accessors.assembly(source).component.rootPanel().frontFaceId)
-      .push('empty')
-    expect(canMoveComponent(source, { id: 'a', targetParentId: 'empty', beforeComponentId: undefined })).toBe(false)
+    accessor.component.childIds(accessor.component.rootPanel().frontFaceId).push('empty')
+    expect(canMoveComponent(accessor, { id: 'a', targetParentId: 'empty', beforeComponentId: undefined })).toBe(false)
     source.components.empty = { ...source.components.empty, children: ['new-front'] }
     source.components['new-front'] = d.frontPocket({ id: 'new-front' })
-    expect(canMoveComponent(source, { id: 'a', targetParentId: 'empty', beforeComponentId: 'new-front' })).toBe(true)
+    expect(canMoveComponent(accessor, { id: 'a', targetParentId: 'empty', beforeComponentId: 'new-front' })).toBe(true)
   })
   it('keeps lone front pockets and the root immovable', () => {
     const source = fixture()
+    const accessor = accessors.assembly(source)
     source.components.empty = d.pocketCluster({ id: 'empty' })
-    accessors
-      .assembly(source)
-      .component.childIds(accessors.assembly(source).component.rootPanel().frontFaceId)
-      .push('empty')
-    accessors
-      .assembly(source)
-      .component.childIds('first')
-      .splice(0, accessors.assembly(source).component.childIds('first').length, ...['front-a'])
+    accessor.component.childIds(accessor.component.rootPanel().frontFaceId).push('empty')
+    accessor.component.childIds('first').splice(0, accessor.component.childIds('first').length, ...['front-a'])
     delete source.components.a
     const snapshot = structuredClone(source)
     const move = { id: 'front-a', targetParentId: 'empty', beforeComponentId: undefined }
-    expect(canMoveComponent(source, move)).toBe(false)
-    expect(canMoveComponent(source, { ...move, id: source.root })).toBe(false)
+    expect(canMoveComponent(accessor, move)).toBe(false)
+    expect(canMoveComponent(accessor, { ...move, id: source.root })).toBe(false)
     expect(source).toEqual(snapshot)
   })
 })

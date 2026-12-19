@@ -1,13 +1,14 @@
 import { Box, HStack, Menu, Portal, Tag, Text, type MenuSelectionDetails } from '@chakra-ui/react'
 import { useCallback, useMemo, type FC } from 'react'
 import { PiInfo, PiPlusCircle } from 'react-icons/pi'
+import { usePocketItemTemplates } from '../../../contexts/PocketItemTemplatesContext'
 import { useAssembly } from '../../../hooks/useAssembly'
 import { useAssemblyOperations } from '../../../hooks/useAssemblyOperations'
 import { useGlobalSettings } from '../../../hooks/useGlobalSettings'
 import { useTranslation } from '../../../hooks/useTranslation'
 import { portalRef } from '../../../portalRefs'
 import type { PocketItemSchema } from '../../../schemas/pocketItem'
-import { getModelIconByType } from '../../../utils/getModelIcon'
+import { getPocketItemIcon } from '../../../utils/getPocketItemIcon'
 import { MiniButton } from '../../common/MiniButton'
 import { SectionGroup } from '../../common/SectionGroup'
 import { Tooltip } from '../../common/Tooltip'
@@ -19,6 +20,7 @@ type PocketItemsSectionProps = {
 
 export const PocketItemsSection: FC<PocketItemsSectionProps> = ({ pocketId, items }) => {
   const { t } = useTranslation()
+  const { inferPocketItemType } = usePocketItemTemplates()
   const { assembly, accessor, isComputing, setEditingInputId } = useAssembly()
   const { insertPocketItem, removePocketItem } = useAssemblyOperations(assembly.id)
 
@@ -69,22 +71,25 @@ export const PocketItemsSection: FC<PocketItemsSectionProps> = ({ pocketId, item
                 : t.project.editors.sections.components.contents.noItemsCreated}
             </Text>
           )}
-          {items.map((item) => (
-            <Tag.Root key={item.id} size="md" maxW="full" minW="0">
-              <Tag.StartElement>
-                <PocketItemIcon />
-              </Tag.StartElement>
-              <Tag.Label>{item.name}</Tag.Label>
-              <Tag.EndElement>
-                <Tag.CloseTrigger
-                  type="button"
-                  disabled={isComputing}
-                  title={t.project.editors.actions.common.delete}
-                  onClick={() => handleRemovePocketItem(item.id)}
-                />
-              </Tag.EndElement>
-            </Tag.Root>
-          ))}
+          {items.map((item) => {
+            const PocketItemIcon = getPocketItemIcon(inferPocketItemType(item))
+            return (
+              <Tag.Root key={item.id} size="md" maxW="full" minW="0">
+                <Tag.StartElement>
+                  <PocketItemIcon />
+                </Tag.StartElement>
+                <Tag.Label>{item.name}</Tag.Label>
+                <Tag.EndElement>
+                  <Tag.CloseTrigger
+                    type="button"
+                    disabled={isComputing}
+                    title={t.project.editors.actions.common.delete}
+                    onClick={() => handleRemovePocketItem(item.id)}
+                  />
+                </Tag.EndElement>
+              </Tag.Root>
+            )
+          })}
         </HStack>
       </SectionGroup.SectionFullWidthContent>
     </SectionGroup.Section>
@@ -105,6 +110,7 @@ const PocketItemsHeaderAddon: FC<PocketItemsHeaderAddonProps> = ({
   onSelect,
 }) => {
   const { t } = useTranslation()
+  const { inferPocketItemType } = usePocketItemTemplates()
   const { settings } = useGlobalSettings()
   const hasAvailableItems = availableItems.length > 0
   const disabledTooltip = hasPocketItems
@@ -143,12 +149,15 @@ const PocketItemsHeaderAddon: FC<PocketItemsHeaderAddonProps> = ({
         <Portal container={portalRef}>
           <Menu.Positioner>
             <Menu.Content width="max-content">
-              {availableItems.map((item) => (
-                <Menu.Item disabled={isComputing} key={item.id} value={item.id}>
-                  <PocketItemIcon />
-                  <Menu.ItemText>{item.name}</Menu.ItemText>
-                </Menu.Item>
-              ))}
+              {availableItems.map((item) => {
+                const PocketItemIcon = getPocketItemIcon(inferPocketItemType(item))
+                return (
+                  <Menu.Item disabled={isComputing} key={item.id} value={item.id}>
+                    <PocketItemIcon />
+                    <Menu.ItemText>{item.name}</Menu.ItemText>
+                  </Menu.Item>
+                )
+              })}
             </Menu.Content>
           </Menu.Positioner>
         </Portal>
@@ -156,5 +165,3 @@ const PocketItemsHeaderAddon: FC<PocketItemsHeaderAddonProps> = ({
     </HStack>
   )
 }
-
-const PocketItemIcon = getModelIconByType('pocket-item')

@@ -15,8 +15,8 @@ import { useCallback, useMemo, useState, type FC } from 'react'
 import { PiArrowCounterClockwise, PiEmpty } from 'react-icons/pi'
 
 import { pocketItemTemplates } from '../../data/pocketItemTemplates'
+import { useFilteredPocketItemTemplates } from '../../hooks/useFilteredPocketItemTemplates'
 import { useOptionalAssembly } from '../../hooks/useOptionalAssembly'
-import { usePocketItemTemplates } from '../../hooks/usePocketItemTemplates'
 import { useTranslation } from '../../hooks/useTranslation'
 import { portalRef } from '../../portalRefs'
 import type { IssueSchema } from '../../schemas/issues'
@@ -54,7 +54,7 @@ export const PocketItemTemplateCombobox: FC<PocketItemTemplateComboboxProps> = (
       item.id !== 'custom' && (contains(item.name, searchValue) || contains(item.id, searchValue)),
     [contains, searchValue],
   )
-  const { filteredGroups, getIcon } = usePocketItemTemplates(filter)
+  const { filteredGroups, getIcon } = useFilteredPocketItemTemplates(filter)
   const selectedTemplate = isDefined(value) ? pocketItemTemplates[value] : undefined
   const selectedIcon = isDefined(selectedTemplate) ? getIcon(selectedTemplate) : PiEmpty
 

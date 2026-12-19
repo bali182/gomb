@@ -2,8 +2,9 @@ import { TreeView, type TreeViewItemProps } from '@chakra-ui/react'
 import { useCallback, type FC, type KeyboardEvent, type MouseEvent, type ReactNode, type RefAttributes } from 'react'
 import type { IconType } from 'react-icons'
 import { PiCheck } from 'react-icons/pi'
+import { usePocketItemTemplates } from '../../../contexts/PocketItemTemplatesContext'
 import { useTranslation } from '../../../hooks/useTranslation'
-import type { AssemblySchema } from '../../../schemas/subProject'
+import type { AssemblyAccessorSchema } from '../../../schemas/accessors'
 import type { PocketItemReferenceTreeNodeSchema } from '../../../schemas/treeNodes'
 import type { TreeSelectionMode } from '../../common/tree/Tree'
 import { disabledTreeItemStyles, multipleSelectedTreeItemStyles } from '../../common/tree/treeItemStyles'
@@ -16,7 +17,7 @@ type PocketItemReferenceTreeItemControlProps = TreeViewItemProps & RefAttributes
 
 export type PocketItemReferenceTreeItemProps = {
   node: PocketItemReferenceTreeNodeSchema
-  assembly: AssemblySchema
+  accessor: AssemblyAccessorSchema
   selectionMode: TreeSelectionMode
   isSelectable: boolean
   onSelect: () => void
@@ -29,7 +30,7 @@ export type PocketItemReferenceTreeItemProps = {
 
 export const PocketItemReferenceTreeItem: FC<PocketItemReferenceTreeItemProps> = ({
   node,
-  assembly,
+  accessor,
   selectionMode,
   isSelectable,
   onSelect,
@@ -40,7 +41,8 @@ export const PocketItemReferenceTreeItem: FC<PocketItemReferenceTreeItemProps> =
   renderMenu,
 }) => {
   const { t } = useTranslation()
-  const label = getAssemblyTreeNodeLabel({ node, assembly, t })
+  const { inferPocketItemType } = usePocketItemTemplates()
+  const label = getAssemblyTreeNodeLabel(node, { t })
   const handleClick = useCallback(
     (event: MouseEvent<HTMLDivElement>): void => {
       event.stopPropagation()
@@ -79,7 +81,9 @@ export const PocketItemReferenceTreeItem: FC<PocketItemReferenceTreeItemProps> =
     >
       {dropIndicators}
       <TreeItemVisual
-        icon={<TreeNodeIcon icon={getAssemblyTreeNodeIcon({ node, assembly })} badge={iconBadge} />}
+        icon={
+          <TreeNodeIcon icon={getAssemblyTreeNodeIcon(node, { accessor, inferPocketItemType })} badge={iconBadge} />
+        }
         isPositioned={false}
         label={
           <TreeView.ItemText asChild>

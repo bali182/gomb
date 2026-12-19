@@ -11,7 +11,8 @@ export const addComponents = (
   { assembly, factory }: BaseAssemblyOperationParamsSchema,
   { createComponents, parentId, position }: AddComponentsParamsSchema,
 ): AssemblySchema => {
-  const parent = accessors.assembly(assembly).optional.component.byId(parentId)
+  const accessor = accessors.assembly(assembly)
+  const parent = accessor.optional.component.byId(parentId)
 
   if (!isDefined(parent)) {
     throw new Error('Missing parent')
@@ -26,14 +27,14 @@ export const addComponents = (
   }
 
   const forbiddenIds = getAssemblyIds(assembly)
-  const forbiddenNames = accessors.assembly(assembly).component.names()
+  const forbiddenNames = accessor.component.names()
   const components = createComponents({ factory, forbiddenIds, forbiddenNames })
 
   if (
     components.length === 0 ||
     components.some(
       (component) =>
-        (narrowers.is.guide(component) || narrowers.is.guide(parent)) && !canAddChild(parent, component.type, assembly),
+        (narrowers.is.guide(component) || narrowers.is.guide(parent)) && !canAddChild(parent, component.type, accessor),
     )
   ) {
     return assembly

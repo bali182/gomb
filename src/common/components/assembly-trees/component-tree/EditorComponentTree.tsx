@@ -105,7 +105,7 @@ export const EditorComponentTree: FC<EditorComponentTreeProps> = ({
       selection={selectedNodeIds}
       onSelectionChange={handleSelectionChange}
       selectionMode="single"
-      assembly={assembly}
+      accessor={accessor}
       onExpandedChange={onExpandedChange}
     />
   )

@@ -4,7 +4,7 @@ import { useDrawAreaContext } from '../../../contexts/DrawAreaContext'
 import { useAssembly } from '../../../hooks/useAssembly'
 import { useTranslation } from '../../../hooks/useTranslation'
 import type { PocketItemTreeNodeSchema } from '../../../schemas/treeNodes'
-import { getModelIconByType } from '../../../utils/getModelIcon'
+import { getModelIconByType } from '../../../utils/getModelIconByType'
 import { isDefined } from '../../../utils/isDefined'
 import { selection as selectionIds } from '../../../utils/selection/selection'
 import { CommonEmptyState } from '../../common/CommonEmptyState'
@@ -13,7 +13,7 @@ import { PocketItemTreeItem } from './PocketItemTreeItem'
 import { usePocketItemTreeCollection } from './utils/usePocketItemTreeCollection'
 
 export const EditorPocketItemTree: FC = () => {
-  const { assembly, isComputing } = useAssembly()
+  const { assembly, accessor, isComputing } = useAssembly()
   const { selection } = useDrawAreaContext()
   const { t } = useTranslation()
   const collection = usePocketItemTreeCollection(assembly)
@@ -53,7 +53,7 @@ export const EditorPocketItemTree: FC = () => {
       return (
         <PocketItemTreeItem
           node={node}
-          assembly={assembly}
+          accessor={accessor}
           isComputing={isComputing}
           indexPath={indexPath}
           onSelect={onSelect}
@@ -61,7 +61,7 @@ export const EditorPocketItemTree: FC = () => {
         />
       )
     },
-    [assembly, handleDelete, isComputing],
+    [accessor, handleDelete, isComputing],
   )
 
   if (collection.getNodeChildren(collection.rootNode).length === 0) {

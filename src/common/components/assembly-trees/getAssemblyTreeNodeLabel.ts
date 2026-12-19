@@ -1,15 +1,15 @@
-import type { AssemblySchema } from '../../schemas/subProject'
 import type { AssemblyTreeNodeSchema } from '../../schemas/treeNodes'
 import type { TranslationSchema } from '../../translations/translationSchema'
 import { getBindingLabel } from '../binding-editors/bindingFieldUtils'
 
 type GetAssemblyTreeNodeLabelParams = {
-  node: AssemblyTreeNodeSchema
-  assembly: AssemblySchema
   t: TranslationSchema
 }
 
-export const getAssemblyTreeNodeLabel = ({ node, t }: GetAssemblyTreeNodeLabelParams): string => {
+export const getAssemblyTreeNodeLabel = (
+  node: AssemblyTreeNodeSchema,
+  { t }: GetAssemblyTreeNodeLabelParams,
+): string => {
   switch (node.kind) {
     case 'component-tree-root':
     case 'pocket-item-tree-root':

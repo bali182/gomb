@@ -30,7 +30,7 @@ export const moveStitchLine = (
       if (!isDefined(targetComponent)) {
         return assembly
       }
-      if (!canAddStitchLine(targetComponent, assembly, stitchLine.type)) {
+      if (!canAddStitchLine(targetComponent, accessor, stitchLine.type)) {
         return assembly
       }
       return updateStitchLine(assembly, { ...stitchLine, targetType: params.targetType, targetId: params.targetId })

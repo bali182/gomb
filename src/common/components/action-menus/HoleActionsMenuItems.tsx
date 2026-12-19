@@ -1,7 +1,7 @@
 import { Menu } from '@chakra-ui/react'
 import type { FC } from 'react'
 import { useTranslation } from '../../hooks/useTranslation'
-import { getModelIconByType } from '../../utils/getModelIcon'
+import { getModelIconByType } from '../../utils/getModelIconByType'
 import { EditorActionMenuItem } from '../common/EditorActionMenuItem'
 
 type HoleMenuItemProps = {

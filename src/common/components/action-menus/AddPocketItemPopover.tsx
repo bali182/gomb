@@ -15,8 +15,8 @@ import {
 import { Fragment, useCallback, useMemo, useState, type ChangeEvent, type FC } from 'react'
 import { PiPlusCircle } from 'react-icons/pi'
 import { useAssembly } from '../../hooks/useAssembly'
+import { useFilteredPocketItemTemplates } from '../../hooks/useFilteredPocketItemTemplates'
 import { useGlobalSettings } from '../../hooks/useGlobalSettings'
-import { usePocketItemTemplates } from '../../hooks/usePocketItemTemplates'
 import { useTranslation } from '../../hooks/useTranslation'
 import { portalRef } from '../../portalRefs'
 import { OrientationSchema } from '../../schemas/common'
@@ -46,7 +46,7 @@ export const AddPocketItemPopover: FC<AddPocketItemPopoverProps> = ({ onAdd }) =
       contains(item.name, searchValue) || contains(item.id, searchValue),
     [contains, searchValue],
   )
-  const { filteredGroups, getIcon } = usePocketItemTemplates(filter)
+  const { filteredGroups, getIcon } = useFilteredPocketItemTemplates(filter)
   const collection = useMemo<ListCollection<TranslatedPocketItemTemplateSchema>>(
     () =>
       createListCollection<TranslatedPocketItemTemplateSchema>({

@@ -1,6 +1,7 @@
 import { Box, Breadcrumb, Text } from '@chakra-ui/react'
 import { Fragment, useCallback, useMemo, type FC, type MouseEvent } from 'react'
 import { useDrawAreaContext } from '../contexts/DrawAreaContext'
+import { usePocketItemTemplates } from '../contexts/PocketItemTemplatesContext'
 import { useAssembly } from '../hooks/useAssembly'
 import type { ModelObjectSchema } from '../schemas/modelObject'
 import { getModelIcon } from '../utils/getModelIcon'
@@ -11,6 +12,7 @@ import { getBindingModelPath } from './binding-editors/bindingFieldUtils'
 export const SelectionBreadcrumb: FC = () => {
   const { selection } = useDrawAreaContext()
   const { assembly, accessor } = useAssembly()
+  const { inferPocketItemType } = usePocketItemTemplates()
   const { selected } = selection
 
   const path = useMemo<ModelObjectSchema[]>(() => {
@@ -56,7 +58,7 @@ export const SelectionBreadcrumb: FC = () => {
     >
       <Breadcrumb.List flexWrap="nowrap" minWidth="0" overflow="hidden">
         {path.map((model, index) => {
-          const Icon = getModelIcon(model, assembly)
+          const Icon = getModelIcon(model, { accessor, inferPocketItemType })
           const selectionId = selectionIds.create.assemblyItem(model)
           return (
             <Fragment key={model.id}>

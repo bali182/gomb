@@ -2,6 +2,7 @@ import type { FC, ReactElement } from 'react'
 import { IdentityFloatingEditorHeader } from '../common/IdentityFloatingEditorHeader'
 
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
+import { usePocketItemTemplates } from '../../contexts/PocketItemTemplatesContext'
 import { useAssembly } from '../../hooks/useAssembly'
 import type { BaseComponentSchema, ComponentSchema } from '../../schemas/components'
 import { getModelIcon } from '../../utils/getModelIcon'
@@ -39,11 +40,12 @@ type ComponentHeaderProps = {
 const ComponentHeader: FC<ComponentHeaderProps> = ({ menu }) => {
   const { selectedModelId, models, editableModels, validationIssues, setModel } =
     useEditableModelsContext<ComponentSchema>()
-  const { assembly } = useAssembly()
+  const { accessor } = useAssembly()
+  const { inferPocketItemType } = usePocketItemTemplates()
   const editableComponent = editableModels[selectedModelId]
   const issues = validationIssues[selectedModelId]
   const setComponent = setModel[selectedModelId]
-  const Icon = getModelIcon(models[selectedModelId], assembly)
+  const Icon = getModelIcon(models[selectedModelId], { accessor, inferPocketItemType })
 
   switch (editableComponent.type) {
     case 'root-panel':

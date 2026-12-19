@@ -9,10 +9,10 @@ export const moveComponent = (
   { assembly }: BaseAssemblyOperationParamsSchema,
   { beforeComponentId, id, targetParentId }: MoveComponentParamsSchema,
 ): AssemblySchema => {
-  if (!canMoveComponent(assembly, { beforeComponentId, id, targetParentId })) {
+  const accessor = accessors.assembly(assembly)
+  if (!canMoveComponent(accessor, { beforeComponentId, id, targetParentId })) {
     return assembly
   }
-  const accessor = accessors.assembly(assembly)
   const movedComponent = accessor.optional.component.byId(id)
   const targetParent = accessor.optional.component.byId(targetParentId)
 

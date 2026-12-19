@@ -1,8 +1,8 @@
 import type { TreeCollection } from '@chakra-ui/react'
 import { useCallback, useMemo, type FC, type ReactNode } from 'react'
 import { AssemblySelectionContext } from '../../../contexts/AssemblySelectionContext'
+import type { AssemblyAccessorSchema } from '../../../schemas/accessors'
 import type { AssemblySelectionSchema } from '../../../schemas/selection'
-import type { AssemblySchema } from '../../../schemas/subProject'
 import type { BindingTreeItemNodeSchema, BindingTreeNodeSchema } from '../../../schemas/treeNodes'
 import { isDefined } from '../../../utils/isDefined'
 import { selection as selectionIds } from '../../../utils/selection/selection'
@@ -11,11 +11,11 @@ import { BindingTreeItem } from './BindingTreeItem'
 
 type BindingTreeProps = {
   collection: TreeCollection<BindingTreeNodeSchema>
-  assembly: AssemblySchema
+  accessor: AssemblyAccessorSchema
   selection: AssemblySelectionSchema
   renderMenu: (node: BindingTreeItemNodeSchema) => ReactNode
 }
-export const BindingTree: FC<BindingTreeProps> = ({ collection, assembly, selection, renderMenu }) => {
+export const BindingTree: FC<BindingTreeProps> = ({ collection, accessor, selection, renderMenu }) => {
   const selectedValue = useMemo<string[]>(
     () => (isDefined(selection.selected) && selectionIds.is.binding(selection.selected) ? [selection.selected] : []),
     [selection.selected],
@@ -42,14 +42,14 @@ export const BindingTree: FC<BindingTreeProps> = ({ collection, assembly, select
             <BindingTreeItem
               key={node.id}
               node={node}
-              assembly={assembly}
+              accessor={accessor}
               onSelect={onSelect}
               renderMenu={renderMenu}
             />
           )
       }
     },
-    [assembly, renderMenu],
+    [accessor, renderMenu],
   )
 
   return (

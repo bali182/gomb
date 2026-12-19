@@ -13,7 +13,7 @@ export const usePocketItemTreeCollection = (assembly: AssemblySchema): TreeColle
       createTreeCollection<PocketItemTreeNodeSchema>({
         rootNode: new PocketItemTreeNodeFactory(assembly).root(),
         nodeToChildren: (node) => (node.kind === 'pocket-item-tree-root' ? node.children : []),
-        nodeToString: (node) => getAssemblyTreeNodeLabel({ node, assembly, t }),
+        nodeToString: (node) => getAssemblyTreeNodeLabel(node, { t }),
         nodeToValue: (node) => node.id,
       }),
     [assembly, t],
