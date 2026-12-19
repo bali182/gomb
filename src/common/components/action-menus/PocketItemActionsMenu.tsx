@@ -6,6 +6,7 @@ import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
 import { portalRef } from '../../portalRefs'
 import { ActionsMenuSection } from './ActionsMenuSection'
 import { CloneMenuItem, DeleteMenuItem } from './CommonActionsMenuItems'
+import { RotatePocketItemMenuItem } from './PocketItemActionsMenuItems'
 
 type PocketItemActionsMenuProps = {
   itemId: string
@@ -14,7 +15,7 @@ type PocketItemActionsMenuProps = {
 
 export const PocketItemActionsMenu: FC<PocketItemActionsMenuProps> = ({ itemId, onDelete }) => {
   const { assembly, isComputing } = useAssembly()
-  const { clonePocketItem, deletePocketItem } = useAssemblyOperations(assembly.id)
+  const { clonePocketItem, deletePocketItem, rotatePocketItem } = useAssemblyOperations(assembly.id)
 
   const handleClick = useCallback((event: MouseEvent<HTMLDivElement>): void => {
     event.stopPropagation()
@@ -23,6 +24,10 @@ export const PocketItemActionsMenu: FC<PocketItemActionsMenuProps> = ({ itemId, 
   const handleClone = useCallback((): void => {
     clonePocketItem({ id: itemId })
   }, [clonePocketItem, itemId])
+
+  const handleRotate = useCallback((): void => {
+    rotatePocketItem({ id: itemId })
+  }, [rotatePocketItem, itemId])
 
   const handleDelete = useCallback((): void => {
     deletePocketItem({ id: itemId })
@@ -40,6 +45,9 @@ export const PocketItemActionsMenu: FC<PocketItemActionsMenuProps> = ({ itemId, 
         <Portal container={portalRef}>
           <Menu.Positioner>
             <Menu.Content>
+              <ActionsMenuSection>
+                <RotatePocketItemMenuItem disabled={isComputing} onSelect={handleRotate} />
+              </ActionsMenuSection>
               <ActionsMenuSection>
                 <CloneMenuItem disabled={isComputing} onSelect={handleClone} />
                 <DeleteMenuItem disabled={isComputing} onSelect={handleDelete} />

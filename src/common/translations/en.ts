@@ -292,6 +292,7 @@ export const EN = {
         },
         pocketItems: {
           add: 'Create',
+          rotate: 'Rotate',
           searchTemplates: 'Search templates…',
         },
         pocketOpenings: {

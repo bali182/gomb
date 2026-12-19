@@ -30,6 +30,7 @@ import { moveComponent as moveComponentPure } from '../operations/assembly/moveC
 import { moveHole as moveHolePure } from '../operations/assembly/moveHole'
 import { moveStitchLine as moveStitchLinePure } from '../operations/assembly/moveStitchLine'
 import { removePocketItem as removePocketItemPure } from '../operations/assembly/removePocketItem'
+import { rotatePocketItem as rotatePocketItemPure } from '../operations/assembly/rotatePocketItem'
 import { setCornerRadiusBinding as setCornerRadiusBindingPure } from '../operations/assembly/setCornerRadiusBinding'
 import { setDefaultPocketOpening as setDefaultPocketOpeningPure } from '../operations/assembly/setDefaultPocketOpening'
 import { setStretchBinding as setStretchBindingPure } from '../operations/assembly/setStretchBinding'
@@ -74,6 +75,7 @@ import type {
   MoveHoleParamsSchema,
   MoveStitchLineParamsSchema,
   RemovePocketItemParamsSchema,
+  RotatePocketItemParamsSchema,
   SetCornerRadiusBindingParamsSchema,
   SetDefaultPocketOpeningParamsSchema,
   SetStretchBindingParamsSchema,
@@ -111,6 +113,7 @@ export type UseAssemblyOperationsOutput = {
   cloneComponent: (params: CloneComponentParamsSchema) => void
   cloneHole: (params: CloneHoleParamsSchema) => void
   clonePocketItem: (params: ClonePocketItemParamsSchema) => void
+  rotatePocketItem: (params: RotatePocketItemParamsSchema) => void
   cloneStitchLine: (params: CloneStitchLineParamsSchema) => void
   clonePocketOpening: (params: ClonePocketOpeningParamsSchema) => void
   deleteComponent: (params: DeleteComponentParamsSchema) => void
@@ -154,12 +157,13 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
       project,
       assembly,
       settings,
+      t,
       id: idGenerator,
       name: nameGenerator,
       factory: new ModelObjectFactory(idGenerator, nameGenerator),
       readonlyFactory,
     }),
-    [settings, idGenerator, nameGenerator, readonlyFactory],
+    [settings, t, idGenerator, nameGenerator, readonlyFactory],
   )
 
   const executeOperation = useCallback(
@@ -294,6 +298,13 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
   const clonePocketItem = useCallback(
     (params: ClonePocketItemParamsSchema): void => {
       executeOperation(clonePocketItemPure, params)
+    },
+    [executeOperation],
+  )
+
+  const rotatePocketItem = useCallback(
+    (params: RotatePocketItemParamsSchema): void => {
+      executeOperation(rotatePocketItemPure, params)
     },
     [executeOperation],
   )
@@ -483,6 +494,7 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
       cloneHole,
       cloneStitchLine,
       clonePocketItem,
+      rotatePocketItem,
       clonePocketOpening,
       deleteComponent,
       deleteHole,
@@ -523,6 +535,7 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
       cloneHole,
       cloneStitchLine,
       clonePocketItem,
+      rotatePocketItem,
       clonePocketOpening,
       deleteComponent,
       deleteHole,

@@ -1,3 +1,4 @@
+import type { TranslationSchema } from '../translations/translationSchema'
 import type { BindingPropertyEditSchema } from './bindingEditing'
 import { BindingSchema } from './bindings'
 import { FlipAxisSchema, HasColorSchema, HasCornerRadiusSchema, HasStretchSchema, OrientationSchema } from './common'
@@ -23,6 +24,7 @@ export type BaseAssemblyOperationParamsSchema = {
   project: ProjectSchema
   assembly: AssemblySchema
   settings: GlobalSettingsSchema
+  t: TranslationSchema
   id: IdGeneratorSchema
   name: NameGeneratorSchema
   factory: ModelObjectFactorySchema
@@ -141,6 +143,10 @@ export type CloneStitchLineParamsSchema = {
 }
 
 export type ClonePocketItemParamsSchema = {
+  id: string
+}
+
+export type RotatePocketItemParamsSchema = {
   id: string
 }
 

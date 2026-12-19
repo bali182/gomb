@@ -18,6 +18,7 @@ export const createBaseOperationParams = (
     project: d.project({ id: 'project', subProjects: [assembly] }),
     assembly,
     settings: createDefaultGlobalSettings({ language: 'en-GB', theme: 'light' }),
+    t: EN,
     id,
     name,
     factory: new ModelObjectFactory(id, name),

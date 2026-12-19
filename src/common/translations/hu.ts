@@ -226,6 +226,7 @@ export const HU = {
         },
         pocketItems: {
           add: 'Létrehozás',
+          rotate: 'Forgatás',
           searchTemplates: 'Sablon keresése…',
         },
         pocketOpenings: {
