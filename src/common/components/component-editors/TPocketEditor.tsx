@@ -125,11 +125,7 @@ export const TPocketEditor: FC = () => {
               />
             </SectionGroup.SectionRowEditor>
           </SectionGroup.Section>
-          <PocketOpeningSection
-            pocketId={component.id}
-            openingId={editable.openingId}
-            onOpeningIdChange={handleOpeningIdChange}
-          />
+          <PocketOpeningSection openingId={editable.openingId} onOpeningIdChange={handleOpeningIdChange} />
         </SectionGroup.Root>
       </Tabs.Content>
       <Tabs.Content value={PocketEditorTabs.contents} pt={0}>

@@ -1583,6 +1583,7 @@ export const EN = {
     },
   },
   limits: {
+    pocketOpeningAffectedPockets: (pocketNames: readonly string[]): string => `(${pocketNames.join(', ')})`,
     reasons: {
       'stitch-offset-exceeds-route-length': (value: string): string =>
         `The offsets must leave a positive route length when geometry exists (minimum offset: ${value} mm).`,

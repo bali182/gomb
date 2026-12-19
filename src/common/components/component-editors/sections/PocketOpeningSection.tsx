@@ -3,7 +3,6 @@ import { useCallback, type FC } from 'react'
 import { PiCaretDown, PiPencilSimple } from 'react-icons/pi'
 import { useDrawAreaContext } from '../../../contexts/DrawAreaContext'
 import { useAssembly } from '../../../hooks/useAssembly'
-import { usePocketOpeningEditorReference } from '../../../hooks/usePocketOpeningEditorReference'
 import { useTranslation } from '../../../hooks/useTranslation'
 import { portalRef } from '../../../portalRefs'
 import { getModelIconByType } from '../../../utils/getModelIcon'
@@ -14,25 +13,22 @@ import { MiniButton } from '../../common/MiniButton'
 import { SectionGroup } from '../../common/SectionGroup'
 
 type PocketOpeningSectionProps = {
-  pocketId: string
   openingId: string
   onOpeningIdChange: (openingId: string) => void
 }
 
-export const PocketOpeningSection: FC<PocketOpeningSectionProps> = ({ pocketId, openingId, onOpeningIdChange }) => {
+export const PocketOpeningSection: FC<PocketOpeningSectionProps> = ({ openingId, onOpeningIdChange }) => {
   const { assembly, accessor, isComputing, setEditingInputId } = useAssembly()
   const { selection } = useDrawAreaContext()
   const { t } = useTranslation()
   const opening = accessor.pocketOpening.byId(openingId)
-  const { setPocketReference } = usePocketOpeningEditorReference(openingId)
 
   const OpeningIcon = getModelIconByType(opening.type)
 
   const handleEditOpening = useCallback((): void => {
     setEditingInputId(undefined)
-    setPocketReference(pocketId)
     selection.select(selectionIds.create.pocketOpening(opening))
-  }, [opening, pocketId, selection, setEditingInputId, setPocketReference])
+  }, [opening, selection, setEditingInputId])
 
   const handleOpeningChange = useCallback(
     (details: MenuValueChangeDetails): void => {

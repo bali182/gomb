@@ -1514,6 +1514,7 @@ export const HU = {
     },
   },
   limits: {
+    pocketOpeningAffectedPockets: (pocketNames: readonly string[]): string => `(${pocketNames.join(', ')})`,
     reasons: {
       'stitch-offset-exceeds-route-length': (value: string): string =>
         `Az eltolások után a létező varrásvonalból pozitív hossznak kell maradnia (legkisebb eltolás: ${value} mm).`,

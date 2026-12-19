@@ -110,11 +110,7 @@ export const FrontPocketEditor: FC = () => {
             issues={issues}
             onChange={onChange}
           />
-          <PocketOpeningSection
-            pocketId={component.id}
-            openingId={editable.openingId}
-            onOpeningIdChange={handleOpeningIdChange}
-          />
+          <PocketOpeningSection openingId={editable.openingId} onOpeningIdChange={handleOpeningIdChange} />
         </SectionGroup.Root>
       </Tabs.Content>
       <Tabs.Content value={PocketEditorTabs.contents} pt={0}>

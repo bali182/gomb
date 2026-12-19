@@ -135,3 +135,10 @@ export type AssemblyLimitsSchema = {
   holes: Record<string, HoleLimitsSchema>
   stitchLines: Record<string, StitchLineLimitsSchema>
 }
+
+export type ViolatedLimitDirectionSchema = 'min' | 'max'
+
+export type ViolatedLimitSchema = {
+  direction: ViolatedLimitDirectionSchema
+  bound: NumericBoundSchema
+}

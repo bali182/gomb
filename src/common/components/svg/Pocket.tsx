@@ -5,7 +5,6 @@ import { useAssembly } from '../../hooks/useAssembly'
 import { useComputedAssembly } from '../../hooks/useComputedAssembly'
 import { useGlobalSettings } from '../../hooks/useGlobalSettings'
 import { usePath } from '../../hooks/usePath'
-import { usePocketOpeningEditorReference } from '../../hooks/usePocketOpeningEditorReference'
 import type { PocketSchema } from '../../schemas/components'
 import type { DrawAreaComponentBackgroundStyleParams, DrawAreaComponentStyleParams } from '../../schemas/drawArea'
 import { isDefined } from '../../utils/isDefined'
@@ -41,7 +40,6 @@ export const Pocket: FC<PocketProps> = ({ componentId, nestingLevel }) => {
   const path = usePath(computed.path)
 
   const pocket = useMemo<PocketSchema>(() => accessor.component.pocket(componentId), [accessor.component, componentId])
-  const { pocket: referencePocket } = usePocketOpeningEditorReference(pocket.openingId)
 
   const backgroundStyleParams: DrawAreaComponentBackgroundStyleParams = {
     component: pocket,
@@ -62,14 +60,13 @@ export const Pocket: FC<PocketProps> = ({ componentId, nestingLevel }) => {
     [pocketSelectionId, select],
   )
   const active = selection.selected === pocketSelectionId || selection.hovered === pocketSelectionId
-  const isReferencePocket = isDefined(referencePocket) && referencePocket.id === pocket.id
   const opening = accessor.optional.pocketOpening.byId(pocket.openingId)
   const isOpeningSelected =
     isDefined(opening) && isDefined(selected) && selectionIds.matches.pocketOpening(selected, opening)
   const isOpeningHovered =
     isDefined(opening) && isDefined(hovered) && selectionIds.matches.pocketOpening(hovered, opening)
 
-  const isHighlighted = active || (isReferencePocket && (isOpeningSelected || isOpeningHovered))
+  const isHighlighted = active || isOpeningSelected || isOpeningHovered
 
   return (
     <>

@@ -97,11 +97,13 @@ export const FloatingEditors: FC = () => {
     if (!isDefined(pocketOpening)) {
       return null
     }
-    return (
+    const anchorElement = floatingEditorAnchors.pocketOpening(pocketOpening)
+
+    return isDefined(anchorElement) ? (
       <EditableModelsProvider key={pocketOpening.id} model={pocketOpening}>
-        <PocketOpeningFloatingEditor onClose={selection.clearSelection} />
+        <PocketOpeningFloatingEditor anchorElement={anchorElement} onClose={selection.clearSelection} />
       </EditableModelsProvider>
-    )
+    ) : null
   }
 
   if (selectionIds.is.binding(selected)) {
