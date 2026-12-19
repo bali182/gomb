@@ -4,7 +4,6 @@ import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
 import { pocketItemColors } from '../../data/colors'
 import { useProject } from '../../hooks/useProject'
 import type { PocketItemSchema } from '../../schemas/pocketItem'
-import type { FloatingEditorAnchor } from '../../utils/floatingEditorAnchorUtils'
 import { getModelIconByType } from '../../utils/getModelIcon'
 import { PocketItemActionsMenu } from '../action-menus/PocketItemActionsMenu'
 import { FloatingEditor } from '../common/FloatingEditor'
@@ -13,7 +12,7 @@ import { ModelColorInput } from '../common/ModelColorInput'
 import { PocketItemEditor } from './PocketItemEditor'
 
 type PocketItemFloatingEditorProps = {
-  anchorElement: FloatingEditorAnchor
+  anchorElement: Element
   onClose: () => void
 }
 

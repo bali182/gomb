@@ -2,7 +2,6 @@ import { type FC } from 'react'
 
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
 import type { HoleSchema } from '../../schemas/hole'
-import type { FloatingEditorAnchor } from '../../utils/floatingEditorAnchorUtils'
 import { getModelIconByType } from '../../utils/getModelIcon'
 import { HoleActionsMenu } from '../action-menus/HoleActionsMenu'
 import { FloatingEditor } from '../common/FloatingEditor'
@@ -10,7 +9,7 @@ import { IdentityFloatingEditorHeader } from '../common/IdentityFloatingEditorHe
 import { HoleEditor } from './HoleEditor'
 
 type HoleFloatingEditorProps = {
-  anchorElement: FloatingEditorAnchor
+  anchorElement: Element
   onClose: () => void
 }
 

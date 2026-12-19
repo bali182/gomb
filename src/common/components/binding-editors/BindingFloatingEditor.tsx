@@ -3,7 +3,6 @@ import type { FC } from 'react'
 import { PiLinkSimpleHorizontal } from 'react-icons/pi'
 import { useTranslation } from '../../hooks/useTranslation'
 import type { BindingSchema } from '../../schemas/bindings'
-import type { FloatingEditorAnchor } from '../../utils/floatingEditorAnchorUtils'
 import { BindingActionsMenu } from '../action-menus/BindingActionsMenu'
 import { CommonEmptyState } from '../common/CommonEmptyState'
 import { FloatingEditor } from '../common/FloatingEditor'
@@ -14,7 +13,7 @@ import { getBindingLabel } from './bindingFieldUtils'
 
 type BindingFloatingEditorProps = {
   binding: BindingSchema
-  anchorElement: FloatingEditorAnchor
+  anchorElement: Element
   onClose: () => void
 }
 export const BindingFloatingEditor: FC<BindingFloatingEditorProps> = ({ binding, anchorElement, onClose }) => {

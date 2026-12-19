@@ -3,7 +3,6 @@ import { PiStarDuotone } from 'react-icons/pi'
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
 import { useAssembly } from '../../hooks/useAssembly'
 import type { PocketOpeningSchema } from '../../schemas/pocketOpening'
-import type { FloatingEditorAnchor } from '../../utils/floatingEditorAnchorUtils'
 import { getModelIconByType } from '../../utils/getModelIcon'
 import { PocketOpeningActionsMenu } from '../action-menus/PocketOpeningActionsMenu'
 import { TreeNodeIcon } from '../assembly-trees/TreeNodeIcon'
@@ -12,7 +11,7 @@ import { IdentityFloatingEditorHeader } from '../common/IdentityFloatingEditorHe
 import { PocketOpeningEditor } from './PocketOpeningEditor'
 
 type PocketOpeningFloatingEditorProps = {
-  anchorElement: FloatingEditorAnchor
+  anchorElement: Element
   onClose: () => void
 }
 

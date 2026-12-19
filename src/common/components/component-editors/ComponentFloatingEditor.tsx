@@ -4,7 +4,6 @@ import { IdentityFloatingEditorHeader } from '../common/IdentityFloatingEditorHe
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
 import { useAssembly } from '../../hooks/useAssembly'
 import type { BaseComponentSchema, ComponentSchema } from '../../schemas/components'
-import type { FloatingEditorAnchor } from '../../utils/floatingEditorAnchorUtils'
 import { getModelIcon } from '../../utils/getModelIcon'
 import { ComponentActionsMenu } from '../action-menus/ComponentActionsMenu'
 import { FloatingEditor } from '../common/FloatingEditor'
@@ -13,7 +12,7 @@ import { ComponentFloatingEditorHeader } from './ComponentFloatingEditorHeader'
 import { RootPanelFloatingEditorHeader } from './RootPanelFloatingEditorHeader'
 
 type ComponentFloatingEditorProps = {
-  anchorElement: FloatingEditorAnchor
+  anchorElement: Element
   onClose: () => void
 }
 

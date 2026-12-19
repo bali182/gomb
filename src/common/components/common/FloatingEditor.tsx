@@ -1,20 +1,14 @@
 import { Popover, usePopover } from '@chakra-ui/react'
-import { FC, MouseEvent, ReactNode, useCallback, useEffect, useMemo } from 'react'
+import { FC, MouseEvent, ReactNode, useCallback, useEffect } from 'react'
 
-import type { FloatingEditorAnchor } from '../../utils/floatingEditorAnchorUtils'
 import { isDefined } from '../../utils/isDefined'
 
 type FloatingEditorProps = {
-  anchorElement: FloatingEditorAnchor
+  anchorElement: Element
   children: ReactNode
   onClose: () => void
   positioning?: 'to-svg' | 'to-tree'
   maxHeight?: string
-}
-
-type FloatingEditorPositioningTarget = {
-  contextElement: Element
-  getBoundingClientRect: () => DOMRect
 }
 
 export const FloatingEditor: FC<FloatingEditorProps> = ({
@@ -24,14 +18,6 @@ export const FloatingEditor: FC<FloatingEditorProps> = ({
   positioning = 'to-svg',
   maxHeight,
 }) => {
-  const positioningTarget = useMemo<FloatingEditorPositioningTarget>(
-    () => ({
-      getBoundingClientRect: () =>
-        (anchorElement.getElement?.() ?? anchorElement.contextElement).getBoundingClientRect(),
-      contextElement: anchorElement.contextElement,
-    }),
-    [anchorElement],
-  )
   const popover = usePopover({
     open: true,
     onPointerDownOutside: (event) => {
@@ -47,7 +33,7 @@ export const FloatingEditor: FC<FloatingEditorProps> = ({
     },
     positioning: {
       ...(positioning === 'to-tree' ? treePositioning : svgPositioning),
-      getAnchorElement: () => positioningTarget,
+      getAnchorElement: () => anchorElement,
       gutter: 10,
       overlap: true,
       overflowPadding: 8,
@@ -57,20 +43,17 @@ export const FloatingEditor: FC<FloatingEditorProps> = ({
   })
 
   useEffect(() => {
-    const ownerDocument = anchorElement.contextElement.ownerDocument
+    const ownerDocument = anchorElement.ownerDocument
     ownerDocument.addEventListener('mouseup', onClose)
 
     return (): void => {
       ownerDocument.removeEventListener('mouseup', onClose)
     }
-  }, [anchorElement.contextElement, onClose])
+  }, [anchorElement, onClose])
 
   useEffect(() => {
-    const contextElement = anchorElement.contextElement
     const editorElement =
-      contextElement instanceof SVGElement
-        ? contextElement.ownerSVGElement?.parentElement
-        : contextElement.parentElement
+      anchorElement instanceof SVGElement ? anchorElement.ownerSVGElement?.parentElement : anchorElement.parentElement
 
     if (!isDefined(editorElement)) {
       return
@@ -85,7 +68,7 @@ export const FloatingEditor: FC<FloatingEditorProps> = ({
     return (): void => {
       observer.disconnect()
     }
-  }, [anchorElement.contextElement, popover])
+  }, [anchorElement, popover])
 
   const stopPropagation = useCallback((event: MouseEvent): void => {
     event.stopPropagation()

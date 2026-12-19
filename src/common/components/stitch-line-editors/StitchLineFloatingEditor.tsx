@@ -2,7 +2,6 @@ import { type FC } from 'react'
 
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
 import type { StitchLineSchema } from '../../schemas/stitching'
-import type { FloatingEditorAnchor } from '../../utils/floatingEditorAnchorUtils'
 import { getModelIconByType } from '../../utils/getModelIcon'
 import { StitchLineActionsMenu } from '../action-menus/StitchLineActionsMenu'
 import { FloatingEditor } from '../common/FloatingEditor'
@@ -10,7 +9,7 @@ import { IdentityFloatingEditorHeader } from '../common/IdentityFloatingEditorHe
 import { StitchLineEditor } from './StitchLineEditor'
 
 type StitchLineFloatingEditorProps = {
-  anchorElement: FloatingEditorAnchor
+  anchorElement: Element
   onClose: () => void
 }
 
