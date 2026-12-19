@@ -54,9 +54,9 @@ export const AssemblyEditorTree: FC = () => {
 
   useEffect(() => {
     if (isDefined(selected)) {
-      setExpandedNodeIds((current: string[]): string[] => getNextExpandedNodeIds(selected, assembly, current))
+      setExpandedNodeIds((current: string[]): string[] => getNextExpandedNodeIds(selected, accessor, current))
     }
-  }, [selected, assembly, setExpandedNodeIds])
+  }, [selected, accessor, setExpandedNodeIds])
 
   const handleTreeSectionsChange = useCallback(
     (event: ResizableAccordionChangeEvent): void => {

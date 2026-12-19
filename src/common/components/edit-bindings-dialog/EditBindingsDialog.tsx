@@ -57,7 +57,7 @@ const defaultSplitterSizes: (number | string)[] = ['300px', 'auto']
 
 export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, isOpen, onOpenChange }) => {
   const { t } = useTranslation()
-  const { assembly } = useAssembly()
+  const { assembly, accessor } = useAssembly()
   const { editBindings } = useAssemblyOperations(assembly.id)
   const componentTree = useComponentTreeCollection(assembly)
   const openingTree = usePocketOpeningTreeCollection(assembly)
@@ -67,7 +67,7 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, isOpen
     : t.project.editors.emptyStates.selectBindingComponent
   const sourceNodeId = getSourceNodeId(source)
   const [selection, setSelection] = useState<EditBindingsSelection>({ treeNodeIds: [sourceNodeId], changes: [] })
-  const [initialExpandedNodeIds] = useState<string[]>(() => getNextExpandedNodeIds(sourceNodeId, assembly, []))
+  const [initialExpandedNodeIds] = useState<string[]>(() => getNextExpandedNodeIds(sourceNodeId, accessor, []))
   const [expandedNodeIds, setExpandedNodeIds] = useState<string[]>(initialExpandedNodeIds)
 
   const modelsByNodeId = useMemo<Map<string, ModelObjectSchema>>(() => {
