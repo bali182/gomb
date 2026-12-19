@@ -619,8 +619,11 @@ export const EN = {
           },
           contents: {
             title: 'Placement',
-            emptyTitle: 'This pocket is empty',
-            emptyDescription: 'Drag an item from the Pocket items section onto this pocket in the Components tree.',
+            noItemsCreated: 'No items have been created yet.',
+            noItemsAdded: 'No items in this pocket yet.',
+            addItem: 'Add',
+            noItemsCreatedTooltip: 'Create an item in the Pocket items section of the tree.',
+            allItemsAddedTooltip: 'This pocket already contains all existing items.',
             itemsHidden: {
               label: 'Contents are hidden.',
               tooltip:

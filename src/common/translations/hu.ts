@@ -552,8 +552,11 @@ export const HU = {
           },
           contents: {
             title: 'Elhelyezés',
-            emptyTitle: 'Üres a zseb',
-            emptyDescription: 'Húzz egy elemet a Zsebtartalom szekcióból erre a zsebre az Elemek fájában.',
+            noItemsCreated: 'Még nincs létrehozott elem.',
+            noItemsAdded: 'Még nincs elem a zsebben.',
+            addItem: 'Hozzáadás',
+            noItemsCreatedTooltip: 'Az Elemek fájában, a Zsebtartalom szekcióban tudsz elemet létrehozni.',
+            allItemsAddedTooltip: 'Már minden meglévő elem benne van a zsebben.',
             itemsHidden: {
               label: 'A tartalom megjelenítése ki van kapcsolva.',
               tooltip:

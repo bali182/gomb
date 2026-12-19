@@ -1,6 +1,5 @@
 import { Icon, Tabs, type TabsValueChangeDetails } from '@chakra-ui/react'
-import { useCallback, useLayoutEffect, type FC } from 'react'
-import { PiInfo } from 'react-icons/pi'
+import { useCallback, useLayoutEffect, useMemo, type FC } from 'react'
 import { PocketEditorTabs } from '../../constants/editorTabs'
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
@@ -12,10 +11,10 @@ import { useFloatingEditorTabs } from '../../hooks/useFloatingEditorTabs'
 import { useTranslation } from '../../hooks/useTranslation'
 import type { TPocketSchema } from '../../schemas/components'
 import type { IssuesSchema } from '../../schemas/issues'
+import type { PocketItemSchema } from '../../schemas/pocketItem'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
 import { selection as selectionIds } from '../../utils/selection/selection'
-import { CommonEmptyState } from '../common/CommonEmptyState'
 import { EditorNumberInput } from '../common/EditorNumberInput'
 import { SectionGroup } from '../common/SectionGroup'
 import { TPocketTabWidthIcon } from '../icons/TPocketTabWidthIcon'
@@ -29,7 +28,11 @@ export const TPocketEditor: FC = () => {
 
   const component = models[selectedModelId]
   const { accessor } = useAssembly()
-  const items = component.itemIds.map(accessor.optional.pocketItem.byId).filter(isDefined)
+  const { itemIds } = component
+  const items = useMemo<readonly PocketItemSchema[]>(
+    () => itemIds.map(accessor.optional.pocketItem.byId).filter(isDefined),
+    [accessor, itemIds],
+  )
   const parent = narrowers.assert.pocketCluster(accessor.component.parent(component.id))
   const editable = editableModels[selectedModelId]
   const onChange = setModel[selectedModelId]
@@ -130,25 +133,16 @@ export const TPocketEditor: FC = () => {
         </SectionGroup.Root>
       </Tabs.Content>
       <Tabs.Content value={PocketEditorTabs.contents} pt={0}>
-        {items.length === 0 ? (
-          <CommonEmptyState
-            size="sm"
-            icon={<PiInfo />}
-            title={t.project.editors.sections.components.contents.emptyTitle}
-            description={t.project.editors.sections.components.contents.emptyDescription}
+        <SectionGroup.Root>
+          <PocketItemsSection pocketId={editable.id} items={items} />
+          <PocketContentsPlacementSection<TPocketSchema>
+            modelId={editable.id}
+            orientation={parent.orientation}
+            editable={editable}
+            issues={issues}
+            onChange={onChange}
           />
-        ) : (
-          <SectionGroup.Root>
-            <PocketItemsSection pocketId={editable.id} items={items} />
-            <PocketContentsPlacementSection<TPocketSchema>
-              modelId={editable.id}
-              orientation={parent.orientation}
-              editable={editable}
-              issues={issues}
-              onChange={onChange}
-            />
-          </SectionGroup.Root>
-        )}
+        </SectionGroup.Root>
       </Tabs.Content>
     </Tabs.Root>
   )
