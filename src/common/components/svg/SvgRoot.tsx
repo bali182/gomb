@@ -8,6 +8,7 @@ import { getViewBox } from '../../utils/getViewBox'
 import { MeasurementOverlay } from './MeasurementOverlay'
 import { PocketItemStitchMask } from './PocketItemStitchMask'
 import { RootPanel } from './RootPanel'
+import { StitchLineAnchors } from './StitchLineAnchors'
 
 const noOutline: CSSProperties = {
   outline: 'none',
@@ -40,6 +41,7 @@ export const SvgRoot = ({ faceIdAboveRoot, overlaysVisible = true }: SvgRootProp
         )}
       </defs>
       <RootPanel componentId={computedProject.root} nestingLevel={0} faceIdAboveRoot={faceIdAboveRoot} />
+      <StitchLineAnchors faceIdAboveRoot={faceIdAboveRoot} />
       <g ref={svgSelectionPortalRef} visibility={overlaysVisible ? undefined : 'hidden'} pointerEvents="none" />
       <g
         ref={svgLabelsPortalRef}

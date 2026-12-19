@@ -1,14 +1,12 @@
 import { memo, useMemo, type MouseEvent, type PointerEvent } from 'react'
 import { STITCH_HOLE_FOOTPRINT_OPACITY } from '../../constants/drawing'
 import type { RectSchema } from '../../schemas/geometry'
-import type { StitchLineSelectionIdSchema } from '../../schemas/selectionId'
 import type { SvgDrawingModeSchema } from '../../schemas/svg'
 import { isDefined } from '../../utils/isDefined'
 import { SelectionShadow, type SelectionShadowPath } from './SelectionShadow'
 
 type PureSvgStitchLineProps = {
   mode: SvgDrawingModeSchema
-  selectionId: StitchLineSelectionIdSchema
   stitchLinePath: string
   stitchHolesPath?: string
   threadPath?: string
@@ -33,7 +31,6 @@ type PureSvgStitchLineProps = {
 
 export const PureSvgStitchLine = memo(function PureSvgStitchLine({
   mode,
-  selectionId,
   stitchLinePath,
   stitchHolesPath,
   threadPath,
@@ -73,7 +70,6 @@ export const PureSvgStitchLine = memo(function PureSvgStitchLine({
 
   return (
     <g
-      data-tree-draw-area-selection-id={selectionId}
       fill="none"
       pointerEvents={pointerEventsDisabled ? 'none' : undefined}
       onClick={pointerEventsDisabled ? undefined : onClick}

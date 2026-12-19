@@ -1,5 +1,5 @@
 import type BigNumber from 'bignumber.js'
-import { useCallback, useMemo, type FC, type MouseEvent, type PointerEvent } from 'react'
+import { useCallback, useMemo, type FC, type MouseEvent } from 'react'
 
 import { POCKET_ITEM_STITCH_MASK_ID, POCKET_ITEM_STITCH_MASK_REVERSE_ID } from '../../constants/drawing'
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
@@ -10,7 +10,6 @@ import { useStitchLineRoutePaths } from '../../hooks/useStitchLineRoutePaths'
 import { reflectRectHorizontally } from '../../logic/geometryUtils'
 import type { ComputedStitchRouteSchema } from '../../schemas/computed'
 import type { RectSchema } from '../../schemas/geometry'
-import type { StitchLineSelectionIdSchema } from '../../schemas/selectionId'
 import type { ResolvedStitchLineSchema } from '../../schemas/stitching'
 import { isDefined } from '../../utils/isDefined'
 import { selection as selectionIds } from '../../utils/selection/selection'
@@ -73,16 +72,6 @@ export const StitchLineRoute: FC<StitchLineRouteProps> = ({ route, stitchLine, p
     hover(selectionId)
   }, [hover, selectionId])
 
-  const handlePointerLeave = useCallback(
-    (event: PointerEvent<SVGGElement>): void => {
-      if (isSameStitchLineRoute(event.relatedTarget, selectionId)) {
-        return
-      }
-      clearHover()
-    },
-    [clearHover, selectionId],
-  )
-
   const handleClick = useCallback(
     (event: MouseEvent<SVGGElement>): void => {
       event.stopPropagation()
@@ -95,7 +84,6 @@ export const StitchLineRoute: FC<StitchLineRouteProps> = ({ route, stitchLine, p
     <g mask={isShowingPocketItems && !isStitchLineActive ? `url(#${maskId})` : undefined}>
       <PureSvgStitchLine
         mode={isStitchLineActive ? 'hit-area' : 'normal'}
-        selectionId={selectionId}
         stitchLinePath={stitchLinePath}
         stitchHolesPath={stitchHolesPath}
         threadPath={threadPath}
@@ -115,13 +103,12 @@ export const StitchLineRoute: FC<StitchLineRouteProps> = ({ route, stitchLine, p
         hitAreaThickness={hitAreaThickness}
         onClick={isInteractive ? handleClick : undefined}
         onPointerEnter={isInteractive ? handlePointerEnter : undefined}
-        onPointerLeave={isInteractive ? handlePointerLeave : undefined}
+        onPointerLeave={isInteractive ? clearHover : undefined}
       />
       {isStitchLineActive && portalSelection && (
         <SelectionPortal>
           <PureSvgStitchLine
             mode="selected"
-            selectionId={selectionId}
             stitchLinePath={stitchLinePath}
             stitchHolesPath={stitchHolesPath}
             threadPath={threadPath}
@@ -145,12 +132,4 @@ export const StitchLineRoute: FC<StitchLineRouteProps> = ({ route, stitchLine, p
       )}
     </g>
   )
-}
-
-const isSameStitchLineRoute = (target: EventTarget | null, selectionId: StitchLineSelectionIdSchema): boolean => {
-  if (!(target instanceof Element)) {
-    return false
-  }
-
-  return target.closest(`[data-tree-draw-area-selection-id="${CSS.escape(selectionId)}"]`) !== null
 }

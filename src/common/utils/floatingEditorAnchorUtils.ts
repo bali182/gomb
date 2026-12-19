@@ -3,12 +3,7 @@ import type { HasTargetSchema } from '../schemas/common'
 import type { ComponentSchema } from '../schemas/components'
 import type { HoleSchema } from '../schemas/hole'
 import type { PocketOpeningSchema } from '../schemas/pocketOpening'
-import type {
-  ComponentSelectionIdSchema,
-  HoleSelectionIdSchema,
-  SelectionIdSchema,
-  StitchLineSelectionIdSchema,
-} from '../schemas/selectionId'
+import type { ComponentSelectionIdSchema, HoleSelectionIdSchema, SelectionIdSchema } from '../schemas/selectionId'
 import type { StitchLineSchema } from '../schemas/stitching'
 import type { AssemblySchema } from '../schemas/subProject'
 import { accessors } from './accessors'
@@ -18,7 +13,7 @@ import { selection } from './selection/selection'
 
 export type FloatingEditorAnchor = {
   contextElement: Element
-  getBoundingClientRect: () => DOMRect
+  getElement?: () => Element | undefined
 }
 
 const getDrawAreaSelector = (selectionId: SelectionIdSchema): string =>
@@ -35,10 +30,6 @@ const getHoleHighlightElement = (selectionId: HoleSelectionIdSchema): SVGPathEle
   return document.querySelector<SVGPathElement>(getDrawAreaSelector(selectionId)) ?? undefined
 }
 
-const getStitchLineRouteElements = (selectionId: StitchLineSelectionIdSchema): SVGGElement[] => {
-  return Array.from(document.querySelectorAll<SVGGElement>(getDrawAreaSelector(selectionId)))
-}
-
 const getComponentAnchor = (model: ComponentSchema, assembly: AssemblySchema): FloatingEditorAnchor | undefined => {
   const accessor = accessors.assembly(assembly)
   const component = narrowers.is.rootPanelFace(model)
@@ -49,18 +40,8 @@ const getComponentAnchor = (model: ComponentSchema, assembly: AssemblySchema): F
 }
 
 const getStitchLineAnchor = (model: StitchLineSchema, assembly: AssemblySchema): FloatingEditorAnchor | undefined => {
-  const targetAnchor = getTargetAnchor(model, assembly)
-
-  if (!isDefined(targetAnchor)) {
-    return undefined
-  }
-
-  return getFallbackAnchor(targetAnchor, () => {
-    return getBoundingClientRect([
-      targetAnchor.getBoundingClientRect(),
-      ...getStitchLineRouteElements(selection.create.stitchLine(model)).map((e) => e.getBoundingClientRect()),
-    ])
-  })
+  const element = document.querySelector<SVGRectElement>(getDrawAreaSelector(selection.create.stitchLine(model)))
+  return isDefined(element) ? getElementAnchor(element) : getTargetAnchor(model, assembly)
 }
 
 const getHoleAnchor = (model: HoleSchema, assembly: AssemblySchema): FloatingEditorAnchor | undefined => {
@@ -72,9 +53,10 @@ const getHoleAnchor = (model: HoleSchema, assembly: AssemblySchema): FloatingEdi
     return undefined
   }
 
-  return getFallbackAnchor(componentAnchor, () =>
-    getHoleHighlightElement(selection.create.hole(model.id))?.getBoundingClientRect(),
-  )
+  return {
+    contextElement: componentAnchor.contextElement,
+    getElement: () => getHoleHighlightElement(selection.create.hole(model.id)),
+  }
 }
 
 const getPocketItemAnchor = (itemId: string): FloatingEditorAnchor | undefined => {
@@ -107,39 +89,7 @@ const getTargetAnchor = (target: HasTargetSchema, assembly: AssemblySchema): Flo
 }
 
 const getElementAnchor = (element: Element): FloatingEditorAnchor => {
-  return {
-    contextElement: element,
-    getBoundingClientRect: () => element.getBoundingClientRect(),
-  }
-}
-
-const getFallbackAnchor = (
-  fallbackAnchor: FloatingEditorAnchor,
-  getPrimaryBoundingClientRect: () => DOMRect | undefined,
-): FloatingEditorAnchor => {
-  return {
-    contextElement: fallbackAnchor.contextElement,
-    getBoundingClientRect: () => getPrimaryBoundingClientRect() ?? fallbackAnchor.getBoundingClientRect(),
-  }
-}
-
-const getBoundingClientRect = (rects: DOMRect[]): DOMRect | undefined => {
-  return rects.reduce<DOMRect | undefined>((bounds, rect) => {
-    if (!isDefined(bounds)) {
-      return DOMRect.fromRect(rect)
-    }
-
-    const left = Math.min(bounds.left, rect.left)
-    const top = Math.min(bounds.top, rect.top)
-    const right = Math.max(bounds.right, rect.right)
-    const bottom = Math.max(bounds.bottom, rect.bottom)
-
-    bounds.x = left
-    bounds.y = top
-    bounds.width = right - left
-    bounds.height = bottom - top
-    return bounds
-  }, undefined)
+  return { contextElement: element }
 }
 
 export const floatingEditorAnchors = {

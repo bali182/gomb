@@ -12,6 +12,11 @@ type FloatingEditorProps = {
   maxHeight?: string
 }
 
+type FloatingEditorPositioningTarget = {
+  contextElement: Element
+  getBoundingClientRect: () => DOMRect
+}
+
 export const FloatingEditor: FC<FloatingEditorProps> = ({
   anchorElement,
   children,
@@ -19,9 +24,10 @@ export const FloatingEditor: FC<FloatingEditorProps> = ({
   positioning = 'to-svg',
   maxHeight,
 }) => {
-  const positioningTarget = useMemo<FloatingEditorAnchor>(
+  const positioningTarget = useMemo<FloatingEditorPositioningTarget>(
     () => ({
-      getBoundingClientRect: anchorElement.getBoundingClientRect,
+      getBoundingClientRect: () =>
+        (anchorElement.getElement?.() ?? anchorElement.contextElement).getBoundingClientRect(),
       contextElement: anchorElement.contextElement,
     }),
     [anchorElement],
