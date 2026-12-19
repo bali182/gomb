@@ -46,18 +46,21 @@ export const calculatePocketClusterGeometry = (
           items,
           children: [],
           path: { commands: [] },
+          openingPath: { commands: [] },
           computedLayoutGap: ZERO,
         }
         const limits = getPocketOpeningLimits(pocket, opening, cluster, computed)
+        const calculator = createPocketCalculator(
+          pocket,
+          cluster,
+          getAdjustedPocketOpening(opening, limits),
+          boundingRect,
+          cornerRadius,
+        )
         return {
           ...computed,
-          path: createPocketCalculator(
-            pocket,
-            cluster,
-            getAdjustedPocketOpening(opening, limits),
-            boundingRect,
-            cornerRadius,
-          ).getFrontPocketPath(),
+          path: calculator.getFrontPocketPath(),
+          openingPath: calculator.getPlacedPocketOpeningPath(),
         }
       }
       const computed: ComputedTPocketSchema = {
@@ -68,6 +71,7 @@ export const calculatePocketClusterGeometry = (
         items,
         children: [],
         path: { commands: [] },
+        openingPath: { commands: [] },
       }
       const limits = getTPocketLimits(pocket, opening, computed, cluster)
       const adjusted: TPocketSchema = {
@@ -75,15 +79,17 @@ export const calculatePocketClusterGeometry = (
         tPocketTabWidth: clamp(pocket.tPocketTabWidth, 0, limits.tPocketTabWidth?.max?.value).toNumber(),
         tPocketTaper: clamp(pocket.tPocketTaper, 0, limits.tPocketTaper?.max?.value).toNumber(),
       }
+      const calculator = createPocketCalculator(
+        adjusted,
+        cluster,
+        getAdjustedPocketOpening(opening, limits.opening),
+        boundingRect,
+        cornerRadius,
+      )
       return {
         ...computed,
-        path: createPocketCalculator(
-          adjusted,
-          cluster,
-          getAdjustedPocketOpening(opening, limits.opening),
-          boundingRect,
-          cornerRadius,
-        ).getTPocketPath(),
+        path: calculator.getTPocketPath(),
+        openingPath: calculator.getPlacedPocketOpeningPath(),
       }
     }),
   }

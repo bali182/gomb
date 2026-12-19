@@ -16,6 +16,7 @@ import { Panel } from './Panel'
 import { PocketCluster } from './PocketCluster'
 import { PocketItem } from './PocketItem'
 import { PureSvgComponent } from './PureSvgComponent'
+import { PureSvgPocketOpening } from './PureSvgPocketOpening'
 import { SelectionPortal } from './SelectionPortal'
 import { SizeLabel } from './SizeLabel'
 import { StitchLines } from './StitchLines'
@@ -38,6 +39,7 @@ export const Pocket: FC<PocketProps> = ({ componentId, nestingLevel }) => {
   const orderedItems = direction === 'reverse' ? [...computed.items].reverse() : computed.items
   const orderedChildren = direction === 'reverse' ? [...children].reverse() : children
   const path = usePath(computed.path)
+  const openingPath = usePath(computed.openingPath)
 
   const pocket = useMemo<PocketSchema>(() => accessor.component.pocket(componentId), [accessor.component, componentId])
 
@@ -66,8 +68,6 @@ export const Pocket: FC<PocketProps> = ({ componentId, nestingLevel }) => {
   const isOpeningHovered =
     isDefined(opening) && isDefined(hovered) && selectionIds.matches.pocketOpening(hovered, opening)
 
-  const isHighlighted = active || isOpeningSelected || isOpeningHovered
-
   return (
     <>
       <SvgComponentLayers
@@ -84,7 +84,7 @@ export const Pocket: FC<PocketProps> = ({ componentId, nestingLevel }) => {
             content={
               <>
                 <PureSvgComponent
-                  mode={isHighlighted ? 'hit-area' : 'normal'}
+                  mode={active ? 'hit-area' : 'normal'}
                   selectionId={pocketSelectionId}
                   path={path}
                   boundingRect={computed.boundingRect}
@@ -97,7 +97,7 @@ export const Pocket: FC<PocketProps> = ({ componentId, nestingLevel }) => {
                   onPointerLeave={isInteractive ? leave : undefined}
                   onClick={isInteractive ? click : undefined}
                 />
-                {isHighlighted && (
+                {active && (
                   <SelectionPortal>
                     <PureSvgComponent
                       mode="selected"
@@ -108,6 +108,16 @@ export const Pocket: FC<PocketProps> = ({ componentId, nestingLevel }) => {
                       strokeColor={componentStyles.getBorderColor(style)}
                       strokeWidth={componentStyles.getBorderThickness(style)}
                       selectionColor={selectionStyles.getSelectionColor()}
+                    />
+                  </SelectionPortal>
+                )}
+                {(isOpeningSelected || isOpeningHovered) && (
+                  <SelectionPortal>
+                    <PureSvgPocketOpening
+                      path={openingPath}
+                      boundingRect={computed.boundingRect}
+                      strokeColor={selectionStyles.getSelectionColor()}
+                      strokeWidth={componentStyles.getBorderThickness(style)}
                     />
                   </SelectionPortal>
                 )}

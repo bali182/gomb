@@ -26,6 +26,10 @@ export type HasPathSchema = {
   path: PathSchema
 }
 
+export type HasOpeningPathSchema = {
+  openingPath: PathSchema
+}
+
 export type HasBoundingRectSchema = {
   boundingRect: RectSchema
 }
@@ -67,6 +71,7 @@ export type ComputedPanelSchema = HasTypeSchema<'computed-panel'> &
 
 export type ComputedFrontPocketSchema = HasTypeSchema<'computed-front-pocket'> &
   BaseComputedSchema &
+  HasOpeningPathSchema &
   HasComputedCornerRadiusSchema &
   HasChildrenSchema &
   HasComputedLayoutGapSchema &
@@ -74,6 +79,7 @@ export type ComputedFrontPocketSchema = HasTypeSchema<'computed-front-pocket'> &
 
 export type ComputedTPocketSchema = HasTypeSchema<'computed-t-pocket'> &
   BaseComputedSchema &
+  HasOpeningPathSchema &
   HasComputedCornerRadiusSchema &
   HasChildrenSchema &
   HasComputedPocketItemSchema

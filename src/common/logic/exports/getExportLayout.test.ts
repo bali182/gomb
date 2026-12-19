@@ -161,6 +161,7 @@ describe('export page layout', () => {
       assembly: source.assembly,
       pocket: {
         type: 'computed-t-pocket',
+        openingPath: { commands: [] },
         items: [],
         componentId: source.id,
         boundingRect: source.boundingRect,

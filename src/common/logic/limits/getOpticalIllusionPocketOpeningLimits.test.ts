@@ -20,6 +20,7 @@ const computed: ComputedTPocketSchema = {
   componentId: 't',
   children: [],
   path: { commands: [] },
+  openingPath: { commands: [] },
   boundingRect: { x: new BigNumber(0), y: new BigNumber(0), width: new BigNumber(100), height: new BigNumber(80) },
   cornerRadius: ZERO_CORNER_RADIUS,
 }
