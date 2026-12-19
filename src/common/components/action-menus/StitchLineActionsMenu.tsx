@@ -50,8 +50,8 @@ export const StitchLineActionsMenu: FC<StitchLineActionsMenuProps> = ({ stitchLi
   }, [deleteModelBindingFields, stitchLine.id])
 
   const handleEditBindings = useCallback((): void => {
-    openDialog({ type: 'edit-bindings', source: stitchLine, assembly })
-  }, [openDialog, stitchLine, assembly])
+    openDialog({ type: 'edit-bindings', source: stitchLine })
+  }, [openDialog, stitchLine])
 
   const handleClone = useCallback((): void => {
     cloneStitchLine({ id: stitchLine.id })

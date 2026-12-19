@@ -1,5 +1,6 @@
 import { Accordion, Box } from '@chakra-ui/react'
 import { useCallback, useMemo, useState, type FC } from 'react'
+import { useAssembly } from '../../hooks/useAssembly'
 import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
 import { useTranslation } from '../../hooks/useTranslation'
 import {
@@ -10,7 +11,6 @@ import {
 } from '../../operations/assembly/utils/cloneComponentSelection'
 import type { ComponentSchema } from '../../schemas/components'
 import type { CloneComponentParamsSchema } from '../../schemas/operations'
-import type { AssemblySchema } from '../../schemas/subProject'
 import { EditDialog } from '../EditDialog'
 import { CloneSectionContent } from './CloneSectionContent'
 import type { CloneAction, CloneSectionKey } from './types'
@@ -18,17 +18,16 @@ import { useCloneComponentSections } from './useCloneComponentSections'
 
 type CloneComponentDialogProps = {
   component: ComponentSchema
-  assembly: AssemblySchema
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
 }
 
-export const CloneComponentDialog: FC<CloneComponentDialogProps> = ({ component, assembly, isOpen, onOpenChange }) => {
+export const CloneComponentDialog: FC<CloneComponentDialogProps> = ({ component, isOpen, onOpenChange }) => {
   const { t } = useTranslation()
+  const { assembly } = useAssembly()
   const { cloneComponent } = useAssemblyOperations(assembly.id)
-  const [params, setParams] = useState<CloneComponentParamsSchema>(() =>
-    createCloneComponentParams(assembly, component.id),
-  )
+  const [initialParams] = useState<CloneComponentParamsSchema>(() => createCloneComponentParams(assembly, component.id))
+  const [params, setParams] = useState<CloneComponentParamsSchema>(initialParams)
   const [expanded, setExpanded] = useState<string[]>([])
 
   const selection = useMemo<CloneComponentSelection>(
@@ -39,9 +38,9 @@ export const CloneComponentDialog: FC<CloneComponentDialogProps> = ({ component,
   const sections = useCloneComponentSections(assembly, params, selection)
 
   const resetDraft = useCallback((): void => {
-    setParams(createCloneComponentParams(assembly, component.id))
+    setParams(initialParams)
     setExpanded([])
-  }, [assembly, component.id])
+  }, [initialParams])
 
   const handleSubmit = useCallback((): void => {
     cloneComponent(normalizeCloneComponentParams(assembly, params))

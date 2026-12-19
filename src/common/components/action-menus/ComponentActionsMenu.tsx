@@ -141,8 +141,8 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, siz
   }, [deleteModelBindingFields, component.id])
 
   const handleEditBindings = useCallback((): void => {
-    openDialog({ type: 'edit-bindings', source: component, assembly })
-  }, [openDialog, component, assembly])
+    openDialog({ type: 'edit-bindings', source: component })
+  }, [openDialog, component])
 
   const handleClone = useCallback((): void => {
     switch (component.type) {
@@ -154,7 +154,7 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, siz
       case 'guide':
       case 'panel':
       case 'pocket-cluster': {
-        openDialog({ type: 'clone-component', component, assembly })
+        openDialog({ type: 'clone-component', component })
         break
       }
     }

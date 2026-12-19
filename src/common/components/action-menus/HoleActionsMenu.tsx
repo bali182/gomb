@@ -48,8 +48,8 @@ export const HoleActionsMenu: FC<HoleActionsMenuProps> = ({ hole, size, onDelete
   }, [deleteModelBindingFields, hole.id])
 
   const handleEditBindings = useCallback((): void => {
-    openDialog({ type: 'edit-bindings', source: hole, assembly })
-  }, [openDialog, hole, assembly])
+    openDialog({ type: 'edit-bindings', source: hole })
+  }, [openDialog, hole])
 
   const handleClone = useCallback((): void => {
     cloneHole({ id: hole.id })

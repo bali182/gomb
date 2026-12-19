@@ -2,6 +2,7 @@ import { Splitter } from '@chakra-ui/react'
 import { useCallback, useMemo, useState, type FC } from 'react'
 import type { IconType } from 'react-icons'
 import { PiLinkSimpleHorizontal, PiLinkSimpleHorizontalBold } from 'react-icons/pi'
+import { useAssembly } from '../../hooks/useAssembly'
 import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
 import { useTranslation } from '../../hooks/useTranslation'
 import { createBindingEditPlan } from '../../logic/bindings/createBindingEditPlan'
@@ -18,7 +19,6 @@ import type {
 import type { BindingFieldNameSchema } from '../../schemas/bindings'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
 import type { AssemblyItemSelectionIdSchema } from '../../schemas/selectionId'
-import type { AssemblySchema } from '../../schemas/subProject'
 import type {
   ComponentTreeNodeSchema,
   ComponentTreeRootNodeSchema,
@@ -40,7 +40,6 @@ import { BindingPropertyList } from './BindingPropertyList'
 
 type EditBindingsDialogProps = {
   source: ModelObjectSchema
-  assembly: AssemblySchema
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
 }
@@ -56,8 +55,9 @@ const panels: Splitter.PanelData[] = [
 ]
 const defaultSplitterSizes: (number | string)[] = ['300px', 'auto']
 
-export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, assembly, isOpen, onOpenChange }) => {
+export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, isOpen, onOpenChange }) => {
   const { t } = useTranslation()
+  const { assembly } = useAssembly()
   const { editBindings } = useAssemblyOperations(assembly.id)
   const componentTree = useComponentTreeCollection(assembly)
   const openingTree = usePocketOpeningTreeCollection(assembly)
@@ -67,9 +67,8 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, assemb
     : t.project.editors.emptyStates.selectBindingComponent
   const sourceNodeId = getSourceNodeId(source)
   const [selection, setSelection] = useState<EditBindingsSelection>({ treeNodeIds: [sourceNodeId], changes: [] })
-  const [expandedNodeIds, setExpandedNodeIds] = useState<string[]>(() =>
-    getNextExpandedNodeIds(sourceNodeId, assembly, []),
-  )
+  const [initialExpandedNodeIds] = useState<string[]>(() => getNextExpandedNodeIds(sourceNodeId, assembly, []))
+  const [expandedNodeIds, setExpandedNodeIds] = useState<string[]>(initialExpandedNodeIds)
 
   const modelsByNodeId = useMemo<Map<string, ModelObjectSchema>>(() => {
     const models = new Map<string, ModelObjectSchema>()
@@ -118,8 +117,8 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, assemb
 
   const handleReset = useCallback((): void => {
     setSelection({ treeNodeIds: [sourceNodeId], changes: [] })
-    setExpandedNodeIds(getNextExpandedNodeIds(sourceNodeId, assembly, []))
-  }, [sourceNodeId, assembly])
+    setExpandedNodeIds(initialExpandedNodeIds)
+  }, [sourceNodeId, initialExpandedNodeIds])
 
   const handleSelectionChange = useCallback(
     (nodeIds: string[]): void => {
