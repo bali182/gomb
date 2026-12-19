@@ -2,7 +2,6 @@ import { Box, IconButton } from '@chakra-ui/react'
 import { useDraggable, useDroppable } from '@dnd-kit/core'
 import { useCallback, type FC, type MouseEvent } from 'react'
 import { PiDotsSixVertical } from 'react-icons/pi'
-import { usePocketItemEditorReference } from '../../../hooks/usePocketItemEditorReference'
 import type { PocketItemReferenceTreeDragDataSchema } from '../../../schemas/dragData'
 import type { PocketItemInsertionDropDataSchema } from '../../../schemas/dropData'
 import { useTreeDragAndDropContext } from '../TreeDragAndDropContext'
@@ -24,7 +23,6 @@ export const EditorPocketItemReferenceTreeItem: FC<EditorPocketItemReferenceTree
 }) => {
   const { activeDragData } = useTreeDragAndDropContext()
   const { item, pocketId, nextItemId } = node
-  const { setPocketReference } = usePocketItemEditorReference(item.id)
 
   const { attributes, isDragging, listeners, setActivatorNodeRef, setNodeRef } = useDraggable({
     data: { kind: 'pocket-item-reference', indexPath, node } satisfies PocketItemReferenceTreeDragDataSchema,
@@ -61,9 +59,8 @@ export const EditorPocketItemReferenceTreeItem: FC<EditorPocketItemReferenceTree
     if (!isSelectable) {
       return
     }
-    setPocketReference(pocketId)
     onSelect()
-  }, [isSelectable, setPocketReference, pocketId, onSelect])
+  }, [isSelectable, onSelect])
 
   const handleDragHandleClick = useCallback((event: MouseEvent<HTMLButtonElement>): void => {
     event.stopPropagation()

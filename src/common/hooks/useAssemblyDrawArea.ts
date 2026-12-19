@@ -6,7 +6,6 @@ import {
   STITCH_LINE_LABEL_COLOR,
   STROKE_THICKNESS,
 } from '../constants/drawing'
-import { PocketEditorTabs } from '../constants/editorTabs'
 import { getComponentColor } from '../utils/getComponentColor'
 import { isDefined } from '../utils/isDefined'
 import { narrowers } from '../utils/narrowers'
@@ -33,7 +32,6 @@ import type {
   DrawAreaStitchLineStyles,
 } from '../schemas/drawArea'
 import { StitchLineSchema } from '../schemas/stitching'
-import type { AssemblyItemSchema } from '../schemas/subProject'
 import { selection as selectionIds } from '../utils/selection/selection'
 import { useAssemblySelection } from './useAssemblySelection'
 
@@ -50,7 +48,7 @@ type UseEditorDrawAreaParams = {
 export const useAssemblyDrawArea = ({ isInteractive, editorTabs }: UseEditorDrawAreaParams): DrawAreaContextValue => {
   const { project } = useProject()
   const { settings } = useGlobalSettings()
-  const { assembly, accessor } = useAssembly()
+  const { accessor } = useAssembly()
   const { face, side, setSide } = useRootPanelFace()
   const drawAreaSelection = useAssemblySelection()
 
@@ -61,27 +59,13 @@ export const useAssemblyDrawArea = ({ isInteractive, editorTabs }: UseEditorDraw
   }, [drawAreaSelection, setSide, side])
 
   const { selected } = drawAreaSelection
-  const selectedModel = useMemo<AssemblyItemSchema | undefined>(() => {
-    if (!isDefined(selected)) {
-      return undefined
-    }
-    if (selectionIds.is.pocketItemReference(selected)) {
-      return selectionIds.resolve.pocketItemReference(accessor, selected)?.[0]
-    }
-    return selectionIds.resolve.assemblyItem(accessor, selected)
-  }, [accessor, selected])
   const { clearSelection, clearHover } = drawAreaSelection
 
-  const isEditingPocketContents = useMemo<boolean>(() => {
-    return (
-      isInteractive &&
-      settings.view.pocketItemsVisible &&
-      isDefined(selectedModel) &&
-      narrowers.is.pocket(selectedModel) &&
-      selectedModel.itemIds.length > 0 &&
-      editorTabs?.[selectedModel.id] === PocketEditorTabs.contents
-    )
-  }, [isInteractive, settings.view.pocketItemsVisible, selectedModel, editorTabs])
+  const isShowingPocketItems = settings.view.pocketItemsVisible
+  const selectionOpacities = useMemo<SelectionOpacitiesSchema>(
+    () => getSelectionOpacities({ selected, accessor, editorTabs, isInteractive, isShowingPocketItems }),
+    [selected, accessor, editorTabs, isInteractive, isShowingPocketItems],
+  )
 
   useLayoutEffect(() => {
     if (!isInteractive) {
@@ -102,11 +86,6 @@ export const useAssemblyDrawArea = ({ isInteractive, editorTabs }: UseEditorDraw
     },
     stitchingSettings: { stitchHoleLength, stitchHoleThickness, stitchLineThickness },
   } = project
-
-  const selectionOpacities = useMemo<SelectionOpacitiesSchema>(
-    () => getSelectionOpacities(selectedModel, assembly, isEditingPocketContents),
-    [selectedModel, assembly, isEditingPocketContents],
-  )
 
   const selectionStyles = useMemo<DrawAreaSelectionStyles>(
     () => ({ getSelectionColor: produce(selectionColor) }),
@@ -170,10 +149,12 @@ export const useAssemblyDrawArea = ({ isInteractive, editorTabs }: UseEditorDraw
 
   const pocketItemStyles = useMemo<DrawAreaPocketItemStyles>(() => {
     const getBackgroundColor = ({ owner, pocketItem }: DrawAreaPocketItemStyleParams): string => {
-      return applyOpacity(pocketItem.color ?? pocketItemColor, selectionOpacities.pocketItems[owner.id].fill)
+      const fillOpacity = selectionOpacities.pocketItems[owner.id]?.[pocketItem.id]?.fill ?? 1
+      return applyOpacity(pocketItem.color ?? pocketItemColor, fillOpacity)
     }
-    const getStrokeColor = ({ owner }: DrawAreaPocketItemStyleParams): string => {
-      return applyOpacity(strokeColor, selectionOpacities.pocketItems[owner.id].stroke)
+    const getStrokeColor = ({ owner, pocketItem }: DrawAreaPocketItemStyleParams): string => {
+      const strokeOpacity = selectionOpacities.pocketItems[owner.id]?.[pocketItem.id]?.stroke ?? 1
+      return applyOpacity(strokeColor, strokeOpacity)
     }
 
     return {
@@ -268,7 +249,7 @@ export const useAssemblyDrawArea = ({ isInteractive, editorTabs }: UseEditorDraw
       rootPanelFaceId: face.id,
       flipRootPanelFace,
       isInteractive,
-      isShowingPocketItems: settings.view.pocketItemsVisible,
+      isShowingPocketItems,
       selection: drawAreaSelection,
       selectionStyles,
       holeStyles,
@@ -291,7 +272,7 @@ export const useAssemblyDrawArea = ({ isInteractive, editorTabs }: UseEditorDraw
       labelStyles,
       stitchLineStyles,
       isInteractive,
-      settings.view.pocketItemsVisible,
+      isShowingPocketItems,
     ],
   )
 

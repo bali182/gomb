@@ -3,7 +3,6 @@ import { useCallback, useMemo, type FC, type ReactNode, type SetStateAction } fr
 
 import { useDrawAreaContext } from '../../../contexts/DrawAreaContext'
 import { useAssembly } from '../../../hooks/useAssembly'
-import { usePocketItemEditorReference } from '../../../hooks/usePocketItemEditorReference'
 import type { ComponentTreeNodeSchema } from '../../../schemas/treeNodes'
 import { isDefined } from '../../../utils/isDefined'
 import { selection as selectionIds } from '../../../utils/selection/selection'
@@ -27,21 +26,13 @@ export const EditorComponentTree: FC<EditorComponentTreeProps> = ({
   const { selection } = useDrawAreaContext()
   const { assembly, accessor, isComputing } = useAssembly()
   const { selected } = selection
-  const selectedPocketItem =
-    isDefined(selected) && selectionIds.is.pocketItem(selected)
-      ? selectionIds.resolve.pocketItem(accessor, selected)
-      : undefined
-  const { pocket } = usePocketItemEditorReference(selectedPocketItem?.id)
 
   const selectedNodeIds = useMemo<string[]>(() => {
     if (isDefined(selected) && isDefined(collection.findNode(selected))) {
       return [selected]
     }
-    if (isDefined(selectedPocketItem) && isDefined(pocket)) {
-      return [selectionIds.create.pocketItemReference(pocket.id, selectedPocketItem.id)]
-    }
     return []
-  }, [selected, collection, pocket, selectedPocketItem])
+  }, [selected, collection])
 
   const handleSelectionChange = useCallback(
     (nodeIds: string[]): void => {

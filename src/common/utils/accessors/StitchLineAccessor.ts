@@ -15,6 +15,7 @@ export class StitchLineAccessor extends BaseStrictAccessor implements StitchLine
     super(owner)
     this.names = this.names.bind(this)
     this.byId = this.byId.bind(this)
+    this.stitchLines = this.stitchLines.bind(this)
     this.bounds = this.bounds.bind(this)
     this.tPocket = this.tPocket.bind(this)
     this.ownerPocketCluster = this.ownerPocketCluster.bind(this)
@@ -31,6 +32,10 @@ export class StitchLineAccessor extends BaseStrictAccessor implements StitchLine
 
   byId(id: string): StitchLineSchema {
     return this.requireResult(this.optional.byId(id), 'stitch line')
+  }
+
+  stitchLines(): readonly StitchLineSchema[] {
+    return this.optional.stitchLines()
   }
 
   bounds(id: string): ComponentBoundsStitchLineSchema {

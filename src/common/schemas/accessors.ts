@@ -81,6 +81,7 @@ export type ComponentAccessorSchema = {
 
 export type StitchLineAccessorSchema = {
   byId(id: string): StitchLineSchema
+  stitchLines(): readonly StitchLineSchema[]
   bounds(id: string): ComponentBoundsStitchLineSchema
   tPocket(id: string): TPocketStitchLineSchema
   ownerPocketCluster(id: string): PocketClusterSchema

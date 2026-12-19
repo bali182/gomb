@@ -77,13 +77,6 @@ const getHoleAnchor = (model: HoleSchema, assembly: AssemblySchema): FloatingEdi
   )
 }
 
-const getPocketItemOccurrenceAnchor = (itemId: string, pocketId: string): FloatingEditorAnchor | undefined => {
-  const element = document.querySelector<SVGPathElement>(
-    getDrawAreaSelector(selection.create.pocketItemReference(pocketId, itemId)),
-  )
-  return isDefined(element) ? getElementAnchor(element) : undefined
-}
-
 const getPocketItemAnchor = (itemId: string): FloatingEditorAnchor | undefined => {
   const element = document.querySelector<HTMLElement>(getTreeNodeSelector(selection.create.pocketItem(itemId)))
   return isDefined(element) ? getElementAnchor(element) : undefined
@@ -155,6 +148,5 @@ export const floatingEditorAnchors = {
   stitchLine: getStitchLineAnchor,
   hole: getHoleAnchor,
   pocketItem: getPocketItemAnchor,
-  pocketItemOccurrence: getPocketItemOccurrenceAnchor,
   pocketOpening: getPocketOpeningAnchor,
 }

@@ -15,7 +15,7 @@ import { isDefined } from '../isDefined'
 import { narrowers } from '../narrowers'
 
 export class OptionalStitchLineAccessor implements OptionalAccessorSchema<StitchLineAccessorSchema> {
-  private readonly stitchLines = new Map<string, StitchLineSchema>()
+  private readonly stitchLinesById = new Map<string, StitchLineSchema>()
   private readonly stitchLinesByOwner = new Map<string, StitchLineSchema[]>()
 
   constructor(
@@ -24,7 +24,7 @@ export class OptionalStitchLineAccessor implements OptionalAccessorSchema<Stitch
     private readonly component: OptionalAccessorSchema<ComponentAccessorSchema>,
   ) {
     for (const stitchLine of root.stitchLines) {
-      this.stitchLines.set(stitchLine.id, stitchLine)
+      this.stitchLinesById.set(stitchLine.id, stitchLine)
       const ownerId = OptionalStitchLineAccessor.getOwnerId(stitchLine, holes)
       if (!isDefined(ownerId)) {
         continue
@@ -35,6 +35,7 @@ export class OptionalStitchLineAccessor implements OptionalAccessorSchema<Stitch
     }
     this.names = this.names.bind(this)
     this.byId = this.byId.bind(this)
+    this.stitchLines = this.stitchLines.bind(this)
     this.bounds = this.bounds.bind(this)
     this.tPocket = this.tPocket.bind(this)
     this.ownerPocketCluster = this.ownerPocketCluster.bind(this)
@@ -50,7 +51,11 @@ export class OptionalStitchLineAccessor implements OptionalAccessorSchema<Stitch
   }
 
   byId(id: string): StitchLineSchema | undefined {
-    return this.stitchLines.get(id)
+    return this.stitchLinesById.get(id)
+  }
+
+  stitchLines(): readonly StitchLineSchema[] {
+    return this.root.stitchLines
   }
 
   bounds(id: string): ComponentBoundsStitchLineSchema | undefined {
