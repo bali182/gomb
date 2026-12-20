@@ -316,9 +316,9 @@ describe('selective component cloning', () => {
     const source = fixture()
     const snapshot = structuredClone(source)
     const params = createCloneComponentParams(source, 'panel')
-    params.children.child.action = 'ignore'
-    params.holes['hole-panel'].action = 'ignore'
-    params.stitchLines['stitch-panel'].action = 'ignore'
+    params.children.child.action = 'skip'
+    params.holes['hole-panel'].action = 'skip'
+    params.stitchLines['stitch-panel'].action = 'skip'
     const result = cloneComponent(createBaseOperationParams(source), params)
     const copy =
       result.components[
@@ -348,7 +348,7 @@ describe('selective component cloning', () => {
       }),
     ]
     const params = createCloneComponentParams(source, 'panel')
-    params.children.child.action = 'ignore'
+    params.children.child.action = 'skip'
     const result = cloneComponent(createBaseOperationParams(source), params)
     expect(
       result.stitchLines
@@ -358,7 +358,7 @@ describe('selective component cloning', () => {
     expect(Object.keys(result.components)).toHaveLength(Object.keys(source.components).length + 1)
   })
 
-  it.each(['keep-original', 'clone', 'set-to-default'] as const)(
+  it.each(['original', 'clone', 'skip'] as const)(
     'applies the %s opening action to shared pocket openings',
     (action) => {
       const source = { ...pocketFixture() }
@@ -387,7 +387,7 @@ describe('selective component cloning', () => {
           name: expect.any(String),
         })
       } else {
-        expect(first.openingId).toBe(action === 'keep-original' ? openingId : source.defaultPocketOpening)
+        expect(first.openingId).toBe(action === 'original' ? openingId : source.defaultPocketOpening)
         expect(result.pocketOpenings).toBe(source.pocketOpenings)
       }
     },
@@ -396,8 +396,8 @@ describe('selective component cloning', () => {
   it('adds one new field to an existing binding while retaining the original fields', () => {
     const source = fixture()
     const params = createCloneComponentParams(source, 'panel')
-    params.children.child.action = 'ignore'
-    params.bindings.linked.action = 'add-to-existing'
+    params.children.child.action = 'skip'
+    params.bindings.linked.action = 'original'
     const result = cloneComponent(createBaseOperationParams(source), params)
     const copyId = accessors
       .assembly(result)
@@ -416,7 +416,7 @@ describe('selective component cloning', () => {
   it('creates a separate binding containing only fields of cloned models with new IDs', () => {
     const source = fixture()
     const params = createCloneComponentParams(source, 'panel')
-    params.bindings.linked.action = 'bind-separately'
+    params.bindings.linked.action = 'clone'
     const result = cloneComponent(createBaseOperationParams(source), params)
     const copy =
       result.components[
@@ -463,7 +463,7 @@ describe('selective component cloning', () => {
     }
     const params = createCloneComponentParams(source, 'first')
     params.pocketOpenings[openingId] = { action: 'clone' }
-    params.bindings.owned.action = 'bind-separately'
+    params.bindings.owned.action = 'clone'
     const result = cloneComponent(createBaseOperationParams(source), params)
     const binding = Object.values(result.bindings).find((candidate) => candidate.id !== 'owned')
     const clonedOpening = Object.values(result.pocketOpenings).find(
@@ -476,26 +476,32 @@ describe('selective component cloning', () => {
     ])
   })
 
-  it('normalizes forced front-pocket exclusion and invalid separate bindings in operation input', () => {
+  it('rejects Original for a component', () => {
+    const source = fixture()
+    const params = createCloneComponentParams(source, 'panel')
+    params.children.child.action = 'original'
+    expect(() => cloneComponent(createBaseOperationParams(source), params)).toThrow(
+      'Invalid clone action "original" for children "child"',
+    )
+  })
+
+  it('rejects Skip for a required front pocket', () => {
     const source = pocketFixture()
     const params = createCloneComponentParams(source, 'first')
-    params.children['front-a'].action = 'ignore'
-    const result = cloneComponent(createBaseOperationParams(source), params)
-    const cluster =
-      result.components[
-        accessors.assembly(result).component.childIds(accessors.assembly(result).component.rootPanel().frontFaceId)[1]
-      ]
-    expect(
-      accessors
-        .assembly(result)
-        .component.childIds(cluster.id)
-        .map((id) => result.components[id].type),
-    ).toEqual(['t-pocket', 'front-pocket'])
-    const panels = fixture()
-    const panelParams = createCloneComponentParams(panels, 'panel')
-    panelParams.children.child.action = 'ignore'
-    panelParams.bindings.linked.action = 'bind-separately'
-    expect(cloneComponent(createBaseOperationParams(panels), panelParams).bindings).toBe(panels.bindings)
+    params.children['front-a'].action = 'skip'
+    expect(() => cloneComponent(createBaseOperationParams(source), params)).toThrow(
+      'Invalid clone action "skip" for children "front-a"',
+    )
+  })
+
+  it('rejects Clone for a binding with only one copied field', () => {
+    const source = fixture()
+    const params = createCloneComponentParams(source, 'panel')
+    params.children.child.action = 'skip'
+    params.bindings.linked.action = 'clone'
+    expect(() => cloneComponent(createBaseOperationParams(source), params)).toThrow(
+      'Invalid clone action "clone" for bindings "linked"',
+    )
   })
 })
 
@@ -535,6 +541,15 @@ const pocketItemsFixture = () => {
 }
 
 describe('cloning pocket contents', () => {
+  it('rejects Clone for a pocket item', () => {
+    const source = pocketItemsFixture()
+    const params = createCloneComponentParams(source, 'cluster')
+    params.pocketItems.item.action = 'clone'
+    expect(() => cloneComponent(createBaseOperationParams(source), params)).toThrow(
+      'Invalid clone action "clone" for pocketItems "item"',
+    )
+  })
+
   it.each([
     { skipped: [], expected: ['first', 'item', 'last'] },
     { skipped: ['item'], expected: ['first', 'last'] },
@@ -543,7 +558,7 @@ describe('cloning pocket contents', () => {
     const source = pocketItemsFixture()
     const params = createCloneComponentParams(source, 'cluster')
     for (const id of skipped) {
-      params.pocketItems[id].action = 'ignore'
+      params.pocketItems[id].action = 'skip'
     }
 
     const result = cloneComponent(createBaseOperationParams(source, { name: nameGenerator }), params)
@@ -569,8 +584,8 @@ describe('cloning pocket contents', () => {
   it('adds cloned pockets to the selected list binding even when a pocket item is skipped', () => {
     const source = pocketItemsFixture()
     const params = createCloneComponentParams(source, 'cluster')
-    params.pocketItems.item.action = 'ignore'
-    params.bindings.contents.action = 'add-to-existing'
+    params.pocketItems.item.action = 'skip'
+    params.bindings.contents.action = 'original'
 
     const result = cloneComponent(createBaseOperationParams(source, { name: nameGenerator }), params)
     const fields = result.bindings.contents.fields

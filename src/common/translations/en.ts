@@ -1,7 +1,6 @@
 import { format, register } from 'timeago.js'
 import en from 'timeago.js/lib/lang/en_US'
 import type { BindingFieldAdderState } from '../components/binding-editors/bindingFieldUtils'
-import { CloneSectionKey } from '../components/clone-component-dialog/types'
 import { GOMB_EXTENSION } from '../constants/fileExtensions'
 import type { ColorKey } from '../data/colors'
 import type { BindingFieldBlockReasonSchema, BindingFieldNameSchema } from '../schemas/bindings'
@@ -31,12 +30,7 @@ import type {
 import type { ExportFormatSchema, PageLayoutSchema } from '../schemas/export'
 import type { IdPrefixSchema } from '../schemas/idGenerator'
 import type { LimitReasonSchema } from '../schemas/limits'
-import {
-  ClonePocketItemActionSchema,
-  ClonePocketOpeningActionSchema,
-  CloneRelatedBindingActionSchema,
-  CloneRelatedModelActionSchema,
-} from '../schemas/operations'
+import { CloneActionSchema, CloneSectionKey } from '../schemas/operations'
 import type {
   PocketItemTemplateIdSchema,
   TranslatedPocketItemTemplateGroupIdSchema,
@@ -1157,111 +1151,102 @@ export const EN = {
     cloneComponent: {
       title: 'Clone component',
       positiveAction: 'Clone',
+      actions: {
+        original: 'Original',
+        clone: 'Clone',
+        skip: 'Skip',
+      } satisfies Record<CloneActionSchema, string>,
       sections: {
         children: {
           title: 'Components',
           options: {
             clone: {
-              label: 'Clone',
               tooltip: 'Clone this component. Its children can be selected separately.',
               headerTooltip: 'Clone all components in this list.',
             },
-            ignore: {
-              label: 'Skip',
+            skip: {
               tooltip: 'Skip this component and its descendants.',
               headerTooltip:
                 'Skip all optional components. The source component and front pockets of selected pocket clusters remain selected.',
             },
           },
-        } satisfies CloneComponentDialogSectionTranslationSchema<CloneRelatedModelActionSchema>,
+        },
         holes: {
           title: 'Holes',
           options: {
             clone: {
-              label: 'Clone',
               tooltip: 'Clone this hole on its cloned component.',
               headerTooltip: 'Clone all listed holes belonging to the selected components.',
             },
-            ignore: {
-              label: 'Skip',
+            skip: {
               tooltip: 'Skip this hole.',
               headerTooltip: 'Skip all listed holes.',
             },
           },
-        } satisfies CloneComponentDialogSectionTranslationSchema<CloneRelatedModelActionSchema>,
+        },
         stitchLines: {
           title: 'Stitch lines',
           options: {
             clone: {
-              label: 'Clone',
               tooltip: 'Clone this stitch line.',
               headerTooltip: 'Clone all listed stitch lines belonging to selected components and holes.',
             },
-            ignore: {
-              label: 'Skip',
+            skip: {
               tooltip: 'Skip this stitch line.',
               headerTooltip: 'Skip all listed stitch lines.',
             },
           },
-        } satisfies CloneComponentDialogSectionTranslationSchema<CloneRelatedModelActionSchema>,
+        },
         pocketOpenings: {
           title: 'Pocket openings',
           options: {
             clone: {
-              label: 'Clone',
               tooltip: 'Clone this pocket opening and assign it to the cloned pockets that use it.',
               headerTooltip:
                 'Clone all listed pocket openings and assign them to the cloned pockets. Each shared opening is cloned once.',
             },
-            'keep-original': {
-              label: 'Original',
+            original: {
               tooltip: 'Keep the original pocket opening assigned to the cloned pockets that use it.',
               headerTooltip:
                 'Keep the original pocket openings assigned to all cloned pockets. No pocket openings are cloned.',
             },
-            'set-to-default': {
-              label: 'Default',
+            skip: {
               tooltip: 'Assign the default pocket opening to the cloned pockets that use this opening.',
               headerTooltip: 'Assign the default pocket opening to all cloned pockets. No pocket openings are cloned.',
             },
           },
-        } satisfies CloneComponentDialogSectionTranslationSchema<ClonePocketOpeningActionSchema>,
+        },
         pocketItems: {
           title: 'Pocket items',
           options: {
-            'keep-original': {
-              label: 'Original',
+            original: {
               tooltip: 'Keep this item in the cloned pockets that use it.',
               headerTooltip: 'Keep all listed items in their cloned pockets.',
             },
-            ignore: {
-              label: 'Skip',
+            skip: {
               tooltip: 'Leave this item out of the cloned pockets.',
               headerTooltip: 'Leave all listed items out of the cloned pockets.',
             },
           },
-        } satisfies CloneComponentDialogSectionTranslationSchema<ClonePocketItemActionSchema>,
+        },
         bindings: {
           title: 'Bindings',
           options: {
-            ignore: {
-              label: 'Skip',
+            skip: {
               tooltip: 'Do not apply this binding to the cloned elements.',
               headerTooltip: 'Do not copy any bindings. The cloned elements will remain unbound.',
             },
-            'bind-separately': {
-              label: 'To new',
+            clone: {
               tooltip: 'Duplicate this binding, and use it on the cloned counterparts of the elements it belongs to.',
               headerTooltip:
                 'Create separate bindings for each existing binding, and use them on the cloned counterparts of the elements they currently belong to.',
             },
-            'add-to-existing': {
-              label: 'To existing',
+            original: {
               tooltip: 'Use this existing binding to bind the cloned elements to their originals.',
               headerTooltip: 'Use all applicable existing bindings to bind the cloned elements to their originals.',
             },
           },
-        } satisfies CloneComponentDialogSectionTranslationSchema<CloneRelatedBindingActionSchema>,
+        },
       } satisfies Record<CloneSectionKey, CloneComponentDialogSectionTranslationSchema>,
     },
     globalSettings: {

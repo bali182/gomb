@@ -1087,17 +1087,20 @@ export const HU = {
     cloneComponent: {
       title: 'Komponens duplikálása',
       positiveAction: 'Duplikálás',
+      actions: {
+        original: 'Eredeti',
+        clone: 'Duplikálás',
+        skip: 'Kihagyás',
+      },
       sections: {
         children: {
           title: 'Komponensek',
           options: {
             clone: {
-              label: 'Duplikálás',
               tooltip: 'A komponens duplikálása. A gyerekkomponensek külön választhatók ki.',
               headerTooltip: 'A listában szereplő összes komponens duplikálása.',
             },
-            ignore: {
-              label: 'Kihagyás',
+            skip: {
               tooltip: 'A komponens és a hozzá tartozó összes gyerekkomponens kihagyása.',
               headerTooltip:
                 'Az összes kihagyható komponens kihagyása. A kiinduló komponens és a kijelölt zsebcsoportok elülső zsebei kijelölve maradnak.',
@@ -1108,12 +1111,10 @@ export const HU = {
           title: 'Lyukak',
           options: {
             clone: {
-              label: 'Duplikálás',
               tooltip: 'A lyuk duplikálása a lemásolt komponensen.',
               headerTooltip: 'A kijelölt komponensekhez tartozó összes felsorolt lyuk duplikálása.',
             },
-            ignore: {
-              label: 'Kihagyás',
+            skip: {
               tooltip: 'A lyuk kihagyása.',
               headerTooltip: 'Az összes felsorolt lyuk kihagyása.',
             },
@@ -1123,12 +1124,10 @@ export const HU = {
           title: 'Varrásvonalak',
           options: {
             clone: {
-              label: 'Duplikálás',
               tooltip: 'A varrásvonal duplikálása.',
               headerTooltip: 'A kijelölt komponensekhez és lyukakhoz tartozó összes felsorolt varrásvonal duplikálása.',
             },
-            ignore: {
-              label: 'Kihagyás',
+            skip: {
               tooltip: 'A varrásvonal kihagyása.',
               headerTooltip: 'Az összes felsorolt varrásvonal kihagyása.',
             },
@@ -1138,19 +1137,16 @@ export const HU = {
           title: 'Zsebnyílások',
           options: {
             clone: {
-              label: 'Duplikálás',
               tooltip: 'A zsebnyílás duplikálása. Az ezt használó zsebek másolatai az új nyílást kapják.',
               headerTooltip:
                 'Az összes felsorolt zsebnyílás duplikálása a lemásolt zsebek számára. Minden közösen használt nyílásról csak egy másolat készül.',
             },
-            'keep-original': {
-              label: 'Eredeti',
+            original: {
               tooltip: 'Az ezt a nyílást használó zsebek másolatai is az eredeti zsebnyílást használják.',
               headerTooltip:
                 'Minden lemásolt zseb megtartja az eredeti zsebnyílását. A zsebnyílásokról nem készül másolat.',
             },
-            'set-to-default': {
-              label: 'Alap',
+            skip: {
               tooltip: 'Az ezt a nyílást használó zsebek másolatai az alapértelmezett zsebnyílást kapják.',
               headerTooltip:
                 'Minden lemásolt zseb az alapértelmezett zsebnyílást kapja. A zsebnyílásokról nem készül másolat.',
@@ -1160,13 +1156,11 @@ export const HU = {
         pocketItems: {
           title: 'Zsebtartalom',
           options: {
-            'keep-original': {
-              label: 'Eredeti',
+            original: {
               tooltip: 'Az elem megmarad az ezt használó zsebek másolataiban.',
               headerTooltip: 'Minden felsorolt elem megmarad a hozzá tartozó zsebek másolataiban.',
             },
-            ignore: {
-              label: 'Kihagyás',
+            skip: {
               tooltip: 'Az elem kimarad a zsebek másolataiból.',
               headerTooltip: 'Minden felsorolt elem kimarad a zsebek másolataiból.',
             },
@@ -1175,18 +1169,15 @@ export const HU = {
         bindings: {
           title: 'Kötések',
           options: {
-            ignore: {
-              label: 'Kihagyás',
+            skip: {
               tooltip: 'A lemásolt elemek kimaradnak ebből a kötésből.',
               headerTooltip: 'A lemásolt elemek kimaradnak a kötésekből.',
             },
-            'bind-separately': {
-              label: 'Újhoz',
+            clone: {
               tooltip: 'A kötésről külön másolat készül a lemásolt elemek között.',
               headerTooltip: 'Minden meglévő kötésről külön másolat készül a hozzá tartozó elemek másolatai között.',
             },
-            'add-to-existing': {
-              label: 'Meglévőhöz',
+            original: {
               tooltip: 'A lemásolt elemek bekerülnek a meglévő kötésbe.',
               headerTooltip: 'A lemásolt elemek bekerülnek minden alkalmazható meglévő kötésbe.',
             },

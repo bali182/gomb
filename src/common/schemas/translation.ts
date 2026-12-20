@@ -1,3 +1,5 @@
+import type { CloneActionSchema } from './operations'
+
 export type DialogTranslationSchema = {
   title?: string
   description?: string
@@ -32,14 +34,13 @@ export type StatusTagTranslationSchema = {
 }
 
 export type CloneComponenActionTranslationSchema = {
-  label: string
   tooltip: string
   headerTooltip: string
 }
 
-export type CloneComponentDialogSectionTranslationSchema<K extends string = string> = {
+export type CloneComponentDialogSectionTranslationSchema = {
   title: string
-  options: Record<K, CloneComponenActionTranslationSchema>
+  options: Partial<Record<CloneActionSchema, CloneComponenActionTranslationSchema>>
 }
 
 export type EditorFieldTranslations<T extends string> = Record<T, EditorFieldTranslationSchema>

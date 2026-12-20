@@ -82,7 +82,7 @@ describe('clone component selection', () => {
     expect(params.holes).toEqual({ hole: { action: 'clone' } })
     expect(params.stitchLines).toEqual({ stitch: { action: 'clone' } })
     expect(params.pocketItems).toEqual({})
-    expect(params.bindings).toEqual({ linked: { action: 'ignore' } })
+    expect(params.bindings).toEqual({ linked: { action: 'skip' } })
     const selection = getCloneComponentSelection(source, params)
     expect(selection.clonedModelIds).toEqual(new Set(['panel', 'child', 'grandchild', 'hole', 'stitch']))
     expect(selection.components.map((row) => [row.component.id, row.disabled])).toEqual([
@@ -96,43 +96,43 @@ describe('clone component selection', () => {
     const source = pocketFixture()
     const initial = createCloneComponentParams(source, 'cluster')
     expect(initial.pocketItems).toEqual({
-      shared: { action: 'keep-original' },
-      't-only': { action: 'keep-original' },
+      shared: { action: 'original' },
+      't-only': { action: 'original' },
     })
     expect(getCloneComponentSelection(source, initial).pocketItems.map((item) => item.id)).toEqual(['shared', 't-only'])
 
-    initial.children.t.action = 'ignore'
-    initial.pocketItems.shared.action = 'ignore'
+    initial.children.t.action = 'skip'
+    initial.pocketItems.shared.action = 'skip'
     const normalized = normalizeCloneComponentParams(source, initial)
-    expect(normalized.pocketItems).toEqual({ shared: { action: 'ignore' } })
+    expect(normalized.pocketItems).toEqual({ shared: { action: 'skip' } })
     expect(getCloneComponentSelection(source, normalized).pocketItems).toEqual([sharedItem])
   })
 
   it('disables descendants and removes owned records, then restores them with defaults only when their owner is selected', () => {
     const source = fixture()
     let params = createCloneComponentParams(source, 'panel')
-    params.holes.hole.action = 'ignore'
-    params.bindings.linked.action = 'add-to-existing'
-    params.children.child.action = 'ignore'
+    params.holes.hole.action = 'skip'
+    params.bindings.linked.action = 'original'
+    params.children.child.action = 'skip'
     params = normalizeCloneComponentParams(source, params)
-    expect(params.children.grandchild.action).toBe('ignore')
+    expect(params.children.grandchild.action).toBe('skip')
     expect(params.holes).toEqual({})
     expect(params.stitchLines).toEqual({})
     expect(params.bindings).toEqual({})
     expect(getCloneComponentSelection(source, params).components[2].disabled).toBe(true)
     params.children.child.action = 'clone'
     params = normalizeCloneComponentParams(source, params)
-    expect(params.children.grandchild.action).toBe('ignore')
+    expect(params.children.grandchild.action).toBe('skip')
     expect(params.holes.hole.action).toBe('clone')
     expect(params.stitchLines.stitch.action).toBe('clone')
-    expect(params.bindings.linked.action).toBe('ignore')
+    expect(params.bindings.linked.action).toBe('skip')
   })
 
   it('restores a stitch line with its default after its hole is deselected and selected', () => {
     const source = fixture()
     let params = createCloneComponentParams(source, 'panel')
-    params.stitchLines.stitch.action = 'ignore'
-    params.holes.hole.action = 'ignore'
+    params.stitchLines.stitch.action = 'skip'
+    params.holes.hole.action = 'skip'
     params = normalizeCloneComponentParams(source, params)
     expect(params.stitchLines).toEqual({})
     params.holes.hole.action = 'clone'
@@ -143,50 +143,50 @@ describe('clone component selection', () => {
   it('keeps a binding with one new field, but resets separate creation to ignore', () => {
     const source = fixture()
     const params = createCloneComponentParams(source, 'panel')
-    params.bindings.linked.action = 'bind-separately'
-    params.children.grandchild.action = 'ignore'
+    params.bindings.linked.action = 'clone'
+    params.children.grandchild.action = 'skip'
     const normalized = normalizeCloneComponentParams(source, params)
-    expect(normalized.bindings.linked.action).toBe('ignore')
+    expect(normalized.bindings.linked.action).toBe('skip')
     expect(getCloneComponentSelection(source, normalized).bindings[0]).toMatchObject({
       canAddToExisting: true,
       canBindSeparately: false,
       fields: [{ modelId: 'child' }],
     })
-    normalized.bindings.linked.action = 'add-to-existing'
-    expect(normalizeCloneComponentParams(source, normalized).bindings.linked.action).toBe('add-to-existing')
+    normalized.bindings.linked.action = 'original'
+    expect(normalizeCloneComponentParams(source, normalized).bindings.linked.action).toBe('original')
   })
 
   it('requires the front pocket only while its cluster is selected and restores opening defaults', () => {
     const source = pocketFixture()
     let params = createCloneComponentParams(source, 'panel')
-    expect(params.pocketOpenings.opening).toEqual({ action: 'keep-original' })
-    params.children.front.action = 'ignore'
+    expect(params.pocketOpenings.opening).toEqual({ action: 'original' })
+    params.children.front.action = 'skip'
     params.pocketOpenings.opening = { action: 'clone' }
     params = normalizeCloneComponentParams(source, params)
     expect(params.children.front.action).toBe('clone')
     expect(
       getCloneComponentSelection(source, params).components.find((row) => row.component.id === 'front')?.disabled,
     ).toBe(true)
-    params.children.cluster.action = 'ignore'
+    params.children.cluster.action = 'skip'
     params = normalizeCloneComponentParams(source, params)
-    expect(params.children.front.action).toBe('ignore')
+    expect(params.children.front.action).toBe('skip')
     expect(params.pocketOpenings).toEqual({})
     params.children.cluster.action = 'clone'
     params = normalizeCloneComponentParams(source, params)
     expect(params.children.front.action).toBe('clone')
-    expect(params.children.t.action).toBe('ignore')
-    expect(params.pocketOpenings.opening).toEqual({ action: 'keep-original' })
+    expect(params.children.t.action).toBe('skip')
+    expect(params.pocketOpenings.opening).toEqual({ action: 'original' })
   })
 
-  it.each(['clone', 'set-to-default'] as const)(
+  it.each(['clone', 'skip'] as const)(
     'blocks adding opening reference fields when the opening action is %s',
     (action) => {
       const source = pocketFixture()
       const params = createCloneComponentParams(source, 'panel')
       params.pocketOpenings.opening = { action }
-      params.bindings.reference.action = 'add-to-existing'
+      params.bindings.reference.action = 'original'
       const normalized = normalizeCloneComponentParams(source, params)
-      expect(normalized.bindings.reference.action).toBe('ignore')
+      expect(normalized.bindings.reference.action).toBe('skip')
       const selection = getCloneComponentSelection(source, normalized)
       expect(selection.clonedModelIds.has('opening')).toBe(action === 'clone')
       expect(selection.bindings.find((row) => row.binding.id === 'reference')?.canAddToExisting).toBe(false)
@@ -198,9 +198,9 @@ describe('clone component selection', () => {
     const source = pocketFixture()
     source.defaultPocketOpening = 'opening'
     const params = createCloneComponentParams(source, 'panel')
-    params.pocketOpenings.opening = { action: 'set-to-default' }
-    params.bindings.reference.action = 'add-to-existing'
-    expect(normalizeCloneComponentParams(source, params).bindings.reference.action).toBe('add-to-existing')
+    params.pocketOpenings.opening = { action: 'skip' }
+    params.bindings.reference.action = 'original'
+    expect(normalizeCloneComponentParams(source, params).bindings.reference.action).toBe('original')
   })
 
   it('lists bindings on holes and stitch lines only when those models will be cloned', () => {
@@ -219,8 +219,8 @@ describe('clone component selection', () => {
       ],
     }
     let params = createCloneComponentParams(source, 'panel')
-    expect(params.bindings.owned.action).toBe('ignore')
-    params.holes.hole.action = 'ignore'
+    expect(params.bindings.owned.action).toBe('skip')
+    params.holes.hole.action = 'skip'
     params = normalizeCloneComponentParams(source, params)
     expect(params.bindings.owned).toBeUndefined()
   })

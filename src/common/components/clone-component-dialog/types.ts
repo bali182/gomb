@@ -1,26 +1,14 @@
 import type { ComponentSchema } from '../../schemas/components'
-import type {
-  ClonePocketOpeningActionSchema,
-  CloneRelatedBindingActionSchema,
-  CloneRelatedModelActionSchema,
-} from '../../schemas/operations'
+import type { CloneActionSchema, CloneSectionKey } from '../../schemas/operations'
 import type { CloneComponenActionTranslationSchema } from '../../schemas/translation'
 
-export type CloneAction =
-  | CloneRelatedModelActionSchema
-  | CloneRelatedBindingActionSchema
-  | ClonePocketOpeningActionSchema
-
-export type CloneSectionKey = 'children' | 'holes' | 'stitchLines' | 'pocketOpenings' | 'pocketItems' | 'bindings'
-
 export type CloneOption = {
-  value: CloneAction
+  value: CloneActionSchema
+  label: string
   translation: CloneComponenActionTranslationSchema
 }
 
-export type CloneHeaderOption = {
-  value: CloneAction
-  translation: CloneComponenActionTranslationSchema
+export type CloneHeaderOption = CloneOption & {
   disabled: boolean
   targetIds: string[]
 }
@@ -29,9 +17,9 @@ export type CloneDialogRow = {
   id: string
   name: string
   components: ComponentSchema[]
-  action: CloneAction
+  action: CloneActionSchema
   disabled: boolean
-  disabledActions: CloneAction[]
+  disabledActions: CloneActionSchema[]
 }
 
 export type CloneSection = {
@@ -40,6 +28,6 @@ export type CloneSection = {
   options: CloneOption[]
   rows: CloneDialogRow[]
   showPath: boolean
-  headerValue: CloneAction | null
+  headerValue: CloneActionSchema | null
   headerOptions: CloneHeaderOption[]
 }
