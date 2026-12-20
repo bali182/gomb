@@ -21,13 +21,13 @@ export const AssemblyEditorDrawArea: FC = () => {
   return (
     <>
       {isDefined(presentation) && <DrawArea presentation={presentation} />}
-      {floatingEditorsVisible && <FloatingEditors />}
       <Box position="absolute" left="3" right="3" bottom="3" zIndex="popover" pointerEvents="none">
         <Box width="fit-content" maxWidth="full" pointerEvents="auto">
           <SelectionBreadcrumb />
         </Box>
       </Box>
       <SubProjectComputationFeedback />
+      {floatingEditorsVisible && <FloatingEditors />}
     </>
   )
 }
