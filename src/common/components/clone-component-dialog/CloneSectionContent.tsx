@@ -83,7 +83,6 @@ export const CloneSectionContent: FC<CloneSectionContentProps> = ({ section, col
               row={row}
               options={section.options}
               columns={columns}
-              showPath={section.showPath}
               onChange={(action) => onChange(section.key, [row.id], action)}
             />
           ))}

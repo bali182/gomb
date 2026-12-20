@@ -1151,6 +1151,7 @@ export const EN = {
     cloneComponent: {
       title: 'Clone component',
       positiveAction: 'Clone',
+      remainingRelatedItems: (count: number): string => `(+${count} ${count === 1 ? 'other' : 'others'})`,
       actions: {
         original: 'Original',
         clone: 'Clone',

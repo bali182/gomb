@@ -1087,6 +1087,7 @@ export const HU = {
     cloneComponent: {
       title: 'Komponens duplikálása',
       positiveAction: 'Duplikálás',
+      remainingRelatedItems: (count: number): string => `(+${count} másik)`,
       actions: {
         original: 'Eredeti',
         clone: 'Duplikálás',

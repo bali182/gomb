@@ -5,13 +5,13 @@ import { usePocketItemTemplates } from '../contexts/PocketItemTemplatesContext'
 import { useAssembly } from '../hooks/useAssembly'
 import type { ModelObjectSchema } from '../schemas/modelObject'
 import { getModelIcon } from '../utils/getModelIcon'
+import { getModelPath } from '../utils/getModelPath'
 import { isDefined } from '../utils/isDefined'
 import { selection as selectionIds } from '../utils/selection/selection'
-import { getBindingModelPath } from './binding-editors/bindingFieldUtils'
 
 export const SelectionBreadcrumb: FC = () => {
   const { selection } = useDrawAreaContext()
-  const { assembly, accessor } = useAssembly()
+  const { accessor } = useAssembly()
   const { inferPocketItemType } = usePocketItemTemplates()
   const { selected } = selection
 
@@ -21,7 +21,7 @@ export const SelectionBreadcrumb: FC = () => {
     }
     if (selectionIds.is.pocketItemReference(selected)) {
       const reference = selectionIds.resolve.pocketItemReference(accessor, selected)
-      return isDefined(reference) ? getBindingModelPath(reference[0], assembly) : []
+      return isDefined(reference) ? getModelPath(reference[0], accessor) : []
     }
     let model: ModelObjectSchema | undefined
     if (selectionIds.is.component(selected)) {
@@ -31,8 +31,8 @@ export const SelectionBreadcrumb: FC = () => {
     } else if (selectionIds.is.hole(selected)) {
       model = selectionIds.resolve.hole(accessor, selected)
     }
-    return isDefined(model) ? getBindingModelPath(model, assembly) : []
-  }, [selected, assembly, accessor])
+    return isDefined(model) ? getModelPath(model, accessor) : []
+  }, [selected, accessor])
 
   const preventFocusChange = useCallback((event: MouseEvent): void => {
     event.preventDefault()

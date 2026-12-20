@@ -31,7 +31,7 @@ const cloneDialogColumns = 'minmax(0, 1fr) repeat(3, 7rem)'
 
 export const CloneComponentDialog: FC<CloneComponentDialogProps> = ({ component, isOpen, onOpenChange }) => {
   const { t } = useTranslation()
-  const { assembly } = useAssembly()
+  const { assembly, accessor } = useAssembly()
   const { cloneComponent } = useAssemblyOperations(assembly.id)
   const [initialParams] = useState<CloneComponentParamsSchema>(() => createCloneComponentParams(assembly, component.id))
   const [params, setParams] = useState<CloneComponentParamsSchema>(initialParams)
@@ -42,7 +42,7 @@ export const CloneComponentDialog: FC<CloneComponentDialogProps> = ({ component,
     [assembly, params],
   )
 
-  const sections = useCloneComponentSections(assembly, params, selection)
+  const sections = useCloneComponentSections(accessor, params, selection)
 
   const resetDraft = useCallback((): void => {
     setParams(initialParams)

@@ -2,21 +2,22 @@ import { useCallback, useMemo } from 'react'
 import { useTranslation } from '../../hooks/useTranslation'
 import { cloneActionsBySection } from '../../operations/assembly/utils/cloneComponentActions'
 import type { CloneComponentSelection } from '../../operations/assembly/utils/cloneComponentSelection'
+import type { AssemblyAccessorSchema } from '../../schemas/accessors'
 import type { ComponentSchema } from '../../schemas/components'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
 import type { CloneActionSchema, CloneComponentParamsSchema, CloneSectionKey } from '../../schemas/operations'
-import type { AssemblySchema } from '../../schemas/subProject'
+import type { PocketItemSchema } from '../../schemas/pocketItem'
+import type { PocketOpeningSchema } from '../../schemas/pocketOpening'
 import type { CloneComponentDialogSectionTranslationSchema } from '../../schemas/translation'
 import type { TranslationSchema } from '../../translations/translationSchema'
-import { accessors } from '../../utils/accessors'
-import { isDefined } from '../../utils/isDefined'
+import { getModelPath } from '../../utils/getModelPath'
 import { narrowers } from '../../utils/narrowers'
 import { required } from '../../utils/required'
-import { getBindingLabel, getBindingModelPath } from '../binding-editors/bindingFieldUtils'
-import type { CloneDialogRow, CloneHeaderOption, CloneOption, CloneSection } from './types'
+import { getBindingLabel } from '../binding-editors/bindingFieldUtils'
+import type { CloneDialogRow, CloneHeaderOption, CloneModelPath, CloneOption, CloneSection } from './types'
 
 export const useCloneComponentSections = (
-  assembly: AssemblySchema,
+  accessor: AssemblyAccessorSchema,
   params: CloneComponentParamsSchema,
   selection: CloneComponentSelection,
 ): CloneSection[] => {
@@ -27,33 +28,47 @@ export const useCloneComponentSections = (
       selection.components.map((row) => ({
         id: row.component.id,
         name: row.component.name,
-        components: getBindingModelPath(row.component, assembly).filter(narrowers.is.component),
+        modelPaths: [
+          {
+            id: row.component.id,
+            path: getModelPath(row.component, accessor)
+              .filter(narrowers.is.component)
+              .map((component) => component.name),
+          },
+        ],
         action: row.component.id === params.rootId ? 'clone' : (params.children[row.component.id]?.action ?? 'skip'),
         disabled: row.disabled,
         disabledActions: [],
       })),
-    [selection.components, assembly, params.rootId, params.children],
+    [selection.components, accessor, params.rootId, params.children],
   )
 
   const createModelRow = useCallback(
     (model: ModelObjectSchema): CloneDialogRow => ({
       id: model.id,
       name: model.name,
-      components: getBindingModelPath(model, assembly).filter(narrowers.is.component),
+      modelPaths: [
+        {
+          id: model.id,
+          path: getModelPath(model, accessor)
+            .filter(narrowers.is.component)
+            .map((component) => component.name),
+        },
+      ],
       action: narrowers.is.hole(model)
         ? (params.holes[model.id]?.action ?? 'clone')
         : (params.stitchLines[model.id]?.action ?? 'clone'),
       disabled: false,
       disabledActions: [],
     }),
-    [assembly, params.holes, params.stitchLines],
+    [accessor, params.holes, params.stitchLines],
   )
 
   const sections = useMemo<CloneSection[]>((): CloneSection[] => {
     return [
-      createSection('children', t.dialogs.cloneComponent, componentRows, true),
-      createSection('holes', t.dialogs.cloneComponent, selection.holes.map(createModelRow), true),
-      createSection('stitchLines', t.dialogs.cloneComponent, selection.stitchLines.map(createModelRow), true),
+      createSection('children', t.dialogs.cloneComponent, componentRows),
+      createSection('holes', t.dialogs.cloneComponent, selection.holes.map(createModelRow)),
+      createSection('stitchLines', t.dialogs.cloneComponent, selection.stitchLines.map(createModelRow)),
       createSection(
         'pocketItems',
         t.dialogs.cloneComponent,
@@ -61,13 +76,12 @@ export const useCloneComponentSections = (
           (item): CloneDialogRow => ({
             id: item.id,
             name: item.name,
-            components: getRelatedComponents(item, assembly, selection),
+            modelPaths: getCloneModelPaths(getRelatedComponents(item, selection), accessor),
             action: params.pocketItems[item.id]?.action ?? 'original',
             disabled: false,
             disabledActions: [],
           }),
         ),
-        false,
       ),
       createSection(
         'pocketOpenings',
@@ -76,13 +90,12 @@ export const useCloneComponentSections = (
           (opening): CloneDialogRow => ({
             id: opening.id,
             name: opening.name,
-            components: getRelatedComponents(opening, assembly, selection),
+            modelPaths: getCloneModelPaths(getRelatedComponents(opening, selection), accessor),
             action: params.pocketOpenings[opening.id]?.action ?? 'original',
             disabled: false,
             disabledActions: [],
           }),
         ),
-        false,
       ),
       createSection(
         'bindings',
@@ -93,24 +106,15 @@ export const useCloneComponentSections = (
           return {
             id: row.binding.id,
             name: getBindingLabel(row.binding, t),
-            components: Array.from(
-              new Map(
-                row.fields
-                  .flatMap((field) =>
-                    getRelatedComponents(accessors.assembly(assembly).binding.model(field), assembly, selection),
-                  )
-                  .map((related) => [related.id, related]),
-              ).values(),
-            ),
+            modelPaths: getCloneModelPaths(row.fields.map(accessor.binding.model), accessor),
             action: params.bindings[row.binding.id]?.action ?? 'skip',
             disabled: false,
             disabledActions: [...addToExisting, ...bindSeparately],
           }
         }),
-        false,
       ),
     ]
-  }, [assembly, params, selection, t, componentRows, createModelRow])
+  }, [accessor, params, selection, t, componentRows, createModelRow])
   return sections
 }
 
@@ -118,7 +122,6 @@ const createSection = (
   key: CloneSectionKey,
   translation: TranslationSchema['dialogs']['cloneComponent'],
   rows: CloneDialogRow[],
-  showPath: boolean,
 ): CloneSection => {
   const sectionTranslation: CloneComponentDialogSectionTranslationSchema = translation.sections[key]
   const options = cloneActionsBySection[key].map(
@@ -148,28 +151,34 @@ const createSection = (
     title: sectionTranslation.title,
     options,
     rows,
-    showPath,
     headerValue: selectedOption?.value ?? null,
     headerOptions,
   }
 }
 
 const getRelatedComponents = (
-  model: ModelObjectSchema,
-  assembly: AssemblySchema,
+  model: PocketItemSchema | PocketOpeningSchema,
   selection: CloneComponentSelection,
-): ComponentSchema[] => {
-  if (narrowers.is.pocketOpening(model) || narrowers.is.pocketItem(model)) {
-    return selection.components
-      .map((row) => row.component)
-      .filter(
-        (component) =>
-          selection.clonedModelIds.has(component.id) &&
-          narrowers.is.pocket(component) &&
-          (narrowers.is.pocketItem(model) ? component.itemIds.includes(model.id) : component.openingId === model.id),
-      )
-  }
-  const components = getBindingModelPath(model, assembly).filter(narrowers.is.component)
-  const owner = components[components.length - 1]
-  return isDefined(owner) && selection.clonedModelIds.has(owner.id) ? [owner] : []
+): ComponentSchema[] =>
+  selection.components
+    .map((row) => row.component)
+    .filter(
+      (component) =>
+        selection.clonedModelIds.has(component.id) &&
+        narrowers.is.pocket(component) &&
+        (narrowers.is.pocketItem(model) ? component.itemIds.includes(model.id) : component.openingId === model.id),
+    )
+
+const getCloneModelPaths = (
+  models: readonly ModelObjectSchema[],
+  accessor: AssemblyAccessorSchema,
+): CloneModelPath[] => {
+  const modelsById = new Map(models.map((model) => [model.id, model]))
+  return Array.from(
+    modelsById.values(),
+    (model): CloneModelPath => ({
+      id: model.id,
+      path: getModelPath(model, accessor).map((part) => part.name),
+    }),
+  )
 }

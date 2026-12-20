@@ -4,14 +4,12 @@ import { defaultStitchingSettings } from '../../defaultStates'
 import { getBindingFieldInputs } from '../../logic/bindings/getBindingFieldInputs'
 import type { BindingSchema } from '../../schemas/bindings'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
-import { d } from '../../testData'
 import { EN } from '../../translations/en'
 import { HU } from '../../translations/hu'
-import { accessors } from '../../utils/accessors'
 import { NameGenerator } from '../../utils/factory/NameGenerator'
 import { ReadonlyModelObjectFactory } from '../../utils/factory/ReadonlyModelObjectFactory'
 import { IdGenerator } from '../../utils/random/IdGenerator'
-import { getBindingFieldLabel, getBindingLabel, getBindingModelPath } from './bindingFieldUtils'
+import { getBindingFieldLabel, getBindingLabel } from './bindingFieldUtils'
 
 const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(EN))
 const models: ModelObjectSchema[] = [
@@ -55,40 +53,5 @@ describe('binding field metadata', () => {
     }
     expect(getBindingLabel(binding, EN)).toBe('Width, Height')
     expect(getBindingLabel({ ...binding, fields: [] }, HU)).toBe('Üres')
-  })
-
-  it('resolves root-to-model paths, including hole-owned stitching and standalone openings', () => {
-    const source = d.assembly({
-      frontFace: d.rootPanelFace({ id: 'root-front', children: ['panel'] }),
-      id: 'sub',
-      root: d.rootPanel({ id: 'root' }),
-      components: [d.panel({ id: 'panel' })],
-      holes: [d.hole({ id: 'hole', componentId: 'panel' })],
-      stitchLines: [
-        d.componentBoundsStitchLine({
-          id: 'stitch',
-          targetId: 'hole',
-          targetType: 'hole',
-          entryComponentId: 'root-front',
-        }),
-      ],
-      pocketOpenings: [{ id: 'opening', name: 'Opening', type: 'straight' }],
-    })
-    const accessor = accessors.assembly(source)
-    expect(getBindingModelPath(accessor.component.byId('panel'), source).map((model) => model.id)).toEqual([
-      'root',
-      'root-front',
-      'panel',
-    ])
-    expect(getBindingModelPath(accessor.stitchLine.byId('stitch'), source).map((model) => model.id)).toEqual([
-      'root',
-      'root-front',
-      'panel',
-      'hole',
-      'stitch',
-    ])
-    expect(getBindingModelPath(accessor.pocketOpening.byId('opening'), source).map((model) => model.id)).toEqual([
-      'opening',
-    ])
   })
 })

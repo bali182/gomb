@@ -32,6 +32,7 @@ export const getModelIconByType = (type: AssemblyItemSchema['type']): IconType =
     case 'guide':
       return PiSelection
     case 'panel':
+      return PiRectangleDuotone
     case 'pocket-item':
       return PiCreditCard
     case 'pocket-cluster':

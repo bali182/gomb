@@ -1,4 +1,3 @@
-import type { ComponentSchema } from '../../schemas/components'
 import type { CloneActionSchema, CloneSectionKey } from '../../schemas/operations'
 import type { CloneComponenActionTranslationSchema } from '../../schemas/translation'
 
@@ -13,10 +12,15 @@ export type CloneHeaderOption = CloneOption & {
   targetIds: string[]
 }
 
+export type CloneModelPath = {
+  id: string
+  path: string[]
+}
+
 export type CloneDialogRow = {
   id: string
   name: string
-  components: ComponentSchema[]
+  modelPaths: CloneModelPath[]
   action: CloneActionSchema
   disabled: boolean
   disabledActions: CloneActionSchema[]
@@ -27,7 +31,6 @@ export type CloneSection = {
   title: string
   options: CloneOption[]
   rows: CloneDialogRow[]
-  showPath: boolean
   headerValue: CloneActionSchema | null
   headerOptions: CloneHeaderOption[]
 }

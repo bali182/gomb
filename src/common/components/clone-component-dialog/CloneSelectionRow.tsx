@@ -4,7 +4,7 @@ import { cloneActionOrder } from '../../operations/assembly/utils/cloneComponent
 import type { CloneActionSchema } from '../../schemas/operations'
 import { isDefined } from '../../utils/isDefined'
 import { Tooltip } from '../common/Tooltip'
-import { CloneRowContext } from './CloneRowContext'
+import { CloneRowDetails } from './CloneRowDetails'
 import type { CloneDialogRow, CloneOption } from './types'
 
 // TODO: Ikonok
@@ -13,11 +13,10 @@ type CloneSelectionRowProps = {
   row: CloneDialogRow
   options: CloneOption[]
   columns: string
-  showPath: boolean
   onChange: (action: CloneActionSchema) => void
 }
 
-export const CloneSelectionRow: FC<CloneSelectionRowProps> = ({ row, options, columns, showPath, onChange }) => (
+export const CloneSelectionRow: FC<CloneSelectionRowProps> = ({ row, options, columns, onChange }) => (
   <RadioGroup.Root
     value={row.action}
     disabled={row.disabled}
@@ -38,7 +37,7 @@ export const CloneSelectionRow: FC<CloneSelectionRowProps> = ({ row, options, co
         <Text textStyle="sm" fontWeight="medium" overflowWrap="anywhere">
           {row.name}
         </Text>
-        <CloneRowContext components={row.components} showPath={showPath} />
+        <CloneRowDetails modelPaths={row.modelPaths} />
       </VStack>
     </RadioGroup.Label>
     {cloneActionOrder.map((action) => {
