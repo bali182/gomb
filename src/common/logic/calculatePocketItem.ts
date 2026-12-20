@@ -1,40 +1,23 @@
 import BigNumber from 'bignumber.js'
 
-import { ZERO_CORNER_RADIUS } from '../constants/layout'
-import { pocketItems } from '../data/pocketItems'
 import type { PocketClusterSchema, PocketSchema } from '../schemas/components'
 import type { ComputedPocketItemSchema } from '../schemas/computed'
-import type { CornerRadiusSchema, RectSchema } from '../schemas/geometry'
+import type { RectSchema } from '../schemas/geometry'
 import type { PocketItemSchema } from '../schemas/pocketItem'
-import { isDefined } from '../utils/isDefined'
 import { calculateRectPath } from './calculateRectPath'
+import { getCornerRadius } from './cornerRadiusUtils'
+import { getAdjustedCornerRadius } from './getAdjustedCornerRadius'
+import { getPocketItemLimits } from './limits/getPocketItemLimits'
 
 export const calculatePocketItem = (
+  item: PocketItemSchema,
   pocket: PocketSchema,
   pocketCluster: PocketClusterSchema,
   pocketBoundingRect: RectSchema,
-): ComputedPocketItemSchema | undefined => {
-  if (!isDefined(pocket.itemId)) {
-    return undefined
-  }
-
-  const item = pocketItems[pocket.itemId]
-
-  if (!isDefined(item)) {
-    throw new Error(`Pocket item not found: ${pocket.itemId}`)
-  }
-
+): ComputedPocketItemSchema => {
   const boundingRect = getItemBoundingRect(item, pocket, pocketCluster, pocketBoundingRect)
 
-  const cornerRadius: CornerRadiusSchema =
-    item.type === 'card'
-      ? {
-          topLeft: new BigNumber(item.radius),
-          topRight: new BigNumber(item.radius),
-          bottomRight: new BigNumber(item.radius),
-          bottomLeft: new BigNumber(item.radius),
-        }
-      : ZERO_CORNER_RADIUS
+  const cornerRadius = getAdjustedCornerRadius(getCornerRadius(item), getPocketItemLimits(item))
 
   return {
     type: 'computed-pocket-item',
@@ -51,8 +34,8 @@ const getItemBoundingRect = (
   pocketCluster: PocketClusterSchema,
   pocketBoundingRect: RectSchema,
 ): RectSchema => {
-  const itemWidth = new BigNumber(pocket.itemOrientation === 'landscape' ? item.width : item.height)
-  const itemHeight = new BigNumber(pocket.itemOrientation === 'landscape' ? item.height : item.width)
+  const itemWidth = new BigNumber(item.width)
+  const itemHeight = new BigNumber(item.height)
   const horizontallyCenteredX = pocketBoundingRect.x.plus(pocketBoundingRect.width.minus(itemWidth).dividedBy(2))
   const verticallyCenteredY = pocketBoundingRect.y.plus(pocketBoundingRect.height.minus(itemHeight).dividedBy(2))
 

@@ -11,14 +11,15 @@ export const addComponent = (
   { assembly, project, settings, readonlyFactory }: BaseAssemblyOperationParamsSchema,
   { parentId, position, type, color }: AddComponentParamsSchema,
 ): AssemblySchema => {
-  const parent = accessors.assembly(assembly).optional.component.byId(parentId)
+  const accessor = accessors.assembly(assembly)
+  const parent = accessor.optional.component.byId(parentId)
 
   if (!isDefined(parent)) {
     throw new Error('Missing parent')
   }
   if (
     narrowers.is.rootPanel(parent) ||
-    ((type === 'guide' || narrowers.is.guide(parent)) && !canAddChild(parent, type, assembly))
+    ((type === 'guide' || narrowers.is.guide(parent)) && !canAddChild(parent, type, accessor))
   ) {
     return assembly
   }
@@ -33,7 +34,7 @@ export const addComponent = (
     stitchingSettings: project.stitchingSettings,
     openingId: assembly.defaultPocketOpening,
     forbiddenIds: getAssemblyIds(assembly),
-    forbiddenNames: accessors.assembly(assembly).component.names(),
+    forbiddenNames: accessor.component.names(),
   })
   return {
     ...assembly,

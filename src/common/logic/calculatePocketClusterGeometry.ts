@@ -5,6 +5,7 @@ import type { CornerRadiusSchema, RectSchema } from '../schemas/geometry'
 import type { AssemblySchema } from '../schemas/subProject'
 import { accessors } from '../utils/accessors'
 import { clamp } from '../utils/clamp'
+import { isDefined } from '../utils/isDefined'
 import { narrowers } from '../utils/narrowers'
 import { calculatePocketBoundingBox } from './calculatePocketBoundingBox'
 import { calculatePocketItem } from './calculatePocketItem'
@@ -30,6 +31,10 @@ export const calculatePocketClusterGeometry = (
     children: pockets.map((pocket, index): ComputedPocketSchema => {
       const opening = accessor.pocketOpening.byId(pocket.openingId)
       const boundingRect = calculatePocketBoundingBox(cluster, rect, index)
+      const items = pocket.itemIds.flatMap((id) => {
+        const item = accessor.optional.pocketItem.byId(id)
+        return isDefined(item) ? [calculatePocketItem(item, pocket, cluster, boundingRect)] : []
+      })
       const cornerRadius = getPocketCornerRadius(pocket, boundingRect, rect, radius, cluster)
 
       if (narrowers.is.frontPocket(pocket)) {
@@ -38,21 +43,24 @@ export const calculatePocketClusterGeometry = (
           componentId: pocket.id,
           boundingRect,
           cornerRadius,
-          item: calculatePocketItem(pocket, cluster, boundingRect),
+          items,
           children: [],
           path: { commands: [] },
+          openingPath: { commands: [] },
           computedLayoutGap: ZERO,
         }
         const limits = getPocketOpeningLimits(pocket, opening, cluster, computed)
+        const calculator = createPocketCalculator(
+          pocket,
+          cluster,
+          getAdjustedPocketOpening(opening, limits),
+          boundingRect,
+          cornerRadius,
+        )
         return {
           ...computed,
-          path: createPocketCalculator(
-            pocket,
-            cluster,
-            getAdjustedPocketOpening(opening, limits),
-            boundingRect,
-            cornerRadius,
-          ).getFrontPocketPath(),
+          path: calculator.getFrontPocketPath(),
+          openingPath: calculator.getPlacedPocketOpeningPath(),
         }
       }
       const computed: ComputedTPocketSchema = {
@@ -60,9 +68,10 @@ export const calculatePocketClusterGeometry = (
         componentId: pocket.id,
         boundingRect,
         cornerRadius,
-        item: calculatePocketItem(pocket, cluster, boundingRect),
+        items,
         children: [],
         path: { commands: [] },
+        openingPath: { commands: [] },
       }
       const limits = getTPocketLimits(pocket, opening, computed, cluster)
       const adjusted: TPocketSchema = {
@@ -70,15 +79,17 @@ export const calculatePocketClusterGeometry = (
         tPocketTabWidth: clamp(pocket.tPocketTabWidth, 0, limits.tPocketTabWidth?.max?.value).toNumber(),
         tPocketTaper: clamp(pocket.tPocketTaper, 0, limits.tPocketTaper?.max?.value).toNumber(),
       }
+      const calculator = createPocketCalculator(
+        adjusted,
+        cluster,
+        getAdjustedPocketOpening(opening, limits.opening),
+        boundingRect,
+        cornerRadius,
+      )
       return {
         ...computed,
-        path: createPocketCalculator(
-          adjusted,
-          cluster,
-          getAdjustedPocketOpening(opening, limits.opening),
-          boundingRect,
-          cornerRadius,
-        ).getTPocketPath(),
+        path: calculator.getTPocketPath(),
+        openingPath: calculator.getPlacedPocketOpeningPath(),
       }
     }),
   }

@@ -1,22 +1,21 @@
 import type { FC } from 'react'
+import { PiStarDuotone } from 'react-icons/pi'
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
 import { useAssembly } from '../../hooks/useAssembly'
-import { usePocketOpeningEditorReference } from '../../hooks/usePocketOpeningEditorReference'
 import type { PocketOpeningSchema } from '../../schemas/pocketOpening'
-import { floatingEditorAnchors } from '../../utils/floatingEditorAnchorUtils'
-import { isDefined } from '../../utils/isDefined'
+import { getModelIconByType } from '../../utils/getModelIconByType'
 import { PocketOpeningActionsMenu } from '../action-menus/PocketOpeningActionsMenu'
+import { TreeNodeIcon } from '../assembly-trees/TreeNodeIcon'
 import { FloatingEditor } from '../common/FloatingEditor'
 import { IdentityFloatingEditorHeader } from '../common/IdentityFloatingEditorHeader'
 import { PocketOpeningEditor } from './PocketOpeningEditor'
-import { PocketOpeningIcon } from './PocketOpeningIcon'
-import { PocketOpeningTargetCombobox } from './PocketOpeningTargetCombobox'
 
 type PocketOpeningFloatingEditorProps = {
+  anchorElement: Element
   onClose: () => void
 }
 
-export const PocketOpeningFloatingEditor: FC<PocketOpeningFloatingEditorProps> = ({ onClose }) => {
+export const PocketOpeningFloatingEditor: FC<PocketOpeningFloatingEditorProps> = ({ anchorElement, onClose }) => {
   const { assembly } = useAssembly()
   const { selectedModelId, models, editableModels, validationIssues, setModel } =
     useEditableModelsContext<PocketOpeningSchema>()
@@ -26,35 +25,19 @@ export const PocketOpeningFloatingEditor: FC<PocketOpeningFloatingEditorProps> =
   const issues = validationIssues[selectedModelId]
   const setOpening = setModel[selectedModelId]
 
-  const { pocket: referencePocket, pockets, setPocketReference } = usePocketOpeningEditorReference(selectedModelId)
-
-  const pocketAnchor = isDefined(referencePocket)
-    ? floatingEditorAnchors.component(referencePocket, assembly)
-    : undefined
-
-  const anchorElement = pocketAnchor ?? floatingEditorAnchors.pocketOpening(editedOpening)
-
-  if (!isDefined(anchorElement)) {
-    return null
-  }
-
   return (
-    <FloatingEditor
-      anchorElement={anchorElement}
-      onClose={onClose}
-      positioning={isDefined(pocketAnchor) ? 'to-svg' : 'to-tree'}
-    >
+    <FloatingEditor anchorElement={anchorElement} onClose={onClose} positioning="to-tree">
       <IdentityFloatingEditorHeader<PocketOpeningSchema>
         editable={editableOpening}
         icon={
-          <PocketOpeningIcon type={editedOpening.type} isDefault={assembly.defaultPocketOpening === editedOpening.id} />
+          <TreeNodeIcon
+            icon={getModelIconByType(editedOpening.type)}
+            badge={assembly.defaultPocketOpening === editedOpening.id ? PiStarDuotone : undefined}
+          />
         }
         issues={issues}
         menu={<PocketOpeningActionsMenu opening={editedOpening} size="xs" onDelete={onClose} />}
         onChange={setOpening}
-        rightAddon={
-          <PocketOpeningTargetCombobox pockets={pockets} pocket={referencePocket} onChange={setPocketReference} />
-        }
       />
       <PocketOpeningEditor />
     </FloatingEditor>

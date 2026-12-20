@@ -392,7 +392,7 @@ const getAssemblyViewBox = (
 ): RectSchema => {
   const items = components
     .filter((component) => narrowers.is.computedFrontPocket(component) || narrowers.is.computedTPocket(component))
-    .flatMap((pocket): ComputedPocketItemSchema[] => (isDefined(pocket.item) ? [pocket.item] : []))
+    .flatMap((pocket): ComputedPocketItemSchema[] => pocket.items)
   const withBoundingRects: HasBoundingRectSchema[] = [...components, ...stitchLines, ...items]
   const axisX = rootBoundingRect.x.plus(rootBoundingRect.width.dividedBy(2))
   const boundingRects: RectSchema[] = withBoundingRects.flatMap((element) => [

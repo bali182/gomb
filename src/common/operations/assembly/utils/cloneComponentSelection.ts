@@ -2,6 +2,7 @@ import type { BindingFieldSchema, BindingSchema } from '../../../schemas/binding
 import type { ComponentSchema } from '../../../schemas/components'
 import type { HoleSchema } from '../../../schemas/hole'
 import type { CloneComponentParamsSchema, CloneRelatedModelSchema } from '../../../schemas/operations'
+import type { PocketItemSchema } from '../../../schemas/pocketItem'
 import type { PocketOpeningSchema } from '../../../schemas/pocketOpening'
 import type { StitchLineSchema } from '../../../schemas/stitching'
 import type { AssemblySchema } from '../../../schemas/subProject'
@@ -27,6 +28,7 @@ export type CloneComponentSelection = {
   holes: HoleSchema[]
   stitchLines: StitchLineSchema[]
   pocketOpenings: PocketOpeningSchema[]
+  pocketItems: PocketItemSchema[]
   bindings: CloneBindingRow[]
   clonedModelIds: Set<string>
 }
@@ -38,6 +40,7 @@ export const createCloneComponentParams = (assembly: AssemblySchema, rootId: str
     holes: {},
     stitchLines: {},
     pocketOpenings: {},
+    pocketItems: {},
     bindings: {},
   })
 
@@ -56,7 +59,7 @@ export const normalizeCloneComponentParams = (
     const parent = accessor.component.parent(component.id)
     const parentCloned = clonedModelIds.has(parent.id)
     const required = narrowers.is.frontPocket(component) && narrowers.is.pocketCluster(parent)
-    const action = !parentCloned ? 'ignore' : required ? 'clone' : (params.children[component.id]?.action ?? 'clone')
+    const action = !parentCloned ? 'skip' : required ? 'clone' : (params.children[component.id]?.action ?? 'clone')
     children[component.id] = { action }
     if (action === 'clone') {
       clonedModelIds.add(component.id)
@@ -73,15 +76,21 @@ export const normalizeCloneComponentParams = (
     clonedModelIds,
   )
   const pocketOpenings: CloneComponentParamsSchema['pocketOpenings'] = {}
+  const pocketItems: CloneComponentParamsSchema['pocketItems'] = {}
   for (const component of components ?? []) {
     if (!clonedModelIds.has(component.id) || !narrowers.is.pocket(component)) {
       continue
+    }
+    for (const itemId of component.itemIds) {
+      if (isDefined(accessor.optional.pocketItem.byId(itemId))) {
+        pocketItems[itemId] = { action: params.pocketItems[itemId]?.action ?? 'original' }
+      }
     }
     const opening = accessor.optional.pocketOpening.byId(component.openingId)
     if (!isDefined(opening)) {
       continue
     }
-    const action = params.pocketOpenings[opening.id]?.action ?? 'keep-original'
+    const action = params.pocketOpenings[opening.id]?.action ?? 'original'
     pocketOpenings[opening.id] = { action }
     if (action === 'clone') {
       clonedModelIds.add(opening.id)
@@ -93,15 +102,15 @@ export const normalizeCloneComponentParams = (
     holes,
     stitchLines,
     pocketOpenings,
+    pocketItems,
     bindings: {},
   }
   for (const row of getBindingRows(assembly, normalized, clonedModelIds)) {
-    const action = params.bindings[row.binding.id]?.action ?? 'ignore'
+    const action = params.bindings[row.binding.id]?.action ?? 'skip'
     normalized.bindings[row.binding.id] = {
       action:
-        (action === 'add-to-existing' && !row.canAddToExisting) ||
-        (action === 'bind-separately' && !row.canBindSeparately)
-          ? 'ignore'
+        (action === 'original' && !row.canAddToExisting) || (action === 'clone' && !row.canBindSeparately)
+          ? 'skip'
           : action,
     }
   }
@@ -141,6 +150,7 @@ export const getCloneComponentSelection = (
     pocketOpenings: Object.values(assembly.pocketOpenings).filter((opening) =>
       isDefined(normalized.pocketOpenings[opening.id]),
     ),
+    pocketItems: Object.keys(normalized.pocketItems).map(accessor.optional.pocketItem.byId).filter(isDefined),
     bindings: getBindingRows(assembly, normalized, clonedModelIds),
     clonedModelIds,
   }
@@ -206,9 +216,7 @@ const getBindingRows = (
         return false
       }
       const action = params.pocketOpenings[component.openingId]?.action
-      return (
-        action === 'clone' || (action === 'set-to-default' && component.openingId !== assembly.defaultPocketOpening)
-      )
+      return action === 'clone' || (action === 'skip' && component.openingId !== assembly.defaultPocketOpening)
     })
     rows.push({ binding, fields, canAddToExisting: !openingConflict, canBindSeparately: fields.length >= 2 })
   }

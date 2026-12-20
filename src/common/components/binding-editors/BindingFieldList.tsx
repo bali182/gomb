@@ -5,9 +5,10 @@ import { useAssembly } from '../../hooks/useAssembly'
 import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
 import { useTranslation } from '../../hooks/useTranslation'
 import type { BindingFieldNameSchema, BindingFieldSchema, BindingSchema } from '../../schemas/bindings'
+import { getModelPath } from '../../utils/getModelPath'
 import { isDefined } from '../../utils/isDefined'
 import { EditorIconButton } from '../common/EditorIconButton'
-import { getBindingFieldLabel, getBindingModelPath } from './bindingFieldUtils'
+import { getBindingFieldLabel } from './bindingFieldUtils'
 import { getBindingFieldIcon } from './getBindingFieldIcon'
 
 type BindingFieldListProps = {
@@ -84,7 +85,7 @@ const BindingFieldBinding: FC<BindingFieldBindingProps> = ({ bindingId, field })
   if (!isDefined(model)) {
     return null
   }
-  const path = getBindingModelPath(model, assembly)
+  const path = getModelPath(model, accessor)
 
   return (
     <HStack gap="3" flex="1" minW="0" justify="space-between">

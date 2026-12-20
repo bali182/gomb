@@ -20,6 +20,7 @@ import { getGuideLimits } from './getGuideLimits'
 import { getHoleLimits } from './getHoleLimits'
 import { getPanelLimits } from './getPanelLimits'
 import { getPocketClusterLimits } from './getPocketClusterLimits'
+import { getPocketItemLimits } from './getPocketItemLimits'
 import { getRootPanelLimits } from './getRootPanelLimits'
 import { getTPocketLimits } from './getTPocketLimits'
 import { getTPocketStitchLineLimits } from './getTPocketStitchLineLimits'
@@ -30,6 +31,12 @@ export const getAssemblyLimits = (
   computedAssembly: ComputedAssemblyGeometrySchema,
   stitchingSettings: StitchLineCommonConfigSchema,
 ): AssemblyLimitsSchema => ({
+  pocketItems: Object.fromEntries(
+    accessors
+      .assembly(assembly)
+      .pocketItem.pocketItems()
+      .map((item) => [item.id, getPocketItemLimits(item)]),
+  ),
   components: collectComponentLimits(assembly, computedAssembly),
   holes: collectHoleLimits(assembly, computedAssembly),
   stitchLines: collectStitchLineLimits(assembly, computedAssembly, stitchingSettings),

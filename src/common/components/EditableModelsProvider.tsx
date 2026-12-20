@@ -3,12 +3,14 @@ import { EditableModelsContextProvider, type EditableModelsContextValue } from '
 import { useAssembly } from '../hooks/useAssembly'
 import { useEditableComponent } from '../hooks/useEditableComponent'
 import { useEditableHole } from '../hooks/useEditableHole'
+import { useEditablePocketItem } from '../hooks/useEditablePocketItem'
 import { useEditablePocketOpening } from '../hooks/useEditablePocketOpening'
 import { useEditableStitchLine } from '../hooks/useEditableStitchLine'
 import { useRootPanelFace } from '../hooks/useRootPanelFace'
 import type { ComponentSchema, RootPanelFaceSchema, RootPanelSchema } from '../schemas/components'
 import type { HoleSchema } from '../schemas/hole'
 import type { ModelObjectSchema } from '../schemas/modelObject'
+import type { PocketItemSchema } from '../schemas/pocketItem'
 import type { PocketOpeningSchema } from '../schemas/pocketOpening'
 import type { StitchLineSchema } from '../schemas/stitching'
 import { narrowers } from '../utils/narrowers'
@@ -115,6 +117,21 @@ const EditableStitchLineProvider: FC<EditableModelProviderProps<StitchLineSchema
   return <EditableModelsContextProvider value={value}>{children}</EditableModelsContextProvider>
 }
 
+const EditablePocketItemProvider: FC<EditableModelProviderProps<PocketItemSchema>> = ({ model, children }) => {
+  const { pocketItem, editablePocketItem, validationIssues, setPocketItem } = useEditablePocketItem(model.id)
+  const value = useMemo<EditableModelsContextValue<PocketItemSchema>>(
+    () => ({
+      selectedModelId: model.id,
+      models: { [pocketItem.id]: pocketItem },
+      editableModels: { [pocketItem.id]: editablePocketItem },
+      validationIssues: { [pocketItem.id]: validationIssues },
+      setModel: { [pocketItem.id]: setPocketItem },
+    }),
+    [model.id, pocketItem, editablePocketItem, validationIssues, setPocketItem],
+  )
+  return <EditableModelsContextProvider value={value}>{children}</EditableModelsContextProvider>
+}
+
 const EditablePocketOpeningProvider: FC<EditableModelProviderProps<PocketOpeningSchema>> = ({ model, children }) => {
   const { opening, editableOpening, validationIssues, setOpening } = useEditablePocketOpening(model.id)
 
@@ -134,6 +151,8 @@ const EditablePocketOpeningProvider: FC<EditableModelProviderProps<PocketOpening
 
 export const EditableModelsProvider: FC<EditableModelProviderProps<ModelObjectSchema>> = ({ model, children }) => {
   switch (model.type) {
+    case 'pocket-item':
+      return <EditablePocketItemProvider model={model}>{children}</EditablePocketItemProvider>
     case 'root-panel':
     case 'root-panel-face':
       return <EditableRootPanelAndFaceProvider model={model}>{children}</EditableRootPanelAndFaceProvider>

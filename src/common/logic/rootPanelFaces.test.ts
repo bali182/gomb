@@ -108,12 +108,13 @@ describe('root panel faces', () => {
 
   it('protects face structure while preserving its own name', () => {
     const assembly = fixture()
-    const face = accessors.assembly(assembly).component.rootPanelFace('root-back')
+    const accessor = accessors.assembly(assembly)
+    const face = accessor.component.rootPanelFace('root-back')
     expect(face.name).toBe('root-back')
-    expect(canDeleteComponent(face, assembly)).toBe(false)
+    expect(canDeleteComponent(face, accessor)).toBe(false)
     expect(canCloneComponent(face)).toBe(false)
     expect(
-      canMoveComponent(assembly, { id: face.id, targetParentId: 'front-panel', beforeComponentId: undefined }),
+      canMoveComponent(accessor, { id: face.id, targetParentId: 'front-panel', beforeComponentId: undefined }),
     ).toBe(false)
   })
 

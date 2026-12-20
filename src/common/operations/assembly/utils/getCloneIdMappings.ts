@@ -27,6 +27,10 @@ export const getCloneIdMappings = (
       stitchLine.id,
       idGenerator.getAndForbid(getModelIdPrefix(stitchLine), ids),
     ]),
+    ...Object.values(assembly.pocketItems).map((item): [string, string] => [
+      item.id,
+      idGenerator.getAndForbid('pocket-item', ids),
+    ]),
     ...Object.values(assembly.pocketOpenings).map((opening): [string, string] => [
       opening.id,
       idGenerator.getAndForbid(getModelIdPrefix(opening), ids),

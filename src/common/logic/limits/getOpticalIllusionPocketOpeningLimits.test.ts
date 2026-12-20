@@ -16,9 +16,11 @@ const pocket = d.tPocket({ id: 't' })
 const cluster = d.pocketCluster({ id: 'cluster', children: ['t'], pocketStep: 20 })
 const computed: ComputedTPocketSchema = {
   type: 'computed-t-pocket',
+  items: [],
   componentId: 't',
   children: [],
   path: { commands: [] },
+  openingPath: { commands: [] },
   boundingRect: { x: new BigNumber(0), y: new BigNumber(0), width: new BigNumber(100), height: new BigNumber(80) },
   cornerRadius: ZERO_CORNER_RADIUS,
 }

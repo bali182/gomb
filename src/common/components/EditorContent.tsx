@@ -2,6 +2,7 @@ import { Button } from '@chakra-ui/react'
 import { useCallback, type FC, type ReactElement } from 'react'
 import { PiPlus, PiWarningCircle } from 'react-icons/pi'
 import { useEditorContext } from '../contexts/EditorContext'
+import { PocketItemTemplatesProvider } from '../contexts/PocketItemTemplatesContext'
 import { useOptionalSubProject } from '../hooks/useOptionalSubProject'
 import { useProjectOperations } from '../hooks/useProjectOperations'
 import { useTranslation } from '../hooks/useTranslation'
@@ -43,9 +44,11 @@ export const EditorContent: FC<EditorContentProps> = ({ menu, projects, subProje
   switch (subProject.type) {
     case 'assembly':
       return (
-        <EditorDialogsProvider>
-          <AssemblyEditorContent menu={menu} projects={projects} />
-        </EditorDialogsProvider>
+        <PocketItemTemplatesProvider>
+          <EditorDialogsProvider>
+            <AssemblyEditorContent menu={menu} projects={projects} />
+          </EditorDialogsProvider>
+        </PocketItemTemplatesProvider>
       )
     //     case 'pattern':
     //       return (

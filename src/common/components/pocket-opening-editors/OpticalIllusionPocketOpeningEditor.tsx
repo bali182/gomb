@@ -1,15 +1,13 @@
 import { HStack, Link, Text } from '@chakra-ui/react'
-import { useCallback, type FC } from 'react'
+import { useCallback, useMemo, type FC } from 'react'
 import { PiYoutubeLogoFill } from 'react-icons/pi'
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
-import { useCombinedIssues } from '../../hooks/useCombinedIssues'
-import { usePocketOpeningEditorReference } from '../../hooks/usePocketOpeningEditorReference'
 import { usePocketOpeningLimitIssues } from '../../hooks/usePocketOpeningLimitIssues'
-
 import { useTranslation } from '../../hooks/useTranslation'
-import type { IssuesSchema } from '../../schemas/issues'
+import type { IssueSchema } from '../../schemas/issues'
 import type { OpticalIllusionPocketOpeningSchema, PocketOpeningSideSchema } from '../../schemas/pocketOpening'
 import { isDefined } from '../../utils/isDefined'
+import { issueComparator } from '../../utils/issueUtils'
 import { EditorNumberInput } from '../common/EditorNumberInput'
 import { PocketOpeningSideSelect } from '../common/PocketOpeningSideSelect'
 import { SectionGroup } from '../common/SectionGroup'
@@ -17,18 +15,39 @@ import { PocketOpeningEditorPreview } from './PocketOpeningEditorPreview'
 
 export const OpticalIllusionPocketOpeningEditor: FC = () => {
   const { t } = useTranslation()
-
   const { selectedModelId, models, editableModels, validationIssues, setModel } =
     useEditableModelsContext<OpticalIllusionPocketOpeningSchema>()
   const opening = models[selectedModelId]
-  const { pocket: referencePocket } = usePocketOpeningEditorReference(selectedModelId)
   const editable = editableModels[selectedModelId]
   const onChange = setModel[selectedModelId]
-  const limitIssues = usePocketOpeningLimitIssues(opening, referencePocket)
+  const limitIssues = usePocketOpeningLimitIssues(opening)
+  const issues = validationIssues[selectedModelId]
 
-  const issues = useCombinedIssues<OpticalIllusionPocketOpeningSchema>(
-    validationIssues[selectedModelId],
-    limitIssues as IssuesSchema<OpticalIllusionPocketOpeningSchema>,
+  const startInsetIssues = useMemo<readonly IssueSchema[]>(
+    () =>
+      [issues.illusionStartInset, ...(limitIssues.illusionStartInset ?? [])].filter(isDefined).sort(issueComparator),
+    [issues.illusionStartInset, limitIssues.illusionStartInset],
+  )
+
+  const endInsetIssues = useMemo<readonly IssueSchema[]>(
+    () => [issues.illusionEndInset, ...(limitIssues.illusionEndInset ?? [])].filter(isDefined).sort(issueComparator),
+    [issues.illusionEndInset, limitIssues.illusionEndInset],
+  )
+
+  const leadingRadiusIssues = useMemo<readonly IssueSchema[]>(
+    () =>
+      [issues.illusionLeadingRadius, ...(limitIssues.illusionLeadingRadius ?? [])]
+        .filter(isDefined)
+        .sort(issueComparator),
+    [issues.illusionLeadingRadius, limitIssues.illusionLeadingRadius],
+  )
+
+  const trailingRadiusIssues = useMemo<readonly IssueSchema[]>(
+    () =>
+      [issues.illusionTrailingRadius, ...(limitIssues.illusionTrailingRadius ?? [])]
+        .filter(isDefined)
+        .sort(issueComparator),
+    [issues.illusionTrailingRadius, limitIssues.illusionTrailingRadius],
   )
 
   const handleStartInsetChange = useCallback(
@@ -68,7 +87,7 @@ export const OpticalIllusionPocketOpeningEditor: FC = () => {
 
   return (
     <SectionGroup.Root>
-      {!isDefined(referencePocket) && <PocketOpeningEditorPreview opening={opening} />}
+      <PocketOpeningEditorPreview opening={opening} />
       <SectionGroup.Section>
         <SectionGroup.SectionHeader>
           {t.project.editors.sections.components.opticalIllusionPocketOpening.geometry.title}
@@ -92,12 +111,12 @@ export const OpticalIllusionPocketOpeningEditor: FC = () => {
         >
           {t.project.editors.sections.components.opticalIllusionPocketOpening.geometry.illusionStartInset.label}
         </SectionGroup.SectionRowTitle>
-        <SectionGroup.SectionRowEditor issue={issues.illusionStartInset}>
+        <SectionGroup.SectionRowEditor issue={startInsetIssues}>
           <EditorNumberInput
             modelId={editable.id}
             field="startInset"
             value={editable.illusionStartInset}
-            issue={issues.illusionStartInset}
+            issue={startInsetIssues[0]}
             onChange={handleStartInsetChange}
             unit="mm"
           />
@@ -107,12 +126,12 @@ export const OpticalIllusionPocketOpeningEditor: FC = () => {
         >
           {t.project.editors.sections.components.opticalIllusionPocketOpening.geometry.illusionEndInset.label}
         </SectionGroup.SectionRowTitle>
-        <SectionGroup.SectionRowEditor issue={issues.illusionEndInset}>
+        <SectionGroup.SectionRowEditor issue={endInsetIssues}>
           <EditorNumberInput
             modelId={editable.id}
             field="endInset"
             value={editable.illusionEndInset}
-            issue={issues.illusionEndInset}
+            issue={endInsetIssues[0]}
             onChange={handleEndInsetChange}
             unit="mm"
           />
@@ -130,12 +149,12 @@ export const OpticalIllusionPocketOpeningEditor: FC = () => {
         >
           {t.project.editors.sections.components.opticalIllusionPocketOpening.cornerRadius.illusionLeadingRadius.label}
         </SectionGroup.SectionRowTitle>
-        <SectionGroup.SectionRowEditor issue={issues.illusionLeadingRadius}>
+        <SectionGroup.SectionRowEditor issue={leadingRadiusIssues}>
           <EditorNumberInput
             modelId={editable.id}
             field="leadingRadius"
             value={editable.illusionLeadingRadius}
-            issue={issues.illusionLeadingRadius}
+            issue={leadingRadiusIssues[0]}
             onChange={handleLeadingRadiusChange}
             unit="mm"
           />
@@ -148,12 +167,12 @@ export const OpticalIllusionPocketOpeningEditor: FC = () => {
         >
           {t.project.editors.sections.components.opticalIllusionPocketOpening.cornerRadius.illusionTrailingRadius.label}
         </SectionGroup.SectionRowTitle>
-        <SectionGroup.SectionRowEditor issue={issues.illusionTrailingRadius}>
+        <SectionGroup.SectionRowEditor issue={trailingRadiusIssues}>
           <EditorNumberInput
             modelId={editable.id}
             field="trailingRadius"
             value={editable.illusionTrailingRadius}
-            issue={issues.illusionTrailingRadius}
+            issue={trailingRadiusIssues[0]}
             onChange={handleTrailingRadiusChange}
             unit="mm"
           />

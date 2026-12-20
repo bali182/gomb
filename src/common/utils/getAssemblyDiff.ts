@@ -44,6 +44,7 @@ export const getAssemblyDiff = (before: AssemblySchema | undefined, after: Assem
       comparators.stitchLine,
     ),
     pocketOpenings: getChangesFromRecord(before?.pocketOpenings ?? {}, after.pocketOpenings, comparators.pocketOpening),
+    pocketItems: getChangesFromRecord(before?.pocketItems ?? {}, after.pocketItems, comparators.pocketItem),
     bindings: getChangesFromRecord(before?.bindings ?? {}, after.bindings, comparators.binding),
   }
 }

@@ -85,8 +85,13 @@ export const HU = {
     tree: {
       sections: {
         components: 'Elemek',
+        pocketItems: 'Zsebtartalom',
         pocketOpenings: 'Zsebnyílások',
         bindings: 'Kötések',
+      },
+      noPocketItems: {
+        title: 'Még nincs zsebtartalom.',
+        description: 'A Létrehozás gombbal választhatsz sablont.',
       },
       noModuleSelected: {
         title: 'Nincs kiválasztott terv',
@@ -218,6 +223,11 @@ export const HU = {
       actions: {
         bindings: {
           add: 'Létrehozás',
+        },
+        pocketItems: {
+          add: 'Létrehozás',
+          rotate: 'Forgatás',
+          searchTemplates: 'Sablon keresése…',
         },
         pocketOpenings: {
           add: 'Létrehozás',
@@ -542,20 +552,20 @@ export const HU = {
             },
           },
           contents: {
-            title: 'Tartalom',
-            itemId: {
-              label: 'Tartalom',
-              tooltip: 'Kiválasztja a zsebben megjelenő tárgyat.',
-            },
-            itemOrientation: {
-              label: 'Tartalom forgatása',
-              tooltip:
-                'A tárgy fektetett vagy állított megjelenését állítja a képernyőn, a zseb nyílásának irányától függetlenül.',
-            },
+            title: 'Elhelyezés',
+            noItemsCreated: 'Még nincs létrehozott elem.',
+            noItemsAdded: 'Még nincs elem a zsebben.',
+            addItem: 'Hozzáadás',
+            noItemsCreatedTooltip: 'Az Elemek fájában, a Zsebtartalom szekcióban tudsz elemet létrehozni.',
+            allItemsAddedTooltip: 'Már minden meglévő elem benne van a zsebben.',
             itemsHidden: {
               label: 'A tartalom megjelenítése ki van kapcsolva.',
               tooltip:
                 'A módosítások nem látszanak, amíg a tartalom rejtve van. A Nézet → Elemek menüben kapcsold be a Zsebek tartalma opciót.',
+            },
+            itemIds: {
+              label: 'Zseb tartalma',
+              tooltip: 'A zsebben elhelyezett elemek.',
             },
             itemCrossAxisOffset: {
               label: 'Oldaleltolás',
@@ -810,9 +820,8 @@ export const HU = {
             pocketStep: 'Zsebek távolsága',
             orientation: 'Zsebnyílás iránya',
             openingId: 'Zsebnyílás',
-            itemId: 'Zseb tartalma',
-            itemOrientation: 'Tartalom tájolása',
             itemCrossAxisOffset: 'Tartalom oldaleltolása',
+            itemIds: 'Zseb tartalma',
             itemOpeningOffset: 'Tartalom kiemelése',
             tPocketTabWidth: 'T-zseb fülszélessége',
             tPocketTaper: 'T-zseb keskenyedése',
@@ -896,8 +905,8 @@ export const HU = {
             right: 'Jobbra',
           },
           itemOrientation: {
-            landscape: 'Fektetett',
-            portrait: 'Állított',
+            landscape: 'Fekvő',
+            portrait: 'Álló',
           },
           layoutOrientation: {
             horizontal: 'Vízszintes',
@@ -1078,17 +1087,21 @@ export const HU = {
     cloneComponent: {
       title: 'Komponens duplikálása',
       positiveAction: 'Duplikálás',
+      remainingRelatedItems: (count: number): string => `(+${count} másik)`,
+      actions: {
+        original: 'Eredeti',
+        clone: 'Duplikálás',
+        skip: 'Kihagyás',
+      },
       sections: {
         children: {
           title: 'Komponensek',
           options: {
             clone: {
-              label: 'Duplikálás',
               tooltip: 'A komponens duplikálása. A gyerekkomponensek külön választhatók ki.',
               headerTooltip: 'A listában szereplő összes komponens duplikálása.',
             },
-            ignore: {
-              label: 'Kihagyás',
+            skip: {
               tooltip: 'A komponens és a hozzá tartozó összes gyerekkomponens kihagyása.',
               headerTooltip:
                 'Az összes kihagyható komponens kihagyása. A kiinduló komponens és a kijelölt zsebcsoportok elülső zsebei kijelölve maradnak.',
@@ -1099,12 +1112,10 @@ export const HU = {
           title: 'Lyukak',
           options: {
             clone: {
-              label: 'Duplikálás',
               tooltip: 'A lyuk duplikálása a lemásolt komponensen.',
               headerTooltip: 'A kijelölt komponensekhez tartozó összes felsorolt lyuk duplikálása.',
             },
-            ignore: {
-              label: 'Kihagyás',
+            skip: {
               tooltip: 'A lyuk kihagyása.',
               headerTooltip: 'Az összes felsorolt lyuk kihagyása.',
             },
@@ -1114,12 +1125,10 @@ export const HU = {
           title: 'Varrásvonalak',
           options: {
             clone: {
-              label: 'Duplikálás',
               tooltip: 'A varrásvonal duplikálása.',
               headerTooltip: 'A kijelölt komponensekhez és lyukakhoz tartozó összes felsorolt varrásvonal duplikálása.',
             },
-            ignore: {
-              label: 'Kihagyás',
+            skip: {
               tooltip: 'A varrásvonal kihagyása.',
               headerTooltip: 'Az összes felsorolt varrásvonal kihagyása.',
             },
@@ -1129,40 +1138,47 @@ export const HU = {
           title: 'Zsebnyílások',
           options: {
             clone: {
-              label: 'Duplikálás',
               tooltip: 'A zsebnyílás duplikálása. Az ezt használó zsebek másolatai az új nyílást kapják.',
               headerTooltip:
                 'Az összes felsorolt zsebnyílás duplikálása a lemásolt zsebek számára. Minden közösen használt nyílásról csak egy másolat készül.',
             },
-            'keep-original': {
-              label: 'Eredeti',
+            original: {
               tooltip: 'Az ezt a nyílást használó zsebek másolatai is az eredeti zsebnyílást használják.',
               headerTooltip:
                 'Minden lemásolt zseb megtartja az eredeti zsebnyílását. A zsebnyílásokról nem készül másolat.',
             },
-            'set-to-default': {
-              label: 'Alap',
+            skip: {
               tooltip: 'Az ezt a nyílást használó zsebek másolatai az alapértelmezett zsebnyílást kapják.',
               headerTooltip:
                 'Minden lemásolt zseb az alapértelmezett zsebnyílást kapja. A zsebnyílásokról nem készül másolat.',
             },
           },
         },
+        pocketItems: {
+          title: 'Zsebtartalom',
+          options: {
+            original: {
+              tooltip: 'Az elem megmarad az ezt használó zsebek másolataiban.',
+              headerTooltip: 'Minden felsorolt elem megmarad a hozzá tartozó zsebek másolataiban.',
+            },
+            skip: {
+              tooltip: 'Az elem kimarad a zsebek másolataiból.',
+              headerTooltip: 'Minden felsorolt elem kimarad a zsebek másolataiból.',
+            },
+          },
+        },
         bindings: {
           title: 'Kötések',
           options: {
-            ignore: {
-              label: 'Kihagyás',
+            skip: {
               tooltip: 'A lemásolt elemek kimaradnak ebből a kötésből.',
               headerTooltip: 'A lemásolt elemek kimaradnak a kötésekből.',
             },
-            'bind-separately': {
-              label: 'Újhoz',
+            clone: {
               tooltip: 'A kötésről külön másolat készül a lemásolt elemek között.',
               headerTooltip: 'Minden meglévő kötésről külön másolat készül a hozzá tartozó elemek másolatai között.',
             },
-            'add-to-existing': {
-              label: 'Meglévőhöz',
+            original: {
               tooltip: 'A lemásolt elemek bekerülnek a meglévő kötésbe.',
               headerTooltip: 'A lemásolt elemek bekerülnek minden alkalmazható meglévő kötésbe.',
             },
@@ -1238,6 +1254,7 @@ export const HU = {
     },
   },
   defaultNames: {
+    'pocket-item': 'Zsebtartalom',
     'project': 'Projekt',
     'assembly': 'Terv',
     'root-panel-face': 'Face',
@@ -1255,6 +1272,7 @@ export const HU = {
     'slanted-pocket-opening': 'Ferde',
     'optical-illusion-pocket-opening': 'Optikai illúzió',
     'equal-binding': 'Kötés',
+    'pocket-item-binding-field': 'Mező',
     'root-panel-binding-field': 'Mező',
     'root-panel-face-binding-field': 'Mező',
     'panel-binding-field': 'Mező',
@@ -1312,12 +1330,13 @@ export const HU = {
       selectionWhite: 'Fehér',
       transparent: 'Átlátszó',
     },
-    cards: {
+    pocketItemTemplates: {
+      // Cards
       'ID-1': 'Bankkártya',
       'ID-2': 'Nagy igazolvány',
       'ID-3': 'Útlevél',
-    },
-    currencies: {
+
+      // Currencies
       AED: 'EAE-dirham',
       AFN: 'Afgán afghani',
       ALL: 'Albán lek',
@@ -1470,6 +1489,9 @@ export const HU = {
       ZAR: 'Dél-afrikai rand',
       ZMW: 'Zambiai kwacha',
       ZWG: 'Zimbabwei arany',
+
+      // Custom
+      custom: 'Egyedi',
     },
   },
   validation: {
@@ -1500,6 +1522,7 @@ export const HU = {
     },
   },
   limits: {
+    pocketOpeningAffectedPockets: (pocketNames: readonly string[]): string => `(${pocketNames.join(', ')})`,
     reasons: {
       'stitch-offset-exceeds-route-length': (value: string): string =>
         `Az eltolások után a létező varrásvonalból pozitív hossznak kell maradnia (legkisebb eltolás: ${value} mm).`,

@@ -1,4 +1,5 @@
 import { describe, expect, expectTypeOf, it, vi } from 'vitest'
+import { pocketItemTemplates } from '../../data/pocketItemTemplates'
 import { defaultPanel, defaultStitchingSettings } from '../../defaultStates'
 import type { BindingFieldSchema } from '../../schemas/bindings'
 import type { PanelSchema } from '../../schemas/components'
@@ -18,6 +19,7 @@ import type {
 import type { IdPrefixSchema } from '../../schemas/idGenerator'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
 import type { AssemblyItemSchema } from '../../schemas/subProject'
+import { EN } from '../../translations/en'
 import { isDefined } from '../isDefined'
 import { IdGenerator } from '../random/IdGenerator'
 import { ModelObjectFactory } from './ModelObjectFactory'
@@ -36,6 +38,7 @@ type FactoryCaseSchema = {
 }
 
 const translations: Record<IdPrefixSchema, string> = {
+  'pocket-item': 'Item',
   'project': 'Name',
   'assembly': 'Name',
   'root-panel-face': 'Face',
@@ -54,6 +57,7 @@ const translations: Record<IdPrefixSchema, string> = {
   'slanted-pocket-opening': 'Name',
   'optical-illusion-pocket-opening': 'Name',
   'equal-binding': 'Name',
+  'pocket-item-binding-field': 'Name',
   'root-panel-binding-field': 'Name',
   'panel-binding-field': 'Name',
   'guide-binding-field': 'Name',
@@ -70,7 +74,7 @@ const translations: Record<IdPrefixSchema, string> = {
 
 const createGenerators = () => {
   const id = new IdGenerator()
-  const name = new NameGenerator(translations)
+  const name = new NameGenerator({ ...EN, defaultNames: translations })
   vi.spyOn(id, 'get').mockImplementation((prefix, forbidden = new Set<string>()): string => {
     let index = 1
     while (forbidden.has(`${prefix}-${index}`)) {
@@ -82,6 +86,17 @@ const createGenerators = () => {
 }
 
 const cases: FactoryCaseSchema[] = [
+  {
+    label: 'createPocketItem',
+    prefix: 'pocket-item',
+    type: 'pocket-item',
+    create: (factory, params) =>
+      factory.createPocketItem({
+        ...params,
+        template: pocketItemTemplates.custom,
+        orientation: 'landscape',
+      }),
+  },
   {
     label: 'createRootPanel',
     prefix: 'root-panel',
@@ -232,7 +247,7 @@ const cases: FactoryCaseSchema[] = [
         forbiddenIds: params.forbiddenIds,
         type: 't-pocket-binding-field',
         modelId: 'model',
-        field: 'itemId',
+        field: 'itemOpeningOffset',
       }),
   },
   {
@@ -319,9 +334,10 @@ describe.each(['readonly', 'forbidding'])('%s model object factory', (mode) => {
     '$label checks exclusions and only the forbidding version mutates them',
     ({ create, prefix, type }) => {
       const factory = build()
+      const baseName = prefix === 'pocket-item' ? 'Custom' : 'Name'
       const params: FactoryCaseParamsSchema = {
         forbiddenIds: new Set([`${prefix}-1`]),
-        forbiddenNames: new Set(['Name 1']),
+        forbiddenNames: new Set([`${baseName} 1`]),
       }
       const first = create(factory, params)
       expect(first.type).toBe(type)
@@ -329,10 +345,12 @@ describe.each(['readonly', 'forbidding'])('%s model object factory', (mode) => {
       expect(params.forbiddenIds).toEqual(new Set(mode === 'readonly' ? [`${prefix}-1`] : [`${prefix}-1`, first.id]))
       const namedFirst = getNamedModel(first)
       if (isDefined(namedFirst)) {
-        expect(namedFirst.name).toBe('Name 2')
-        expect(params.forbiddenNames).toEqual(new Set(mode === 'readonly' ? ['Name 1'] : ['Name 1', namedFirst.name]))
+        expect(namedFirst.name).toBe(`${baseName} 2`)
+        expect(params.forbiddenNames).toEqual(
+          new Set(mode === 'readonly' ? [`${baseName} 1`] : [`${baseName} 1`, namedFirst.name]),
+        )
       } else {
-        expect(params.forbiddenNames).toEqual(new Set(['Name 1']))
+        expect(params.forbiddenNames).toEqual(new Set([`${baseName} 1`]))
       }
       const second = create(factory, params)
       if ('children' in first && 'children' in second) {
@@ -346,7 +364,7 @@ describe.each(['readonly', 'forbidding'])('%s model object factory', (mode) => {
       expect(fresh.id).toBe(`${prefix}-1`)
       const namedFresh = getNamedModel(fresh)
       if (isDefined(namedFresh)) {
-        expect(namedFresh.name).toBe('Name 1')
+        expect(namedFresh.name).toBe(`${baseName} 1`)
       }
     },
   )
@@ -497,7 +515,7 @@ describe('ReadonlyModelObjectFactory', () => {
     { id: 'unused', type: 'panel-binding-field', modelId: 'model', field: 'height' },
     { id: 'unused', type: 'pocket-cluster-binding-field', modelId: 'model', field: 'pocketStep' },
     { id: 'unused', type: 'front-pocket-binding-field', modelId: 'model', field: 'openingId' },
-    { id: 'unused', type: 't-pocket-binding-field', modelId: 'model', field: 'itemId' },
+    { id: 'unused', type: 't-pocket-binding-field', modelId: 'model', field: 'itemOpeningOffset' },
     { id: 'unused', type: 'hole-binding-field', modelId: 'model', field: 'xOffset' },
     { id: 'unused', type: 'recessed-binding-field', modelId: 'model', field: 'recessDepth' },
     { id: 'unused', type: 'slanted-binding-field', modelId: 'model', field: 'slantSide' },
@@ -568,6 +586,7 @@ it('requires name exclusions only for objects that have a name', () => {
 
 const getNamedModel = (model: FactoryResultSchema): ModelObjectSchema | undefined => {
   switch (model.type) {
+    case 'pocket-item':
     case 'root-panel':
     case 'root-panel-face':
     case 'guide':

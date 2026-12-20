@@ -6,7 +6,7 @@ import { VIEWBOX_PADDING } from '../constants/drawing'
 import { useDrawAreaContext } from '../contexts/DrawAreaContext'
 import type { ComputedRootPanelSchema } from '../schemas/computed'
 import type { ProjectSchema } from '../schemas/project'
-import type { AssemblyItemSchema } from '../schemas/subProject'
+import type { SelectionIdSchema } from '../schemas/selectionId'
 import { isDefined } from '../utils/isDefined'
 import { useGlobalSettings } from './useGlobalSettings'
 import { useMeasurement } from './useMeasurement'
@@ -28,7 +28,7 @@ type TurnSnapshot = {
   projectId: string
   assemblyId: string
   project: ProjectSchema
-  selected: AssemblyItemSchema | undefined
+  selected: SelectionIdSchema | undefined
   scale: number
   isMeasuring: boolean
   fromFaceId: string

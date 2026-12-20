@@ -1,20 +1,22 @@
-import { Accordion, RadioGroup, Text } from '@chakra-ui/react'
+import { Accordion, RadioGroup, Text, VisuallyHidden } from '@chakra-ui/react'
 import type { FC } from 'react'
+import { cloneActionOrder } from '../../operations/assembly/utils/cloneComponentActions'
+import type { CloneActionSchema, CloneSectionKey } from '../../schemas/operations'
 import { isDefined } from '../../utils/isDefined'
 import { Tooltip } from '../common/Tooltip'
 import { CloneSelectionRow } from './CloneSelectionRow'
-import type { CloneAction, CloneSection, CloneSectionKey } from './types'
+import type { CloneSection } from './types'
 
 type CloneSectionContentProps = {
   section: CloneSection
-  onChange: (key: CloneSectionKey, ids: string[], action: CloneAction) => void
-  onHeaderChange: (key: CloneSectionKey, ids: string[], action: CloneAction) => void
+  columns: string
+  onChange: (key: CloneSectionKey, ids: string[], action: CloneActionSchema) => void
+  onHeaderChange: (key: CloneSectionKey, ids: string[], action: CloneActionSchema) => void
 }
 
-export const CloneSectionContent: FC<CloneSectionContentProps> = ({ section, onChange, onHeaderChange }) => {
-  const columns = `minmax(0, 1fr) repeat(${section.options.length}, 7rem)`
+export const CloneSectionContent: FC<CloneSectionContentProps> = ({ section, columns, onChange, onHeaderChange }) => {
   return (
-    <Accordion.Item value={section.key} disabled={section.rows.length === 0}>
+    <Accordion.Item value={section.key} disabled={section.rows.length === 0} _open={{ bg: 'transparent' }}>
       <RadioGroup.Root
         value={section.headerValue}
         onValueChange={(details) => {
@@ -27,39 +29,53 @@ export const CloneSectionContent: FC<CloneSectionContentProps> = ({ section, onC
         gridTemplateColumns={columns}
         gap="0"
         alignItems="stretch"
+        transition="box-shadow 0.5s ease"
+        clipPath="inset(0px 0px -20px 0px)"
+        css={{ '[data-state=open] > &': { boxShadow: 'sm' } }}
       >
+        <RadioGroup.Label asChild>
+          <VisuallyHidden>{section.title}</VisuallyHidden>
+        </RadioGroup.Label>
         <Accordion.ItemTrigger minW="0" px="3" py="3" gap="2">
           <Accordion.ItemIndicator />
-          <RadioGroup.Label asChild>
-            <Text fontWeight="semibold">{section.title}</Text>
-          </RadioGroup.Label>
+          <Text textStyle="sm" fontWeight="semibold">
+            {section.title}
+          </Text>
         </Accordion.ItemTrigger>
-        {section.headerOptions.map((option) => (
-          <Tooltip key={option.value} content={option.translation.headerTooltip}>
-            <RadioGroup.Item
-              value={option.value}
-              disabled={option.disabled}
-              justifyContent="center"
-              alignItems="center"
-              gap="2"
-              m="0"
-              minH="12"
-              px="2"
-              cursor="pointer"
-              _hover={{ bg: 'bg.muted' }}
-              _disabled={{ cursor: 'default', opacity: 0.5 }}
-              _focusWithin={{ outline: '2px solid', outlineColor: 'colorPalette.focusRing', outlineOffset: '-2px' }}
-            >
-              <RadioGroup.ItemHiddenInput />
-              <RadioGroup.ItemText textStyle="xs" whiteSpace="normal" textAlign="center">
-                {option.translation.label}
-              </RadioGroup.ItemText>
-              <RadioGroup.ItemIndicator flexShrink="0" _disabled={{ opacity: 1 }} />
-            </RadioGroup.Item>
-          </Tooltip>
-        ))}
+        {cloneActionOrder.map((action) => {
+          const option = section.headerOptions.find((candidate) => candidate.value === action)
+          if (!isDefined(option)) {
+            return (
+              <Text key={action} aria-hidden="true" color="fg.muted" alignSelf="center" textAlign="center">
+                -
+              </Text>
+            )
+          }
+          return (
+            <Tooltip key={action} content={option.translation.headerTooltip}>
+              <RadioGroup.Item
+                value={option.value}
+                disabled={option.disabled}
+                justifyContent="center"
+                alignItems="center"
+                m="0"
+                minH="12"
+                cursor="pointer"
+                _hover={{ bg: 'bg.muted' }}
+                _disabled={{ cursor: 'default', opacity: 0.5 }}
+                _focusWithin={{ outline: '2px solid', outlineColor: 'colorPalette.focusRing', outlineOffset: '-2px' }}
+              >
+                <RadioGroup.ItemHiddenInput />
+                <RadioGroup.ItemText asChild>
+                  <VisuallyHidden>{option.label}</VisuallyHidden>
+                </RadioGroup.ItemText>
+                <RadioGroup.ItemIndicator _disabled={{ opacity: 1 }} />
+              </RadioGroup.Item>
+            </Tooltip>
+          )
+        })}
       </RadioGroup.Root>
-      <Accordion.ItemContent px="0">
+      <Accordion.ItemContent px="0" bg="bg.subtle">
         <Accordion.ItemBody p="0">
           {section.rows.map((row) => (
             <CloneSelectionRow
@@ -67,7 +83,6 @@ export const CloneSectionContent: FC<CloneSectionContentProps> = ({ section, onC
               row={row}
               options={section.options}
               columns={columns}
-              showPath={section.showPath}
               onChange={(action) => onChange(section.key, [row.id], action)}
             />
           ))}

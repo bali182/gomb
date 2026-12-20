@@ -44,8 +44,8 @@ export const PocketOpeningActionsMenu: FC<PocketOpeningActionsMenuProps> = ({ op
   }, [deleteModelBindingFields, opening.id])
 
   const handleEditBindings = useCallback((): void => {
-    openDialog({ type: 'edit-bindings', source: opening, assembly })
-  }, [openDialog, opening, assembly])
+    openDialog({ type: 'edit-bindings', source: opening })
+  }, [openDialog, opening])
 
   const handleClone = useCallback((): void => {
     clonePocketOpening({ id: opening.id })

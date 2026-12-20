@@ -6,11 +6,13 @@ import { addBindings as addBindingsPure } from '../operations/assembly/addBindin
 import { addComponent as addComponentPure } from '../operations/assembly/addComponent'
 import { addComponents as addComponentsPure } from '../operations/assembly/addComponents'
 import { addHole as addHolePure } from '../operations/assembly/addHole'
+import { addPocketItem as addPocketItemPure } from '../operations/assembly/addPocketItem'
 import { addPocketOpening as addPocketOpeningPure } from '../operations/assembly/addPocketOpening'
 import { addStitchLine as addStitchLinePure } from '../operations/assembly/addStitchLine'
 import { attachPocketOpening as attachPocketOpeningPure } from '../operations/assembly/attachPocketOpening'
 import { cloneComponent as cloneComponentPure } from '../operations/assembly/cloneComponent'
 import { cloneHole as cloneHolePure } from '../operations/assembly/cloneHole'
+import { clonePocketItem as clonePocketItemPure } from '../operations/assembly/clonePocketItem'
 import { clonePocketOpening as clonePocketOpeningPure } from '../operations/assembly/clonePocketOpening'
 import { cloneStitchLine as cloneStitchLinePure } from '../operations/assembly/cloneStitchLine'
 import { deleteBinding as deleteBindingPure } from '../operations/assembly/deleteBinding'
@@ -18,18 +20,23 @@ import { deleteBindingField as deleteBindingFieldPure } from '../operations/asse
 import { deleteComponent as deleteComponentPure } from '../operations/assembly/deleteComponent'
 import { deleteHole as deleteHolePure } from '../operations/assembly/deleteHole'
 import { deleteModelBindingFields as deleteModelBindingFieldsPure } from '../operations/assembly/deleteModelBindingFields'
+import { deletePocketItem as deletePocketItemPure } from '../operations/assembly/deletePocketItem'
 import { deletePocketOpening as deletePocketOpeningPure } from '../operations/assembly/deletePocketOpening'
 import { deleteStitchLine as deleteStitchLinePure } from '../operations/assembly/deleteStitchLine'
 import { editBindings as editBindingsPure } from '../operations/assembly/editBindings'
 import { flip as flipPure } from '../operations/assembly/flip'
+import { insertPocketItem as insertPocketItemPure } from '../operations/assembly/insertPocketItem'
 import { moveComponent as moveComponentPure } from '../operations/assembly/moveComponent'
 import { moveHole as moveHolePure } from '../operations/assembly/moveHole'
 import { moveStitchLine as moveStitchLinePure } from '../operations/assembly/moveStitchLine'
+import { removePocketItem as removePocketItemPure } from '../operations/assembly/removePocketItem'
+import { rotatePocketItem as rotatePocketItemPure } from '../operations/assembly/rotatePocketItem'
 import { setCornerRadiusBinding as setCornerRadiusBindingPure } from '../operations/assembly/setCornerRadiusBinding'
 import { setDefaultPocketOpening as setDefaultPocketOpeningPure } from '../operations/assembly/setDefaultPocketOpening'
 import { setStretchBinding as setStretchBindingPure } from '../operations/assembly/setStretchBinding'
 import { updateComponent as updateComponentPure } from '../operations/assembly/updateComponent'
 import { updateHole as updateHolePure } from '../operations/assembly/updateHole'
+import { updatePocketItem as updatePocketItemPure } from '../operations/assembly/updatePocketItem'
 import { updatePocketOpening as updatePocketOpeningPure } from '../operations/assembly/updatePocketOpening'
 import { updateStitchLine as updateStitchLinePure } from '../operations/assembly/updateStitchLine'
 import type { ReadonlyModelObjectFactorySchema } from '../schemas/factory'
@@ -41,6 +48,7 @@ import type {
   AddComponentParamsSchema,
   AddComponentsParamsSchema,
   AddHoleParamsSchema,
+  AddPocketItemParamsSchema,
   AddPocketOpeningParamsSchema,
   AddStitchLineParamsSchema,
   AssemblyHistoryThrottleKeySchema,
@@ -49,6 +57,7 @@ import type {
   BaseAssemblyOperationParamsSchema,
   CloneComponentParamsSchema,
   CloneHoleParamsSchema,
+  ClonePocketItemParamsSchema,
   ClonePocketOpeningParamsSchema,
   CloneStitchLineParamsSchema,
   DeleteBindingFieldParamsSchema,
@@ -56,18 +65,23 @@ import type {
   DeleteComponentParamsSchema,
   DeleteHoleParamsSchema,
   DeleteModelBindingFieldsParamsSchema,
+  DeletePocketItemParamsSchema,
   DeletePocketOpeningParamsSchema,
   DeleteStitchLineParamsSchema,
   EditBindingsParamsSchema,
   FlipParamsSchema,
+  InsertPocketItemParamsSchema,
   MoveComponentParamsSchema,
   MoveHoleParamsSchema,
   MoveStitchLineParamsSchema,
+  RemovePocketItemParamsSchema,
+  RotatePocketItemParamsSchema,
   SetCornerRadiusBindingParamsSchema,
   SetDefaultPocketOpeningParamsSchema,
   SetStretchBindingParamsSchema,
   UpdateComponentParamsSchema,
   UpdateHoleParamsSchema,
+  UpdatePocketItemParamsSchema,
   UpdatePocketOpeningParamsSchema,
   UpdateStitchLineParamsSchema,
 } from '../schemas/operations'
@@ -92,16 +106,22 @@ export type UseAssemblyOperationsOutput = {
   editBindings: (params: EditBindingsParamsSchema) => void
   addBindingFields: (params: AddBindingFieldsParamsSchema) => void
   addHole: (params: AddHoleParamsSchema) => void
+  addPocketItem: (params: AddPocketItemParamsSchema) => void
   addPocketOpening: (params: AddPocketOpeningParamsSchema) => void
   addStitchLine: (params: AddStitchLineParamsSchema) => void
   attachPocketOpening: (params: AttachPocketOpeningParamsSchema) => void
   cloneComponent: (params: CloneComponentParamsSchema) => void
   cloneHole: (params: CloneHoleParamsSchema) => void
+  clonePocketItem: (params: ClonePocketItemParamsSchema) => void
+  rotatePocketItem: (params: RotatePocketItemParamsSchema) => void
   cloneStitchLine: (params: CloneStitchLineParamsSchema) => void
   clonePocketOpening: (params: ClonePocketOpeningParamsSchema) => void
   deleteComponent: (params: DeleteComponentParamsSchema) => void
   deleteHole: (params: DeleteHoleParamsSchema) => void
   deleteStitchLine: (params: DeleteStitchLineParamsSchema) => void
+  deletePocketItem: (params: DeletePocketItemParamsSchema) => void
+  insertPocketItem: (params: InsertPocketItemParamsSchema) => void
+  removePocketItem: (params: RemovePocketItemParamsSchema) => void
   deletePocketOpening: (params: DeletePocketOpeningParamsSchema) => void
   deleteBinding: (params: DeleteBindingParamsSchema) => void
   deleteBindingField: (params: DeleteBindingFieldParamsSchema) => void
@@ -115,6 +135,7 @@ export type UseAssemblyOperationsOutput = {
   updateComponent: (params: UpdateComponentParamsSchema) => void
   updateHole: (params: UpdateHoleParamsSchema) => void
   updateStitchLine: (params: UpdateStitchLineParamsSchema) => void
+  updatePocketItem: (params: UpdatePocketItemParamsSchema) => void
   updatePocketOpening: (params: UpdatePocketOpeningParamsSchema) => void
   flip: (params: FlipParamsSchema) => void
 }
@@ -125,7 +146,7 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
   const { recordChange, recordThrottledChange: recordThrottledUpdate } = useSubProjectHistory()
   const { t } = useTranslation()
   const idGenerator = useMemo<IdGeneratorSchema>(() => new IdGenerator(), [])
-  const nameGenerator = useMemo<NameGeneratorSchema>(() => new NameGenerator(t.defaultNames), [t.defaultNames])
+  const nameGenerator = useMemo<NameGeneratorSchema>(() => new NameGenerator(t), [t])
   const readonlyFactory = useMemo<ReadonlyModelObjectFactorySchema>(
     () => new ReadonlyModelObjectFactory(idGenerator, nameGenerator),
     [idGenerator, nameGenerator],
@@ -136,12 +157,13 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
       project,
       assembly,
       settings,
+      t,
       id: idGenerator,
       name: nameGenerator,
       factory: new ModelObjectFactory(idGenerator, nameGenerator),
       readonlyFactory,
     }),
-    [settings, idGenerator, nameGenerator, readonlyFactory],
+    [settings, t, idGenerator, nameGenerator, readonlyFactory],
   )
 
   const executeOperation = useCallback(
@@ -231,6 +253,13 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
     [executeOperation],
   )
 
+  const addPocketItem = useCallback(
+    (params: AddPocketItemParamsSchema): void => {
+      executeOperation(addPocketItemPure, params)
+    },
+    [executeOperation],
+  )
+
   const addPocketOpening = useCallback(
     (params: AddPocketOpeningParamsSchema): void => {
       executeOperation(addPocketOpeningPure, params)
@@ -266,6 +295,20 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
     [executeOperation],
   )
 
+  const clonePocketItem = useCallback(
+    (params: ClonePocketItemParamsSchema): void => {
+      executeOperation(clonePocketItemPure, params)
+    },
+    [executeOperation],
+  )
+
+  const rotatePocketItem = useCallback(
+    (params: RotatePocketItemParamsSchema): void => {
+      executeOperation(rotatePocketItemPure, params)
+    },
+    [executeOperation],
+  )
+
   const clonePocketOpening = useCallback(
     (params: ClonePocketOpeningParamsSchema): void => {
       executeOperation(clonePocketOpeningPure, params)
@@ -290,6 +333,27 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
   const deleteStitchLine = useCallback(
     (params: DeleteStitchLineParamsSchema): void => {
       executeOperation(deleteStitchLinePure, params)
+    },
+    [executeOperation],
+  )
+
+  const deletePocketItem = useCallback(
+    (params: DeletePocketItemParamsSchema): void => {
+      executeOperation(deletePocketItemPure, params)
+    },
+    [executeOperation],
+  )
+
+  const insertPocketItem = useCallback(
+    (params: InsertPocketItemParamsSchema): void => {
+      executeOperation(insertPocketItemPure, params)
+    },
+    [executeOperation],
+  )
+
+  const removePocketItem = useCallback(
+    (params: RemovePocketItemParamsSchema): void => {
+      executeOperation(removePocketItemPure, params)
     },
     [executeOperation],
   )
@@ -392,6 +456,13 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
     [executeThrottledOperation],
   )
 
+  const updatePocketItem = useCallback(
+    (params: UpdatePocketItemParamsSchema): void => {
+      executeThrottledOperation(updatePocketItemPure, params, `pocket-item:${params.pocketItem.id}`)
+    },
+    [executeThrottledOperation],
+  )
+
   const updatePocketOpening = useCallback(
     (params: UpdatePocketOpeningParamsSchema): void => {
       executeThrottledOperation(updatePocketOpeningPure, params, `opening:${params.opening.id}`)
@@ -415,16 +486,22 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
       editBindings,
       addBindingFields,
       addHole,
+      addPocketItem,
       addPocketOpening,
       addStitchLine,
       attachPocketOpening,
       cloneComponent,
       cloneHole,
       cloneStitchLine,
+      clonePocketItem,
+      rotatePocketItem,
       clonePocketOpening,
       deleteComponent,
       deleteHole,
       deleteStitchLine,
+      deletePocketItem,
+      insertPocketItem,
+      removePocketItem,
       deletePocketOpening,
       deleteBinding,
       deleteBindingField,
@@ -438,6 +515,7 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
       updateComponent,
       updateHole,
       updateStitchLine,
+      updatePocketItem,
       updatePocketOpening,
       flip,
     }),
@@ -449,16 +527,22 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
       editBindings,
       addBindingFields,
       addHole,
+      addPocketItem,
       addPocketOpening,
       addStitchLine,
       attachPocketOpening,
       cloneComponent,
       cloneHole,
       cloneStitchLine,
+      clonePocketItem,
+      rotatePocketItem,
       clonePocketOpening,
       deleteComponent,
       deleteHole,
       deleteStitchLine,
+      deletePocketItem,
+      insertPocketItem,
+      removePocketItem,
       deletePocketOpening,
       deleteBinding,
       deleteBindingField,
@@ -472,6 +556,7 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
       updateComponent,
       updateHole,
       updateStitchLine,
+      updatePocketItem,
       updatePocketOpening,
       flip,
     ],

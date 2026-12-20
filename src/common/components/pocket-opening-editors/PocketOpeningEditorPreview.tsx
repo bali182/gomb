@@ -25,7 +25,7 @@ import type { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { NameGenerator } from '../../utils/factory/NameGenerator'
 import { ReadonlyModelObjectFactory } from '../../utils/factory/ReadonlyModelObjectFactory'
-import { getModelIconByType } from '../../utils/getModelIcon'
+import { getModelIconByType } from '../../utils/getModelIconByType'
 import { narrowers } from '../../utils/narrowers'
 import { IdGenerator } from '../../utils/random/IdGenerator'
 import { OpticalIllusionPocketOpeningStackIcon } from '../icons/OpticalIllusionPocketOpeningStackIcon'
@@ -79,12 +79,12 @@ export const PocketOpeningEditorPreview: FC<PocketOpeningEditorPreviewProps> = (
   const maskId = `${previewId}-mask`
 
   const templates = useMemo<Record<PocketOpeningPreviewMode, AssemblySchema>>(() => {
-    const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(t.defaultNames))
+    const modelFactory = new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(t))
     return {
       single: createPreviewAssembly('single', modelFactory),
       stack: createPreviewAssembly('stack', modelFactory),
     }
-  }, [t.defaultNames])
+  }, [t])
 
   const previewAssembly = useMemo<AssemblySchema>(() => {
     const template = templates[mode]
@@ -268,6 +268,7 @@ const createPreviewAssembly = (
     defaultPocketOpening: opening.id,
     pocketOpenings: { [opening.id]: opening },
     components: Object.fromEntries(components.map((component): [string, ComponentSchema] => [component.id, component])),
+    pocketItems: {},
     bindings: {},
     holes: [],
     stitchLines: [],

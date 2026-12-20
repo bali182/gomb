@@ -2,12 +2,19 @@ import { describe, expect, it } from 'vitest'
 import { createBaseOperationParams } from '../operations/assembly/testUtils'
 
 import { defaultStitchingSettings } from '../defaultStates'
+import { addBindingFields } from '../operations/assembly/addBindingFields'
+import { addBindings } from '../operations/assembly/addBindings'
 import { deleteComponent } from '../operations/assembly/deleteComponent'
 import { deletePocketOpening } from '../operations/assembly/deletePocketOpening'
 import { flip } from '../operations/assembly/flip'
+import { insertPocketItem } from '../operations/assembly/insertPocketItem'
+import { removePocketItem } from '../operations/assembly/removePocketItem'
+import { updateComponent } from '../operations/assembly/updateComponent'
 import { updateHole } from '../operations/assembly/updateHole'
 import { updateStitchLine } from '../operations/assembly/updateStitchLine'
 import type { BindingFieldSchema, EqualBindingSchema } from '../schemas/bindings'
+import type { BindingFieldInputSchema } from '../schemas/factory'
+import type { PocketItemSchema } from '../schemas/pocketItem'
 import type { AssemblySchema } from '../schemas/subProject'
 import { d } from '../testData'
 import { accessors } from '../utils/accessors'
@@ -48,6 +55,44 @@ const offsetFixture = (): AssemblySchema =>
       ]),
     },
   })
+
+const pocketContentsFixture = (): AssemblySchema =>
+  d.assembly({
+    id: 'sub',
+    root: d.rootPanel({ id: 'root' }),
+    frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
+    components: [
+      d.pocketCluster({ id: 'cluster', children: ['front', 'back', 'extra'] }),
+      d.frontPocket({ id: 'front', itemIds: ['first', 'second'] }),
+      d.tPocket({ id: 'back', itemIds: ['second'] }),
+      d.tPocket({ id: 'extra', itemIds: ['extra'] }),
+    ],
+    pocketItems: ['first', 'second', 'extra'].map(
+      (id): PocketItemSchema => ({
+        type: 'pocket-item',
+        id,
+        name: id,
+        width: 30,
+        height: 20,
+        topLeftRadius: 0,
+        topRightRadius: 0,
+        bottomLeftRadius: 0,
+        bottomRightRadius: 0,
+      }),
+    ),
+  })
+
+const pocketContentsFields: BindingFieldInputSchema[] = [
+  { type: 'front-pocket-binding-field', modelId: 'front', field: 'itemIds' },
+  { type: 't-pocket-binding-field', modelId: 'back', field: 'itemIds' },
+]
+
+const bindPocketContents = (source: AssemblySchema): AssemblySchema => {
+  const input = addBindings(createBaseOperationParams(source), {
+    bindings: [{ type: 'equal-binding', fields: pocketContentsFields }],
+  })
+  return processAssemblyComputation(input, defaultStitchingSettings, source).assembly
+}
 
 describe('processAssemblyComputation', () => {
   it('patches the supplied subproject and returns matching geometry without mutating the input', () => {
@@ -247,6 +292,68 @@ describe('processAssemblyComputation', () => {
     expect(accessors.assembly(result.assembly).component.tPocket('b').openingId).toBe(before.defaultPocketOpening)
     expect(result.assembly.pocketOpenings).not.toHaveProperty('removed')
   })
+})
+
+describe('pocket contents bindings', () => {
+  it('uses the first field for a new binding and the existing list when adding a field', () => {
+    const source = pocketContentsFixture()
+    const bound = bindPocketContents(source)
+    const frontItemIds = accessors.assembly(bound).component.frontPocket('front').itemIds
+    expect(frontItemIds).toEqual(['first', 'second'])
+    expect(accessors.assembly(bound).component.tPocket('back').itemIds).toEqual(frontItemIds)
+    expect(accessors.assembly(source).component.tPocket('back').itemIds).toEqual(['second'])
+
+    const input = addBindingFields(createBaseOperationParams(bound), {
+      bindingId: Object.values(bound.bindings)[0].id,
+      fields: [{ type: 't-pocket-binding-field', modelId: 'extra', field: 'itemIds' }],
+    })
+    const { assembly } = processAssemblyComputation(input, defaultStitchingSettings, bound)
+    const accessor = accessors.assembly(assembly)
+    const lists = ['front', 'back', 'extra'].map((id) => accessor.component.pocket(id).itemIds)
+    expect(lists).toEqual([frontItemIds, frontItemIds, frontItemIds])
+    expect(new Set(lists).size).toBe(3)
+  })
+
+  it('propagates insertion, reordering and removal from either pocket', () => {
+    const bound = bindPocketContents(pocketContentsFixture())
+    const inserted = insertPocketItem(createBaseOperationParams(bound), {
+      id: 'extra',
+      componentId: 'back',
+      beforeItemId: 'second',
+    })
+    const afterInsert = processAssemblyComputation(inserted, defaultStitchingSettings, bound).assembly
+    expect(accessors.assembly(afterInsert).component.frontPocket('front').itemIds).toEqual(['first', 'extra', 'second'])
+
+    const reordered = insertPocketItem(createBaseOperationParams(afterInsert), {
+      id: 'second',
+      componentId: 'front',
+      beforeItemId: 'first',
+    })
+    const afterReorder = processAssemblyComputation(reordered, defaultStitchingSettings, afterInsert).assembly
+    expect(accessors.assembly(afterReorder).component.tPocket('back').itemIds).toEqual(['second', 'first', 'extra'])
+
+    const removed = removePocketItem(createBaseOperationParams(afterReorder), { id: 'first', pocketId: 'back' })
+    const afterRemove = processAssemblyComputation(removed, defaultStitchingSettings, afterReorder).assembly
+    const accessor = accessors.assembly(afterRemove)
+    const frontItemIds = accessor.component.frontPocket('front').itemIds
+    const backItemIds = accessor.component.tPocket('back').itemIds
+    expect(frontItemIds).toEqual(['second', 'extra'])
+    expect(backItemIds).toEqual(frontItemIds)
+    expect(backItemIds).not.toBe(frontItemIds)
+  })
+
+  it.each([[['second', 'missing', 'first']], [['second', 'first', 'second']]])(
+    'does not reintroduce invalid references from %j after patching',
+    (itemIds) => {
+      const bound = bindPocketContents(pocketContentsFixture())
+      const front = accessors.assembly(bound).component.frontPocket('front')
+      const input = updateComponent(createBaseOperationParams(bound), { component: { ...front, itemIds } })
+      const { assembly } = processAssemblyComputation(input, defaultStitchingSettings, bound)
+      const accessor = accessors.assembly(assembly)
+      expect(accessor.component.frontPocket('front').itemIds).toEqual(['second', 'first'])
+      expect(accessor.component.tPocket('back').itemIds).toEqual(['second', 'first'])
+    },
+  )
 })
 
 describe('obsolete stitch binding fields', () => {

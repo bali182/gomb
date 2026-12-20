@@ -12,7 +12,7 @@ export const deleteComponent = (
   const accessor = accessors.assembly(assembly)
   const component = accessor.optional.component.byId(id)
 
-  if (!isDefined(component) || !canDeleteComponent(component, assembly)) {
+  if (!isDefined(component) || !canDeleteComponent(component, accessor)) {
     return assembly
   }
 

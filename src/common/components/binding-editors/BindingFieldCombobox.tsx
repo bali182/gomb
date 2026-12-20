@@ -10,6 +10,7 @@ import {
 } from '@chakra-ui/react'
 import { useCallback, useId, useMemo, useRef, useState, type FC } from 'react'
 import { PiArrowRight, PiPlus } from 'react-icons/pi'
+import { usePocketItemTemplates } from '../../contexts/PocketItemTemplatesContext'
 import { useAssembly } from '../../hooks/useAssembly'
 import { useTranslation } from '../../hooks/useTranslation'
 import type { BindingFieldNameSchema } from '../../schemas/bindings'
@@ -63,7 +64,8 @@ export const BindingFieldCombobox: FC<BindingFieldComboboxProps> = ({
   onSelectionChange,
   onAdd,
 }) => {
-  const { assembly, isComputing } = useAssembly()
+  const { accessor, isComputing } = useAssembly()
+  const { inferPocketItemType } = usePocketItemTemplates()
   const { t } = useTranslation()
   const [search, setSearch] = useState<string>('')
   const [open, setOpen] = useState<boolean>(false)
@@ -106,12 +108,12 @@ export const BindingFieldCombobox: FC<BindingFieldComboboxProps> = ({
     return modelChoices.map((item) => ({
       id: item.id,
       label: item.label,
-      icon: getModelIcon(item.model, assembly),
+      icon: getModelIcon(item.model, { accessor, inferPocketItemType }),
       depth: item.depth,
       disabled: item.disabled,
       groupId: narrowers.is.pocketOpening(item.model) ? 'openings' : 'components',
     }))
-  }, [selectedModel, propertyChoices, modelChoices, assembly])
+  }, [selectedModel, propertyChoices, modelChoices, accessor, inferPocketItemType])
 
   const groups = useMemo<TreeComboboxGroup[]>(
     () => [

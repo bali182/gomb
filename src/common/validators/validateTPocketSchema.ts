@@ -7,7 +7,7 @@ import { createInvalidValidationResult, createValidValidationResult } from './cr
 import { validateName } from './validateName'
 import { validateNumber } from './validateNumber'
 import { validateOptionalHexColor } from './validateOptionalHexColor'
-import { validatePocketItemSchema } from './validatePocketItemSchema'
+import { validatePocketContentsSchema } from './validatePocketContentsSchema'
 export const validateTPocketSchema = (
   input: EditableSchema<TPocketSchema>,
   currentValue: TPocketSchema,
@@ -29,7 +29,7 @@ export const validateTPocketSchema = (
     min: 0,
     minInclusive: false,
   })
-  const pocketItemResult = validatePocketItemSchema(input, currentValue, context)
+  const pocketItemResult = validatePocketContentsSchema(input, currentValue, context)
 
   const issues: IssuesSchema<TPocketSchema> = {
     ...pocketItemResult.issues,

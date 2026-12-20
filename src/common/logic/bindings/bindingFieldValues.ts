@@ -1,5 +1,4 @@
 import { bindingFieldCompatibility } from '../../data/bindingFieldCompatibility'
-import { pocketItems } from '../../data/pocketItems'
 import type {
   BindingCompatibilityGroupSchema,
   BindingFieldNameSchema,
@@ -7,54 +6,68 @@ import type {
   BindingValueSchema,
 } from '../../schemas/bindings'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
-import { PocketItemIdSchema } from '../../schemas/pocketItem'
 import type { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
-import { has } from '../../utils/has'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
+
+export const areBindingValuesEqual = (first: BindingValueSchema, second: BindingValueSchema): boolean => {
+  if (Array.isArray(first) && Array.isArray(second)) {
+    return first.length === second.length && first.every((value, index) => value === second[index])
+  }
+  return Object.is(first, second)
+}
+
+const getField = <Model extends ModelObjectSchema, Field extends keyof Model & BindingFieldNameSchema>(
+  model: Model,
+  field: Field,
+): BindingValueSchema => {
+  return narrowers.assert.bindingValue(model[field])
+}
 
 export const getBindingFieldValue = (
   model: ModelObjectSchema,
   bindingField: BindingFieldSchema,
 ): BindingValueSchema => {
   switch (bindingField.type) {
+    case 'pocket-item-binding-field':
+      return getField(narrowers.assert.pocketItem(model), bindingField.field)
     case 'root-panel-face-binding-field':
-      return narrowers.assert.rootPanelFace(model)[bindingField.field]
+      return getField(narrowers.assert.rootPanelFace(model), bindingField.field)
     case 'root-panel-binding-field':
-      return narrowers.assert.rootPanel(model)[bindingField.field]
+      return getField(narrowers.assert.rootPanel(model), bindingField.field)
     case 'guide-binding-field':
-      return narrowers.assert.guide(model)[bindingField.field]
+      return getField(narrowers.assert.guide(model), bindingField.field)
     case 'panel-binding-field':
-      return narrowers.assert.panel(model)[bindingField.field]
+      return getField(narrowers.assert.panel(model), bindingField.field)
     case 'pocket-cluster-binding-field':
-      return narrowers.assert.pocketCluster(model)[bindingField.field]
+      return getField(narrowers.assert.pocketCluster(model), bindingField.field)
     case 'front-pocket-binding-field':
-      return narrowers.assert.frontPocket(model)[bindingField.field]
+      return getField(narrowers.assert.frontPocket(model), bindingField.field)
     case 't-pocket-binding-field':
-      return narrowers.assert.tPocket(model)[bindingField.field]
+      return getField(narrowers.assert.tPocket(model), bindingField.field)
     case 'hole-binding-field':
       if (narrowers.is.hole(model)) {
-        return model[bindingField.field]
+        return getField(model, bindingField.field)
       }
       throw new Error(`Expected a hole: ${bindingField.modelId}`)
     case 'component-bounds-stitch-line-binding-field':
-      return narrowers.assert.componentBoundsStitchLine(model)[bindingField.field]
+      return getField(narrowers.assert.componentBoundsStitchLine(model), bindingField.field)
     case 't-pocket-stitch-line-binding-field':
-      return narrowers.assert.tPocketStitchLine(model)[bindingField.field]
+      return getField(narrowers.assert.tPocketStitchLine(model), bindingField.field)
     case 'recessed-binding-field':
       if (narrowers.is.pocketOpening(model) && narrowers.is.recessedPocketOpening(model)) {
-        return model[bindingField.field]
+        return getField(model, bindingField.field)
       }
       throw new Error(`Expected a recessed pocket opening: ${bindingField.modelId}`)
     case 'slanted-binding-field':
       if (narrowers.is.pocketOpening(model) && narrowers.is.slantedPocketOpening(model)) {
-        return model[bindingField.field]
+        return getField(model, bindingField.field)
       }
       throw new Error(`Expected a slanted pocket opening: ${bindingField.modelId}`)
     case 'optical-illusion-binding-field':
       if (narrowers.is.pocketOpening(model) && narrowers.is.opticalIllusionPocketOpening(model)) {
-        return model[bindingField.field]
+        return getField(model, bindingField.field)
       }
       throw new Error(`Expected an optical illusion pocket opening: ${bindingField.modelId}`)
   }
@@ -67,10 +80,10 @@ const isCompatibleValue = (group: BindingCompatibilityGroupSchema, value: Bindin
     case 'string':
     case 'reference:pocket-opening':
       return typeof value === 'string'
+    case 'string[]':
+      return Array.isArray(value)
     case 'boolean':
       return typeof value === 'boolean'
-    case 'reference:pocket-item':
-      return !isDefined(value) || (typeof value === 'string' && has(pocketItems, value as PocketItemIdSchema))
     case 'field:stitch-margin':
     case 'field:stitch-hole-length':
     case 'field:stitch-hole-distance':
@@ -83,8 +96,6 @@ const isCompatibleValue = (group: BindingCompatibilityGroupSchema, value: Bindin
       return value === 'horizontal' || value === 'vertical'
     case 'enum:pocket-orientation':
       return value === 'up' || value === 'down' || value === 'left' || value === 'right'
-    case 'enum:pocket-item-orientation':
-      return value === 'landscape' || value === 'portrait'
     case 'enum:pocket-opening-side':
       return value === 'start' || value === 'end'
     case 'enum:stitch-direction':
@@ -108,13 +119,17 @@ const setField = <Model extends ModelObjectSchema, Field extends keyof Model & B
   field: Field,
   value: BindingValueSchema,
 ): Model => {
-  assertFieldValue(model, field, value)
-  if (Object.is(model[field], value)) {
+  const unchanged = areBindingValuesEqual(getField(model, field), value)
+  // Give each updated field its own array without allocating one for an unchanged field.
+  const updatedValue = !unchanged && Array.isArray(value) ? [...value] : value
+  // Validate even on a no-op, and narrow the exact value that will be assigned.
+  assertFieldValue(model, field, updatedValue)
+  if (unchanged) {
     return model
   }
   const updated = { ...model }
-  if (isDefined(value)) {
-    updated[field] = value
+  if (isDefined(updatedValue)) {
+    updated[field] = updatedValue
   } else {
     delete updated[field]
   }
@@ -129,6 +144,9 @@ export const setBindingFieldValue = (
   const model = accessors.assembly(assembly).binding.model(bindingField)
   let updated: ModelObjectSchema
   switch (bindingField.type) {
+    case 'pocket-item-binding-field':
+      updated = setField(narrowers.assert.pocketItem(model), bindingField.field, value)
+      break
     case 'root-panel-face-binding-field':
       updated = setField(narrowers.assert.rootPanelFace(model), bindingField.field, value)
       break
@@ -197,6 +215,8 @@ const replaceModel = (assembly: AssemblySchema, updated: ModelObjectSchema): Ass
         ...assembly,
         components: { ...assembly.components, [updated.id]: updated },
       }
+    case 'pocket-item':
+      return { ...assembly, pocketItems: { ...assembly.pocketItems, [updated.id]: updated } }
     case 'hole':
       return {
         ...assembly,

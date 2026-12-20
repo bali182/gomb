@@ -1,10 +1,5 @@
 import type { BindingFieldNameSchema, BindingSchema } from '../../schemas/bindings'
-import type { ModelObjectSchema } from '../../schemas/modelObject'
-import type { AssemblySchema } from '../../schemas/subProject'
 import type { TranslationSchema } from '../../translations/translationSchema'
-import { accessors } from '../../utils/accessors'
-import { isDefined } from '../../utils/isDefined'
-import { narrowers } from '../../utils/narrowers'
 
 export type BindingFieldAdderState = {
   modelId: string | undefined
@@ -28,26 +23,4 @@ export const getBindingLabel = (binding: BindingSchema, t: TranslationSchema): s
     const label = getBindingFieldLabel(field, t)
     return count > 1 ? `${label} (${count})` : label
   }).join(', ')
-}
-
-export const getBindingModelPath = (model: ModelObjectSchema, assembly: AssemblySchema): ModelObjectSchema[] => {
-  const accessor = accessors.assembly(assembly)
-  if (narrowers.is.pocketOpening(model)) {
-    return [model]
-  }
-  if (narrowers.is.hole(model)) {
-    return [...getBindingModelPath(accessor.component.byId(model.componentId), assembly), model]
-  }
-  if (narrowers.is.stitchLine(model)) {
-    const target =
-      model.targetType === 'component' ? accessor.component.byId(model.targetId) : accessor.hole.byId(model.targetId)
-    return [...getBindingModelPath(target, assembly), model]
-  }
-  const path: ModelObjectSchema[] = [model]
-  let parent = accessor.optional.component.parent(model.id)
-  while (isDefined(parent)) {
-    path.unshift(parent)
-    parent = accessor.optional.component.parent(parent.id)
-  }
-  return path
 }

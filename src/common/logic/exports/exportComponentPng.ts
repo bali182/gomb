@@ -131,13 +131,17 @@ const getComponentBoundingRects = (
       boundingRects.push(padBoundingRect(pocket.boundingRect, borderPadding))
       if (
         context.isShowingPocketItems &&
-        (narrowers.is.computedFrontPocket(pocket) || narrowers.is.computedTPocket(pocket)) &&
-        isDefined(pocket.item)
+        (narrowers.is.computedFrontPocket(pocket) || narrowers.is.computedTPocket(pocket))
       ) {
         const owner = accessors.assembly(assembly).component.pocket(pocket.componentId)
-        boundingRects.push(
-          padBoundingRect(pocket.item.boundingRect, (context.pocketItemStyles.getStrokeThickness({ owner }) ?? 0) / 2),
-        )
+        for (const item of pocket.items) {
+          boundingRects.push(
+            padBoundingRect(
+              item.boundingRect,
+              (context.pocketItemStyles.getStrokeThickness({ owner, pocketItem: item.item }) ?? 0) / 2,
+            ),
+          )
+        }
       }
     }
   }
@@ -148,15 +152,16 @@ const getComponentBoundingRects = (
     !narrowers.is.panel(model) &&
     !narrowers.is.rootPanel(model) &&
     !narrowers.is.rootPanelFace(model) &&
-    context.isShowingPocketItems &&
-    isDefined(component.item)
+    context.isShowingPocketItems
   ) {
-    boundingRects.push(
-      padBoundingRect(
-        component.item.boundingRect,
-        (context.pocketItemStyles.getStrokeThickness({ owner: model }) ?? 0) / 2,
-      ),
-    )
+    for (const item of component.items) {
+      boundingRects.push(
+        padBoundingRect(
+          item.boundingRect,
+          (context.pocketItemStyles.getStrokeThickness({ owner: model, pocketItem: item.item }) ?? 0) / 2,
+        ),
+      )
+    }
   }
   return boundingRects
 }

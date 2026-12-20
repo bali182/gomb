@@ -1,15 +1,14 @@
+import type { AssemblyAccessorSchema } from '../../../schemas/accessors'
 import type { ComponentSchema } from '../../../schemas/components'
 import type { MoveComponentParamsSchema } from '../../../schemas/operations'
 import type { StitchLineSchema } from '../../../schemas/stitching'
-import type { AssemblySchema } from '../../../schemas/subProject'
-import { accessors } from '../../../utils/accessors'
 import { isDefined } from '../../../utils/isDefined'
 import { narrowers } from '../../../utils/narrowers'
 
 export const canAddChild = (
   parent: ComponentSchema,
   type: ComponentSchema['type'],
-  assembly: AssemblySchema,
+  accessor: AssemblyAccessorSchema,
 ): boolean => {
   switch (parent.type) {
     case 'root-panel':
@@ -19,7 +18,6 @@ export const canAddChild = (
     case 'guide':
       return type === 'panel' || type === 'pocket-cluster'
     case 'pocket-cluster': {
-      const accessor = accessors.assembly(assembly)
       const hasFrontPocket = parent.children.some((id) => {
         return isDefined(accessor.optional.component.frontPocket(id))
       })
@@ -30,12 +28,12 @@ export const canAddChild = (
   }
 }
 
-export const canDeleteComponent = (component: ComponentSchema, assembly: AssemblySchema): boolean => {
+export const canDeleteComponent = (component: ComponentSchema, accessor: AssemblyAccessorSchema): boolean => {
   if (narrowers.is.rootPanel(component) || narrowers.is.rootPanelFace(component)) {
     return false
   }
   if (narrowers.is.frontPocket(component)) {
-    const parent = accessors.assembly(assembly).optional.component.parent(component.id)
+    const parent = accessor.optional.component.parent(component.id)
     return (
       isDefined(parent) &&
       narrowers.is.pocketCluster(parent) &&
@@ -68,14 +66,13 @@ export const getComponentStitchLineTypes = (component: ComponentSchema): readonl
 
 export const canAddStitchLine = (
   component: ComponentSchema,
-  assembly: AssemblySchema,
+  accessor: AssemblyAccessorSchema,
   type: StitchLineSchema['type'],
 ): boolean => {
   if (!getComponentStitchLineTypes(component).includes(type)) {
     return false
   }
   if (narrowers.is.pocketCluster(component)) {
-    const accessor = accessors.assembly(assembly)
     return component.children.some((id) => {
       return isDefined(accessor.optional.component.frontPocket(id))
     })
@@ -83,8 +80,7 @@ export const canAddStitchLine = (
   return true
 }
 
-export const canMoveComponent = (assembly: AssemblySchema, params: MoveComponentParamsSchema): boolean => {
-  const accessor = accessors.assembly(assembly)
+export const canMoveComponent = (accessor: AssemblyAccessorSchema, params: MoveComponentParamsSchema): boolean => {
   const component = accessor.optional.component.byId(params.id)
   const parent = accessor.optional.component.byId(params.targetParentId)
   if (
@@ -98,7 +94,7 @@ export const canMoveComponent = (assembly: AssemblySchema, params: MoveComponent
   ) {
     return false
   }
-  if (!canAddChild(parent, component.type, assembly) || !isDefined(accessor.optional.component.parent(component.id))) {
+  if (!canAddChild(parent, component.type, accessor) || !isDefined(accessor.optional.component.parent(component.id))) {
     return false
   }
   if (accessor.component.descendantIds(component.id, true).includes(parent.id)) {

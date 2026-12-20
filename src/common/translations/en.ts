@@ -1,7 +1,6 @@
 import { format, register } from 'timeago.js'
 import en from 'timeago.js/lib/lang/en_US'
 import type { BindingFieldAdderState } from '../components/binding-editors/bindingFieldUtils'
-import { CloneSectionKey } from '../components/clone-component-dialog/types'
 import { GOMB_EXTENSION } from '../constants/fileExtensions'
 import type { ColorKey } from '../data/colors'
 import type { BindingFieldBlockReasonSchema, BindingFieldNameSchema } from '../schemas/bindings'
@@ -11,11 +10,12 @@ import type {
   HasAutoCornerRadiusSchema,
   HasAutoDimensionsSchema,
   HasCornerRadiusSchema,
-  HasName,
+  HasNameSchema,
   HasOffAxisAnchor,
   HasSizeSchema,
   HasStretchSchema,
   HasXYOffsetSchema,
+  OrientationSchema,
 } from '../schemas/common'
 import type {
   AutoDimensionModeSchema,
@@ -27,20 +27,14 @@ import type {
   RootPanelFaceSideSchema,
   TPocketSchema,
 } from '../schemas/components'
-import type { CurrencyIdSchema } from '../schemas/currency'
-import type { ExportFormatSchema, PageLayoutSchema, PageOrientationSchema } from '../schemas/export'
+import type { ExportFormatSchema, PageLayoutSchema } from '../schemas/export'
 import type { IdPrefixSchema } from '../schemas/idGenerator'
 import type { LimitReasonSchema } from '../schemas/limits'
-import {
-  ClonePocketOpeningActionSchema,
-  CloneRelatedBindingActionSchema,
-  CloneRelatedModelActionSchema,
-} from '../schemas/operations'
+import { CloneActionSchema, CloneSectionKey } from '../schemas/operations'
 import type {
-  CardSchemaId,
-  PocketItemOrientationSchema,
-  TranslatedPocketItemGroupIdSchema,
-} from '../schemas/pocketItem'
+  PocketItemTemplateIdSchema,
+  TranslatedPocketItemTemplateGroupIdSchema,
+} from '../schemas/pocketItemTemplate'
 import type {
   OpticalIllusionPocketOpeningCornerRadiusSchema,
   OpticalIllusionPocketOpeningGeometrySchema,
@@ -152,8 +146,13 @@ export const EN = {
     tree: {
       sections: {
         components: 'Components',
+        pocketItems: 'Pocket items',
         pocketOpenings: 'Pocket openings',
         bindings: 'Bindings',
+      },
+      noPocketItems: {
+        title: 'No pocket items yet.',
+        description: 'Choose a template with the Create button.',
       },
       noModuleSelected: {
         title: 'No assembly selected',
@@ -285,6 +284,11 @@ export const EN = {
       actions: {
         bindings: {
           add: 'Create',
+        },
+        pocketItems: {
+          add: 'Create',
+          rotate: 'Rotate',
+          searchTemplates: 'Search templates…',
         },
         pocketOpenings: {
           add: 'Create',
@@ -610,21 +614,21 @@ export const EN = {
             } satisfies SectionTranslationSchema<SlantedPocketOpeningOwnSchema>,
           },
           contents: {
-            title: 'Contents',
-            itemId: {
-              label: 'Item',
-              tooltip: 'Selects the item shown inside this pocket.',
-            },
-            itemOrientation: {
-              label: 'Orientation',
-              tooltip:
-                'Sets whether the item appears wider or taller on screen, independently of the pocket opening direction.',
-            },
+            title: 'Placement',
+            noItemsCreated: 'No items have been created yet.',
+            noItemsAdded: 'No items in this pocket yet.',
+            addItem: 'Add',
+            noItemsCreatedTooltip: 'Create an item in the Pocket items section of the tree.',
+            allItemsAddedTooltip: 'This pocket already contains all existing items.',
             itemsHidden: {
               label: 'Contents are hidden.',
               tooltip:
                 'Your changes will not be visible while contents are hidden. Enable Pocket contents in View → Components to show them.',
             } satisfies EditorFieldTranslationSchema,
+            itemIds: {
+              label: 'Pocket contents',
+              tooltip: 'Items placed in this pocket.',
+            },
             itemCrossAxisOffset: {
               label: 'Offset',
               tooltip:
@@ -754,7 +758,7 @@ export const EN = {
               label: 'File path',
               tooltip: 'Shows where this project is saved on your computer.',
             },
-          } satisfies SectionTranslationSchema<HasName>,
+          } satisfies SectionTranslationSchema<HasNameSchema>,
           components: {
             title: 'Component colours',
             leatherColor: {
@@ -880,9 +884,8 @@ export const EN = {
             pocketStep: 'Pocket spacing',
             orientation: 'Pocket orientation',
             openingId: 'Pocket opening',
-            itemId: 'Pocket content',
-            itemOrientation: 'Pocket content orientation',
             itemCrossAxisOffset: 'Pocket content offset',
+            itemIds: 'Pocket contents',
             itemOpeningOffset: 'Pocket content lift',
             tPocketTabWidth: 'T-pocket tab width',
             tPocketTaper: 'T-pocket taper',
@@ -968,7 +971,7 @@ export const EN = {
           itemOrientation: {
             landscape: 'Landscape',
             portrait: 'Portrait',
-          } satisfies EnumTranslationSchema<PocketItemOrientationSchema>,
+          } satisfies EnumTranslationSchema<OrientationSchema>,
           layoutOrientation: {
             horizontal: 'Horizontal',
             vertical: 'Vertical',
@@ -983,7 +986,7 @@ export const EN = {
           exportOrientation: {
             portrait: 'Portrait',
             landscape: 'Landscape',
-          } satisfies EnumTranslationSchema<PageOrientationSchema>,
+          } satisfies EnumTranslationSchema<OrientationSchema>,
           exportPageLayout: {
             stacked: 'Stacked',
             compact: 'Compact',
@@ -1148,96 +1151,103 @@ export const EN = {
     cloneComponent: {
       title: 'Clone component',
       positiveAction: 'Clone',
+      remainingRelatedItems: (count: number): string => `(+${count} ${count === 1 ? 'other' : 'others'})`,
+      actions: {
+        original: 'Original',
+        clone: 'Clone',
+        skip: 'Skip',
+      } satisfies Record<CloneActionSchema, string>,
       sections: {
         children: {
           title: 'Components',
           options: {
             clone: {
-              label: 'Clone',
               tooltip: 'Clone this component. Its children can be selected separately.',
               headerTooltip: 'Clone all components in this list.',
             },
-            ignore: {
-              label: 'Skip',
+            skip: {
               tooltip: 'Skip this component and its descendants.',
               headerTooltip:
                 'Skip all optional components. The source component and front pockets of selected pocket clusters remain selected.',
             },
           },
-        } satisfies CloneComponentDialogSectionTranslationSchema<CloneRelatedModelActionSchema>,
+        },
         holes: {
           title: 'Holes',
           options: {
             clone: {
-              label: 'Clone',
               tooltip: 'Clone this hole on its cloned component.',
               headerTooltip: 'Clone all listed holes belonging to the selected components.',
             },
-            ignore: {
-              label: 'Skip',
+            skip: {
               tooltip: 'Skip this hole.',
               headerTooltip: 'Skip all listed holes.',
             },
           },
-        } satisfies CloneComponentDialogSectionTranslationSchema<CloneRelatedModelActionSchema>,
+        },
         stitchLines: {
           title: 'Stitch lines',
           options: {
             clone: {
-              label: 'Clone',
               tooltip: 'Clone this stitch line.',
               headerTooltip: 'Clone all listed stitch lines belonging to selected components and holes.',
             },
-            ignore: {
-              label: 'Skip',
+            skip: {
               tooltip: 'Skip this stitch line.',
               headerTooltip: 'Skip all listed stitch lines.',
             },
           },
-        } satisfies CloneComponentDialogSectionTranslationSchema<CloneRelatedModelActionSchema>,
+        },
         pocketOpenings: {
           title: 'Pocket openings',
           options: {
             clone: {
-              label: 'Clone',
               tooltip: 'Clone this pocket opening and assign it to the cloned pockets that use it.',
               headerTooltip:
                 'Clone all listed pocket openings and assign them to the cloned pockets. Each shared opening is cloned once.',
             },
-            'keep-original': {
-              label: 'Original',
+            original: {
               tooltip: 'Keep the original pocket opening assigned to the cloned pockets that use it.',
               headerTooltip:
                 'Keep the original pocket openings assigned to all cloned pockets. No pocket openings are cloned.',
             },
-            'set-to-default': {
-              label: 'Default',
+            skip: {
               tooltip: 'Assign the default pocket opening to the cloned pockets that use this opening.',
               headerTooltip: 'Assign the default pocket opening to all cloned pockets. No pocket openings are cloned.',
             },
           },
-        } satisfies CloneComponentDialogSectionTranslationSchema<ClonePocketOpeningActionSchema>,
+        },
+        pocketItems: {
+          title: 'Pocket items',
+          options: {
+            original: {
+              tooltip: 'Keep this item in the cloned pockets that use it.',
+              headerTooltip: 'Keep all listed items in their cloned pockets.',
+            },
+            skip: {
+              tooltip: 'Leave this item out of the cloned pockets.',
+              headerTooltip: 'Leave all listed items out of the cloned pockets.',
+            },
+          },
+        },
         bindings: {
           title: 'Bindings',
           options: {
-            ignore: {
-              label: 'Skip',
+            skip: {
               tooltip: 'Do not apply this binding to the cloned elements.',
               headerTooltip: 'Do not copy any bindings. The cloned elements will remain unbound.',
             },
-            'bind-separately': {
-              label: 'To new',
+            clone: {
               tooltip: 'Duplicate this binding, and use it on the cloned counterparts of the elements it belongs to.',
               headerTooltip:
                 'Create separate bindings for each existing binding, and use them on the cloned counterparts of the elements they currently belong to.',
             },
-            'add-to-existing': {
-              label: 'To existing',
+            original: {
               tooltip: 'Use this existing binding to bind the cloned elements to their originals.',
               headerTooltip: 'Use all applicable existing bindings to bind the cloned elements to their originals.',
             },
           },
-        } satisfies CloneComponentDialogSectionTranslationSchema<CloneRelatedBindingActionSchema>,
+        },
       } satisfies Record<CloneSectionKey, CloneComponentDialogSectionTranslationSchema>,
     },
     globalSettings: {
@@ -1308,6 +1318,7 @@ export const EN = {
     },
   } satisfies Record<string, NativeDialogTranslationSchema>,
   defaultNames: {
+    'pocket-item': 'Pocket item',
     'project': 'Project',
     'assembly': 'Assembly',
     'root-panel-face': 'Face',
@@ -1326,6 +1337,7 @@ export const EN = {
     'slanted-pocket-opening': 'Slanted',
     'optical-illusion-pocket-opening': 'Optical illusion',
     'equal-binding': 'Equality',
+    'pocket-item-binding-field': 'Field',
     'root-panel-binding-field': 'Field',
     'panel-binding-field': 'Field',
     'guide-binding-field': 'Field',
@@ -1348,7 +1360,7 @@ export const EN = {
       'north-american-banknotes': 'Banknotes - North America',
       'oceanian-banknotes': 'Banknotes - Australia and Oceania',
       'south-american-banknotes': 'Banknotes - South America',
-    } satisfies Record<TranslatedPocketItemGroupIdSchema, string>,
+    } satisfies Record<Exclude<TranslatedPocketItemTemplateGroupIdSchema, 'custom'>, string>,
     colors: {
       black: 'Black',
       darkGray: 'Dark grey',
@@ -1382,12 +1394,13 @@ export const EN = {
       selectionWhite: 'White',
       transparent: 'Transparent',
     } satisfies Record<ColorKey, string>,
-    cards: {
+    pocketItemTemplates: {
+      // Cards
       'ID-1': 'Bank card',
       'ID-2': 'Large identity card',
       'ID-3': 'Passport',
-    } satisfies Record<CardSchemaId, string>,
-    currencies: {
+
+      // Currencies
       AED: 'United Arab Emirates Dirham',
       AFN: 'Afghan Afghani',
       ALL: 'Albanian Lek',
@@ -1540,7 +1553,10 @@ export const EN = {
       ZAR: 'South African Rand',
       ZMW: 'Zambian Kwacha',
       ZWG: 'Zimbabwean Gold',
-    } satisfies Record<CurrencyIdSchema, string>,
+
+      // Custom
+      custom: 'Custom',
+    } satisfies Record<PocketItemTemplateIdSchema, string>,
   },
   validation: {
     name: {
@@ -1570,6 +1586,7 @@ export const EN = {
     },
   },
   limits: {
+    pocketOpeningAffectedPockets: (pocketNames: readonly string[]): string => `(${pocketNames.join(', ')})`,
     reasons: {
       'stitch-offset-exceeds-route-length': (value: string): string =>
         `The offsets must leave a positive route length when geometry exists (minimum offset: ${value} mm).`,

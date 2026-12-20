@@ -1,6 +1,8 @@
-import { Icon, Splitter } from '@chakra-ui/react'
-import { useCallback, useMemo, useState, type FC, type ReactNode } from 'react'
+import { Splitter } from '@chakra-ui/react'
+import { useCallback, useMemo, useState, type FC } from 'react'
+import type { IconType } from 'react-icons'
 import { PiLinkSimpleHorizontal, PiLinkSimpleHorizontalBold } from 'react-icons/pi'
+import { useAssembly } from '../../hooks/useAssembly'
 import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
 import { useTranslation } from '../../hooks/useTranslation'
 import { createBindingEditPlan } from '../../logic/bindings/createBindingEditPlan'
@@ -16,28 +18,28 @@ import type {
 } from '../../schemas/bindingEditing'
 import type { BindingFieldNameSchema } from '../../schemas/bindings'
 import type { ModelObjectSchema } from '../../schemas/modelObject'
-import type { AssemblySchema } from '../../schemas/subProject'
+import type { AssemblyItemSelectionIdSchema } from '../../schemas/selectionId'
+import type {
+  ComponentTreeNodeSchema,
+  ComponentTreeRootNodeSchema,
+  PocketOpeningTreeItemNodeSchema,
+  PocketOpeningTreeNodeSchema,
+} from '../../schemas/treeNodes'
 import { accessors } from '../../utils/accessors'
+import { treeNodeIdFactory } from '../../utils/factory/treeIdFactory'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
+import { ComponentTree } from '../assembly-trees/component-tree/ComponentTree'
+import { getNextExpandedNodeIds } from '../assembly-trees/component-tree/utils/getNextExpandedNodeIds'
+import { useComponentTreeCollection } from '../assembly-trees/component-tree/utils/useComponentTreeCollection'
+import { PocketOpeningTree } from '../assembly-trees/pocket-opening-tree/PocketOpeningTree'
+import { usePocketOpeningTreeCollection } from '../assembly-trees/pocket-opening-tree/utils/usePocketOpeningTreeCollection'
 import { CommonEmptyState } from '../common/CommonEmptyState'
-import { ComponentTree } from '../component-tree/ComponentTree'
-import type { ProjectTreeNode } from '../component-tree/types/nodeTypes'
-import { getNextExpandedNodeIds } from '../component-tree/utils/getNextExpandedNodeIds'
-import { getComponentNodeId, getHoleNodeId, getStitchLineNodeId } from '../component-tree/utils/treeNodeIds'
-import { useComponentTreeCollection } from '../component-tree/utils/useComponentTreeCollection'
 import { EditDialog } from '../EditDialog'
-import { PocketOpeningTree } from '../pocket-opening-tree/PocketOpeningTree'
-import type { PocketOpeningTreeItemNode, PocketOpeningTreeNode } from '../pocket-opening-tree/types/nodeTypes'
-import {
-  getPocketOpeningNodeId,
-  usePocketOpeningTreeCollection,
-} from '../pocket-opening-tree/utils/usePocketOpeningTreeCollection'
 import { BindingPropertyList } from './BindingPropertyList'
 
 type EditBindingsDialogProps = {
   source: ModelObjectSchema
-  assembly: AssemblySchema
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
 }
@@ -53,25 +55,27 @@ const panels: Splitter.PanelData[] = [
 ]
 const defaultSplitterSizes: (number | string)[] = ['300px', 'auto']
 
-export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, assembly, isOpen, onOpenChange }) => {
+export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, isOpen, onOpenChange }) => {
   const { t } = useTranslation()
+  const { assembly, accessor } = useAssembly()
   const { editBindings } = useAssemblyOperations(assembly.id)
   const componentTree = useComponentTreeCollection(assembly)
-  const openingTree = usePocketOpeningTreeCollection(assembly.pocketOpenings)
+  const openingTree = usePocketOpeningTreeCollection(assembly)
   const isPocketOpeningSource = narrowers.is.pocketOpening(source)
   const selectionEmptyState = isPocketOpeningSource
     ? t.project.editors.emptyStates.selectBindingOpening
     : t.project.editors.emptyStates.selectBindingComponent
   const sourceNodeId = getSourceNodeId(source)
   const [selection, setSelection] = useState<EditBindingsSelection>({ treeNodeIds: [sourceNodeId], changes: [] })
-  const [expandedNodeIds, setExpandedNodeIds] = useState<string[]>(() => getNextExpandedNodeIds(source, assembly, []))
+  const [initialExpandedNodeIds] = useState<string[]>(() => getNextExpandedNodeIds(sourceNodeId, accessor, []))
+  const [expandedNodeIds, setExpandedNodeIds] = useState<string[]>(initialExpandedNodeIds)
 
   const modelsByNodeId = useMemo<Map<string, ModelObjectSchema>>(() => {
     const models = new Map<string, ModelObjectSchema>()
     if (!isPocketOpeningSource) {
       for (const node of componentTree.flatten()) {
-        if (!componentTree.isRootNode(node)) {
-          models.set(node.id, getProjectTreeModel(node))
+        if (node.kind !== 'component-tree-root') {
+          models.set(node.id, getComponentTreeModel(node))
         }
       }
     } else {
@@ -113,8 +117,8 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, assemb
 
   const handleReset = useCallback((): void => {
     setSelection({ treeNodeIds: [sourceNodeId], changes: [] })
-    setExpandedNodeIds(getNextExpandedNodeIds(source, assembly, []))
-  }, [sourceNodeId, source, assembly])
+    setExpandedNodeIds(initialExpandedNodeIds)
+  }, [sourceNodeId, initialExpandedNodeIds])
 
   const handleSelectionChange = useCallback(
     (nodeIds: string[]): void => {
@@ -142,37 +146,37 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, assemb
   )
 
   const isComponentNodeSelectable = useCallback(
-    (node: ProjectTreeNode): boolean =>
-      selection.treeNodeIds.includes(node.id) ||
-      getCommonBindingProperties(assembly, [...selectedModels, getProjectTreeModel(node)]).length > 0,
+    (node: ComponentTreeNodeSchema): boolean =>
+      node.kind !== 'component-tree-root' &&
+      (selection.treeNodeIds.includes(node.id) ||
+        getCommonBindingProperties(assembly, [...selectedModels, getComponentTreeModel(node)]).length > 0),
     [selection.treeNodeIds, selectedModels, assembly],
   )
   const isOpeningNodeSelectable = useCallback(
-    (node: PocketOpeningTreeNode): boolean =>
+    (node: PocketOpeningTreeNodeSchema): boolean =>
       node.kind === 'pocket-opening' &&
       (selection.treeNodeIds.includes(node.id) ||
         getCommonBindingProperties(assembly, [...selectedModels, node.opening]).length > 0),
     [selection.treeNodeIds, selectedModels, assembly],
   )
 
-  const renderModelBindingBadge = useCallback(
-    (model: ModelObjectSchema): ReactNode => {
+  const getModelBindingBadge = useCallback(
+    (model: ModelObjectSchema): IconType | undefined => {
       const accessor = accessors.assembly(assembly)
-      return accessor.binding.byModel(model.id).length > 0 ? (
-        <Icon as={PiLinkSimpleHorizontalBold} boxSize="full" />
-      ) : null
+      return accessor.binding.byModel(model.id).length > 0 ? PiLinkSimpleHorizontalBold : undefined
     },
     [assembly],
   )
 
-  const renderComponentBindingBadge = useCallback(
-    (node: ProjectTreeNode): ReactNode => renderModelBindingBadge(getProjectTreeModel(node)),
-    [renderModelBindingBadge],
+  const getComponentBindingBadge = useCallback(
+    (node: ComponentTreeNodeSchema): IconType | undefined =>
+      node.kind === 'component-tree-root' ? undefined : getModelBindingBadge(getComponentTreeModel(node)),
+    [getModelBindingBadge],
   )
 
-  const renderPocketOpeningBindingBadge = useCallback(
-    (node: PocketOpeningTreeItemNode): ReactNode => renderModelBindingBadge(node.opening),
-    [renderModelBindingBadge],
+  const getPocketOpeningBindingBadge = useCallback(
+    (node: PocketOpeningTreeItemNodeSchema): IconType | undefined => getModelBindingBadge(node.opening),
+    [getModelBindingBadge],
   )
 
   const handlePropertySelectionChange = useCallback(
@@ -258,7 +262,7 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, assemb
           {!isPocketOpeningSource ? (
             <ComponentTree
               collection={componentTree}
-              assembly={assembly}
+              accessor={accessor}
               selection={selection.treeNodeIds}
               onSelectionChange={handleSelectionChange}
               selectionMode="multiple"
@@ -266,17 +270,19 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, assemb
               expandedNodeIds={expandedNodeIds}
               onExpandedChange={setExpandedNodeIds}
               hasDragAndDrop={false}
-              renderIconBadge={renderComponentBindingBadge}
+              isComputing={false}
+              getIconBadge={getComponentBindingBadge}
             />
           ) : (
             <PocketOpeningTree
               collection={openingTree}
+              accessor={accessor}
               selection={selection.treeNodeIds}
               onSelectionChange={handleSelectionChange}
               selectionMode="multiple"
               isNodeSelectable={isOpeningNodeSelectable}
               hasDragAndDrop={false}
-              renderIconBadge={renderPocketOpeningBindingBadge}
+              getIconBadge={getPocketOpeningBindingBadge}
             />
           )}
         </Splitter.Panel>
@@ -317,7 +323,9 @@ export const EditBindingsDialog: FC<EditBindingsDialogProps> = ({ source, assemb
   )
 }
 
-const getProjectTreeModel = (node: ProjectTreeNode): ModelObjectSchema => {
+const getComponentTreeModel = (
+  node: Exclude<ComponentTreeNodeSchema, ComponentTreeRootNodeSchema>,
+): ModelObjectSchema => {
   switch (node.kind) {
     case 'component':
       return node.component
@@ -325,18 +333,23 @@ const getProjectTreeModel = (node: ProjectTreeNode): ModelObjectSchema => {
       return node.hole
     case 'stitch-line':
       return node.stitchLine
+    case 'pocket-item-reference':
+      return node.item
   }
 }
 
-const getSourceNodeId = (source: ModelObjectSchema): string => {
+const getSourceNodeId = (source: ModelObjectSchema): AssemblyItemSelectionIdSchema => {
   if (narrowers.is.component(source)) {
-    return getComponentNodeId(source.id)
+    return treeNodeIdFactory.components.component(source)
   }
   if (narrowers.is.hole(source)) {
-    return getHoleNodeId(source.id)
+    return treeNodeIdFactory.components.hole(source.id)
   }
   if (narrowers.is.stitchLine(source)) {
-    return getStitchLineNodeId(source.id)
+    return treeNodeIdFactory.components.stitchLine(source)
   }
-  return getPocketOpeningNodeId(source.id)
+  if (narrowers.is.pocketOpening(source)) {
+    return treeNodeIdFactory.pocketOpenings.pocketOpening(source)
+  }
+  throw new Error('Pocket item binding fields are not supported')
 }

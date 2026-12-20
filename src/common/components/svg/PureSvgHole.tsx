@@ -1,12 +1,13 @@
 import { memo, useMemo, type MouseEvent, type PointerEvent, type SVGAttributes } from 'react'
 import type { RectSchema } from '../../schemas/geometry'
+import type { HoleSelectionIdSchema } from '../../schemas/selectionId'
 import type { SvgDrawingModeSchema } from '../../schemas/svg'
 import { isDefined } from '../../utils/isDefined'
 import { SelectionShadow, type SelectionShadowPath } from './SelectionShadow'
 
 type PureSvgHoleProps = {
   mode: SvgDrawingModeSchema
-  holeId: string
+  selectionId: HoleSelectionIdSchema
   path: string
   boundingRect: RectSchema
   fillColor: string | undefined
@@ -22,7 +23,7 @@ type PureSvgHoleProps = {
 
 export const PureSvgHole = memo(function PureSvgHole({
   mode,
-  holeId,
+  selectionId,
   path,
   boundingRect,
   fillColor,
@@ -56,7 +57,7 @@ export const PureSvgHole = memo(function PureSvgHole({
       )}
       <path
         d={path}
-        data-hole-id={holeId}
+        data-tree-draw-area-selection-id={selectionId}
         fill={isSelected ? 'none' : fillColor}
         stroke={isHitArea ? 'transparent' : isSelected ? selectionColor : strokeColor}
         strokeWidth={strokeWidth}

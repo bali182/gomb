@@ -1,5 +1,5 @@
-import { HasVersionSchema } from './common'
-import type { ExportFormatSchema, PageLayoutSchema, PageOrientationSchema } from './export'
+import { HasVersionSchema, OrientationSchema } from './common'
+import type { ExportFormatSchema, PageLayoutSchema } from './export'
 import type { PageSchemaId } from './page'
 import type { RecentProjectsSchema } from './recentProject'
 import type { ThemeSchema } from './theme'
@@ -45,7 +45,7 @@ export type ExportPageSettingsSchema = {
   pageless: boolean
   format: ExportFormatSchema
   page: PageSchemaId
-  orientation: PageOrientationSchema
+  orientation: OrientationSchema
   layout: PageLayoutSchema
 }
 
@@ -63,6 +63,7 @@ export type TreeSectionStateSchema = {
 
 export type TreeSectionsSettingsSchema = {
   components: TreeSectionStateSchema
+  pocketItems: TreeSectionStateSchema
   openings: TreeSectionStateSchema
   bindings: TreeSectionStateSchema
 }
@@ -75,6 +76,7 @@ export type UISettingsSchema = {
 export type EditSettingSchema = {
   step: NumberEditorStepSchema
   addBaseColor: boolean
+  pocketItemOrientation: OrientationSchema
 }
 
 export type ViewSettingsSchema = {

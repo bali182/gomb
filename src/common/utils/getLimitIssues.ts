@@ -1,8 +1,9 @@
 import type { HasTypeSchema } from '../schemas/common'
 import type { IssuesSchema } from '../schemas/issues'
-import type { NumericBoundSchema, NumericFieldLimitsSchema, NumericLimitsSchema } from '../schemas/limits'
+import type { NumericLimitsSchema } from '../schemas/limits'
 import type { NumericFieldNameSchema } from '../schemas/utils'
 import type { TranslationResult } from '../translations/getTranslation'
+import { getViolatedLimit } from './getViolatedLimit'
 import { isDefined } from './isDefined'
 import { noIssues } from './issueUtils'
 
@@ -20,8 +21,9 @@ export const getLimitIssues = <T extends HasTypeSchema<string>>(
     }
     // The runtime numeric check establishes the field selection encoded by NumericFieldNameSchema.
     const fieldLimits = limits[field as NumericFieldNameSchema<T>]
-    const bound = getViolatedBound(value, fieldLimits)
-    if (isDefined(bound)) {
+    const violation = getViolatedLimit(value, fieldLimits)
+    if (isDefined(violation)) {
+      const { bound } = violation
       issues = {
         ...issues,
         [field]: {
@@ -34,17 +36,4 @@ export const getLimitIssues = <T extends HasTypeSchema<string>>(
     }
   }
   return issues
-}
-
-const getViolatedBound = (
-  value: number,
-  limits: NumericFieldLimitsSchema | undefined,
-): NumericBoundSchema | undefined => {
-  if (isDefined(limits?.min) && limits.min.value.gt(value)) {
-    return limits.min
-  }
-  if (isDefined(limits?.max) && limits.max.value.lt(value)) {
-    return limits.max
-  }
-  return undefined
 }

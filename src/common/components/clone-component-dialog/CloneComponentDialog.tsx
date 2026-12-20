@@ -1,7 +1,9 @@
-import { Accordion, Box } from '@chakra-ui/react'
+import { Accordion, Box, Grid, Text } from '@chakra-ui/react'
 import { useCallback, useMemo, useState, type FC } from 'react'
+import { useAssembly } from '../../hooks/useAssembly'
 import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
 import { useTranslation } from '../../hooks/useTranslation'
+import { cloneActionOrder } from '../../operations/assembly/utils/cloneComponentActions'
 import {
   createCloneComponentParams,
   getCloneComponentSelection,
@@ -9,26 +11,30 @@ import {
   type CloneComponentSelection,
 } from '../../operations/assembly/utils/cloneComponentSelection'
 import type { ComponentSchema } from '../../schemas/components'
-import type { CloneComponentParamsSchema } from '../../schemas/operations'
-import type { AssemblySchema } from '../../schemas/subProject'
+import type {
+  CloneActionSchema,
+  CloneComponentParamsSchema,
+  CloneRelatedModelSchema,
+  CloneSectionKey,
+} from '../../schemas/operations'
 import { EditDialog } from '../EditDialog'
 import { CloneSectionContent } from './CloneSectionContent'
-import type { CloneAction, CloneSectionKey } from './types'
 import { useCloneComponentSections } from './useCloneComponentSections'
 
 type CloneComponentDialogProps = {
   component: ComponentSchema
-  assembly: AssemblySchema
   isOpen: boolean
   onOpenChange: (isOpen: boolean) => void
 }
 
-export const CloneComponentDialog: FC<CloneComponentDialogProps> = ({ component, assembly, isOpen, onOpenChange }) => {
+const cloneDialogColumns = 'minmax(0, 1fr) repeat(3, 7rem)'
+
+export const CloneComponentDialog: FC<CloneComponentDialogProps> = ({ component, isOpen, onOpenChange }) => {
   const { t } = useTranslation()
+  const { assembly, accessor } = useAssembly()
   const { cloneComponent } = useAssemblyOperations(assembly.id)
-  const [params, setParams] = useState<CloneComponentParamsSchema>(() =>
-    createCloneComponentParams(assembly, component.id),
-  )
+  const [initialParams] = useState<CloneComponentParamsSchema>(() => createCloneComponentParams(assembly, component.id))
+  const [params, setParams] = useState<CloneComponentParamsSchema>(initialParams)
   const [expanded, setExpanded] = useState<string[]>([])
 
   const selection = useMemo<CloneComponentSelection>(
@@ -36,12 +42,12 @@ export const CloneComponentDialog: FC<CloneComponentDialogProps> = ({ component,
     [assembly, params],
   )
 
-  const sections = useCloneComponentSections(assembly, params, selection)
+  const sections = useCloneComponentSections(accessor, params, selection)
 
   const resetDraft = useCallback((): void => {
-    setParams(createCloneComponentParams(assembly, component.id))
+    setParams(initialParams)
     setExpanded([])
-  }, [assembly, component.id])
+  }, [initialParams])
 
   const handleSubmit = useCallback((): void => {
     cloneComponent(normalizeCloneComponentParams(assembly, params))
@@ -49,23 +55,23 @@ export const CloneComponentDialog: FC<CloneComponentDialogProps> = ({ component,
   }, [cloneComponent, assembly, params, onOpenChange])
 
   const handleChange = useCallback(
-    (key: CloneSectionKey, ids: string[], action: CloneAction): void => {
+    (key: CloneSectionKey, ids: string[], action: CloneActionSchema): void => {
       setParams((previous: CloneComponentParamsSchema): CloneComponentParamsSchema => {
-        const values: Record<string, { action: CloneAction }> = { ...previous[key] }
+        const values: Record<string, CloneRelatedModelSchema> = { ...previous[key] }
         for (const id of ids) {
           values[id] = { action }
         }
         return normalizeCloneComponentParams(assembly, {
           ...previous,
           [key]: values,
-        } as CloneComponentParamsSchema)
+        })
       })
     },
     [assembly],
   )
 
   const handleHeaderChange = useCallback(
-    (key: CloneSectionKey, ids: string[], action: CloneAction): void => {
+    (key: CloneSectionKey, ids: string[], action: CloneActionSchema): void => {
       handleChange(key, key === 'children' && action === 'clone' ? Object.keys(params.children) : ids, action)
     },
     [handleChange, params.children],
@@ -90,10 +96,19 @@ export const CloneComponentDialog: FC<CloneComponentDialogProps> = ({ component,
           value={expanded}
           onValueChange={(details) => setExpanded(details.value)}
         >
+          <Grid gridTemplateColumns={cloneDialogColumns} py="2" textStyle="xs" color="fg.muted">
+            <Box />
+            {cloneActionOrder.map((action) => (
+              <Text key={action} fontSize="sm" textAlign="center">
+                {t.dialogs.cloneComponent.actions[action]}
+              </Text>
+            ))}
+          </Grid>
           {sections.map((section) => (
             <CloneSectionContent
               key={section.key}
               section={section}
+              columns={cloneDialogColumns}
               onChange={handleChange}
               onHeaderChange={handleHeaderChange}
             />

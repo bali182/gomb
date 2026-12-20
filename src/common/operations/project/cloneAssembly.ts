@@ -57,7 +57,13 @@ export const cloneAssembly = (
   const components = Object.fromEntries(
     Object.values(cloneResult.clonedComponents).map((component): [string, ComponentSchema] => [
       component.id,
-      narrowers.is.pocket(component) ? { ...component, openingId: idMappings[component.openingId] } : component,
+      narrowers.is.pocket(component)
+        ? {
+            ...component,
+            openingId: idMappings[component.openingId],
+            itemIds: component.itemIds.map((id) => idMappings[id]),
+          }
+        : component,
     ]),
   )
 
@@ -95,6 +101,12 @@ export const cloneAssembly = (
         root: cloneResult.clonedRootId,
         stitchLines: cloneResult.clonedStitchLines,
         defaultPocketOpening: idMappings[sourceAssembly.defaultPocketOpening],
+        pocketItems: Object.fromEntries(
+          Object.values(sourceAssembly.pocketItems).map((item) => [
+            idMappings[item.id],
+            { ...item, id: idMappings[item.id] },
+          ]),
+        ),
         pocketOpenings: Object.fromEntries(
           Object.values(sourceAssembly.pocketOpenings).map((opening): [string, PocketOpeningSchema] => [
             idMappings[opening.id],

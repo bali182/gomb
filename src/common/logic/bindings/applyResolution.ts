@@ -6,7 +6,7 @@ import type { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { has } from '../../utils/has'
 import { isDefined } from '../../utils/isDefined'
-import { getBindingFieldValue, setBindingFieldValue } from './bindingFieldValues'
+import { areBindingValuesEqual, getBindingFieldValue, setBindingFieldValue } from './bindingFieldValues'
 
 type ApplyResolutionParams = {
   input: AssemblySchema
@@ -80,6 +80,8 @@ const getBindingModelChange = (
   field: BindingFieldSchema,
 ): ChangeSchema<ModelObjectSchema> | undefined => {
   switch (field.type) {
+    case 'pocket-item-binding-field':
+      return diff.pocketItems[field.modelId]
     case 'root-panel-binding-field':
     case 'guide-binding-field':
     case 'panel-binding-field':
@@ -108,7 +110,7 @@ const getChangedValues = (fields: readonly BindingFieldSchema[], diff: AssemblyD
     }
     const previousValue = getBindingFieldValue(change.before, bindingField)
     const value = getBindingFieldValue(change.after, bindingField)
-    if (!Object.is(previousValue, value)) {
+    if (!areBindingValuesEqual(previousValue, value)) {
       values.push(value)
     }
   }
@@ -139,7 +141,7 @@ const selectChangedValue = (
   fallback: BindingValueSchema,
 ): BindingValueSchema => {
   const first = values[0]
-  return values.every((value) => Object.is(value, first)) ? first : fallback
+  return values.every((value) => areBindingValuesEqual(value, first)) ? first : fallback
 }
 
 const isValidReference = (
@@ -148,10 +150,16 @@ const isValidReference = (
   value: BindingValueSchema,
 ): boolean => {
   const accessor = accessors.assembly(assembly)
-  const model = accessor.binding.model(bindingField)
-  const group = bindingFieldCompatibility[model.type][bindingField.field]
-  if (group === 'reference:pocket-opening') {
-    return typeof value === 'string' && isDefined(accessor.optional.pocketOpening.byId(value))
+  switch (bindingField.field) {
+    case 'openingId':
+      return typeof value === 'string' && isDefined(accessor.optional.pocketOpening.byId(value))
+    case 'itemIds':
+      return (
+        Array.isArray(value) &&
+        new Set(value).size === value.length &&
+        value.every((id) => isDefined(accessor.optional.pocketItem.byId(id)))
+      )
+    default:
+      return true
   }
-  return true
 }

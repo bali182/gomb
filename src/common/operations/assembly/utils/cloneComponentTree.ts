@@ -158,6 +158,7 @@ const createComponentClone = (
   }
   return {
     ...sourceComponent,
+    ...(narrowers.is.pocket(sourceComponent) ? { itemIds: [...sourceComponent.itemIds] } : {}),
     children: settings.cloneComponentTree ? sourceComponent.children.map((childId) => idMappings[childId]) : [],
     id: clonedComponentId,
     name: clonedComponentName,

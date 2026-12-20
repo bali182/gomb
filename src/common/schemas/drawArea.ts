@@ -1,7 +1,8 @@
-import { AssemblySelectionContextValue } from '../contexts/AssemblySelectionContext'
 import { ComponentSchema, PocketSchema } from './components'
 import type { ExportElementSchema } from './export'
 import { HoleSchema } from './hole'
+import type { PocketItemSchema } from './pocketItem'
+import type { AssemblySelectionSchema } from './selection'
 import { ResolvedStitchLineSchema, StitchLineSchema } from './stitching'
 
 export type DrawAreaComponentBackgroundStyleParams = {
@@ -15,6 +16,7 @@ export type DrawAreaComponentStyleParams = {
 }
 
 export type DrawAreaPocketItemStyleParams = {
+  pocketItem: PocketItemSchema
   owner: PocketSchema
 }
 
@@ -94,7 +96,7 @@ export type DrawAreaContextValue = {
   flipRootPanelFace?: () => void
   isInteractive: boolean
   isShowingPocketItems: boolean
-  selection: AssemblySelectionContextValue
+  selection: AssemblySelectionSchema
   selectionStyles: DrawAreaSelectionStyles
   holeStyles: DrawAreaHoleStyles
   stitchLineStyles: DrawAreaStitchLineStyles

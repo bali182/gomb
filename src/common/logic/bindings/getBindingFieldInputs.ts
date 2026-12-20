@@ -6,6 +6,7 @@ import type {
   OpticalIllusionPocketOpeningBindingFieldNameSchema,
   PanelBindingFieldNameSchema,
   PocketClusterBindingFieldNameSchema,
+  PocketItemBindingFieldNameSchema,
   RecessedPocketOpeningBindingFieldNameSchema,
   RootPanelBindingFieldNameSchema,
   RootPanelFaceBindingFieldNameSchema,
@@ -22,6 +23,7 @@ import type {
   OpticalIllusionPocketOpeningBindingFieldInputSchema,
   PanelBindingFieldInputSchema,
   PocketClusterBindingFieldInputSchema,
+  PocketItemBindingFieldInputSchema,
   RecessedPocketOpeningBindingFieldInputSchema,
   RootPanelBindingFieldInputSchema,
   RootPanelFaceBindingFieldInputSchema,
@@ -139,8 +141,7 @@ export const getBindingFieldInputs = (model: ModelObjectSchema): BindingFieldInp
         'mainAxisAnchor',
         'layoutGap',
         'openingId',
-        'itemId',
-        'itemOrientation',
+        'itemIds',
         'itemCrossAxisOffset',
         'itemOpeningOffset',
       ]
@@ -157,8 +158,7 @@ export const getBindingFieldInputs = (model: ModelObjectSchema): BindingFieldInp
         'tPocketTabWidth',
         'tPocketTaper',
         'openingId',
-        'itemId',
-        'itemOrientation',
+        'itemIds',
         'itemCrossAxisOffset',
         'itemOpeningOffset',
       ]
@@ -266,6 +266,23 @@ export const getBindingFieldInputs = (model: ModelObjectSchema): BindingFieldInp
       return fields.map(
         (field): TPocketStitchLineBindingFieldInputSchema => ({
           type: 't-pocket-stitch-line-binding-field',
+          modelId: model.id,
+          field,
+        }),
+      )
+    }
+    case 'pocket-item': {
+      const fields: PocketItemBindingFieldNameSchema[] = [
+        'width',
+        'height',
+        'topLeftRadius',
+        'topRightRadius',
+        'bottomLeftRadius',
+        'bottomRightRadius',
+      ]
+      return fields.map(
+        (field): PocketItemBindingFieldInputSchema => ({
+          type: 'pocket-item-binding-field',
           modelId: model.id,
           field,
         }),

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createBaseOperationParams } from '../../operations/assembly/testUtils'
 import { updateComponent } from '../../operations/assembly/updateComponent'
+import { updatePocketItem } from '../../operations/assembly/updatePocketItem'
 import { updateStitchLine } from '../../operations/assembly/updateStitchLine'
 import type { BindingFieldSchema, EqualBindingSchema, PanelBindingFieldSchema } from '../../schemas/bindings'
 import type { AssemblySchema } from '../../schemas/subProject'
@@ -37,6 +38,19 @@ const fixture = (bindings: Record<string, EqualBindingSchema>): AssemblySchema =
       d.componentBoundsStitchLine({ id: 's1', targetId: 'a', targetType: 'component', stitchMargin: 5 }),
       d.componentBoundsStitchLine({ id: 's2', targetId: 'b', targetType: 'component', stitchMargin: 5 }),
     ],
+    pocketItems: [
+      {
+        id: 'item',
+        type: 'pocket-item',
+        name: 'Card',
+        width: 10,
+        height: 10,
+        topLeftRadius: 0,
+        topRightRadius: 0,
+        bottomLeftRadius: 0,
+        bottomRightRadius: 0,
+      },
+    ],
     bindings,
   })
 const setWidth = (assembly: AssemblySchema, id: string, width: number): AssemblySchema =>
@@ -60,6 +74,23 @@ describe('applyResolution before patching', () => {
     expect(result.components.d).toBe(before.components.d)
     expect(before).toEqual(snapshot)
     expect(accessors.assembly(input).component.panel('a').width).toBe(10)
+  })
+
+  it('propagates width edits between a panel and a pocket item in either direction', () => {
+    const source = fixture({
+      linked: equal('linked', [
+        field('a'),
+        { id: 'item-width', type: 'pocket-item-binding-field', modelId: 'item', field: 'width' },
+      ]),
+    })
+    const resizedItem = updatePocketItem(createBaseOperationParams(source), {
+      pocketItem: { ...accessors.assembly(source).pocketItem.byId('item'), width: 42 },
+    })
+    const afterItemEdit = resolveEdit(source, resizedItem)
+    expect(accessors.assembly(afterItemEdit).component.panel('a').width).toBe(42)
+
+    const afterPanelEdit = resolveEdit(afterItemEdit, setWidth(afterItemEdit, 'a', 65))
+    expect(accessors.assembly(afterPanelEdit).pocketItem.byId('item').width).toBe(65)
   })
 
   it('propagates multiple equal writes, but resolves conflicting writes from the first current field', () => {
@@ -217,52 +248,6 @@ describe('applyResolution before patching', () => {
     })
     const result = resolveEdit(before, input)
     expect(accessors.assembly(result).component.panel('a').mainAxisAnchor).toBe('end')
-  })
-
-  it('clears linked item references while retaining each pocket orientation and offsets', () => {
-    const before = d.assembly({
-      frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
-      id: 'sub',
-      root: d.rootPanel({ id: 'root' }),
-      components: [
-        d.pocketCluster({ id: 'cluster', children: ['a', 'b'] }),
-        d.tPocket({
-          id: 'a',
-          itemId: 'ID-1',
-          itemOrientation: 'portrait',
-          itemCrossAxisOffset: 5,
-          itemOpeningOffset: 7,
-        }),
-        d.tPocket({
-          id: 'b',
-          itemId: 'ID-1',
-          itemOrientation: 'portrait',
-          itemCrossAxisOffset: 11,
-          itemOpeningOffset: 13,
-        }),
-      ],
-      bindings: {
-        linked: equal('linked', [
-          { id: 'a-item', type: 't-pocket-binding-field', modelId: 'a', field: 'itemId' },
-          { id: 'b-item', type: 't-pocket-binding-field', modelId: 'b', field: 'itemId' },
-        ]),
-      },
-    })
-    const input = updateComponent(createBaseOperationParams(before), {
-      component: { ...accessors.assembly(before).component.tPocket('a'), itemId: undefined },
-    })
-    const result = resolveEdit(before, input)
-    expect(accessors.assembly(result).component.tPocket('a')).toMatchObject({
-      itemOrientation: 'portrait',
-      itemCrossAxisOffset: 5,
-      itemOpeningOffset: 7,
-    })
-    expect(accessors.assembly(result).component.tPocket('b')).toMatchObject({
-      itemOrientation: 'portrait',
-      itemCrossAxisOffset: 11,
-      itemOpeningOffset: 13,
-    })
-    expect(accessors.assembly(result).component.tPocket('b')).not.toHaveProperty('itemId')
   })
 })
 

@@ -1,11 +1,14 @@
+import type { TranslationSchema } from '../translations/translationSchema'
 import type { BindingPropertyEditSchema } from './bindingEditing'
 import { BindingSchema } from './bindings'
-import { FlipAxisSchema, HasCornerRadiusSchema, HasStretchSchema } from './common'
+import { FlipAxisSchema, HasColorSchema, HasCornerRadiusSchema, HasStretchSchema, OrientationSchema } from './common'
 import { ComponentSchema } from './components'
 import { BindingFieldInputSchema, ModelObjectFactorySchema, ReadonlyModelObjectFactorySchema } from './factory'
 import { HoleSchema } from './hole'
 import { IdGeneratorSchema, NameGeneratorSchema } from './idGenerator'
 import { ModelObjectSchema } from './modelObject'
+import type { PocketItemSchema } from './pocketItem'
+import type { PocketItemTemplateSchema } from './pocketItemTemplate'
 import { PocketOpeningSchema } from './pocketOpening'
 import { ProjectSchema } from './project'
 import { GlobalSettingsSchema } from './settings'
@@ -21,6 +24,7 @@ export type BaseAssemblyOperationParamsSchema = {
   project: ProjectSchema
   assembly: AssemblySchema
   settings: GlobalSettingsSchema
+  t: TranslationSchema
   id: IdGeneratorSchema
   name: NameGeneratorSchema
   factory: ModelObjectFactorySchema
@@ -78,6 +82,11 @@ export type AddHoleParamsSchema = {
   targetId: string
 }
 
+export type AddPocketItemParamsSchema = HasColorSchema & {
+  template: PocketItemTemplateSchema
+  orientation: OrientationSchema
+}
+
 export type AddPocketOpeningParamsSchema = {
   type: PocketOpeningSchema['type']
 }
@@ -100,20 +109,11 @@ export type AddStitchLineToComponentParamsSchema = {
 
 export type AddStitchLineParamsSchema = AddStitchLineToHoleParamsSchema | AddStitchLineToComponentParamsSchema
 
-export type CloneRelatedModelActionSchema = 'clone' | 'ignore'
-export type CloneRelatedBindingActionSchema = 'bind-separately' | 'add-to-existing' | 'ignore'
-export type ClonePocketOpeningActionSchema = 'keep-original' | 'clone' | 'set-to-default'
+export type CloneActionSchema = 'original' | 'clone' | 'skip'
+export type CloneSectionKey = 'children' | 'holes' | 'stitchLines' | 'pocketItems' | 'pocketOpenings' | 'bindings'
 
 export type CloneRelatedModelSchema = {
-  action: CloneRelatedModelActionSchema
-}
-
-export type CloneRelatedBindingSchema = {
-  action: CloneRelatedBindingActionSchema
-}
-
-export type CloneRelatedPocketOpeningSchema = {
-  action: ClonePocketOpeningActionSchema
+  action: CloneActionSchema
 }
 
 export type CloneComponentParamsSchema = {
@@ -121,8 +121,9 @@ export type CloneComponentParamsSchema = {
   children: Record<string, CloneRelatedModelSchema>
   holes: Record<string, CloneRelatedModelSchema>
   stitchLines: Record<string, CloneRelatedModelSchema>
-  pocketOpenings: Record<string, CloneRelatedPocketOpeningSchema>
-  bindings: Record<string, CloneRelatedBindingSchema>
+  pocketOpenings: Record<string, CloneRelatedModelSchema>
+  pocketItems: Record<string, CloneRelatedModelSchema>
+  bindings: Record<string, CloneRelatedModelSchema>
 }
 
 export type CloneHoleParamsSchema = {
@@ -130,6 +131,14 @@ export type CloneHoleParamsSchema = {
 }
 
 export type CloneStitchLineParamsSchema = {
+  id: string
+}
+
+export type ClonePocketItemParamsSchema = {
+  id: string
+}
+
+export type RotatePocketItemParamsSchema = {
   id: string
 }
 
@@ -146,6 +155,10 @@ export type DeleteHoleParamsSchema = {
 }
 
 export type DeleteStitchLineParamsSchema = {
+  id: string
+}
+
+export type DeletePocketItemParamsSchema = {
   id: string
 }
 
@@ -186,6 +199,17 @@ export type MoveComponentParamsSchema = {
   beforeComponentId: string | undefined
 }
 
+export type InsertPocketItemParamsSchema = {
+  id: string
+  componentId: string
+  beforeItemId?: string
+}
+
+export type RemovePocketItemParamsSchema = {
+  id: string
+  pocketId: string
+}
+
 export type MoveHoleParamsSchema = {
   id: string
   targetComponentId: string
@@ -217,6 +241,10 @@ export type UpdateStitchLineParamsSchema = {
   stitchLine: StitchLineSchema
 }
 
+export type UpdatePocketItemParamsSchema = {
+  pocketItem: PocketItemSchema
+}
+
 export type UpdatePocketOpeningParamsSchema = {
   opening: PocketOpeningSchema
 }
@@ -226,6 +254,6 @@ export type FlipParamsSchema = {
   axis: FlipAxisSchema
 }
 
-export type AssemblyHistoryEntitySchema = 'component' | 'hole' | 'stitch-line' | 'opening'
+export type AssemblyHistoryEntitySchema = 'component' | 'hole' | 'stitch-line' | 'opening' | 'pocket-item'
 
 export type AssemblyHistoryThrottleKeySchema = `${AssemblyHistoryEntitySchema}:${string}`

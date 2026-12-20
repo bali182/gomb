@@ -20,6 +20,7 @@ import type { DrawAreaComponentBackgroundStyleParams, DrawAreaComponentStylePara
 import type { PathSchema } from '../../schemas/geometry'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
+import { selection as selectionIds } from '../../utils/selection/selection'
 import { SvgComponentLayers } from './SvgComponentLayers'
 
 type PocketItemStitchMaskProps = {
@@ -166,7 +167,10 @@ const PocketItemStitchMaskComponent: FC<PocketItemStitchMaskComponentProps> = ({
       return <SvgComponentLayers content={componentPath} after={children} />
     case 'computed-pocket-cluster': {
       const isEmpty = computed.children.length === 0
-      const isActive = selection.isSelected(component) || selection.isHovered(component)
+      const { selected, hovered } = selection
+      const isActive =
+        (isDefined(selected) && selectionIds.matches.component(selected, component)) ||
+        (isDefined(hovered) && selectionIds.matches.component(hovered, component))
       return (
         <>
           {(isEmpty ? isInteractive : isActive) && componentPath}
@@ -176,20 +180,23 @@ const PocketItemStitchMaskComponent: FC<PocketItemStitchMaskComponentProps> = ({
     }
     case 'computed-front-pocket':
     case 'computed-t-pocket': {
-      const itemStyleParams = { owner: accessor.component.pocket(componentId) }
+      const owner = accessor.component.pocket(componentId)
+      const items = direction === 'reverse' ? [...computed.items].reverse() : computed.items
       return (
         <SvgComponentLayers
           content={componentPath}
-          before={
-            isDefined(computed.item) && (
+          before={items.map((item) => {
+            const itemStyleParams = { owner, pocketItem: item.item }
+            return (
               <PocketItemStitchMaskPath
-                path={computed.item.path}
+                key={item.item.id}
+                path={item.path}
                 fill={pocketItemStyles.getMaskFillColor(itemStyleParams)}
                 stroke={pocketItemStyles.getMaskStrokeColor(itemStyleParams)}
                 strokeWidth={pocketItemStyles.getStrokeThickness(itemStyleParams)}
               />
             )
-          }
+          })}
           after={computed.type === 'computed-front-pocket' && children}
         />
       )

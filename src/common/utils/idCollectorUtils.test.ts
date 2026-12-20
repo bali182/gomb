@@ -15,7 +15,7 @@ describe('getProjectIds', () => {
             },
             root: 'root-reference',
             defaultPocketOpening: 'opening-reference',
-            components: { key: { id: 'component', children: ['child-reference'], itemId: 'ID-1' } },
+            components: { key: { id: 'component', children: ['child-reference'], itemIds: ['item-reference'] } },
             holes: [{ id: 'hole', componentId: 'owner-reference' }],
             stitchLines: [
               { id: 'stitch', targetId: 'target-reference', entryComponentId: 'entryComponentId-reference' },
@@ -69,7 +69,7 @@ describe('getSubProjectIds', () => {
         root: 'root-reference',
         defaultPocketOpening: 'opening-reference',
         bindings: { binding: { id: 'binding', fields: [{ id: 'member', modelId: 'model-reference' }] } },
-        components: { component: { id: 'component', children: ['child-reference'], itemId: 'ID-1' } },
+        components: { component: { id: 'component', children: ['child-reference'], itemIds: ['item-reference'] } },
         holes: [{ id: 'hole', componentId: 'owner-reference' }],
         stitchLines: [{ id: 'stitch', targetId: 'target-reference', entryComponentId: 'entryComponentId-reference' }],
         pocketOpenings: { opening: { id: 'opening' } },
@@ -98,4 +98,18 @@ it('appends all project IDs to the supplied set', () => {
   const ids = new Set(['existing'])
   expect(getProjectIds({ id: 'project', subProjects: [{ id: 'sub' }, { id: 'sub' }] }, ids)).toBe(ids)
   expect(ids).toEqual(new Set(['existing', 'project', 'sub']))
+})
+
+it('collects independent pocket item IDs including unreferenced objects', () => {
+  expect(
+    getSubProjectIds({
+      type: 'assembly',
+      pocketItems: {
+        first: { id: 'first' },
+        unused: { id: 'unused' },
+        incomplete: {},
+      },
+      components: { pocket: { type: 't-pocket', itemIds: ['external'] } },
+    }),
+  ).toEqual(new Set(['first', 'unused']))
 })

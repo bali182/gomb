@@ -3,8 +3,8 @@ import BigNumber from 'bignumber.js'
 import type { HasCornerRadiusSchema } from '../schemas/common'
 import type { CornerRadiusSchema } from '../schemas/geometry'
 
-export const getCornerRadius = (component: HasCornerRadiusSchema): CornerRadiusSchema => {
-  const { bottomLeftRadius, bottomRightRadius, topLeftRadius, topRightRadius } = component
+export const getCornerRadius = (component: Partial<HasCornerRadiusSchema>): CornerRadiusSchema => {
+  const { bottomLeftRadius = 0, bottomRightRadius = 0, topLeftRadius = 0, topRightRadius = 0 } = component
 
   return {
     topLeft: new BigNumber(topLeftRadius),

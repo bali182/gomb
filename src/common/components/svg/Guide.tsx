@@ -7,6 +7,7 @@ import { useGlobalSettings } from '../../hooks/useGlobalSettings'
 import { usePath } from '../../hooks/usePath'
 import type { GuideSchema } from '../../schemas/components'
 import type { DrawAreaComponentStyleParams } from '../../schemas/drawArea'
+import { selection as selectionIds } from '../../utils/selection/selection'
 import { Panel } from './Panel'
 import { PocketCluster } from './PocketCluster'
 import { PureSvgComponent } from './PureSvgComponent'
@@ -32,23 +33,24 @@ export const Guide: FC<GuideProps> = ({ componentId, nestingLevel }) => {
 
   const guide = useMemo<GuideSchema>(() => accessor.component.guide(componentId), [accessor.component, componentId])
 
-  const isActive = selection.isSelected(guide) || selection.isHovered(guide)
+  const selectionId = selectionIds.create.guide(guide.id)
+  const isActive = selection.selected === selectionId || selection.hovered === selectionId
   const isSelectable = isInteractive && isEmpty
   const style: DrawAreaComponentStyleParams = { component: guide }
 
   const handleClick = useCallback(
     (event: MouseEvent<SVGPathElement>): void => {
       event.stopPropagation()
-      select(guide)
+      select(selectionId)
     },
-    [guide, select],
+    [selectionId, select],
   )
 
   const handlePointerEnter = useCallback(
     (_event: PointerEvent<SVGPathElement>): void => {
-      hover(guide)
+      hover(selectionId)
     },
-    [guide, hover],
+    [selectionId, hover],
   )
   const handlePointerLeave = useCallback(
     (_event: PointerEvent<SVGPathElement>): void => {
@@ -58,7 +60,7 @@ export const Guide: FC<GuideProps> = ({ componentId, nestingLevel }) => {
   )
   return (
     <>
-      <g data-component-id={componentId}>
+      <g data-tree-draw-area-selection-id={selectionId}>
         {orderedChildren.map((child) => {
           switch (child.type) {
             case 'computed-panel':
@@ -79,7 +81,7 @@ export const Guide: FC<GuideProps> = ({ componentId, nestingLevel }) => {
           <>
             <PureSvgComponent
               mode={isActive ? 'hit-area' : 'normal'}
-              componentId={guide.id}
+              selectionId={selectionId}
               path={path}
               boundingRect={computed.boundingRect}
               fillColor="none"
@@ -97,7 +99,7 @@ export const Guide: FC<GuideProps> = ({ componentId, nestingLevel }) => {
               <SelectionPortal>
                 <PureSvgComponent
                   mode="selected"
-                  componentId={guide.id}
+                  selectionId={selectionId}
                   path={path}
                   boundingRect={computed.boundingRect}
                   fillColor="none"

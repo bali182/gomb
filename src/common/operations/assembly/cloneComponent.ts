@@ -2,13 +2,18 @@ import type { BindingFieldSchema, BindingSchema } from '../../schemas/bindings'
 import type { ComponentSchema } from '../../schemas/components'
 import type { HoleSchema } from '../../schemas/hole'
 import type { NameGeneratorSchema } from '../../schemas/idGenerator'
-import type { BaseAssemblyOperationParamsSchema, CloneComponentParamsSchema } from '../../schemas/operations'
+import type {
+  BaseAssemblyOperationParamsSchema,
+  CloneComponentParamsSchema,
+  CloneSectionKey,
+} from '../../schemas/operations'
 import type { PocketOpeningSchema } from '../../schemas/pocketOpening'
 import type { StitchLineSchema } from '../../schemas/stitching'
 import type { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
+import { cloneActionsBySection } from './utils/cloneComponentActions'
 import {
   getCloneComponentSelection,
   normalizeCloneComponentParams,
@@ -36,6 +41,7 @@ export const cloneComponent = (
   if (sourceIndex < 0 || !selection.valid) {
     return assembly
   }
+  assertValidCloneActions(params, normalized)
   const idMappings = getCloneIdMappings(assembly, idGenerator)
   const clonedComponents = cloneSelectedComponents(assembly, normalized, selection, idMappings, nameGenerator)
   return {
@@ -56,6 +62,23 @@ export const cloneComponent = (
     stitchLines: cloneSelectedStitchLines(assembly, selection, idMappings, nameGenerator),
     pocketOpenings: cloneSelectedOpenings(assembly, selection, idMappings, nameGenerator),
     bindings: cloneSelectedBindings(assembly, normalized, selection, idMappings),
+  }
+}
+
+const assertValidCloneActions = (params: CloneComponentParamsSchema, normalized: CloneComponentParamsSchema): void => {
+  for (const section of Object.keys(cloneActionsBySection) as CloneSectionKey[]) {
+    for (const [id, { action }] of Object.entries(params[section])) {
+      const isAvailableInSection = cloneActionsBySection[section].includes(action)
+      const skipsRequiredComponent =
+        section === 'children' &&
+        action === 'skip' &&
+        (id === params.rootId || normalized.children[id]?.action === 'clone')
+      const hasUnavailableBindingAction =
+        section === 'bindings' && action !== 'skip' && normalized.bindings[id]?.action !== action
+      if (!isAvailableInSection || skipsRequiredComponent || hasUnavailableBindingAction) {
+        throw new Error(`Invalid clone action "${action}" for ${section} "${id}"`)
+      }
+    }
   }
 }
 
@@ -84,6 +107,7 @@ const cloneSelectedComponents = (
     result[cloned.id] = narrowers.is.pocket(cloned)
       ? {
           ...cloned,
+          itemIds: cloned.itemIds.filter((itemId) => params.pocketItems[itemId]?.action !== 'skip'),
           openingId: getClonedOpeningId(assembly, params, cloned.openingId, idMappings),
         }
       : cloned
@@ -100,9 +124,9 @@ const getClonedOpeningId = (
   switch (params.pocketOpenings[openingId]?.action) {
     case 'clone':
       return idMappings[openingId]
-    case 'set-to-default':
+    case 'skip':
       return accessors.assembly(assembly).pocketOpening.defaultOpening().id
-    case 'keep-original':
+    case 'original':
     default:
       return openingId
   }
@@ -180,22 +204,22 @@ const cloneSelectedBindings = (
 ): Record<string, BindingSchema> => {
   let bindings = assembly.bindings
   for (const row of selection.bindings) {
-    const action = params.bindings[row.binding.id]?.action ?? 'ignore'
-    if (action === 'ignore') {
+    const action = params.bindings[row.binding.id]?.action ?? 'skip'
+    if (action === 'skip') {
       continue
     }
     const fields = row.fields.map(
       (field): BindingFieldSchema => ({ ...field, id: idMappings[field.id], modelId: idMappings[field.modelId] }),
     )
     switch (action) {
-      case 'add-to-existing': {
+      case 'original': {
         bindings = {
           ...bindings,
           [row.binding.id]: { ...row.binding, fields: [...row.binding.fields, ...fields] },
         }
         break
       }
-      case 'bind-separately': {
+      case 'clone': {
         const id = idMappings[row.binding.id]
         bindings = { ...bindings, [id]: { ...row.binding, id, fields } }
         break

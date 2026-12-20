@@ -2,6 +2,7 @@ import {
   AnchorSchema,
   HasAnchorsSchema,
   HasAutoDimensionsSchema,
+  HasColorSchema,
   HasCornerRadiusSchema,
   HasIdentitySchema,
   HasOffAxisAnchor,
@@ -10,11 +11,6 @@ import {
   HasTypeSchema,
   HasXYOffsetSchema,
 } from './common'
-import { PocketItemIdSchema, PocketItemOrientationSchema } from './pocketItem'
-
-export type HasColorSchema = {
-  color?: string
-}
 
 export type BaseComponentSchema = HasIdentitySchema & HasColorSchema
 
@@ -95,10 +91,8 @@ export type PocketsSchema = {
 }
 
 export type HasPocketItemSchema = {
-  /** Optional card or banknote shown in this pocket. */
-  itemId?: PocketItemIdSchema
-  /** Orientation on screen, independent of the pocket opening direction. */
-  itemOrientation: PocketItemOrientationSchema
+  /** Ordered references to independent pocket items. */
+  itemIds: string[]
   /** Signed offset from the pocket center across the opening direction, in mm. */
   itemCrossAxisOffset: number
   /** Offset from the closed pocket edge toward the opening, in mm (min 0). */

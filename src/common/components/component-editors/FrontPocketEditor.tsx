@@ -1,20 +1,26 @@
-import { Tabs } from '@chakra-ui/react'
-import { useCallback, useMemo, type FC } from 'react'
+import { Tabs, type TabsValueChangeDetails } from '@chakra-ui/react'
+import { useCallback, useLayoutEffect, useMemo, type FC } from 'react'
 import { PocketEditorTabs } from '../../constants/editorTabs'
+import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
 import { useEditableModelsContext } from '../../contexts/EditableModelsContext'
 import { useAssembly } from '../../hooks/useAssembly'
 import { useCombinedIssues } from '../../hooks/useCombinedIssues'
 import { useComponentLimitIssues } from '../../hooks/useComponentLimitIssues'
 import { useFloatingEditorTab } from '../../hooks/useFloatingEditorTab'
+import { useFloatingEditorTabs } from '../../hooks/useFloatingEditorTabs'
 import { useTranslation } from '../../hooks/useTranslation'
 import type { HasCornerRadiusSchema } from '../../schemas/common'
 import type { FrontPocketSchema } from '../../schemas/components'
 import type { IssuesSchema } from '../../schemas/issues'
+import type { PocketItemSchema } from '../../schemas/pocketItem'
+import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
+import { selection as selectionIds } from '../../utils/selection/selection'
 import { SectionGroup } from '../common/SectionGroup'
-import { ContentsSection } from './sections/ContentsSection'
 import { CornerRadiusSection } from './sections/CornerRadiusSection'
 import { LayoutSection } from './sections/LayoutSection'
+import { PocketContentsPlacementSection } from './sections/PocketContentsPlacementSection'
+import { PocketItemsSection } from './sections/PocketItemsSection'
 import { PocketOpeningSection } from './sections/PocketOpeningSection'
 
 export const FrontPocketEditor: FC = () => {
@@ -23,6 +29,11 @@ export const FrontPocketEditor: FC = () => {
     useEditableModelsContext<FrontPocketSchema>()
   const component = models[selectedModelId]
   const { accessor } = useAssembly()
+  const { itemIds } = component
+  const items = useMemo<readonly PocketItemSchema[]>(
+    () => itemIds.map(accessor.optional.pocketItem.byId).filter(isDefined),
+    [accessor, itemIds],
+  )
   const parent = narrowers.assert.pocketCluster(accessor.component.parent(component.id))
   const editable = editableModels[selectedModelId]
   const onChange = setModel[selectedModelId]
@@ -33,11 +44,32 @@ export const FrontPocketEditor: FC = () => {
     limitIssues as IssuesSchema<FrontPocketSchema>,
   )
 
+  const { selection } = useDrawAreaContext()
+  const { selected, select } = selection
+  const { setTab } = useFloatingEditorTabs()
+  const referencePocketId =
+    isDefined(selected) && selectionIds.is.pocketItemReference(selected)
+      ? selectionIds.resolve.pocketItemReference(accessor, selected)?.[0].id
+      : undefined
   const { activeTab, onTabChange } = useFloatingEditorTab({
     modelId: component.id,
     defaultTab: PocketEditorTabs.layout,
     tabs: PocketEditorTabs,
   })
+
+  useLayoutEffect(() => {
+    if (referencePocketId === component.id) {
+      setTab(component.id, PocketEditorTabs.contents)
+    }
+  }, [component.id, referencePocketId, selected, setTab])
+
+  const handleTabChange = useCallback(
+    (details: TabsValueChangeDetails): void => {
+      onTabChange(details)
+      select(selectionIds.create.frontPocket(component.id))
+    },
+    [component.id, onTabChange, select],
+  )
 
   const handleOpeningIdChange = useCallback(
     (openingId: string): void => onChange({ ...editable, openingId }),
@@ -57,7 +89,7 @@ export const FrontPocketEditor: FC = () => {
     }
   }, [parent.orientation])
   return (
-    <Tabs.Root value={activeTab} onValueChange={onTabChange}>
+    <Tabs.Root value={activeTab} onValueChange={handleTabChange}>
       <Tabs.List alignItems="center" pr="2">
         <Tabs.Trigger value={PocketEditorTabs.layout}>{t.project.editors.tabs.components.layout}</Tabs.Trigger>
         <Tabs.Trigger value={PocketEditorTabs.contents}>{t.project.editors.tabs.components.contents}</Tabs.Trigger>
@@ -78,16 +110,13 @@ export const FrontPocketEditor: FC = () => {
             issues={issues}
             onChange={onChange}
           />
-          <PocketOpeningSection
-            pocketId={component.id}
-            openingId={editable.openingId}
-            onOpeningIdChange={handleOpeningIdChange}
-          />
+          <PocketOpeningSection openingId={editable.openingId} onOpeningIdChange={handleOpeningIdChange} />
         </SectionGroup.Root>
       </Tabs.Content>
       <Tabs.Content value={PocketEditorTabs.contents} pt={0}>
         <SectionGroup.Root>
-          <ContentsSection<FrontPocketSchema>
+          <PocketItemsSection pocketId={editable.id} items={items} />
+          <PocketContentsPlacementSection<FrontPocketSchema>
             modelId={editable.id}
             orientation={parent.orientation}
             editable={editable}

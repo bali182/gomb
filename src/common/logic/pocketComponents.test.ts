@@ -4,6 +4,7 @@ import { getPatchedAssembly } from '../component-patches/getPatchedAssembly'
 import { POSITION_EPSILON } from '../constants/layout'
 import { defaultExportParams, defaultStitchingSettings } from '../defaultStates'
 import type { PocketOrientationSchema } from '../schemas/components'
+import type { PocketItemSchema } from '../schemas/pocketItem'
 import type { OpticalIllusionPocketOpeningSchema, SlantedPocketOpeningSchema } from '../schemas/pocketOpening'
 import type { AssemblySchema } from '../schemas/subProject'
 import { d } from '../testData'
@@ -144,18 +145,40 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])(
         const source = accessors.assembly(assembly)
         const changed: AssemblySchema = {
           ...assembly,
+          pocketItems: {
+            card: {
+              type: 'pocket-item',
+              id: 'card',
+              name: 'Card',
+              width: 85.6,
+              height: 53.98,
+              topLeftRadius: 3.18,
+              topRightRadius: 3.18,
+              bottomLeftRadius: 3.18,
+              bottomRightRadius: 3.18,
+            },
+            frontItem: {
+              type: 'pocket-item',
+              id: 'frontItem',
+              name: itemId,
+              width: itemId === 'HUF' ? 70 : 74,
+              height: itemId === 'HUF' ? 154 : 105,
+              topLeftRadius: 0,
+              topRightRadius: 0,
+              bottomLeftRadius: 0,
+              bottomRightRadius: 0,
+            },
+          } satisfies Record<string, PocketItemSchema>,
           components: {
             ...assembly.components,
             t1: {
               ...source.component.tPocket('t1'),
-              itemId: 'ID-1',
-              itemOrientation: 'landscape',
+              itemIds: ['card'],
               itemCrossAxisOffset: 3,
             },
             front: {
               ...source.component.frontPocket('front'),
-              itemId,
-              itemOrientation: 'portrait',
+              itemIds: ['frontItem'],
               itemOpeningOffset: 7,
             },
           },
@@ -163,12 +186,12 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])(
         const computed = accessors.computedAssembly(getComputedAssembly(changed, defaultStitchingSettings))
         const t = computed.component.tPocket('t1')
         const front = computed.component.frontPocket('front')
-        expect(t.item?.item.id).toBe('ID-1')
-        expect(computed.component.tPocket('t2').item).toBeUndefined()
-        expect(front.item?.item.id).toBe(itemId)
-        expect(t.item?.boundingRect.width.toNumber()).toBe(85.6)
-        expect(front.item?.boundingRect.width.toNumber()).toBe(itemId === 'HUF' ? 70 : 74)
-        expect(t.item?.boundingRect).not.toEqual(front.item?.boundingRect)
+        expect(t.items[0].item.id).toBe('card')
+        expect(computed.component.tPocket('t2').items).toEqual([])
+        expect(front.items[0].item.name).toBe(itemId)
+        expect(t.items[0].boundingRect.width.toNumber()).toBe(85.6)
+        expect(front.items[0].boundingRect.width.toNumber()).toBe(itemId === 'HUF' ? 70 : 74)
+        expect(t.items[0].boundingRect).not.toEqual(front.items[0].boundingRect)
       },
     )
     it('stores independent opening bounds under each pocket component', () => {

@@ -26,8 +26,9 @@ import {
 } from './computed'
 import type { BindingFieldInputSchema } from './factory'
 import { HoleSchema } from './hole'
-import { ComponentLimitsSchema, HoleLimitsSchema, StitchLineLimitsSchema } from './limits'
+import { ComponentLimitsSchema, HoleLimitsSchema, PocketItemLimitsSchema, StitchLineLimitsSchema } from './limits'
 import type { ModelObjectSchema } from './modelObject'
+import type { PocketItemSchema } from './pocketItem'
 import type { PocketOpeningSchema } from './pocketOpening'
 import { ComponentBoundsStitchLineSchema, StitchLineSchema, TPocketStitchLineSchema } from './stitching'
 import { ComputedSubProjectSchema, SubProjectSchema } from './subProject'
@@ -80,6 +81,7 @@ export type ComponentAccessorSchema = {
 
 export type StitchLineAccessorSchema = {
   byId(id: string): StitchLineSchema
+  stitchLines(): readonly StitchLineSchema[]
   bounds(id: string): ComponentBoundsStitchLineSchema
   tPocket(id: string): TPocketStitchLineSchema
   ownerPocketCluster(id: string): PocketClusterSchema
@@ -88,6 +90,12 @@ export type StitchLineAccessorSchema = {
   defaultExitComponentId(stitchLineId: string): string
   entryComponent(stitchLineId: string, pocketId?: string): ComponentSchema
   exitComponent(stitchLineId: string): ComponentSchema
+  names(): Set<string>
+}
+
+export type PocketItemAccessorSchema = {
+  byId(id: string): PocketItemSchema
+  pocketItems(): readonly PocketItemSchema[]
   names(): Set<string>
 }
 
@@ -135,6 +143,7 @@ export type ComputedHoleAccessorSchema = {
 }
 
 export type AssemblyLimitsAccessorSchema = {
+  pocketItem(id: string): PocketItemLimitsSchema
   component(id: string): ComponentLimitsSchema
   hole(id: string): HoleLimitsSchema
   stitchLine(id: string): StitchLineLimitsSchema
@@ -150,6 +159,7 @@ export type BindingAccessorSchema = {
 
 export type OptionalAssemblyAccessorSchema = {
   binding: OptionalAccessorSchema<BindingAccessorSchema>
+  pocketItem: OptionalAccessorSchema<PocketItemAccessorSchema>
   pocketOpening: OptionalAccessorSchema<PocketOpeningAccessorSchema>
   component: OptionalAccessorSchema<ComponentAccessorSchema>
   stitchLine: OptionalAccessorSchema<StitchLineAccessorSchema>
@@ -158,6 +168,7 @@ export type OptionalAssemblyAccessorSchema = {
 
 export type AssemblyAccessorSchema = {
   binding: BindingAccessorSchema
+  pocketItem: PocketItemAccessorSchema
   pocketOpening: PocketOpeningAccessorSchema
   component: ComponentAccessorSchema
   stitchLine: StitchLineAccessorSchema

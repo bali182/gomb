@@ -7,8 +7,8 @@ import { useAssembly } from '../../hooks/useAssembly'
 import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
 import { portalRef } from '../../portalRefs'
 import type { HoleSchema } from '../../schemas/hole'
+import { treeNodeIdFactory } from '../../utils/factory/treeIdFactory'
 import { noop } from '../../utils/noop'
-import { getHoleNodeId } from '../component-tree/utils/treeNodeIds'
 import { ActionsMenuSection } from './ActionsMenuSection'
 import {
   CloneMenuItem,
@@ -38,7 +38,7 @@ export const HoleActionsMenu: FC<HoleActionsMenuProps> = ({ hole, size, onDelete
 
   const handleAddStitchLine = useCallback((): void => {
     addStitchLine({ targetType: 'hole', targetId: hole.id })
-    expand(getHoleNodeId(hole.id))
+    expand(treeNodeIdFactory.components.hole(hole.id))
   }, [addStitchLine, hole.id, expand])
 
   const hasBindings = useMemo<boolean>(() => accessor.binding.byModel(hole.id).length > 0, [accessor, hole.id])
@@ -48,8 +48,8 @@ export const HoleActionsMenu: FC<HoleActionsMenuProps> = ({ hole, size, onDelete
   }, [deleteModelBindingFields, hole.id])
 
   const handleEditBindings = useCallback((): void => {
-    openDialog({ type: 'edit-bindings', source: hole, assembly })
-  }, [openDialog, hole, assembly])
+    openDialog({ type: 'edit-bindings', source: hole })
+  }, [openDialog, hole])
 
   const handleClone = useCallback((): void => {
     cloneHole({ id: hole.id })

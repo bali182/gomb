@@ -3,7 +3,7 @@ import type BigNumber from 'bignumber.js'
 import { HasComponentReferenceSchema, HasStitchLineReferenceSchema, HasTargetSchema, HasTypeSchema } from './common'
 import type { HasChildrenSchema } from './components'
 import { CornerRadiusSchema, LineSchema, PathSchema, PointSchema, RectSchema } from './geometry'
-import { PocketItemSchema } from './pocketItem'
+import type { PocketItemSchema } from './pocketItem'
 import {
   HasEntryComponentSchema,
   HasExitComponentSchema,
@@ -26,6 +26,10 @@ export type HasPathSchema = {
   path: PathSchema
 }
 
+export type HasOpeningPathSchema = {
+  openingPath: PathSchema
+}
+
 export type HasBoundingRectSchema = {
   boundingRect: RectSchema
 }
@@ -43,7 +47,7 @@ export type HasComputedLayoutGapSchema = {
 }
 
 export type HasComputedPocketItemSchema = {
-  item?: ComputedPocketItemSchema
+  items: ComputedPocketItemSchema[]
 }
 
 export type BaseComputedSchema = HasComponentReferenceSchema & HasPathSchema & HasBoundingRectSchema
@@ -67,6 +71,7 @@ export type ComputedPanelSchema = HasTypeSchema<'computed-panel'> &
 
 export type ComputedFrontPocketSchema = HasTypeSchema<'computed-front-pocket'> &
   BaseComputedSchema &
+  HasOpeningPathSchema &
   HasComputedCornerRadiusSchema &
   HasChildrenSchema &
   HasComputedLayoutGapSchema &
@@ -74,6 +79,7 @@ export type ComputedFrontPocketSchema = HasTypeSchema<'computed-front-pocket'> &
 
 export type ComputedTPocketSchema = HasTypeSchema<'computed-t-pocket'> &
   BaseComputedSchema &
+  HasOpeningPathSchema &
   HasComputedCornerRadiusSchema &
   HasChildrenSchema &
   HasComputedPocketItemSchema

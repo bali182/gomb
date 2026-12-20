@@ -1,24 +1,38 @@
 import { Box, Breadcrumb, Text } from '@chakra-ui/react'
 import { Fragment, useCallback, useMemo, type FC, type MouseEvent } from 'react'
 import { useDrawAreaContext } from '../contexts/DrawAreaContext'
+import { usePocketItemTemplates } from '../contexts/PocketItemTemplatesContext'
 import { useAssembly } from '../hooks/useAssembly'
 import type { ModelObjectSchema } from '../schemas/modelObject'
 import { getModelIcon } from '../utils/getModelIcon'
+import { getModelPath } from '../utils/getModelPath'
 import { isDefined } from '../utils/isDefined'
-import { narrowers } from '../utils/narrowers'
-import { getBindingModelPath } from './binding-editors/bindingFieldUtils'
+import { selection as selectionIds } from '../utils/selection/selection'
 
 export const SelectionBreadcrumb: FC = () => {
   const { selection } = useDrawAreaContext()
-  const { assembly } = useAssembly()
+  const { accessor } = useAssembly()
+  const { inferPocketItemType } = usePocketItemTemplates()
   const { selected } = selection
 
   const path = useMemo<ModelObjectSchema[]>(() => {
-    if (!isDefined(selected) || narrowers.is.binding(selected) || narrowers.is.pocketOpening(selected)) {
+    if (!isDefined(selected)) {
       return []
     }
-    return getBindingModelPath(selected, assembly)
-  }, [selected, assembly])
+    if (selectionIds.is.pocketItemReference(selected)) {
+      const reference = selectionIds.resolve.pocketItemReference(accessor, selected)
+      return isDefined(reference) ? getModelPath(reference[0], accessor) : []
+    }
+    let model: ModelObjectSchema | undefined
+    if (selectionIds.is.component(selected)) {
+      model = selectionIds.resolve.component(accessor, selected)
+    } else if (selectionIds.is.stitchLine(selected)) {
+      model = selectionIds.resolve.stitchLine(accessor, selected)
+    } else if (selectionIds.is.hole(selected)) {
+      model = selectionIds.resolve.hole(accessor, selected)
+    }
+    return isDefined(model) ? getModelPath(model, accessor) : []
+  }, [selected, accessor])
 
   const preventFocusChange = useCallback((event: MouseEvent): void => {
     event.preventDefault()
@@ -44,7 +58,8 @@ export const SelectionBreadcrumb: FC = () => {
     >
       <Breadcrumb.List flexWrap="nowrap" minWidth="0" overflow="hidden">
         {path.map((model, index) => {
-          const Icon = getModelIcon(model, assembly)
+          const Icon = getModelIcon(model, { accessor, inferPocketItemType })
+          const selectionId = selectionIds.create.assemblyItem(model)
           return (
             <Fragment key={model.id}>
               {index > 0 && <Breadcrumb.Separator flexShrink="0" />}
@@ -52,11 +67,11 @@ export const SelectionBreadcrumb: FC = () => {
                 <Breadcrumb.Link asChild minWidth="0" maxWidth="full">
                   <button
                     type="button"
-                    onPointerEnter={(): void => selection.hover(model)}
+                    onPointerEnter={(): void => selection.hover(selectionId)}
                     onPointerLeave={selection.clearHover}
                     onClick={(): void => {
                       selection.clearHover()
-                      selection.select(model)
+                      selection.select(selectionId)
                     }}
                   >
                     <Box as="span" flexShrink="0">

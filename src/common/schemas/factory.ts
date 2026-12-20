@@ -9,6 +9,7 @@ import type {
   OpticalIllusionPocketOpeningBindingFieldSchema,
   PanelBindingFieldSchema,
   PocketClusterBindingFieldSchema,
+  PocketItemBindingFieldSchema,
   RecessedPocketOpeningBindingFieldSchema,
   RootPanelBindingFieldSchema,
   RootPanelFaceBindingFieldNameSchema,
@@ -17,12 +18,18 @@ import type {
   TPocketBindingFieldSchema,
   TPocketStitchLineBindingFieldSchema,
 } from './bindings'
-import type { HasComponentReferenceSchema, HasComponentTargetSchema, HasName, HasTargetSchema } from './common'
+import type {
+  HasColorSchema,
+  HasComponentReferenceSchema,
+  HasComponentTargetSchema,
+  HasNameSchema,
+  HasTargetSchema,
+  OrientationSchema,
+} from './common'
 import type {
   ComponentSchema,
   FrontPocketSchema,
   GuideSchema,
-  HasColorSchema,
   PanelSchema,
   PocketClusterSchema,
   RootPanelFaceSchema,
@@ -30,6 +37,8 @@ import type {
   TPocketSchema,
 } from './components'
 import type { HoleSchema } from './hole'
+import type { PocketItemSchema } from './pocketItem'
+import type { PocketItemTemplateSchema } from './pocketItemTemplate'
 import type {
   OpticalIllusionPocketOpeningSchema,
   PocketOpeningSchema,
@@ -83,7 +92,7 @@ export type ReadonlyCreateRootPanelParamsSchema = HasReadonlyForbiddenIdsSchema 
 
 export type ReadonlyCreateRootPanelFaceParamsSchema = HasReadonlyForbiddenIdsSchema &
   HasReadonlyForbiddenNamesSchema &
-  HasName
+  HasNameSchema
 
 export type ReadonlyCreatePanelParamsSchema = HasReadonlyForbiddenIdsSchema &
   HasReadonlyForbiddenNamesSchema &
@@ -98,6 +107,13 @@ export type ReadonlyCreatePocketParamsSchema = HasReadonlyForbiddenIdsSchema &
   HasColorSchema & {
     openingId: string
   }
+export type ReadonlyCreatePocketItemParamsSchema = HasReadonlyForbiddenIdsSchema &
+  HasReadonlyForbiddenNamesSchema &
+  HasColorSchema & {
+    template: PocketItemTemplateSchema
+    orientation: OrientationSchema
+  }
+
 export type ReadonlyCreateHoleParamsSchema = HasReadonlyForbiddenIdsSchema &
   HasReadonlyForbiddenNamesSchema &
   HasComponentReferenceSchema
@@ -119,6 +135,8 @@ export type ReadonlyCreatePocketOpeningParamsSchema = HasReadonlyForbiddenIdsSch
 export type ReadonlyCreateBindingParamsSchema = HasReadonlyForbiddenIdsSchema & {
   type: BindingSchema['type']
 }
+
+export type PocketItemBindingFieldInputSchema = Omit<PocketItemBindingFieldSchema, 'id'>
 
 export type RootPanelBindingFieldInputSchema = Omit<RootPanelBindingFieldSchema, 'id'>
 
@@ -154,6 +172,7 @@ export type ComponentBoundsStitchLineBindingFieldInputSchema = Omit<ComponentBou
 export type TPocketStitchLineBindingFieldInputSchema = Omit<TPocketStitchLineBindingFieldSchema, 'id'>
 
 export type BindingFieldInputSchema =
+  | PocketItemBindingFieldInputSchema
   | RootPanelBindingFieldInputSchema
   | RootPanelFaceBindingFieldInputSchema
   | PanelBindingFieldInputSchema
@@ -232,7 +251,7 @@ export type CreateRootPanelParamsSchema = ReadonlyCreateRootPanelParamsSchema &
   HasForbiddenIdsSchema &
   HasForbiddenNamesSchema
 
-export type CreateRootPanelFaceParamsSchema = HasForbiddenIdsSchema & HasForbiddenNamesSchema & HasName
+export type CreateRootPanelFaceParamsSchema = HasForbiddenIdsSchema & HasForbiddenNamesSchema & HasNameSchema
 
 export type CreatePanelParamsSchema = ReadonlyCreatePanelParamsSchema & HasForbiddenIdsSchema & HasForbiddenNamesSchema
 
@@ -243,6 +262,10 @@ export type CreatePocketClusterParamsSchema = ReadonlyCreatePocketClusterParamsS
   HasForbiddenNamesSchema
 
 export type CreatePocketParamsSchema = ReadonlyCreatePocketParamsSchema &
+  HasForbiddenIdsSchema &
+  HasForbiddenNamesSchema
+
+export type CreatePocketItemParamsSchema = ReadonlyCreatePocketItemParamsSchema &
   HasForbiddenIdsSchema &
   HasForbiddenNamesSchema
 
@@ -343,6 +366,7 @@ export type ReadonlyModelObjectFactorySchema = {
     params: ReadonlyCreateComponentBoundsStitchLineParamsSchema,
   ): ComponentBoundsStitchLineSchema
   createTPocketStitchLine(params: ReadonlyCreateTPocketStitchLineParamsSchema): TPocketStitchLineSchema
+  createPocketItem(params: ReadonlyCreatePocketItemParamsSchema): PocketItemSchema
   createHole(params: ReadonlyCreateHoleParamsSchema): HoleSchema
   createPocketOpening(params: ReadonlyCreatePocketOpeningParamsSchema): PocketOpeningSchema
   createStraightPocketOpening(params: ReadonlyCreateStraightPocketOpeningParamsSchema): StraightPocketOpeningSchema
@@ -397,6 +421,7 @@ export type ModelObjectFactorySchema = {
   createStitchLine(params: CreateStitchLineParamsSchema): StitchLineSchema
   createComponentBoundsStitchLine(params: CreateComponentBoundsStitchLineParamsSchema): ComponentBoundsStitchLineSchema
   createTPocketStitchLine(params: CreateTPocketStitchLineParamsSchema): TPocketStitchLineSchema
+  createPocketItem(params: CreatePocketItemParamsSchema): PocketItemSchema
   createHole(params: CreateHoleParamsSchema): HoleSchema
   createPocketOpening(params: CreatePocketOpeningParamsSchema): PocketOpeningSchema
   createStraightPocketOpening(params: CreateStraightPocketOpeningParamsSchema): StraightPocketOpeningSchema

@@ -37,7 +37,13 @@ describe('getCommonBindingProperties', () => {
       'bottomLeftRadius',
       'bottomRightRadius',
     ])
-    expect(getCommonBindingProperties(source, [frontPocket, tPocket]).length).toBeGreaterThan(0)
+    const pocketContents = getCommonBindingProperties(source, [frontPocket, tPocket]).find(
+      (property) => property.field === 'itemIds',
+    )
+    expect(pocketContents?.fields).toEqual([
+      { type: 'front-pocket-binding-field', modelId: 'front', field: 'itemIds' },
+      { type: 't-pocket-binding-field', modelId: 'back', field: 'itemIds' },
+    ])
     expect(getCommonBindingProperties(source, [frontPocket, hole, tPocket])).toEqual([])
     expect(getCommonBindingProperties(source, [frontPocket, hole])).toEqual(pair)
   })

@@ -2,6 +2,7 @@ import type { BindingFieldBlockerDefinitionsSchema, BindingFieldBlockersSchema }
 import { narrowers } from '../../utils/narrowers'
 
 const definitions: BindingFieldBlockerDefinitionsSchema = {
+  'pocket-item': {},
   'root-panel': {},
   'root-panel-face': {
     layoutGap: (model) => (narrowers.assert.rootPanelFace(model).autoLayoutGap ? 'auto-layout-gap' : undefined),

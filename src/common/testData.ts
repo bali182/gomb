@@ -1,6 +1,6 @@
 import { defaultStitchingSettings } from './defaultStates'
 import type { BindingSchema } from './schemas/bindings'
-import { HasComponentReferenceSchema, HasComponentTargetSchema, HasId, HasTargetSchema } from './schemas/common'
+import { HasComponentReferenceSchema, HasComponentTargetSchema, HasIdSchema, HasTargetSchema } from './schemas/common'
 import type { GuideSchema } from './schemas/components'
 import {
   ComponentSchema,
@@ -12,6 +12,7 @@ import {
   TPocketSchema,
 } from './schemas/components'
 import { HoleSchema } from './schemas/hole'
+import type { PocketItemSchema } from './schemas/pocketItem'
 import type { PocketOpeningSchema } from './schemas/pocketOpening'
 import { ProjectSchema } from './schemas/project'
 import {
@@ -35,12 +36,12 @@ type HasStitchingSettings = {
   stitchingSettings?: StitchLineCommonConfigSchema
 }
 
-type CreateTestProjectConfig = HasId &
+type CreateTestProjectConfig = HasIdSchema &
   HasStitchingSettings & {
     subProjects: SubProjectSchema[]
   }
 
-type CreateAssemblyConfig = HasId &
+type CreateAssemblyConfig = HasIdSchema &
   HasStitchingSettings & {
     frontFace?: RootPanelFaceSchema
     backFace?: RootPanelFaceSchema
@@ -48,21 +49,22 @@ type CreateAssemblyConfig = HasId &
     components?: ComponentSchema[]
     stitchLines?: StitchLineSchema[]
     holes?: HoleSchema[]
+    pocketItems?: PocketItemSchema[]
     pocketOpenings?: PocketOpeningSchema[]
     bindings?: Record<string, BindingSchema>
   }
 
-type CreateRootPanelConfig = Partial<RootPanelSchema> & HasId & HasStitchingSettings
-type CreatePanelConfig = Partial<PanelSchema> & HasId & HasStitchingSettings
-type CreatePocketClusterConfig = Partial<PocketClusterSchema> & HasId & HasStitchingSettings
+type CreateRootPanelConfig = Partial<RootPanelSchema> & HasIdSchema & HasStitchingSettings
+type CreatePanelConfig = Partial<PanelSchema> & HasIdSchema & HasStitchingSettings
+type CreatePocketClusterConfig = Partial<PocketClusterSchema> & HasIdSchema & HasStitchingSettings
 
-type CreateHoleConfig = Partial<HoleSchema> & HasId & HasComponentReferenceSchema
+type CreateHoleConfig = Partial<HoleSchema> & HasIdSchema & HasComponentReferenceSchema
 
-type CreateComponentBoundsStitchLineConfig = Partial<ComponentBoundsStitchLineSchema> & HasId & HasTargetSchema
-type CreateTPocketStitchLineConfig = Partial<TPocketStitchLineSchema> & HasId & HasComponentTargetSchema
+type CreateComponentBoundsStitchLineConfig = Partial<ComponentBoundsStitchLineSchema> & HasIdSchema & HasTargetSchema
+type CreateTPocketStitchLineConfig = Partial<TPocketStitchLineSchema> & HasIdSchema & HasComponentTargetSchema
 
 const idGenerator = new IdGenerator()
-const modelFactory = new ReadonlyModelObjectFactory(idGenerator, new NameGenerator(EN.defaultNames))
+const modelFactory = new ReadonlyModelObjectFactory(idGenerator, new NameGenerator(EN))
 
 export const d = {
   project: ({ id, subProjects, stitchingSettings }: CreateTestProjectConfig): ProjectSchema => {
@@ -89,6 +91,7 @@ export const d = {
     components = [],
     stitchLines = [],
     holes = [],
+    pocketItems = [],
     pocketOpenings = [],
     bindings = {},
     stitchingSettings = defaultStitchingSettings,
@@ -113,6 +116,7 @@ export const d = {
       ...assembly.pocketOpenings,
       ...Object.fromEntries(pocketOpenings.map((opening) => [opening.id, opening])),
     }
+    assembly.pocketItems = Object.fromEntries(pocketItems.map((item) => [item.id, item]))
     assembly.bindings = bindings
     assembly.holes = holes
     const accessor = accessors.assembly(assembly)
@@ -141,7 +145,7 @@ export const d = {
     }
   },
 
-  rootPanelFace: ({ id, ...rest }: Partial<RootPanelFaceSchema> & HasId): RootPanelFaceSchema => ({
+  rootPanelFace: ({ id, ...rest }: Partial<RootPanelFaceSchema> & HasIdSchema): RootPanelFaceSchema => ({
     ...modelFactory.createRootPanelFace({ name: id }),
     id,
     ...rest,
@@ -174,7 +178,7 @@ export const d = {
     stitchingSettings: _stitchingSettings,
     openingId = idGenerator.get('straight-pocket-opening'),
     ...rest
-  }: Partial<FrontPocketSchema> & HasId & HasStitchingSettings): FrontPocketSchema => ({
+  }: Partial<FrontPocketSchema> & HasIdSchema & HasStitchingSettings): FrontPocketSchema => ({
     ...modelFactory.createFrontPocket({ openingId }),
     id,
     name: id,
@@ -185,14 +189,14 @@ export const d = {
     stitchingSettings: _stitchingSettings,
     openingId = idGenerator.get('straight-pocket-opening'),
     ...rest
-  }: Partial<TPocketSchema> & HasId & HasStitchingSettings): TPocketSchema => ({
+  }: Partial<TPocketSchema> & HasIdSchema & HasStitchingSettings): TPocketSchema => ({
     ...modelFactory.createTPocket({ openingId }),
     id,
     name: id,
     ...rest,
   }),
 
-  guide: ({ id, ...rest }: Partial<GuideSchema> & HasId): GuideSchema => ({
+  guide: ({ id, ...rest }: Partial<GuideSchema> & HasIdSchema): GuideSchema => ({
     ...modelFactory.createGuide({}),
     id,
     name: id,

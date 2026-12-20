@@ -7,7 +7,6 @@ import { SelectionShadow, type SelectionShadowPath } from './SelectionShadow'
 
 type PureSvgStitchLineProps = {
   mode: SvgDrawingModeSchema
-  stitchLineId: string
   stitchLinePath: string
   stitchHolesPath?: string
   threadPath?: string
@@ -32,7 +31,6 @@ type PureSvgStitchLineProps = {
 
 export const PureSvgStitchLine = memo(function PureSvgStitchLine({
   mode,
-  stitchLineId,
   stitchLinePath,
   stitchHolesPath,
   threadPath,
@@ -72,7 +70,6 @@ export const PureSvgStitchLine = memo(function PureSvgStitchLine({
 
   return (
     <g
-      data-stitch-line-id={stitchLineId}
       fill="none"
       pointerEvents={pointerEventsDisabled ? 'none' : undefined}
       onClick={pointerEventsDisabled ? undefined : onClick}

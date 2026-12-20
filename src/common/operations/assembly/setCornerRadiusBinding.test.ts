@@ -28,6 +28,19 @@ const fixture = (bindings: Record<string, BindingSchema> = {}): AssemblySchema =
         autoCornerRadius: false,
       }),
     ],
+    pocketItems: [
+      {
+        id: 'item',
+        type: 'pocket-item',
+        name: 'Card',
+        width: 10,
+        height: 10,
+        topLeftRadius: 1,
+        topRightRadius: 2,
+        bottomLeftRadius: 3,
+        bottomRightRadius: 4,
+      },
+    ],
     bindings,
   })
 
@@ -58,6 +71,27 @@ describe('setCornerRadiusBinding', () => {
     expect(ids.every((id) => !sourceIds.has(id))).toBe(true)
     expect(result.components).toBe(source.components)
     expect(source).toEqual(snapshot)
+  })
+
+  it('binds and unbinds all four corners of a pocket item', () => {
+    const source = fixture()
+    const result = setCornerRadiusBinding(createBaseOperationParams(source), {
+      modelId: 'item',
+      fields: CORNER_RADIUS_FIELD_ORDER,
+    })
+
+    const bindings = Object.values(result.bindings)
+    expect(bindings).toHaveLength(1)
+    expect(bindings[0].fields.map((field) => field.field)).toEqual(CORNER_RADIUS_FIELD_ORDER)
+    expect(
+      bindings[0].fields.every((field) => field.type === 'pocket-item-binding-field' && field.modelId === 'item'),
+    ).toBe(true)
+
+    const unbound = setCornerRadiusBinding(createBaseOperationParams(result), {
+      modelId: 'item',
+      fields: [],
+    })
+    expect(unbound.bindings).toEqual({})
   })
 
   it('changes the existing binding while retaining its id and surviving field ids', () => {

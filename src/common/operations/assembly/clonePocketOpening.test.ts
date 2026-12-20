@@ -9,7 +9,7 @@ import { getAssemblyIds } from '../../utils/idCollectorUtils'
 import { clonePocketOpening } from './clonePocketOpening'
 import { createBaseOperationParams } from './testUtils'
 
-const nameGenerator = new NameGenerator(EN.defaultNames)
+const nameGenerator = new NameGenerator(EN)
 const openings: PocketOpeningSchema[] = [
   { id: 'straight-source', type: 'straight', name: 'Opening' },
   {

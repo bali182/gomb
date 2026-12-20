@@ -26,6 +26,10 @@ export abstract class PocketCalculator<T extends PocketOpeningSchema> {
   /** The opening alone, facing up at the origin, for previews and local contour assembly. */
   abstract getPocketOpeningPath(): PathSchema
 
+  getPlacedPocketOpeningPath(): PathSchema {
+    return this.transformPath(this.getPocketOpeningPath())
+  }
+
   abstract getTPocketPath(): PathSchema
 
   getFrontPocketPath(): PathSchema {

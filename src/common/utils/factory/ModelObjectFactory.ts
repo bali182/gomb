@@ -29,6 +29,7 @@ import type {
 import type * as Factory from '../../schemas/factory'
 import type { HoleSchema } from '../../schemas/hole'
 import type { IdGeneratorSchema, NameGeneratorSchema } from '../../schemas/idGenerator'
+import type { PocketItemSchema } from '../../schemas/pocketItem'
 import type {
   OpticalIllusionPocketOpeningSchema,
   PocketOpeningSchema,
@@ -135,6 +136,13 @@ export class ModelObjectFactory implements Factory.ModelObjectFactorySchema {
     params.forbiddenIds.add(model.id)
     params.forbiddenNames.add(model.name)
     return model
+  }
+
+  public createPocketItem(params: Factory.CreatePocketItemParamsSchema): PocketItemSchema {
+    const pocketItem = this.readonlyFactory.createPocketItem(params)
+    params.forbiddenIds.add(pocketItem.id)
+    params.forbiddenNames.add(pocketItem.name)
+    return pocketItem
   }
 
   public createHole(params: Factory.CreateHoleParamsSchema): HoleSchema {

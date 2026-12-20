@@ -27,13 +27,16 @@ const createFixture = (opening: PocketOpeningSchema, orientation: PocketOrientat
     width: new BigNumber(vertical ? 100 : 90),
     height: new BigNumber(vertical ? 90 : 100),
   }
+  const calculator = createPocketCalculator(source, cluster, opening, rect, ZERO_CORNER_RADIUS)
   const pocket: ComputedTPocketSchema = {
     children: [],
     componentId: source.id,
     type: 'computed-t-pocket',
+    items: [],
     boundingRect: rect,
     cornerRadius: ZERO_CORNER_RADIUS,
-    path: createPocketCalculator(source, cluster, opening, rect, ZERO_CORNER_RADIUS).getTPocketPath(),
+    path: calculator.getTPocketPath(),
+    openingPath: calculator.getPlacedPocketOpeningPath(),
   }
   const stitchLine: ResolvedTPocketStitchLineSchema = {
     ...defaultStitchingSettings,

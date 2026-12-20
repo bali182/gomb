@@ -25,10 +25,10 @@ import type { ComponentSchema } from '../../schemas/components'
 import type { StitchLineSchema } from '../../schemas/stitching'
 import { AssemblySchema, SubProjectSchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
+import { treeNodeIdFactory } from '../../utils/factory/treeIdFactory'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
 import { noop } from '../../utils/noop'
-import { getComponentNodeId } from '../component-tree/utils/treeNodeIds'
 import { toaster } from '../Toaster'
 import { ActionsMenuSection } from './ActionsMenuSection'
 import {
@@ -58,6 +58,7 @@ const childTypes: ComponentSchema['type'][] = ['panel', 'guide', 'pocket-cluster
 export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, size, assembly, onDelete = noop }) => {
   const { openDialog } = useEditorDialogsContext()
   const { expand } = useAssemblyTree()
+  const componentNodeId = treeNodeIdFactory.components.component(component)
   const { t } = useTranslation()
   const { project } = useProject()
   const { settings } = useGlobalSettings()
@@ -111,9 +112,9 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, siz
   const handleAddChild = useCallback(
     (type: ComponentSchema['type']): void => {
       addComponent({ parentId: component.id, type, position: type === 't-pocket' ? 'start' : 'end' })
-      expand(getComponentNodeId(component.id))
+      expand(componentNodeId)
     },
-    [addComponent, component.id, expand],
+    [addComponent, component.id, componentNodeId, expand],
   )
 
   const handleDelete = useCallback((): void => {
@@ -130,9 +131,10 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, siz
     }
   }, [onDelete, component.id, component.type, deleteComponent, deleteRoot])
 
+  const accessor = accessors.assembly(assembly)
   const hasBindings = useMemo<boolean>(
-    () => accessors.assembly(assembly).binding.byModel(component.id).length > 0,
-    [assembly, component.id],
+    () => accessor.binding.byModel(component.id).length > 0,
+    [accessor, component.id],
   )
 
   const handleDeleteBindings = useCallback((): void => {
@@ -140,8 +142,8 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, siz
   }, [deleteModelBindingFields, component.id])
 
   const handleEditBindings = useCallback((): void => {
-    openDialog({ type: 'edit-bindings', source: component, assembly })
-  }, [openDialog, component, assembly])
+    openDialog({ type: 'edit-bindings', source: component })
+  }, [openDialog, component])
 
   const handleClone = useCallback((): void => {
     switch (component.type) {
@@ -153,7 +155,7 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, siz
       case 'guide':
       case 'panel':
       case 'pocket-cluster': {
-        openDialog({ type: 'clone-component', component, assembly })
+        openDialog({ type: 'clone-component', component })
         break
       }
     }
@@ -162,15 +164,15 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, siz
   const handleAddStitchLine = useCallback(
     (type: StitchLineSchema['type']): void => {
       addStitchLine({ targetType: 'component', targetId: component.id, type })
-      expand(getComponentNodeId(component.id))
+      expand(componentNodeId)
     },
-    [addStitchLine, component.id, expand],
+    [addStitchLine, component.id, componentNodeId, expand],
   )
 
   const handleAddHole = useCallback((): void => {
     addHole({ targetId: component.id })
-    expand(getComponentNodeId(component.id))
-  }, [addHole, component.id, expand])
+    expand(componentNodeId)
+  }, [addHole, component.id, componentNodeId, expand])
 
   const handleExportPng = useCallback(async (): Promise<void> => {
     try {
@@ -192,12 +194,12 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, siz
     if (narrowers.is.pocketCluster(component)) {
       return type === 't-pocket' || type === 'front-pocket'
     }
-    return canAddChild(component, type, assembly)
+    return canAddChild(component, type, accessor)
   })
   const stitchLineTypes = getComponentStitchLineTypes(component)
 
   const canClone = narrowers.is.rootPanel(component) || canCloneComponent(component)
-  const canDelete = narrowers.is.rootPanel(component) || canDeleteComponent(component, assembly)
+  const canDelete = narrowers.is.rootPanel(component) || canDeleteComponent(component, accessor)
   const handleFlipHorizontal = useCallback((): void => {
     flip({ model: component, axis: 'horizontal' })
   }, [component, flip])
@@ -220,7 +222,7 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, siz
                   <AddComponentMenuItem
                     key={type}
                     type={type}
-                    disabled={!canAddChild(component, type, assembly)}
+                    disabled={!canAddChild(component, type, accessor)}
                     onSelect={handleAddChild}
                   />
                 ))}
@@ -233,7 +235,7 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, siz
                   <AddComponentStitchLineMenuItem
                     key={type}
                     type={type}
-                    disabled={!canAddStitchLine(component, assembly, type)}
+                    disabled={!canAddStitchLine(component, accessor, type)}
                     onSelect={handleAddStitchLine}
                   />
                 ))}

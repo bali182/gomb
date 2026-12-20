@@ -2,6 +2,7 @@ import { Combobox, HStack, Icon, InputGroup, type InputAddonProps } from '@chakr
 import { useCallback, useMemo, useState, type FC } from 'react'
 import { IconType } from 'react-icons'
 import { PiArrowCounterClockwise, PiSelectionBackground, PiSelectionForeground } from 'react-icons/pi'
+import { usePocketItemTemplates } from '../../contexts/PocketItemTemplatesContext'
 import { useAssembly } from '../../hooks/useAssembly'
 import { useTranslation } from '../../hooks/useTranslation'
 import {
@@ -14,9 +15,9 @@ import { HasEntryComponentSchema, HasExitComponentSchema } from '../../schemas/s
 import { getModelIcon } from '../../utils/getModelIcon'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
+import { useComponentTreeCollection } from '../assembly-trees/component-tree/utils/useComponentTreeCollection'
 import { EditorIconButton } from '../common/EditorIconButton'
 import { TreeCombobox, type TreeComboboxItem } from '../common/TreeCombobox'
-import { useComponentTreeCollection } from '../component-tree/utils/useComponentTreeCollection'
 
 const startAddonProps: InputAddonProps = { px: '1.5', size: 'xs' }
 const endAddonProps: InputAddonProps = { px: 0, size: 'xs' }
@@ -37,6 +38,7 @@ export const StitchLineComponentCombobox: FC<StitchLineComponentComboboxProps> =
   onChange,
 }) => {
   const { assembly, accessor, isComputing, setEditingInputId } = useAssembly()
+  const { inferPocketItemType } = usePocketItemTemplates()
   const { t } = useTranslation()
   const [search, setSearch] = useState<string>('')
   const [open, setOpen] = useState<boolean>(false)
@@ -82,13 +84,13 @@ export const StitchLineComponentCombobox: FC<StitchLineComponentComboboxProps> =
             {
               id: node.component.id,
               label: node.component.name,
-              icon: getModelIcon(node.component, assembly),
+              icon: getModelIcon(node.component, { accessor, inferPocketItemType }),
               depth: tree.getDepth(node.id) - 1,
               disabled: !allowed,
             },
           ]
         }),
-    [tree, accessor, stitchLineId, field, validation, assembly],
+    [tree, accessor, stitchLineId, field, validation, inferPocketItemType],
   )
   const handleSelect = useCallback(
     (id: string): void => {
