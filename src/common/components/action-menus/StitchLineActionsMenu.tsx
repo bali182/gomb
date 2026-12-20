@@ -1,6 +1,7 @@
 import { Box, IconButton, IconButtonProps, Menu, Portal } from '@chakra-ui/react'
 import { useCallback, useMemo, type FC, type MouseEvent } from 'react'
 import { PiDotsThreeVertical } from 'react-icons/pi'
+import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
 import { useEditorDialogsContext } from '../../contexts/EditorDialogsContext'
 import { useAssembly } from '../../hooks/useAssembly'
 import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
@@ -28,6 +29,7 @@ type StitchLineActionsMenuProps = {
 
 export const StitchLineActionsMenu: FC<StitchLineActionsMenuProps> = ({ stitchLine, size, onDelete = noop }) => {
   const { openDialog } = useEditorDialogsContext()
+  const { selection } = useDrawAreaContext()
   const { assembly, accessor } = useAssembly()
   const { deleteModelBindingFields, cloneStitchLine, deleteStitchLine, flip } = useAssemblyOperations(assembly.id)
 
@@ -50,8 +52,10 @@ export const StitchLineActionsMenu: FC<StitchLineActionsMenuProps> = ({ stitchLi
   }, [deleteModelBindingFields, stitchLine.id])
 
   const handleEditBindings = useCallback((): void => {
+    // Close the floating editor before its document mouseup listener can dismiss the dialog.
+    selection.clearSelection()
     openDialog({ type: 'edit-bindings', source: stitchLine })
-  }, [openDialog, stitchLine])
+  }, [selection, openDialog, stitchLine])
 
   const handleClone = useCallback((): void => {
     cloneStitchLine({ id: stitchLine.id })
