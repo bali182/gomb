@@ -2,6 +2,7 @@ import { Box, IconButton, Menu, Portal, type IconButtonProps } from '@chakra-ui/
 import { useCallback, useMemo, type FC, type MouseEvent } from 'react'
 import { PiDotsThreeVertical } from 'react-icons/pi'
 import { useAssemblyTree } from '../../contexts/AssemblyTreeContext'
+import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
 import { useEditorDialogsContext } from '../../contexts/EditorDialogsContext'
 import { useAssembly } from '../../hooks/useAssembly'
 import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
@@ -28,6 +29,7 @@ type HoleActionsMenuProps = {
 
 export const HoleActionsMenu: FC<HoleActionsMenuProps> = ({ hole, size, onDelete = noop }) => {
   const { openDialog } = useEditorDialogsContext()
+  const { selection } = useDrawAreaContext()
   const { expand } = useAssemblyTree()
   const { assembly, accessor } = useAssembly()
   const { deleteModelBindingFields, addStitchLine, cloneHole, deleteHole, flip } = useAssemblyOperations(assembly.id)
@@ -48,8 +50,10 @@ export const HoleActionsMenu: FC<HoleActionsMenuProps> = ({ hole, size, onDelete
   }, [deleteModelBindingFields, hole.id])
 
   const handleEditBindings = useCallback((): void => {
+    // Close the floating editor before its document mouseup listener can dismiss the dialog.
+    selection.clearSelection()
     openDialog({ type: 'edit-bindings', source: hole })
-  }, [openDialog, hole])
+  }, [selection, openDialog, hole])
 
   const handleClone = useCallback((): void => {
     cloneHole({ id: hole.id })

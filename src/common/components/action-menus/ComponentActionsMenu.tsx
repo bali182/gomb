@@ -2,6 +2,7 @@ import { Box, IconButton, IconButtonProps, Menu, Portal } from '@chakra-ui/react
 import { useCallback, useMemo, type FC, type MouseEvent } from 'react'
 import { PiDotsThreeVertical } from 'react-icons/pi'
 import { useAssemblyTree } from '../../contexts/AssemblyTreeContext'
+import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
 import { useEditorContext } from '../../contexts/EditorContext'
 import { useEditorDialogsContext } from '../../contexts/EditorDialogsContext'
 import { useAssemblyDrawArea } from '../../hooks/useAssemblyDrawArea'
@@ -57,6 +58,7 @@ const childTypes: ComponentSchema['type'][] = ['panel', 'guide', 'pocket-cluster
 
 export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, size, assembly, onDelete = noop }) => {
   const { openDialog } = useEditorDialogsContext()
+  const { selection } = useDrawAreaContext()
   const { expand } = useAssemblyTree()
   const componentNodeId = treeNodeIdFactory.components.component(component)
   const { t } = useTranslation()
@@ -142,8 +144,10 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, siz
   }, [deleteModelBindingFields, component.id])
 
   const handleEditBindings = useCallback((): void => {
+    // Close the floating editor before its document mouseup listener can dismiss the dialog.
+    selection.clearSelection()
     openDialog({ type: 'edit-bindings', source: component })
-  }, [openDialog, component])
+  }, [selection, openDialog, component])
 
   const handleClone = useCallback((): void => {
     switch (component.type) {
@@ -155,11 +159,13 @@ export const ComponentActionsMenu: FC<ComponentActionsProps> = ({ component, siz
       case 'guide':
       case 'panel':
       case 'pocket-cluster': {
+        // Close the floating editor before its document mouseup listener can dismiss the dialog.
+        selection.clearSelection()
         openDialog({ type: 'clone-component', component })
         break
       }
     }
-  }, [cloneAssembly, component, openDialog, assembly])
+  }, [selection, cloneAssembly, component, openDialog, assembly])
 
   const handleAddStitchLine = useCallback(
     (type: StitchLineSchema['type']): void => {
