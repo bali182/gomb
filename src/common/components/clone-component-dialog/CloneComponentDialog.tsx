@@ -99,7 +99,7 @@ export const CloneComponentDialog: FC<CloneComponentDialogProps> = ({ component,
           <Grid gridTemplateColumns={cloneDialogColumns} py="2" textStyle="xs" color="fg.muted">
             <Box />
             {cloneActionOrder.map((action) => (
-              <Text key={action} textAlign="center">
+              <Text key={action} fontSize="sm" textAlign="center">
                 {t.dialogs.cloneComponent.actions[action]}
               </Text>
             ))}

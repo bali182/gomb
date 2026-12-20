@@ -16,7 +16,7 @@ type CloneSectionContentProps = {
 
 export const CloneSectionContent: FC<CloneSectionContentProps> = ({ section, columns, onChange, onHeaderChange }) => {
   return (
-    <Accordion.Item value={section.key} disabled={section.rows.length === 0}>
+    <Accordion.Item value={section.key} disabled={section.rows.length === 0} _open={{ bg: 'transparent' }}>
       <RadioGroup.Root
         value={section.headerValue}
         onValueChange={(details) => {
@@ -29,12 +29,18 @@ export const CloneSectionContent: FC<CloneSectionContentProps> = ({ section, col
         gridTemplateColumns={columns}
         gap="0"
         alignItems="stretch"
+        transition="box-shadow 0.5s ease"
+        clipPath="inset(0px 0px -20px 0px)"
+        css={{ '[data-state=open] > &': { boxShadow: 'sm' } }}
       >
+        <RadioGroup.Label asChild>
+          <VisuallyHidden>{section.title}</VisuallyHidden>
+        </RadioGroup.Label>
         <Accordion.ItemTrigger minW="0" px="3" py="3" gap="2">
           <Accordion.ItemIndicator />
-          <RadioGroup.Label asChild>
-            <Text fontWeight="semibold">{section.title}</Text>
-          </RadioGroup.Label>
+          <Text textStyle="sm" fontWeight="semibold">
+            {section.title}
+          </Text>
         </Accordion.ItemTrigger>
         {cloneActionOrder.map((action) => {
           const option = section.headerOptions.find((candidate) => candidate.value === action)
@@ -69,7 +75,7 @@ export const CloneSectionContent: FC<CloneSectionContentProps> = ({ section, col
           )
         })}
       </RadioGroup.Root>
-      <Accordion.ItemContent px="0">
+      <Accordion.ItemContent px="0" bg="bg.subtle">
         <Accordion.ItemBody p="0">
           {section.rows.map((row) => (
             <CloneSelectionRow
