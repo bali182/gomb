@@ -499,7 +499,7 @@ describe('selective component cloning', () => {
   })
 })
 
-it('keeps pocket item objects shared while copying content arrays', () => {
+const pocketItemsFixture = () => {
   const item: PocketItemSchema = {
     type: 'pocket-item',
     id: 'item',
@@ -511,34 +511,75 @@ it('keeps pocket item objects shared while copying content arrays', () => {
     bottomLeftRadius: 0,
     bottomRightRadius: 0,
   }
-  const source = d.assembly({
+  return d.assembly({
     id: 'source',
     root: d.rootPanel({ id: 'root' }),
     frontFace: d.rootPanelFace({ id: 'root-front', children: ['cluster'] }),
     components: [
       d.pocketCluster({ id: 'cluster', children: ['a', 'b'] }),
-      d.tPocket({ id: 'a', itemIds: ['item'] }),
-      d.frontPocket({ id: 'b', itemIds: ['item'] }),
+      d.tPocket({ id: 'a', itemIds: ['first', 'item', 'last'] }),
+      d.frontPocket({ id: 'b', itemIds: ['first', 'item', 'last'] }),
     ],
-    pocketItems: [item],
+    pocketItems: [item, { ...item, id: 'first', name: 'First' }, { ...item, id: 'last', name: 'Last' }],
+    bindings: {
+      contents: {
+        id: 'contents',
+        type: 'equal-binding',
+        fields: [
+          { id: 'a-items', type: 't-pocket-binding-field', modelId: 'a', field: 'itemIds' },
+          { id: 'b-items', type: 'front-pocket-binding-field', modelId: 'b', field: 'itemIds' },
+        ],
+      },
+    },
   })
-  const result = cloneComponent(
-    createBaseOperationParams(source, { name: nameGenerator }),
-    createCloneComponentParams(source, 'cluster'),
-  )
-  expect(result.pocketItems).toBe(source.pocketItems)
-  const copies = accessors
-    .assembly(result)
-    .component.pockets()
-    .filter((pocket) => pocket.id !== 'a' && pocket.id !== 'b')
-  expect(copies).toHaveLength(2)
-  for (const copy of copies) {
-    expect(copy.itemIds).toEqual(['item'])
-    expect(copy.itemIds).not.toBe(
-      accessors.assembly(source).component.pocket(copy.type === 't-pocket' ? 'a' : 'b').itemIds,
-    )
-  }
-  copies[0].itemIds.push('other')
-  expect(copies[1].itemIds).toEqual(['item'])
-  expect(accessors.assembly(source).component.tPocket('a').itemIds).toEqual(['item'])
+}
+
+describe('cloning pocket contents', () => {
+  it.each([
+    { skipped: [], expected: ['first', 'item', 'last'] },
+    { skipped: ['item'], expected: ['first', 'last'] },
+    { skipped: ['first', 'item', 'last'], expected: [] },
+  ])('keeps independent lists in order when skipping $skipped', ({ skipped, expected }) => {
+    const source = pocketItemsFixture()
+    const params = createCloneComponentParams(source, 'cluster')
+    for (const id of skipped) {
+      params.pocketItems[id].action = 'ignore'
+    }
+
+    const result = cloneComponent(createBaseOperationParams(source, { name: nameGenerator }), params)
+    expect(result.pocketItems).toBe(source.pocketItems)
+    expect(result.bindings).toBe(source.bindings)
+    const copies = accessors
+      .assembly(result)
+      .component.pockets()
+      .filter((pocket) => pocket.id !== 'a' && pocket.id !== 'b')
+    expect(copies).toHaveLength(2)
+    for (const copy of copies) {
+      expect(copy.itemIds).toEqual(expected)
+      expect(copy.itemIds).not.toBe(
+        accessors.assembly(source).component.pocket(copy.type === 't-pocket' ? 'a' : 'b').itemIds,
+      )
+    }
+    copies[0].itemIds.push('other')
+    expect(copies[1].itemIds).toEqual(expected)
+    expect(accessors.assembly(source).component.tPocket('a').itemIds).toEqual(['first', 'item', 'last'])
+    expect(accessors.assembly(source).component.frontPocket('b').itemIds).toEqual(['first', 'item', 'last'])
+  })
+
+  it('adds cloned pockets to the selected list binding even when a pocket item is skipped', () => {
+    const source = pocketItemsFixture()
+    const params = createCloneComponentParams(source, 'cluster')
+    params.pocketItems.item.action = 'ignore'
+    params.bindings.contents.action = 'add-to-existing'
+
+    const result = cloneComponent(createBaseOperationParams(source, { name: nameGenerator }), params)
+    const fields = result.bindings.contents.fields
+    const accessor = accessors.assembly(result)
+    expect(fields.slice(0, 2)).toEqual(source.bindings.contents.fields)
+    expect(fields.slice(2)).toHaveLength(2)
+    for (const field of fields.slice(2)) {
+      expect(field.field).toBe('itemIds')
+      expect(accessor.component.pocket(field.modelId).itemIds).toEqual(['first', 'last'])
+    }
+  })
 })

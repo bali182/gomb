@@ -32,6 +32,7 @@ import type { ExportFormatSchema, PageLayoutSchema } from '../schemas/export'
 import type { IdPrefixSchema } from '../schemas/idGenerator'
 import type { LimitReasonSchema } from '../schemas/limits'
 import {
+  ClonePocketItemActionSchema,
   ClonePocketOpeningActionSchema,
   CloneRelatedBindingActionSchema,
   CloneRelatedModelActionSchema,
@@ -1225,6 +1226,21 @@ export const EN = {
             },
           },
         } satisfies CloneComponentDialogSectionTranslationSchema<ClonePocketOpeningActionSchema>,
+        pocketItems: {
+          title: 'Pocket items',
+          options: {
+            'keep-original': {
+              label: 'Original',
+              tooltip: 'Keep this item in the cloned pockets that use it.',
+              headerTooltip: 'Keep all listed items in their cloned pockets.',
+            },
+            ignore: {
+              label: 'Skip',
+              tooltip: 'Leave this item out of the cloned pockets.',
+              headerTooltip: 'Leave all listed items out of the cloned pockets.',
+            },
+          },
+        } satisfies CloneComponentDialogSectionTranslationSchema<ClonePocketItemActionSchema>,
         bindings: {
           title: 'Bindings',
           options: {

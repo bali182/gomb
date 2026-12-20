@@ -1157,6 +1157,21 @@ export const HU = {
             },
           },
         },
+        pocketItems: {
+          title: 'Zsebtartalom',
+          options: {
+            'keep-original': {
+              label: 'Eredeti',
+              tooltip: 'Az elem megmarad az ezt használó zsebek másolataiban.',
+              headerTooltip: 'Minden felsorolt elem megmarad a hozzá tartozó zsebek másolataiban.',
+            },
+            ignore: {
+              label: 'Kihagyás',
+              tooltip: 'Az elem kimarad a zsebek másolataiból.',
+              headerTooltip: 'Minden felsorolt elem kimarad a zsebek másolataiból.',
+            },
+          },
+        },
         bindings: {
           title: 'Kötések',
           options: {

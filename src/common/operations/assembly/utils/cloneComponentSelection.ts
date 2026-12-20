@@ -2,6 +2,7 @@ import type { BindingFieldSchema, BindingSchema } from '../../../schemas/binding
 import type { ComponentSchema } from '../../../schemas/components'
 import type { HoleSchema } from '../../../schemas/hole'
 import type { CloneComponentParamsSchema, CloneRelatedModelSchema } from '../../../schemas/operations'
+import type { PocketItemSchema } from '../../../schemas/pocketItem'
 import type { PocketOpeningSchema } from '../../../schemas/pocketOpening'
 import type { StitchLineSchema } from '../../../schemas/stitching'
 import type { AssemblySchema } from '../../../schemas/subProject'
@@ -27,6 +28,7 @@ export type CloneComponentSelection = {
   holes: HoleSchema[]
   stitchLines: StitchLineSchema[]
   pocketOpenings: PocketOpeningSchema[]
+  pocketItems: PocketItemSchema[]
   bindings: CloneBindingRow[]
   clonedModelIds: Set<string>
 }
@@ -38,6 +40,7 @@ export const createCloneComponentParams = (assembly: AssemblySchema, rootId: str
     holes: {},
     stitchLines: {},
     pocketOpenings: {},
+    pocketItems: {},
     bindings: {},
   })
 
@@ -73,9 +76,15 @@ export const normalizeCloneComponentParams = (
     clonedModelIds,
   )
   const pocketOpenings: CloneComponentParamsSchema['pocketOpenings'] = {}
+  const pocketItems: CloneComponentParamsSchema['pocketItems'] = {}
   for (const component of components ?? []) {
     if (!clonedModelIds.has(component.id) || !narrowers.is.pocket(component)) {
       continue
+    }
+    for (const itemId of component.itemIds) {
+      if (isDefined(accessor.optional.pocketItem.byId(itemId))) {
+        pocketItems[itemId] = { action: params.pocketItems[itemId]?.action ?? 'keep-original' }
+      }
     }
     const opening = accessor.optional.pocketOpening.byId(component.openingId)
     if (!isDefined(opening)) {
@@ -93,6 +102,7 @@ export const normalizeCloneComponentParams = (
     holes,
     stitchLines,
     pocketOpenings,
+    pocketItems,
     bindings: {},
   }
   for (const row of getBindingRows(assembly, normalized, clonedModelIds)) {
@@ -141,6 +151,7 @@ export const getCloneComponentSelection = (
     pocketOpenings: Object.values(assembly.pocketOpenings).filter((opening) =>
       isDefined(normalized.pocketOpenings[opening.id]),
     ),
+    pocketItems: Object.keys(normalized.pocketItems).map(accessor.optional.pocketItem.byId).filter(isDefined),
     bindings: getBindingRows(assembly, normalized, clonedModelIds),
     clonedModelIds,
   }

@@ -112,6 +112,7 @@ export type AddStitchLineParamsSchema = AddStitchLineToHoleParamsSchema | AddSti
 export type CloneRelatedModelActionSchema = 'clone' | 'ignore'
 export type CloneRelatedBindingActionSchema = 'bind-separately' | 'add-to-existing' | 'ignore'
 export type ClonePocketOpeningActionSchema = 'keep-original' | 'clone' | 'set-to-default'
+export type ClonePocketItemActionSchema = 'keep-original' | 'ignore'
 
 export type CloneRelatedModelSchema = {
   action: CloneRelatedModelActionSchema
@@ -125,12 +126,17 @@ export type CloneRelatedPocketOpeningSchema = {
   action: ClonePocketOpeningActionSchema
 }
 
+export type CloneRelatedPocketItemSchema = {
+  action: ClonePocketItemActionSchema
+}
+
 export type CloneComponentParamsSchema = {
   rootId: string
   children: Record<string, CloneRelatedModelSchema>
   holes: Record<string, CloneRelatedModelSchema>
   stitchLines: Record<string, CloneRelatedModelSchema>
   pocketOpenings: Record<string, CloneRelatedPocketOpeningSchema>
+  pocketItems: Record<string, CloneRelatedPocketItemSchema>
   bindings: Record<string, CloneRelatedBindingSchema>
 }
 

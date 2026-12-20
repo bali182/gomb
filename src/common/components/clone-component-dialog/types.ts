@@ -11,7 +11,7 @@ export type CloneAction =
   | CloneRelatedBindingActionSchema
   | ClonePocketOpeningActionSchema
 
-export type CloneSectionKey = 'children' | 'holes' | 'stitchLines' | 'pocketOpenings' | 'bindings'
+export type CloneSectionKey = 'children' | 'holes' | 'stitchLines' | 'pocketOpenings' | 'pocketItems' | 'bindings'
 
 export type CloneOption = {
   value: CloneAction

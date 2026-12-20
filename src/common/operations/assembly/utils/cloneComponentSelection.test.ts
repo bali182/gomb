@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { PocketItemSchema } from '../../../schemas/pocketItem'
 import { d } from '../../../testData'
 import {
   createCloneComponentParams,
@@ -31,6 +32,18 @@ const fixture = () =>
     },
   })
 
+const sharedItem: PocketItemSchema = {
+  id: 'shared',
+  type: 'pocket-item',
+  name: 'Shared',
+  width: 30,
+  height: 20,
+  topLeftRadius: 0,
+  topRightRadius: 0,
+  bottomLeftRadius: 0,
+  bottomRightRadius: 0,
+}
+
 const pocketFixture = () =>
   d.assembly({
     frontFace: d.rootPanelFace({ id: 'root-front', children: ['panel'] }),
@@ -39,9 +52,10 @@ const pocketFixture = () =>
     components: [
       d.panel({ id: 'panel', children: ['cluster'] }),
       d.pocketCluster({ id: 'cluster', children: ['t', 'front'] }),
-      d.tPocket({ id: 't', openingId: 'opening' }),
-      d.frontPocket({ id: 'front', openingId: 'opening' }),
+      d.tPocket({ id: 't', openingId: 'opening', itemIds: ['shared', 't-only'] }),
+      d.frontPocket({ id: 'front', openingId: 'opening', itemIds: ['shared'] }),
     ],
+    pocketItems: [sharedItem, { ...sharedItem, id: 't-only', name: 'T-pocket only' }],
     pocketOpenings: [{ id: 'opening', type: 'slanted', name: 'Opening', slantOffset: 2, slantSide: 'start' }],
     bindings: {
       reference: {
@@ -67,6 +81,7 @@ describe('clone component selection', () => {
     expect(params.children).toEqual({ child: { action: 'clone' }, grandchild: { action: 'clone' } })
     expect(params.holes).toEqual({ hole: { action: 'clone' } })
     expect(params.stitchLines).toEqual({ stitch: { action: 'clone' } })
+    expect(params.pocketItems).toEqual({})
     expect(params.bindings).toEqual({ linked: { action: 'ignore' } })
     const selection = getCloneComponentSelection(source, params)
     expect(selection.clonedModelIds).toEqual(new Set(['panel', 'child', 'grandchild', 'hole', 'stitch']))
@@ -75,6 +90,22 @@ describe('clone component selection', () => {
       ['child', false],
       ['grandchild', false],
     ])
+  })
+
+  it('lists each item once, defaults to Original and drops items referenced only by skipped pockets', () => {
+    const source = pocketFixture()
+    const initial = createCloneComponentParams(source, 'cluster')
+    expect(initial.pocketItems).toEqual({
+      shared: { action: 'keep-original' },
+      't-only': { action: 'keep-original' },
+    })
+    expect(getCloneComponentSelection(source, initial).pocketItems.map((item) => item.id)).toEqual(['shared', 't-only'])
+
+    initial.children.t.action = 'ignore'
+    initial.pocketItems.shared.action = 'ignore'
+    const normalized = normalizeCloneComponentParams(source, initial)
+    expect(normalized.pocketItems).toEqual({ shared: { action: 'ignore' } })
+    expect(getCloneComponentSelection(source, normalized).pocketItems).toEqual([sharedItem])
   })
 
   it('disables descendants and removes owned records, then restores them with defaults only when their owner is selected', () => {

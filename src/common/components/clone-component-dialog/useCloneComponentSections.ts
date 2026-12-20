@@ -64,6 +64,14 @@ export const useCloneComponentSections = (
     [t.dialogs.cloneComponent.sections.pocketOpenings.options],
   )
 
+  const pocketItemOptions = useMemo<CloneOption[]>(
+    (): CloneOption[] => [
+      { value: 'keep-original', translation: t.dialogs.cloneComponent.sections.pocketItems.options['keep-original'] },
+      { value: 'ignore', translation: t.dialogs.cloneComponent.sections.pocketItems.options.ignore },
+    ],
+    [t.dialogs.cloneComponent.sections.pocketItems.options],
+  )
+
   const bindingOptions = useMemo<CloneOption[]>(
     (): CloneOption[] => [
       {
@@ -130,6 +138,22 @@ export const useCloneComponentSections = (
         true,
       ),
       createSection(
+        'pocketItems',
+        t.dialogs.cloneComponent.sections.pocketItems.title,
+        pocketItemOptions,
+        selection.pocketItems.map(
+          (item): CloneDialogRow => ({
+            id: item.id,
+            name: item.name,
+            components: getRelatedComponents(item, assembly, selection),
+            action: params.pocketItems[item.id]?.action ?? 'keep-original',
+            disabled: false,
+            disabledActions: [],
+          }),
+        ),
+        false,
+      ),
+      createSection(
         'pocketOpenings',
         t.dialogs.cloneComponent.sections.pocketOpenings.title,
         pocketOpeningOptions,
@@ -181,6 +205,7 @@ export const useCloneComponentSections = (
     holeOptions,
     stitchLineOptions,
     pocketOpeningOptions,
+    pocketItemOptions,
     bindingOptions,
     componentRows,
     createModelRow,
@@ -227,14 +252,14 @@ const getRelatedComponents = (
   assembly: AssemblySchema,
   selection: CloneComponentSelection,
 ): ComponentSchema[] => {
-  if (narrowers.is.pocketOpening(model)) {
+  if (narrowers.is.pocketOpening(model) || narrowers.is.pocketItem(model)) {
     return selection.components
       .map((row) => row.component)
       .filter(
         (component) =>
           selection.clonedModelIds.has(component.id) &&
           narrowers.is.pocket(component) &&
-          component.openingId === model.id,
+          (narrowers.is.pocketItem(model) ? component.itemIds.includes(model.id) : component.openingId === model.id),
       )
   }
   const components = getBindingModelPath(model, assembly).filter(narrowers.is.component)
