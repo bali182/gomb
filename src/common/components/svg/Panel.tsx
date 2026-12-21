@@ -12,7 +12,7 @@ import type { PanelSchema } from '../../schemas/components'
 import type { DrawAreaComponentBackgroundStyleParams, DrawAreaComponentStyleParams } from '../../schemas/drawArea'
 import { HoleHighlights } from './HoleHighlights'
 import { PocketCluster } from './PocketCluster'
-import { PureSvgComponent } from './PureSvgComponent'
+import { PureSvgClosedPath } from './PureSvgClosedPath'
 import { SelectionPortal } from './SelectionPortal'
 import { SizeLabel } from './SizeLabel'
 import { StitchLines } from './StitchLines'
@@ -70,7 +70,7 @@ export const Panel: FC<PanelProps> = ({ componentId, nestingLevel }) => {
             after={<StitchLines componentId={panel.id} surface="front" />}
             content={
               <>
-                <PureSvgComponent
+                <PureSvgClosedPath
                   mode={isActive ? 'hit-area' : 'normal'}
                   selectionId={selectionId}
                   path={path}
@@ -86,7 +86,7 @@ export const Panel: FC<PanelProps> = ({ componentId, nestingLevel }) => {
                 />
                 {isActive && (
                   <SelectionPortal>
-                    <PureSvgComponent
+                    <PureSvgClosedPath
                       mode="selected"
                       selectionId={selectionId}
                       path={path}

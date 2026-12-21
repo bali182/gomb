@@ -7,7 +7,7 @@ import { usePath } from '../../hooks/usePath'
 import type { RootPanelSchema } from '../../schemas/components'
 import type { DrawAreaComponentBackgroundStyleParams, DrawAreaComponentStyleParams } from '../../schemas/drawArea'
 import { selection as selectionIds } from '../../utils/selection/selection'
-import { PureSvgComponent } from './PureSvgComponent'
+import { PureSvgClosedPath } from './PureSvgClosedPath'
 import { RootPanelFace } from './RootPanelFace'
 import { SelectionPortal } from './SelectionPortal'
 import { SizeLabel } from './SizeLabel'
@@ -70,7 +70,7 @@ export const RootPanel: FC<RootPanelProps> = ({ componentId, nestingLevel, faceI
         nestingLevel={nestingLevel}
         direction="reverse"
       />
-      <PureSvgComponent
+      <PureSvgClosedPath
         mode={isActive ? 'hit-area' : 'normal'}
         selectionId={rootSelectionId}
         path={path}
@@ -86,7 +86,7 @@ export const RootPanel: FC<RootPanelProps> = ({ componentId, nestingLevel, faceI
       />
       {isActive && (
         <SelectionPortal>
-          <PureSvgComponent
+          <PureSvgClosedPath
             mode="selected"
             selectionId={rootSelectionId}
             path={path}

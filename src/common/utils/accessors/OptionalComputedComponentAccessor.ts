@@ -5,6 +5,7 @@ import type {
   ComputedGuideSchema,
   ComputedPanelSchema,
   ComputedPocketClusterSchema,
+  ComputedPocketItemSchema,
   ComputedPocketSchema,
   ComputedRootPanelFaceSchema,
   ComputedRootPanelSchema,
@@ -31,6 +32,7 @@ export class OptionalComputedComponentAccessor implements OptionalAccessorSchema
     this.rootPanelFace = this.rootPanelFace.bind(this)
     this.rootPanelFaceOf = this.rootPanelFaceOf.bind(this)
     this.pocket = this.pocket.bind(this)
+    this.pocketItem = this.pocketItem.bind(this)
     this.rootPanel = this.rootPanel.bind(this)
     this.panel = this.panel.bind(this)
     this.guide = this.guide.bind(this)
@@ -93,6 +95,10 @@ export class OptionalComputedComponentAccessor implements OptionalAccessorSchema
     return isDefined(value) && (narrowers.is.computedFrontPocket(value) || narrowers.is.computedTPocket(value))
       ? value
       : undefined
+  }
+
+  pocketItem(pocketId: string, itemId: string): ComputedPocketItemSchema | undefined {
+    return this.pocket(pocketId)?.items.find((computedItem) => computedItem.item.id === itemId)
   }
 
   rootPanel(id: string = this.root.root): ComputedRootPanelSchema | undefined {

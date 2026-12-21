@@ -1,27 +1,31 @@
 import { useCallback, type FC, type MouseEvent } from 'react'
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
+import { useAssembly } from '../../hooks/useAssembly'
+import { useComputedAssembly } from '../../hooks/useComputedAssembly'
 import { usePath } from '../../hooks/usePath'
-import type { PocketSchema } from '../../schemas/components'
 import type { DrawAreaPocketItemStyleParams } from '../../schemas/drawArea'
-import type { PathSchema } from '../../schemas/geometry'
-import type { PocketItemSchema } from '../../schemas/pocketItem'
 import { selection as selectionIds } from '../../utils/selection/selection'
+import { PureSvgClosedPath } from './PureSvgClosedPath'
 import { SelectionPortal } from './SelectionPortal'
 
 type PocketItemProps = {
-  pocketItem: PocketItemSchema
-  owner: PocketSchema
-  path: PathSchema
+  pocketId: string
+  itemId: string
 }
 
-export const PocketItem: FC<PocketItemProps> = ({ owner, pocketItem, path }) => {
+export const PocketItem: FC<PocketItemProps> = ({ pocketId, itemId }) => {
   const { isInteractive, pocketItemStyles, selection, selectionStyles } = useDrawAreaContext()
+  const { accessor } = useAssembly()
+  const { computedAccessor } = useComputedAssembly()
+  const owner = accessor.component.pocket(pocketId)
+  const { item: pocketItem, path, boundingRect } = computedAccessor.component.pocketItem(pocketId, itemId)
   const pathData = usePath(path)
   const styleParams: DrawAreaPocketItemStyleParams = { owner, pocketItem }
   const fill = pocketItemStyles.getBackgroundColor(styleParams)
   const stroke = pocketItemStyles.getStrokeColor(styleParams)
   const strokeWidth = pocketItemStyles.getStrokeThickness(styleParams)
-  const referenceId = selectionIds.create.pocketItemReference(owner.id, pocketItem.id)
+  const selectionColor = selectionStyles.getSelectionColor()
+  const referenceId = selectionIds.create.pocketItemReference(pocketId, itemId)
   const isHighlighted = selection.selected === referenceId || selection.hovered === referenceId
 
   const handlePointerEnter = useCallback((): void => {
@@ -38,25 +42,31 @@ export const PocketItem: FC<PocketItemProps> = ({ owner, pocketItem, path }) => 
 
   return (
     <>
-      <path
-        d={pathData}
-        data-tree-draw-area-selection-id={referenceId}
-        pointerEvents={isInteractive ? 'all' : 'none'}
-        fill={fill}
-        stroke={stroke}
+      <PureSvgClosedPath
+        mode="normal"
+        path={pathData}
+        selectionId={referenceId}
+        boundingRect={boundingRect}
+        fillColor={fill}
+        strokeColor={stroke}
         strokeWidth={strokeWidth}
-        onPointerEnter={isInteractive ? handlePointerEnter : undefined}
-        onPointerLeave={isInteractive ? selection.clearHover : undefined}
-        onClick={isInteractive ? handleClick : undefined}
+        selectionColor={selectionColor}
+        disablePointerEvents={!isInteractive}
+        onPointerEnter={handlePointerEnter}
+        onPointerLeave={selection.clearHover}
+        onClick={handleClick}
       />
       {isInteractive && isHighlighted && (
         <SelectionPortal>
-          <path
-            d={pathData}
-            pointerEvents="none"
-            fill="none"
-            stroke={selectionStyles.getSelectionColor()}
+          <PureSvgClosedPath
+            mode="selected"
+            path={pathData}
+            selectionId={referenceId}
+            boundingRect={boundingRect}
+            fillColor={fill}
+            strokeColor={stroke}
             strokeWidth={strokeWidth}
+            selectionColor={selectionColor}
           />
         </SelectionPortal>
       )}
