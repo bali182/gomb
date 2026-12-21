@@ -56,7 +56,6 @@ export function IdentityFloatingEditorHeader<T extends HasIdentitySchema>({
           w="auto"
           minW="0"
           maxW="full"
-          autoFocus
         />
       }
     />
