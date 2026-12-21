@@ -1280,7 +1280,16 @@ export const EN = {
     },
     createProject: {
       title: 'Create new project',
-      positiveAction: 'Create',
+      steps: {
+        basics: 'Basics',
+        stitching: 'Stitching',
+        colors: 'Colors',
+      },
+      actions: {
+        back: 'Back',
+        next: 'Next',
+        submit: 'Create',
+      },
       errors: {
         saveFailed: 'Failed to save project.',
       },

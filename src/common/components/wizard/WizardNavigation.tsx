@@ -1,37 +1,19 @@
-import { Steps } from '@chakra-ui/react'
+import { Button, HStack } from '@chakra-ui/react'
 
-import { isDefined } from '../../utils/isDefined'
+import type { WizardNavigationProps } from './types'
 import { useWizard } from './useWizard'
 
-export const WizardNavigation = () => {
-  const { pages, activePageId, canGoTo, goTo } = useWizard()
-  const activeIndex = pages.findIndex((page) => page.id === activePageId)
-  if (activeIndex === -1) {
-    return null
-  }
-
-  const handleStepChange = ({ step }: Steps.ChangeDetails): void => {
-    const page = pages[step]
-    if (isDefined(page)) {
-      goTo(page.id)
-    }
-  }
+export const WizardNavigation = ({ backLabel, nextLabel, submitLabel }: WizardNavigationProps) => {
+  const { back, canGoBack, canGoNext, canSubmit, isLastPage } = useWizard()
 
   return (
-    <Steps.Root count={pages.length} step={activeIndex} onStepChange={handleStepChange}>
-      <Steps.List>
-        {pages.map(({ id, title, icon: Icon }, index) => (
-          <Steps.Item key={id} index={index}>
-            <Steps.Trigger type="button" disabled={!canGoTo(id)}>
-              <Steps.Indicator>
-                <Icon />
-              </Steps.Indicator>
-              <Steps.Title>{title}</Steps.Title>
-            </Steps.Trigger>
-            <Steps.Separator />
-          </Steps.Item>
-        ))}
-      </Steps.List>
-    </Steps.Root>
+    <HStack>
+      <Button type="button" variant="outline" disabled={!canGoBack} onClick={back}>
+        {backLabel}
+      </Button>
+      <Button type="submit" disabled={isLastPage ? !canSubmit : !canGoNext}>
+        {isLastPage ? submitLabel : nextLabel}
+      </Button>
+    </HStack>
   )
 }

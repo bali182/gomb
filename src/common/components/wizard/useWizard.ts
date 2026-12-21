@@ -7,7 +7,35 @@ export const useWizard = <T>(): WizardApi<T> => {
   const context = useWizardContext<T>()
 
   return useMemo<WizardApi<T>>(() => {
-    const { data, setData, pages, activePageId, canGoTo, canGoNext, canGoBack, goTo, next, back } = context
-    return { data, setData, pages, activePageId, canGoTo, canGoNext, canGoBack, goTo, next, back }
+    const {
+      data,
+      setData,
+      pages,
+      activePageId,
+      canGoTo,
+      canGoNext,
+      canGoBack,
+      isLastPage,
+      canSubmit,
+      submit,
+      goTo,
+      next,
+      back,
+    } = context
+    return {
+      data,
+      setData,
+      pages,
+      activePageId,
+      canGoTo,
+      canGoNext,
+      canGoBack,
+      isLastPage,
+      canSubmit,
+      submit,
+      goTo,
+      next,
+      back,
+    }
   }, [context])
 }

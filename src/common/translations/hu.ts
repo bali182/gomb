@@ -1216,7 +1216,16 @@ export const HU = {
     },
     createProject: {
       title: 'Új projekt létrehozása',
-      positiveAction: 'Létrehozás',
+      steps: {
+        basics: 'Alapok',
+        stitching: 'Varrás',
+        colors: 'Színek',
+      },
+      actions: {
+        back: 'Vissza',
+        next: 'Tovább',
+        submit: 'Létrehozás',
+      },
       errors: {
         saveFailed: 'A projekt mentése nem sikerült.',
       },

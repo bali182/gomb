@@ -1,25 +1,31 @@
-import { useCallback, useMemo, useState, type FC } from 'react'
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useState, type FC } from 'react'
 import { useNavigate } from 'react-router'
 import { NameGenerator } from '../../common/utils/factory/NameGenerator'
 import { ReadonlyModelObjectFactory } from '../../common/utils/factory/ReadonlyModelObjectFactory'
 
-import { EditDialog } from '../../common/components/EditDialog'
-import { toaster } from '../../common/components/Toaster'
+import { CreateProjectColorsPage } from '../../common/components/create-project/CreateProjectColorsPage'
+import { CreateProjectStitchingPage } from '../../common/components/create-project/CreateProjectStitchingPage'
+import { WizardDialog } from '../../common/components/wizard/WizardDialog'
+import { WizardNavigation } from '../../common/components/wizard/WizardNavigation'
+import { WizardPages } from '../../common/components/wizard/WizardPages'
+import { WizardSteps } from '../../common/components/wizard/WizardSteps'
 import { LANGUAGE } from '../../common/constants/language'
 import { useEditableModel } from '../../common/hooks/useEditableModel'
 import { useTranslation } from '../../common/hooks/useTranslation'
+import { Loadable } from '../../common/loadable'
 import { addAssembly } from '../../common/operations/project/addAssembly'
+import type { IssueSchema } from '../../common/schemas/issues'
+import type { LoadableSchema } from '../../common/schemas/loadable'
 import type { ProjectSchema } from '../../common/schemas/project'
 import type { ProjectBasedValidationContextSchema } from '../../common/schemas/validation'
 import { createProject } from '../../common/utils/createProject'
-import { hasValidationErrors } from '../../common/utils/hasValidationErrors'
 import { IdGenerator } from '../../common/utils/random/IdGenerator'
 import { validateProjectSchema } from '../../common/validators/validateProjectSchema'
 import { electronApi } from '../electronApi'
 import { electronAppRoutes } from '../electronAppRoutes'
-import { useCreateProjectFilePath } from '../hooks/useCreateProjectFilePath'
 import { canSaveToFilePath } from '../utils/filePathValidation'
-import { ElectronProjectSettingsEditor } from './project-settings-editors/ElectronProjectSettingsEditor'
+import { ElectronCreateProjectBasicsPage } from './create-project/ElectronCreateProjectBasicsPage'
+import type { ElectronCreateProjectWizardData } from './create-project/types'
 
 type ElectronCreateProjectDialogProps = {
   isOpen: boolean
@@ -36,9 +42,26 @@ export const ElectronCreateProjectDialog: FC<ElectronCreateProjectDialogProps> =
 
   const [project, setProject] = useState<ProjectSchema>(() => createEmptyProject())
 
-  const resetProject = useCallback((): void => {
+  const [filePath, setFilePath] = useState<LoadableSchema<string, IssueSchema>>(Loadable.uninitialized())
+  const [result, setResult] = useState<LoadableSchema<string, readonly IssueSchema[]>>(Loadable.uninitialized())
+
+  const resetProject = useEffectEvent((): void => {
     setProject(createEmptyProject())
-  }, [createEmptyProject])
+    setFilePath(Loadable.uninitialized())
+    setResult(Loadable.uninitialized())
+  })
+
+  useLayoutEffect(() => {
+    if (isOpen) {
+      resetProject()
+    }
+  }, [isOpen])
+
+  useEffect(() => {
+    if (result.type === 'loaded') {
+      void navigate(result.data)
+    }
+  }, [navigate, result])
 
   const context = useMemo<ProjectBasedValidationContextSchema>(
     () => ({ language: LANGUAGE, projects: [], t: t.validation }),
@@ -55,70 +78,78 @@ export const ElectronCreateProjectDialog: FC<ElectronCreateProjectDialogProps> =
     validate: validateProjectSchema,
     value: project,
   })
-  const createProjectFilePath = useCreateProjectFilePath(editableValue.name)
-  const { editedFilePath, filePath } = createProjectFilePath
-  const isCreateDisabled = hasValidationErrors<ProjectSchema>(validationIssues) || !canSaveToFilePath(filePath)
+  const data = useMemo<ElectronCreateProjectWizardData>(
+    () => ({ editableValue, issues: validationIssues, filePath }),
+    [editableValue, validationIssues, filePath],
+  )
+  const onDataChange = useCallback(
+    (updatedData: ElectronCreateProjectWizardData): void => {
+      if (updatedData.editableValue !== editableValue) {
+        setValue(updatedData.editableValue)
+      }
+      if (updatedData.filePath !== filePath) {
+        setFilePath(updatedData.filePath)
+      }
+    },
+    [editableValue, filePath, setValue],
+  )
 
-  const showSaveFailedToast = useCallback((): void => {
-    toaster.create({
-      description: t.dialogs.createProject.errors?.saveFailed,
-      type: 'error',
-    })
-  }, [t.dialogs.createProject.errors?.saveFailed])
+  const handleSubmit = useCallback(
+    async (submittedData: ElectronCreateProjectWizardData): Promise<void> => {
+      setResult(Loadable.loading())
 
-  const handleSubmit = useCallback(async (): Promise<void> => {
-    if (isCreateDisabled || !canSaveToFilePath(filePath)) {
-      return
-    }
+      try {
+        const validationResult = validateProjectSchema(submittedData.editableValue, project, context)
+        if (validationResult.isValid && canSaveToFilePath(submittedData.filePath)) {
+          const { project: createdProject, assembly: initialAssembly } = addAssembly(validationResult.value, {
+            modelFactory: new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(t)),
+            faceNames: t.project.editors.enums.components.rootPanelFaceName,
+          })
+          const response = await electronApi.write({
+            contents: JSON.stringify(createdProject, null, 2),
+            filePath: submittedData.filePath.data,
+            type: 'write',
+          })
 
-    const validationResult = validateProjectSchema(editableValue, project, context)
+          if (response.type !== 'error') {
+            setResult(Loadable.loaded(electronAppRoutes.subProject(submittedData.filePath.data, initialAssembly.id)))
+            return
+          }
+        }
+      } catch {
+        // Report the create failure through the dialog.
+      }
 
-    if (!validationResult.isValid) {
-      showSaveFailedToast()
-      return
-    }
-
-    const { project: createdProject, assembly: initialAssembly } = addAssembly(validationResult.value, {
-      modelFactory: new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(t)),
-      faceNames: t.project.editors.enums.components.rootPanelFaceName,
-    })
-
-    const response = await electronApi.write({
-      contents: JSON.stringify(createdProject, null, 2),
-      filePath: filePath.data,
-      type: 'write',
-    })
-
-    if (response.type === 'error') {
-      showSaveFailedToast()
-      return
-    }
-
-    onOpenChange(false)
-    navigate(electronAppRoutes.subProject(filePath.data, initialAssembly.id))
-  }, [context, editableValue, filePath, isCreateDisabled, navigate, onOpenChange, project, showSaveFailedToast, t])
+      setResult(Loadable.failed([{ message: t.dialogs.createProject.errors.saveFailed, severity: 'error' }]))
+    },
+    [context, project, t],
+  )
 
   return (
-    <EditDialog
-      canSubmit={!isCreateDisabled}
+    <WizardDialog
+      height="2xl"
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-      onResetData={resetProject}
-      onSubmit={handleSubmit}
-      submit={t.dialogs.createProject.positiveAction}
       title={t.dialogs.createProject.title}
-    >
-      <ElectronProjectSettingsEditor
-        editable={editableValue}
-        editedFilePath={editedFilePath}
-        filePath={filePath}
-        isFilePathManuallyModified={createProjectFilePath.isManuallyModified}
-        issues={validationIssues}
-        onChange={setValue}
-        onFilePathChange={createProjectFilePath.onFilePathChange}
-        onFilePathReset={createProjectFilePath.onFilePathReset}
-        onFilePickerButtonPressed={createProjectFilePath.onFilePickerButtonPressed}
-      />
-    </EditDialog>
+      data={data}
+      onDataChange={onDataChange}
+      onSubmit={handleSubmit}
+      result={result}
+      steps={<WizardSteps />}
+      pages={
+        <WizardPages>
+          <ElectronCreateProjectBasicsPage />
+          <CreateProjectStitchingPage />
+          <CreateProjectColorsPage />
+        </WizardPages>
+      }
+      footer={
+        <WizardNavigation
+          backLabel={t.dialogs.createProject.actions.back}
+          nextLabel={t.dialogs.createProject.actions.next}
+          submitLabel={t.dialogs.createProject.actions.submit}
+        />
+      }
+    />
   )
 }

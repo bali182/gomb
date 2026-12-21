@@ -1,10 +1,13 @@
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react'
 
 import { isDefined } from '../../utils/isDefined'
-import type { RegisteredWizardPage, WizardContextValue, WizardProps } from './types'
+import type { RegisteredWizardPage, WizardContextValue, WizardPageRegistration, WizardProps } from './types'
 import { WizardContext } from './WizardContext'
 
-export const Wizard = <T,>({ data, onDataChange, children }: WizardProps<T>) => {
+const canAdvanceFrom = ({ status }: WizardPageRegistration): boolean =>
+  status.type === 'loaded' || (status.type === 'failed-with-value' && status.error?.severity === 'warning')
+
+export const Wizard = <T, R>({ data, onDataChange, onSubmit, result, children }: WizardProps<T, R>) => {
   const [registeredPages, setRegisteredPages] = useState<ReadonlyMap<string, RegisteredWizardPage>>(() => new Map())
   const [selectedPageId, setSelectedPageId] = useState<string>()
   const pages = useMemo<RegisteredWizardPage[]>(
@@ -15,6 +18,9 @@ export const Wizard = <T,>({ data, onDataChange, children }: WizardProps<T>) => 
   const activeIndex = pages.findIndex((page) => page.id === activePageId)
   const nextPage = pages[activeIndex + 1]
   const previousPage = pages[activeIndex - 1]
+  const navigationBlocked = result.type === 'loading' || result.type === 'loading-with-value'
+  const isLastPage = activeIndex >= 0 && activeIndex === pages.length - 1
+  const canSubmit = !navigationBlocked && isLastPage && pages.every(canAdvanceFrom)
 
   useLayoutEffect(() => {
     if (activePageId !== selectedPageId) {
@@ -41,18 +47,16 @@ export const Wizard = <T,>({ data, onDataChange, children }: WizardProps<T>) => 
   const canGoTo = useCallback(
     (id: string): boolean => {
       const targetIndex = pages.findIndex((page) => page.id === id)
-      if (targetIndex === -1) {
+      if (navigationBlocked || targetIndex === -1) {
         return false
       }
       if (targetIndex <= activeIndex) {
         return true
       }
 
-      return pages.slice(0, targetIndex).every(({ status }) => {
-        return status.type === 'loaded' || (status.type === 'failed-with-value' && status.error?.severity === 'warning')
-      })
+      return pages.slice(0, targetIndex).every(canAdvanceFrom)
     },
-    [activeIndex, pages],
+    [activeIndex, navigationBlocked, pages],
   )
 
   const goTo = useCallback(
@@ -76,6 +80,12 @@ export const Wizard = <T,>({ data, onDataChange, children }: WizardProps<T>) => 
     }
   }, [goTo, previousPage])
 
+  const submit = useCallback((): void => {
+    if (canSubmit) {
+      onSubmit(data)
+    }
+  }, [canSubmit, data, onSubmit])
+
   const value = useMemo<WizardContextValue<T>>(
     () => ({
       data,
@@ -84,7 +94,10 @@ export const Wizard = <T,>({ data, onDataChange, children }: WizardProps<T>) => 
       activePageId,
       canGoTo,
       canGoNext: isDefined(nextPage) && canGoTo(nextPage.id),
-      canGoBack: isDefined(previousPage),
+      canGoBack: !navigationBlocked && isDefined(previousPage),
+      isLastPage,
+      canSubmit,
+      submit,
       goTo,
       next,
       back,
@@ -99,6 +112,10 @@ export const Wizard = <T,>({ data, onDataChange, children }: WizardProps<T>) => 
       canGoTo,
       nextPage,
       previousPage,
+      navigationBlocked,
+      isLastPage,
+      canSubmit,
+      submit,
       goTo,
       next,
       back,
