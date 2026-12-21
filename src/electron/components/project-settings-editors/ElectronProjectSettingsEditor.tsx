@@ -14,8 +14,8 @@ import { ElectronProjectBasicSection } from './ElectronProjectBasicSection'
 
 type ElectronProjectSettingsEditorProps = {
   editable: EditableSchema<ProjectSchema>
-  filePath: string
-  filePathIssue: LoadableSchema<IssueSchema | undefined>
+  editedFilePath: string
+  filePath: LoadableSchema<string, IssueSchema>
   isFilePathManuallyModified: boolean
   issues: IssuesSchema<ProjectSchema>
   onChange: (updated: EditableSchema<ProjectSchema>) => void
@@ -26,8 +26,8 @@ type ElectronProjectSettingsEditorProps = {
 
 export const ElectronProjectSettingsEditor: FC<ElectronProjectSettingsEditorProps> = ({
   editable,
+  editedFilePath,
   filePath,
-  filePathIssue,
   isFilePathManuallyModified,
   issues,
   onChange,
@@ -49,8 +49,8 @@ export const ElectronProjectSettingsEditor: FC<ElectronProjectSettingsEditorProp
         <SectionGroup.Root>
           <ElectronProjectBasicSection
             editable={editable}
+            editedFilePath={editedFilePath}
             filePath={filePath}
-            filePathIssue={filePathIssue}
             isFilePathManuallyModified={isFilePathManuallyModified}
             issues={issues}
             onChange={onChange}

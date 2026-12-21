@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { useCallback, useEffectEvent, useLayoutEffect, useState } from 'react'
 
 import { GOMB_EXTENSION } from '../../common/constants/fileExtensions'
 import { useAsyncGuard } from '../../common/hooks/useAsyncGuard'
@@ -6,13 +6,12 @@ import { useTranslation } from '../../common/hooks/useTranslation'
 import { Loadable } from '../../common/loadable'
 import type { IssueSchema } from '../../common/schemas/issues'
 import type { LoadableSchema } from '../../common/schemas/loadable'
-import type { TranslationSchema } from '../../common/translations/translationSchema'
 import { electronApi } from '../electronApi'
-import type { FileValidateCreatePathResponseSchema } from '../schemas/electronApi'
+import { getFilePathValidation } from '../utils/filePathValidation'
 
 type UseCreateProjectFilePathResult = {
-  filePath: string
-  filePathIssue: LoadableSchema<IssueSchema | undefined>
+  editedFilePath: string
+  filePath: LoadableSchema<string, IssueSchema>
   isManuallyModified: boolean
   onFilePathChange: (filePath: string) => void
   onFilePathReset: () => void
@@ -20,167 +19,108 @@ type UseCreateProjectFilePathResult = {
 }
 
 export const useCreateProjectFilePath = (projectName: string): UseCreateProjectFilePathResult => {
-  const [filePath, setFilePath] = useState<LoadableSchema<string>>(Loadable.uninitialized())
-  const [filePathValidationIssue, setFilePathValidationIssue] = useState<LoadableSchema<IssueSchema | undefined>>(
-    Loadable.uninitialized(),
-  )
+  const [editedFilePath, setEditedFilePath] = useState('')
+  const [filePath, setFilePath] = useState<LoadableSchema<string, IssueSchema>>(Loadable.uninitialized())
   const [isManuallyModified, setIsManuallyModified] = useState(false)
   const { createGuard: createSuggestionGuard, invalidate: invalidateSuggestion } = useAsyncGuard()
   const { createGuard: createValidationGuard, invalidate: invalidateValidation } = useAsyncGuard()
   const { t } = useTranslation()
 
+  const validateFilePath = useCallback(
+    async (path: string): Promise<void> => {
+      const runIfCurrent = createValidationGuard()
+      setFilePath(Loadable.loading())
+
+      try {
+        const response = await electronApi.validateCreatePath({ filePath: path, type: 'validate-create-path' })
+        runIfCurrent(() => setFilePath(getFilePathValidation(path, response, t)))
+      } catch {
+        runIfCurrent(() =>
+          setFilePath(Loadable.failed({ message: t.validation.file.validationFailed, severity: 'error' })),
+        )
+      }
+    },
+    [createValidationGuard, t],
+  )
+
   const loadSuggestedFilePath = useEffectEvent(async (fileName: string): Promise<void> => {
     const runIfCurrent = createSuggestionGuard()
-
-    setFilePath((currentFilePath): LoadableSchema<string> => {
-      return Loadable.hasValue(currentFilePath) ? Loadable.loadingWith(currentFilePath.data) : Loadable.loading()
-    })
+    invalidateValidation()
+    setFilePath(Loadable.loading())
 
     try {
-      const response = await electronApi.suggestPath({
-        extension: GOMB_EXTENSION,
-        fileName,
-        type: 'suggest-path',
-      })
-
-      const filePathResult: LoadableSchema<string> =
-        response.type === 'error' ? Loadable.failed() : Loadable.loaded(response.filePath)
-
-      return runIfCurrent<void>(() => {
-        setFilePath(filePathResult)
-      })
-    } catch (error) {
-      return runIfCurrent<void>(() => {
-        setFilePath(Loadable.failed(error))
-      })
-    }
-  })
-
-  const validateFilePath = useEffectEvent(async (path: string): Promise<void> => {
-    const runIfCurrent = createValidationGuard()
-
-    setFilePathValidationIssue((currentFilePathIssue): LoadableSchema<IssueSchema | undefined> => {
-      return Loadable.hasValue(currentFilePathIssue)
-        ? Loadable.loadingWith(currentFilePathIssue.data)
-        : Loadable.loading()
-    })
-
-    try {
-      const response = await electronApi.validateCreatePath({ filePath: path, type: 'validate-create-path' })
-
-      runIfCurrent<void>(() => {
-        setFilePathValidationIssue(Loadable.loaded(getFilePathIssue(response, t.validation)))
-      })
+      const response = await electronApi.suggestPath({ extension: GOMB_EXTENSION, fileName, type: 'suggest-path' })
+      if (response.type === 'suggested-path') {
+        return runIfCurrent(() => {
+          setEditedFilePath(response.filePath)
+          return validateFilePath(response.filePath)
+        })
+      }
     } catch {
-      runIfCurrent<void>(() => {
-        setFilePathValidationIssue(
-          Loadable.loaded({
-            message: t.validation.file.validationFailed,
-            severity: 'error',
-          }),
-        )
-      })
+      // The suggestion failure is reported through the same field as validation errors.
     }
+
+    runIfCurrent(() => setFilePath(Loadable.failed({ message: t.validation.file.validationFailed, severity: 'error' })))
   })
 
-  useEffect(() => {
-    if (isManuallyModified) {
-      return
+  useLayoutEffect(() => {
+    if (!isManuallyModified) {
+      void loadSuggestedFilePath(projectName)
     }
-
-    loadSuggestedFilePath(projectName)
   }, [isManuallyModified, projectName])
-
-  useEffect(() => {
-    if (!Loadable.hasValue(filePath)) {
-      return
-    }
-
-    validateFilePath(filePath.data)
-  }, [filePath])
 
   const onFilePathChange = useCallback(
     (updatedFilePath: string): void => {
       invalidateSuggestion()
-      invalidateValidation()
-
       setIsManuallyModified(true)
-      setFilePath(Loadable.loaded(updatedFilePath))
-      setFilePathValidationIssue((currentFilePathIssue): LoadableSchema<IssueSchema | undefined> => {
-        return Loadable.hasValue(currentFilePathIssue)
-          ? Loadable.loadingWith(currentFilePathIssue.data)
-          : Loadable.loading()
-      })
+      setEditedFilePath(updatedFilePath)
+      void validateFilePath(updatedFilePath)
     },
-    [invalidateSuggestion, invalidateValidation],
+    [invalidateSuggestion, validateFilePath],
   )
 
   const onFilePathReset = useCallback((): void => {
     invalidateSuggestion()
-
+    invalidateValidation()
     setIsManuallyModified(false)
-    setFilePath((currentFilePath): LoadableSchema<string> => {
-      return Loadable.hasValue(currentFilePath) ? Loadable.loadingWith(currentFilePath.data) : Loadable.loading()
-    })
-  }, [invalidateSuggestion])
+    setFilePath(Loadable.loading())
+  }, [invalidateSuggestion, invalidateValidation])
 
   const onFilePickerButtonPressed = useCallback(async (): Promise<void> => {
-    const response = await electronApi.dialog({
-      buttonLabel: t.nativeDialogs.createProjectPath.positiveAction,
-      defaultPath: Loadable.get(filePath),
-      fileFilter: {
-        extension: GOMB_EXTENSION,
-        name: t.nativeDialogs.createProjectPath.extensionName,
-      },
-      title: t.nativeDialogs.createProjectPath.title,
-      type: 'write',
-    })
+    try {
+      const response = await electronApi.dialog({
+        buttonLabel: t.nativeDialogs.createProjectPath.positiveAction,
+        defaultPath: editedFilePath,
+        fileFilter: {
+          extension: GOMB_EXTENSION,
+          name: t.nativeDialogs.createProjectPath.extensionName,
+        },
+        title: t.nativeDialogs.createProjectPath.title,
+        type: 'write',
+      })
 
-    if (response.type === 'cancelled') {
-      return
+      if (response.type === 'cancelled') {
+        return
+      }
+      if (response.type !== 'error') {
+        onFilePathChange(response.filePath)
+        return
+      }
+    } catch {
+      // A rejected picker request is reported like an error response.
     }
 
-    if (response.type === 'error') {
-      invalidateValidation()
-
-      setFilePathValidationIssue(
-        Loadable.loaded({
-          message: t.validation.file.validationFailed,
-          severity: 'error',
-        }),
-      )
-      return
-    }
-
-    onFilePathChange(response.filePath)
-  }, [filePath, invalidateValidation, onFilePathChange, t])
-
-  const filePathIssue = useMemo<LoadableSchema<IssueSchema | undefined>>(() => {
-    return Loadable.merge([filePath, filePathValidationIssue], (_filePath, issue): IssueSchema | undefined => issue)
-  }, [filePath, filePathValidationIssue])
+    invalidateSuggestion()
+    invalidateValidation()
+    setFilePath(Loadable.failed({ message: t.validation.file.validationFailed, severity: 'error' }))
+  }, [editedFilePath, invalidateSuggestion, invalidateValidation, onFilePathChange, t])
 
   return {
-    filePath: Loadable.get(filePath, ''),
-    filePathIssue,
+    editedFilePath,
+    filePath,
     isManuallyModified,
     onFilePathChange,
     onFilePathReset,
     onFilePickerButtonPressed,
-  }
-}
-
-const getFilePathIssue = (
-  response: FileValidateCreatePathResponseSchema,
-  t: TranslationSchema['validation'],
-): IssueSchema | undefined => {
-  switch (response.type) {
-    case 'create-path-available':
-      return undefined
-    case 'create-path-existing':
-      return { message: t.file.existing, severity: 'warning' }
-    case 'create-path-invalid':
-      return { message: t.file.invalid, severity: 'error' }
-    case 'error':
-      return { message: t.file.validationFailed, severity: 'error' }
   }
 }

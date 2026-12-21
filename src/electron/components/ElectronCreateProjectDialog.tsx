@@ -8,18 +8,17 @@ import { toaster } from '../../common/components/Toaster'
 import { LANGUAGE } from '../../common/constants/language'
 import { useEditableModel } from '../../common/hooks/useEditableModel'
 import { useTranslation } from '../../common/hooks/useTranslation'
-import { Loadable } from '../../common/loadable'
 import { addAssembly } from '../../common/operations/project/addAssembly'
 import type { ProjectSchema } from '../../common/schemas/project'
 import type { ProjectBasedValidationContextSchema } from '../../common/schemas/validation'
 import { createProject } from '../../common/utils/createProject'
 import { hasValidationErrors } from '../../common/utils/hasValidationErrors'
-import { isDefined } from '../../common/utils/isDefined'
 import { IdGenerator } from '../../common/utils/random/IdGenerator'
 import { validateProjectSchema } from '../../common/validators/validateProjectSchema'
 import { electronApi } from '../electronApi'
 import { electronAppRoutes } from '../electronAppRoutes'
 import { useCreateProjectFilePath } from '../hooks/useCreateProjectFilePath'
+import { canSaveToFilePath } from '../utils/filePathValidation'
 import { ElectronProjectSettingsEditor } from './project-settings-editors/ElectronProjectSettingsEditor'
 
 type ElectronCreateProjectDialogProps = {
@@ -57,13 +56,8 @@ export const ElectronCreateProjectDialog: FC<ElectronCreateProjectDialogProps> =
     value: project,
   })
   const createProjectFilePath = useCreateProjectFilePath(editableValue.name)
-  const filePathIssue = Loadable.get(createProjectFilePath.filePathIssue)
-  const hasFilePathError = isDefined(filePathIssue) && filePathIssue.severity === 'error'
-  const isCreateDisabled =
-    hasValidationErrors<ProjectSchema>(validationIssues) ||
-    !Loadable.isSettled(createProjectFilePath.filePathIssue) ||
-    !Loadable.hasValue(createProjectFilePath.filePathIssue) ||
-    hasFilePathError
+  const { editedFilePath, filePath } = createProjectFilePath
+  const isCreateDisabled = hasValidationErrors<ProjectSchema>(validationIssues) || !canSaveToFilePath(filePath)
 
   const showSaveFailedToast = useCallback((): void => {
     toaster.create({
@@ -73,6 +67,10 @@ export const ElectronCreateProjectDialog: FC<ElectronCreateProjectDialogProps> =
   }, [t.dialogs.createProject.errors?.saveFailed])
 
   const handleSubmit = useCallback(async (): Promise<void> => {
+    if (isCreateDisabled || !canSaveToFilePath(filePath)) {
+      return
+    }
+
     const validationResult = validateProjectSchema(editableValue, project, context)
 
     if (!validationResult.isValid) {
@@ -87,7 +85,7 @@ export const ElectronCreateProjectDialog: FC<ElectronCreateProjectDialogProps> =
 
     const response = await electronApi.write({
       contents: JSON.stringify(createdProject, null, 2),
-      filePath: createProjectFilePath.filePath,
+      filePath: filePath.data,
       type: 'write',
     })
 
@@ -97,8 +95,8 @@ export const ElectronCreateProjectDialog: FC<ElectronCreateProjectDialogProps> =
     }
 
     onOpenChange(false)
-    navigate(electronAppRoutes.subProject(createProjectFilePath.filePath, initialAssembly.id))
-  }, [context, createProjectFilePath.filePath, editableValue, navigate, onOpenChange, project, showSaveFailedToast, t])
+    navigate(electronAppRoutes.subProject(filePath.data, initialAssembly.id))
+  }, [context, editableValue, filePath, isCreateDisabled, navigate, onOpenChange, project, showSaveFailedToast, t])
 
   return (
     <EditDialog
@@ -112,8 +110,8 @@ export const ElectronCreateProjectDialog: FC<ElectronCreateProjectDialogProps> =
     >
       <ElectronProjectSettingsEditor
         editable={editableValue}
-        filePath={createProjectFilePath.filePath}
-        filePathIssue={createProjectFilePath.filePathIssue}
+        editedFilePath={editedFilePath}
+        filePath={filePath}
         isFilePathManuallyModified={createProjectFilePath.isManuallyModified}
         issues={validationIssues}
         onChange={setValue}

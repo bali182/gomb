@@ -16,23 +16,28 @@ export type LoadingWithValueSchema<T> = {
   data: T
 }
 
-export type LoadingFailedSchema = {
+export type LoadingFailedSchema<E = unknown> = {
   type: 'failed'
-  error: unknown
+  error?: E
 }
 
-export type LoadingFailedWithValueSchema<T> = {
+export type LoadingFailedWithValueSchema<T, E = unknown> = {
   type: 'failed-with-value'
   data: T
-  error: unknown
+  error?: E
 }
 
-export type LoadableWithValueSchema<T> = LoadingWithValueSchema<T> | LoadedSchema<T> | LoadingFailedWithValueSchema<T>
+export type LoadableWithValueSchema<T, E = unknown> =
+  | LoadingWithValueSchema<T>
+  | LoadedSchema<T>
+  | LoadingFailedWithValueSchema<T, E>
 
-export type LoadableSchema<T> =
+export type LoadableWithErrorSchema<T, E> = LoadingFailedSchema<E> | LoadingFailedWithValueSchema<T, E>
+
+export type LoadableSchema<T, E = unknown> =
   | UninitializedSchema
   | LoadingSchema
-  | LoadedSchema<T>
+  | LoadingFailedSchema<E>
   | LoadingWithValueSchema<T>
-  | LoadingFailedSchema
-  | LoadingFailedWithValueSchema<T>
+  | LoadedSchema<T>
+  | LoadingFailedWithValueSchema<T, E>
