@@ -10,7 +10,7 @@ import type { DrawAreaComponentStyleParams } from '../../schemas/drawArea'
 import { selection as selectionIds } from '../../utils/selection/selection'
 import { Panel } from './Panel'
 import { PocketCluster } from './PocketCluster'
-import { PureSvgComponent } from './PureSvgComponent'
+import { PureSvgClosedPath } from './PureSvgClosedPath'
 import { SelectionPortal } from './SelectionPortal'
 import { SizeLabel } from './SizeLabel'
 
@@ -79,7 +79,7 @@ export const Guide: FC<GuideProps> = ({ componentId, nestingLevel }) => {
         })}
         {isInteractive && (isEmpty || isActive) && (
           <>
-            <PureSvgComponent
+            <PureSvgClosedPath
               mode={isActive ? 'hit-area' : 'normal'}
               selectionId={selectionId}
               path={path}
@@ -97,7 +97,7 @@ export const Guide: FC<GuideProps> = ({ componentId, nestingLevel }) => {
             />
             {isActive && (
               <SelectionPortal>
-                <PureSvgComponent
+                <PureSvgClosedPath
                   mode="selected"
                   selectionId={selectionId}
                   path={path}

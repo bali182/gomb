@@ -17,6 +17,7 @@ import {
   ComputedHoleSchema,
   ComputedPanelSchema,
   ComputedPocketClusterSchema,
+  ComputedPocketItemSchema,
   ComputedPocketSchema,
   ComputedRootPanelFaceSchema,
   ComputedRootPanelSchema,
@@ -119,6 +120,7 @@ export type ComputedComponentAccessorSchema = {
   rootPanelFace(id: string): ComputedRootPanelFaceSchema
   rootPanelFaceOf(id: string): ComputedRootPanelFaceSchema
   pocket(id: string): ComputedPocketSchema
+  pocketItem(pocketId: string, itemId: string): ComputedPocketItemSchema
   rootPanel(id?: string): ComputedRootPanelSchema
   guide(id: string): ComputedGuideSchema
   panel(id: string): ComputedPanelSchema

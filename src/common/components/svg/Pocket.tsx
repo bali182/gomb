@@ -15,7 +15,7 @@ import { HoleHighlights } from './HoleHighlights'
 import { Panel } from './Panel'
 import { PocketCluster } from './PocketCluster'
 import { PocketItem } from './PocketItem'
-import { PureSvgComponent } from './PureSvgComponent'
+import { PureSvgClosedPath } from './PureSvgClosedPath'
 import { PureSvgPocketOpening } from './PureSvgPocketOpening'
 import { SelectionPortal } from './SelectionPortal'
 import { SizeLabel } from './SizeLabel'
@@ -73,9 +73,7 @@ export const Pocket: FC<PocketProps> = ({ componentId, nestingLevel }) => {
       <SvgComponentLayers
         before={
           isShowingPocketItems &&
-          orderedItems.map((item) => (
-            <PocketItem key={item.item.id} owner={pocket} pocketItem={item.item} path={item.path} />
-          ))
+          orderedItems.map((item) => <PocketItem key={item.item.id} pocketId={componentId} itemId={item.item.id} />)
         }
         content={
           <SvgComponentLayers
@@ -83,7 +81,7 @@ export const Pocket: FC<PocketProps> = ({ componentId, nestingLevel }) => {
             after={<StitchLines componentId={componentId} surface="front" />}
             content={
               <>
-                <PureSvgComponent
+                <PureSvgClosedPath
                   mode={active ? 'hit-area' : 'normal'}
                   selectionId={pocketSelectionId}
                   path={path}
@@ -99,7 +97,7 @@ export const Pocket: FC<PocketProps> = ({ componentId, nestingLevel }) => {
                 />
                 {active && (
                   <SelectionPortal>
-                    <PureSvgComponent
+                    <PureSvgClosedPath
                       mode="selected"
                       selectionId={pocketSelectionId}
                       path={path}

@@ -9,6 +9,7 @@ import type {
   ComputedGuideSchema,
   ComputedPanelSchema,
   ComputedPocketClusterSchema,
+  ComputedPocketItemSchema,
   ComputedPocketSchema,
   ComputedRootPanelFaceSchema,
   ComputedRootPanelSchema,
@@ -28,6 +29,7 @@ export class ComputedComponentAccessor extends BaseStrictAccessor implements Com
     this.rootPanelFace = this.rootPanelFace.bind(this)
     this.rootPanelFaceOf = this.rootPanelFaceOf.bind(this)
     this.pocket = this.pocket.bind(this)
+    this.pocketItem = this.pocketItem.bind(this)
     this.rootPanel = this.rootPanel.bind(this)
     this.panel = this.panel.bind(this)
     this.guide = this.guide.bind(this)
@@ -58,6 +60,10 @@ export class ComputedComponentAccessor extends BaseStrictAccessor implements Com
 
   pocket(id: string): ComputedPocketSchema {
     return this.requireResult(this.optional.pocket(id), 'pocket')
+  }
+
+  pocketItem(pocketId: string, itemId: string): ComputedPocketItemSchema {
+    return this.requireResult(this.optional.pocketItem(pocketId, itemId), 'pocket item')
   }
 
   rootPanel(id?: string): ComputedRootPanelSchema {

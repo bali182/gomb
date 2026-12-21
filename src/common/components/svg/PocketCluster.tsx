@@ -9,7 +9,7 @@ import type { PocketClusterSchema } from '../../schemas/components'
 import type { DrawAreaComponentBackgroundStyleParams, DrawAreaComponentStyleParams } from '../../schemas/drawArea'
 import { selection as selectionIds } from '../../utils/selection/selection'
 import { Pocket } from './Pocket'
-import { PureSvgComponent } from './PureSvgComponent'
+import { PureSvgClosedPath } from './PureSvgClosedPath'
 import { SelectionPortal } from './SelectionPortal'
 import { SizeLabel } from './SizeLabel'
 
@@ -65,7 +65,7 @@ export const PocketCluster: FC<PocketClusterProps> = ({ componentId, nestingLeve
       <g data-tree-draw-area-selection-id={selectionId}>
         {(isEmpty ? isInteractive : active) && (
           <>
-            <PureSvgComponent
+            <PureSvgClosedPath
               mode={active ? 'hit-area' : 'normal'}
               selectionId={selectionId}
               path={path}
@@ -83,7 +83,7 @@ export const PocketCluster: FC<PocketClusterProps> = ({ componentId, nestingLeve
             />
             {active && (
               <SelectionPortal>
-                <PureSvgComponent
+                <PureSvgClosedPath
                   mode="selected"
                   selectionId={selectionId}
                   path={path}

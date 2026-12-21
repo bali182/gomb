@@ -1,4 +1,4 @@
-import { Box, HStack, Menu, Portal, Tag, Text, type MenuSelectionDetails } from '@chakra-ui/react'
+import { Box, HStack, Menu, Portal, Text, type MenuSelectionDetails } from '@chakra-ui/react'
 import { useCallback, useMemo, type FC } from 'react'
 import { PiInfo, PiPlusCircle } from 'react-icons/pi'
 import { usePocketItemTemplates } from '../../../contexts/PocketItemTemplatesContext'
@@ -12,6 +12,7 @@ import { getPocketItemIcon } from '../../../utils/getPocketItemIcon'
 import { MiniButton } from '../../common/MiniButton'
 import { SectionGroup } from '../../common/SectionGroup'
 import { Tooltip } from '../../common/Tooltip'
+import { PocketReferenceList } from './PocketReferenceList'
 
 type PocketItemsSectionProps = {
   pocketId: string
@@ -20,9 +21,8 @@ type PocketItemsSectionProps = {
 
 export const PocketItemsSection: FC<PocketItemsSectionProps> = ({ pocketId, items }) => {
   const { t } = useTranslation()
-  const { inferPocketItemType } = usePocketItemTemplates()
   const { assembly, accessor, isComputing, setEditingInputId } = useAssembly()
-  const { insertPocketItem, removePocketItem } = useAssemblyOperations(assembly.id)
+  const { insertPocketItem } = useAssemblyOperations(assembly.id)
 
   const pocketItems = accessor.pocketItem.pocketItems()
   const hasPocketItems = pocketItems.length > 0
@@ -40,14 +40,6 @@ export const PocketItemsSection: FC<PocketItemsSectionProps> = ({ pocketId, item
     [insertPocketItem, pocketId, setEditingInputId],
   )
 
-  const handleRemovePocketItem = useCallback(
-    (itemId: string): void => {
-      setEditingInputId(undefined)
-      removePocketItem({ id: itemId, pocketId })
-    },
-    [pocketId, removePocketItem, setEditingInputId],
-  )
-
   return (
     <SectionGroup.Section>
       <SectionGroup.SectionHeader
@@ -63,34 +55,15 @@ export const PocketItemsSection: FC<PocketItemsSectionProps> = ({ pocketId, item
         {t.project.editors.sections.components.contents.itemIds.label}
       </SectionGroup.SectionHeader>
       <SectionGroup.SectionFullWidthContent>
-        <HStack flexWrap="wrap" gap="2" minH="5">
-          {items.length === 0 && (
-            <Text textStyle="xs" color="fg.muted" textAlign="center" w="full" truncate>
-              {hasPocketItems
-                ? t.project.editors.sections.components.contents.noItemsAdded
-                : t.project.editors.sections.components.contents.noItemsCreated}
-            </Text>
-          )}
-          {items.map((item) => {
-            const PocketItemIcon = getPocketItemIcon(inferPocketItemType(item))
-            return (
-              <Tag.Root key={item.id} size="md" maxW="full" minW="0">
-                <Tag.StartElement>
-                  <PocketItemIcon />
-                </Tag.StartElement>
-                <Tag.Label>{item.name}</Tag.Label>
-                <Tag.EndElement>
-                  <Tag.CloseTrigger
-                    type="button"
-                    disabled={isComputing}
-                    title={t.project.editors.actions.common.delete}
-                    onClick={() => handleRemovePocketItem(item.id)}
-                  />
-                </Tag.EndElement>
-              </Tag.Root>
-            )
-          })}
-        </HStack>
+        <PocketReferenceList
+          pocketId={pocketId}
+          items={items}
+          emptyMessage={
+            hasPocketItems
+              ? t.project.editors.sections.components.contents.noItemsAdded
+              : t.project.editors.sections.components.contents.noItemsCreated
+          }
+        />
       </SectionGroup.SectionFullWidthContent>
     </SectionGroup.Section>
   )
