@@ -1,4 +1,4 @@
-import { Box, Field, Grid, HStack, Stack, Text } from '@chakra-ui/react'
+import { Box, Field, Grid, Text } from '@chakra-ui/react'
 import type { PropsWithChildren } from 'react'
 
 import {
@@ -19,10 +19,9 @@ import type { ColorSettingsSchema } from '../../schemas/settings'
 import type { StitchLineCommonConfigSchema } from '../../schemas/stitching'
 import type { EditorFieldTranslationSchema } from '../../schemas/translation'
 import { isDefined } from '../../utils/isDefined'
-import { ArrowBox } from '../common/ArrowBox'
 import { ColorInput } from '../common/ColorInput'
 import { NumberInput } from '../common/NumberInput'
-import { TooltipIcon } from '../common/TooltipIcon'
+import { ProjectSettingCard } from './ProjectSettingCard'
 import { ProjectVisualsPreview, projectVisualsViewBox } from './ProjectVisualsPreview'
 
 type ProjectVisualsEditorProps = {
@@ -181,30 +180,25 @@ const VisualsColorCard = ({
       transform={`translateY(${verticalOffset}cqw)`}
       zIndex="1"
     >
-      <ArrowBox
+      <ProjectSettingCard
         arrowPosition={above ? 'bottom' : 'top'}
-        borderWidth="1px"
-        boxShadow="sm"
+        heading={
+          <Text textStyle="xs" truncate>
+            {translation.label}
+          </Text>
+        }
         maxW="32"
-        minW="0"
         mx="auto"
+        severity={severity}
+        tooltip={tooltip}
         w="full"
-        p="1.5"
       >
-        <Stack gap="1.5" minW="0">
-          <HStack gap="1" minW="0">
-            <Text textStyle="xs" truncate>
-              {translation.label}
-            </Text>
-            {isDefined(tooltip) && <TooltipIcon content={tooltip} severity={severity} />}
-          </HStack>
-          {children}
-          <Field.Root minW="0" invalid={issue?.severity === 'error'} css={{ '& input': { minW: 0 } }}>
-            <Field.Label srOnly>{translation.label}</Field.Label>
-            <ColorInput colors={colors} value={value} issue={issue} onChange={onChange} />
-          </Field.Root>
-        </Stack>
-      </ArrowBox>
+        {children}
+        <Field.Root minW="0" invalid={issue?.severity === 'error'} css={{ '& input': { minW: 0 } }}>
+          <Field.Label srOnly>{translation.label}</Field.Label>
+          <ColorInput colors={colors} value={value} issue={issue} onChange={onChange} />
+        </Field.Root>
+      </ProjectSettingCard>
     </Box>
   )
 }

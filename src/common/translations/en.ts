@@ -758,6 +758,20 @@ export const EN = {
               tooltip: 'Shows where this project is saved on your computer.',
             },
           } satisfies SectionTranslationSchema<HasNameSchema>,
+          stitching: {
+            stitchMargin: {
+              label: 'Margin',
+              tooltip: 'Sets the distance between the stitch line and the edge of the material.',
+            },
+            stitchHoleDistance: {
+              label: 'Hole spacing',
+              tooltip: 'Sets the spacing between consecutive stitch holes.',
+            },
+            stitchHoleLength: {
+              label: 'Hole length',
+              tooltip: 'Sets the length of each stitch hole.',
+            },
+          } satisfies Partial<EditorFieldTranslations<keyof StitchLineCommonConfigSchema>>,
           visuals: {
             pocketItemColor: {
               label: 'Cards/Notes',
@@ -1276,6 +1290,9 @@ export const EN = {
     },
     createProject: {
       title: 'Create new project',
+      stitching: {
+        illustration: 'The diagram is illustrative.',
+      },
       steps: {
         basics: 'Basics',
         stitching: 'Stitching',

@@ -1,3 +1,4 @@
+import { Box, Flex, Text } from '@chakra-ui/react'
 import { useMemo } from 'react'
 import { PiNeedle } from 'react-icons/pi'
 
@@ -15,12 +16,15 @@ import type { CreateProjectWizardData } from './types'
 export const CreateProjectStitchingPage = () => {
   const { t } = useTranslation()
   const { data, setData } = useWizard<CreateProjectWizardData>()
-  const stitchingIssues = data.issues.stitchingSettings
 
   const status = useMemo<LoadableSchema<true, IssueSchema>>(() => {
-    const issues = Object.values(stitchingIssues ?? {}).filter((issue) => issue?.severity === 'error')
-    return issues.length > 0 ? Loadable.failed(issues[0]) : Loadable.loaded(true)
-  }, [stitchingIssues])
+    const errors = [
+      data.issues.stitchingSettings?.stitchMargin,
+      data.issues.stitchingSettings?.stitchHoleDistance,
+      data.issues.stitchingSettings?.stitchHoleLength,
+    ].filter((issue) => issue?.severity === 'error')
+    return errors.length > 0 ? Loadable.failed(errors[0]) : Loadable.loaded(true)
+  }, [data.issues.stitchingSettings])
 
   const { isActive } = useWizardPage({
     id: 'stitching',
@@ -34,10 +38,18 @@ export const CreateProjectStitchingPage = () => {
   }
 
   return (
-    <ProjectStitchingSection
-      editable={data.editableValue}
-      issues={data.issues}
-      onChange={(editableValue: EditableSchema<ProjectSchema>): void => setData({ ...data, editableValue })}
-    />
+    <Flex direction="column" gap="2" minH="full">
+      <Text color="fg.muted" textStyle="xs">
+        {t.dialogs.createProject.stitching.illustration}
+      </Text>
+      <Box flexShrink="0" my="auto">
+        <ProjectStitchingSection
+          project={data.project}
+          editable={data.editableValue}
+          issues={data.issues}
+          onChange={(editableValue: EditableSchema<ProjectSchema>): void => setData({ ...data, editableValue })}
+        />
+      </Box>
+    </Flex>
   )
 }

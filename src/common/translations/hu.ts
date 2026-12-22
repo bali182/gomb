@@ -700,6 +700,20 @@ export const HU = {
               tooltip: 'Megmutatja, hová van mentve a projekt a számítógépen.',
             },
           },
+          stitching: {
+            stitchMargin: {
+              label: 'Margó',
+              tooltip: 'A varrásvonal és az anyag széle közötti távolságot állítja be.',
+            },
+            stitchHoleDistance: {
+              label: 'Lyuktávolság',
+              tooltip: 'Az egymást követő öltéslyukak közötti távolságot állítja be.',
+            },
+            stitchHoleLength: {
+              label: 'Lyuk hossza',
+              tooltip: 'Az egyes öltéslyukak hosszát állítja be.',
+            },
+          } satisfies Partial<EditorFieldTranslations<keyof StitchLineCommonConfigSchema>>,
           visuals: {
             pocketItemColor: {
               label: 'Zsebtartalom',
@@ -1218,6 +1232,9 @@ export const HU = {
     },
     createProject: {
       title: 'Új projekt létrehozása',
+      stitching: {
+        illustration: 'Az ábra illusztráció.',
+      },
       steps: {
         basics: 'Alapok',
         stitching: 'Varrás',
