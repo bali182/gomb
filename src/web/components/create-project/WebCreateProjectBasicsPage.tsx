@@ -40,7 +40,7 @@ export const WebCreateProjectBasicsPage = () => {
   }
 
   return (
-    <SectionGroup.Root>
+    <SectionGroup.Root pt="2">
       <WebProjectBasicSection editable={data.editableValue} issues={data.issues} onChange={handleChange} />
     </SectionGroup.Root>
   )

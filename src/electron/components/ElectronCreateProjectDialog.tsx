@@ -127,7 +127,7 @@ export const ElectronCreateProjectDialog: FC<ElectronCreateProjectDialogProps> =
 
   return (
     <WizardDialog
-      height="3xl"
+      height="49rem"
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title={t.dialogs.createProject.title}

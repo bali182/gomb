@@ -1290,9 +1290,7 @@ export const EN = {
     },
     createProject: {
       title: 'Create new project',
-      stitching: {
-        illustration: 'The diagram is illustrative.',
-      },
+      illustration: 'The diagram is illustrative.',
       steps: {
         basics: 'Basics',
         stitching: 'Stitching',

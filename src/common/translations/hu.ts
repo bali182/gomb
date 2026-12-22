@@ -1232,9 +1232,7 @@ export const HU = {
     },
     createProject: {
       title: 'Új projekt létrehozása',
-      stitching: {
-        illustration: 'Az ábra illusztráció.',
-      },
+      illustration: 'Az ábra illusztráció.',
       steps: {
         basics: 'Alapok',
         stitching: 'Varrás',

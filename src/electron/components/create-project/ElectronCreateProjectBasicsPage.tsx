@@ -47,7 +47,7 @@ export const ElectronCreateProjectBasicsPage = () => {
   }
 
   return (
-    <SectionGroup.Root>
+    <SectionGroup.Root pt="1">
       <ElectronProjectBasicSection
         editable={editableValue}
         issues={issues}

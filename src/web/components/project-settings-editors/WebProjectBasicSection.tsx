@@ -27,11 +27,10 @@ export const WebProjectBasicSection: FC<WebProjectBasicSectionProps> = ({ editab
 
   return (
     <SectionGroup.Section>
-      <SectionGroup.SectionHeader>{t.project.editors.sections.project.basic.title}</SectionGroup.SectionHeader>
-      <SectionGroup.SectionRowTitle tooltip={t.project.editors.sections.project.basic.name.tooltip}>
+      <SectionGroup.SectionRowTitle pl="0" tooltip={t.project.editors.sections.project.basic.name.tooltip}>
         {t.project.editors.sections.project.basic.name.label}
       </SectionGroup.SectionRowTitle>
-      <SectionGroup.SectionRowEditor issue={issues.name}>
+      <SectionGroup.SectionRowEditor issue={issues.name} pr="0">
         <EditorTextInput
           modelId={editable.id}
           field="name"

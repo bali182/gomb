@@ -5,6 +5,7 @@ import { PiX } from 'react-icons/pi'
 import { useCommandBlocker } from '../../hooks/useCommandBlocker'
 import { Loadable } from '../../loadable'
 import { portalRef } from '../../portalRefs'
+import { isDefined } from '../../utils/isDefined'
 import type { WizardDialogProps } from './types'
 import { useWizard } from './useWizard'
 import { Wizard } from './Wizard'
@@ -40,6 +41,8 @@ export const WizardDialog = <T, R>({
     }
   }
 
+  const errorMessage = Loadable.hasError(result) ? result.error?.map((issue) => issue.message).join('\n') : undefined
+
   return (
     <Dialog.Root
       open={isOpen}
@@ -61,14 +64,7 @@ export const WizardDialog = <T, R>({
                   <PiX />
                 </IconButton>
               </Dialog.CloseTrigger>
-              <Dialog.Header flexDirection="column">
-                <Dialog.Title>{title}</Dialog.Title>
-                {Loadable.hasError(result) && (
-                  <Dialog.Description color="fg.error" whiteSpace="pre-line">
-                    {result.error?.map((issue) => issue.message).join('\n')}
-                  </Dialog.Description>
-                )}
-              </Dialog.Header>
+              <WizardDialogHeader title={title} errorMessage={errorMessage} />
               <WizardDialogForm>
                 <Box flexShrink="0" px="6" pb="2">
                   {steps}
@@ -85,6 +81,28 @@ export const WizardDialog = <T, R>({
         </Dialog.Positioner>
       </Portal>
     </Dialog.Root>
+  )
+}
+
+type WizardDialogHeaderProps = {
+  title: string
+  errorMessage: string | undefined
+}
+
+const WizardDialogHeader = ({ title, errorMessage }: WizardDialogHeaderProps) => {
+  const { activePageId, pages } = useWizard()
+  const hasErrorMessage = isDefined(errorMessage) && errorMessage.trim().length > 0
+  const description = hasErrorMessage ? errorMessage : pages.find((page) => page.id === activePageId)?.description
+
+  return (
+    <Dialog.Header flexDirection="column">
+      <Dialog.Title>{title}</Dialog.Title>
+      {isDefined(description) && description.length > 0 && (
+        <Dialog.Description color={hasErrorMessage ? 'fg.error' : undefined} whiteSpace="pre-line">
+          {description}
+        </Dialog.Description>
+      )}
+    </Dialog.Header>
   )
 }
 

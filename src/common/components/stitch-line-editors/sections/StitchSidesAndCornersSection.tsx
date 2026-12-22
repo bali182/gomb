@@ -118,7 +118,7 @@ export const StitchSidesAndCornersSection = ({
       <SectionGroup.SectionHeader>
         {t.project.editors.sections.stitchLines.sidesAndCorners.title}
       </SectionGroup.SectionHeader>
-      <SectionGroup.SectionFullWidthContent padded={false}>
+      <SectionGroup.SectionFullWidthContent px="0">
         <StitchLineSidesAndCorners
           editable={editable}
           onChange={onChange}

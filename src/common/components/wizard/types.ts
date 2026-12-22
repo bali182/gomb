@@ -17,6 +17,7 @@ export type WizardProps<T, R> = PropsWithChildren<WizardCommonProps<T, R>>
 export type WizardPageRegistration = {
   id: string
   title: string
+  description?: string
   icon: IconType
   status: LoadableSchema<true, IssueSchema>
 }
@@ -30,6 +31,7 @@ export type WizardApi<T> = {
   setData: (data: T) => void
   pages: readonly WizardPageRegistration[]
   activePageId: string | undefined
+  activePage: WizardPageRegistration | undefined
   canGoTo: (id: string) => boolean
   canGoNext: boolean
   canGoBack: boolean

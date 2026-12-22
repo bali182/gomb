@@ -52,7 +52,7 @@ export const PocketStitchingSection = ({ editable, issues, onChange }: PocketSti
       <SectionGroup.SectionHeader>
         {t.project.editors.sections.stitchLines.pocketStitching.title}
       </SectionGroup.SectionHeader>
-      <SectionGroup.SectionFullWidthContent padded={false}>
+      <SectionGroup.SectionFullWidthContent px="0">
         <TPocketStitchLineDiagram
           stitchDirection={editable.stitchDirection}
           orientation={orientation}

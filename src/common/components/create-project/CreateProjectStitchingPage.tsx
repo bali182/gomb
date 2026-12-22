@@ -1,4 +1,4 @@
-import { Box, Flex, Text } from '@chakra-ui/react'
+import { Flex } from '@chakra-ui/react'
 import { useMemo } from 'react'
 import { PiNeedle } from 'react-icons/pi'
 
@@ -29,6 +29,7 @@ export const CreateProjectStitchingPage = () => {
   const { isActive } = useWizardPage({
     id: 'stitching',
     title: t.dialogs.createProject.steps.stitching,
+    description: t.dialogs.createProject.illustration,
     icon: PiNeedle,
     status,
   })
@@ -38,18 +39,13 @@ export const CreateProjectStitchingPage = () => {
   }
 
   return (
-    <Flex direction="column" gap="2" minH="full">
-      <Text color="fg.muted" textStyle="xs">
-        {t.dialogs.createProject.stitching.illustration}
-      </Text>
-      <Box flexShrink="0" my="auto">
-        <ProjectStitchingSection
-          project={data.project}
-          editable={data.editableValue}
-          issues={data.issues}
-          onChange={(editableValue: EditableSchema<ProjectSchema>): void => setData({ ...data, editableValue })}
-        />
-      </Box>
+    <Flex direction="column" justify="safe center" minH="full">
+      <ProjectStitchingSection
+        project={data.project}
+        editable={data.editableValue}
+        issues={data.issues}
+        onChange={(editableValue: EditableSchema<ProjectSchema>): void => setData({ ...data, editableValue })}
+      />
     </Flex>
   )
 }

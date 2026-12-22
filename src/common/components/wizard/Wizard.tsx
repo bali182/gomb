@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react'
 
+import { Loadable } from '../../loadable'
 import { isDefined } from '../../utils/isDefined'
 import type { RegisteredWizardPage, WizardContextValue, WizardPageRegistration, WizardProps } from './types'
 import { WizardContext } from './WizardContext'
@@ -14,11 +15,12 @@ export const Wizard = <T, R>({ data, onDataChange, onSubmit, result, children }:
     () => [...registeredPages.values()].sort((previous, next) => previous.index - next.index),
     [registeredPages],
   )
-  const activePageId = isDefined(selectedPageId) && registeredPages.has(selectedPageId) ? selectedPageId : pages[0]?.id
+  const activePage = isDefined(selectedPageId) ? registeredPages.get(selectedPageId) : undefined
+  const activePageId = isDefined(activePage) ? activePage.id : pages[0]?.id
   const activeIndex = pages.findIndex((page) => page.id === activePageId)
   const nextPage = pages[activeIndex + 1]
   const previousPage = pages[activeIndex - 1]
-  const navigationBlocked = result.type === 'loading' || result.type === 'loading-with-value'
+  const navigationBlocked = !Loadable.isSettled(result)
   const isLastPage = activeIndex >= 0 && activeIndex === pages.length - 1
   const canSubmit = !navigationBlocked && isLastPage && pages.every(canAdvanceFrom)
 
@@ -91,6 +93,7 @@ export const Wizard = <T, R>({ data, onDataChange, onSubmit, result, children }:
       data,
       setData: onDataChange,
       pages,
+      activePage,
       activePageId,
       canGoTo,
       canGoNext: isDefined(nextPage) && canGoTo(nextPage.id),
@@ -108,11 +111,12 @@ export const Wizard = <T, R>({ data, onDataChange, onSubmit, result, children }:
       data,
       onDataChange,
       pages,
+      activePage,
       activePageId,
       canGoTo,
       nextPage,
-      previousPage,
       navigationBlocked,
+      previousPage,
       isLastPage,
       canSubmit,
       submit,

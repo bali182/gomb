@@ -34,6 +34,7 @@ export const CreateProjectVisualsPage = () => {
   const { isActive } = useWizardPage({
     id: 'visuals',
     title: t.dialogs.createProject.steps.visuals,
+    description: t.dialogs.createProject.illustration,
     icon: PiPalette,
     status,
   })

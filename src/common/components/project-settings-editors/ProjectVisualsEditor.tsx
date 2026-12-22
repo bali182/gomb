@@ -52,7 +52,7 @@ export const ProjectVisualsEditor = ({ project, editable, issues, onChange }: Pr
       maxW="xl"
       mx="auto"
       // Can shrink the graphics
-      px="5"
+      px="6"
       rowGap="1.5"
       w="full"
     >
