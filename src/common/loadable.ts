@@ -19,7 +19,12 @@ function hasError<T, E>(loadable: LoadableSchema<T, E>): loadable is LoadableWit
 }
 
 function isSettled<T, E>(loadable: LoadableSchema<T, E>): boolean {
-  return loadable.type === 'loaded' || loadable.type === 'failed' || loadable.type === 'failed-with-value'
+  return (
+    loadable.type === 'uninitialized' ||
+    loadable.type === 'loaded' ||
+    loadable.type === 'failed' ||
+    loadable.type === 'failed-with-value'
+  )
 }
 
 function get<T, E = unknown>(loadable: LoadableSchema<T, E>): T | undefined
