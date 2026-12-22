@@ -1,4 +1,4 @@
-import { ColorSwatch, Input, InputGroup, type PopoverRootProps } from '@chakra-ui/react'
+import { ColorSwatch, Input, InputProps, type PopoverRootProps } from '@chakra-ui/react'
 import { useCallback, useMemo, useRef, type FC } from 'react'
 import { PiArrowCounterClockwise } from 'react-icons/pi'
 
@@ -7,6 +7,7 @@ import type { IssueSchema } from '../../schemas/issues'
 import { isDefined } from '../../utils/isDefined'
 import { ColorSwatchPicker } from './ColorSwatchPicker'
 import { EditorIconButton } from './EditorIconButton'
+import { EditorInputGroup, type InputArrowPosition } from './EditorInputGroup'
 
 export type ColorInputProps = {
   readOnly?: boolean
@@ -16,6 +17,8 @@ export type ColorInputProps = {
   onReset?: () => void
   value: string
   colors: ColorValue[]
+  arrowPosition?: InputArrowPosition
+  size?: InputProps['size']
 }
 
 export const ColorInput: FC<ColorInputProps> = ({
@@ -26,6 +29,8 @@ export const ColorInput: FC<ColorInputProps> = ({
   value,
   colors,
   readOnly,
+  arrowPosition,
+  size,
 }) => {
   const inputGroupRef = useRef<HTMLDivElement>(null)
   const positioning = useMemo<PopoverRootProps['positioning']>(
@@ -46,8 +51,10 @@ export const ColorInput: FC<ColorInputProps> = ({
   const isInvalid = isDefined(issue) && issue.severity === 'error'
 
   return (
-    <InputGroup
+    <EditorInputGroup
       ref={inputGroupRef}
+      arrowPosition={arrowPosition}
+      size={size}
       endAddon={
         isDefined(onReset) ? (
           <EditorIconButton
@@ -64,7 +71,6 @@ export const ColorInput: FC<ColorInputProps> = ({
           </EditorIconButton>
         ) : undefined
       }
-      endAddonProps={{ px: 0, size: 'xs' }}
       startAddon={
         <ColorSwatchPicker
           readOnly={readOnly}
@@ -91,7 +97,6 @@ export const ColorInput: FC<ColorInputProps> = ({
           }
         />
       }
-      startAddonProps={{ px: '1.5', size: 'xs' }}
     >
       <Input
         readOnly={readOnly}
@@ -100,6 +105,6 @@ export const ColorInput: FC<ColorInputProps> = ({
         size="xs"
         value={value}
       />
-    </InputGroup>
+    </EditorInputGroup>
   )
 }

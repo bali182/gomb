@@ -6,11 +6,11 @@ import {
   type SystemStyleObject,
   type Tokens,
 } from '@chakra-ui/react'
-import { useMemo, type FC, type ReactElement, type ReactNode } from 'react'
+import { useMemo, type FC, type ReactElement, type ReactNode, type Ref } from 'react'
 
 import { isDefined } from '../../utils/isDefined'
 
-export type NumberInputArrowPosition =
+export type InputArrowPosition =
   | 'top'
   | 'right'
   | 'bottom'
@@ -20,42 +20,65 @@ export type NumberInputArrowPosition =
   | 'bottom-left'
   | 'bottom-right'
 
-type NumberInputArrowProps = {
-  position: NumberInputArrowPosition
+type EditorInputGroupProps = {
+  arrowPosition?: InputArrowPosition
+  ref?: Ref<HTMLDivElement>
   children: ReactElement<InputProps>
   startAddon?: ReactNode
   endAddon?: ReactNode
-  size: InputProps['size']
+  size?: InputProps['size']
   opacity?: number
 }
 
-export const NumberInputArrow: FC<NumberInputArrowProps> = ({
-  position,
+export const EditorInputGroup: FC<EditorInputGroupProps> = ({
+  arrowPosition,
+  ref,
   children,
   startAddon,
   endAddon,
-  size,
   opacity,
+  size = 'xs',
 }) => {
   const arrowFillColor = useMemo<Tokens['colors']>(() => {
-    if (position === 'left' || position === 'top-left' || position === 'bottom-left') {
+    if (arrowPosition === 'left' || arrowPosition === 'top-left' || arrowPosition === 'bottom-left') {
       return isDefined(startAddon) ? 'bg.muted' : 'bg.panel'
     }
-    if (position === 'right' || position === 'top-right' || position === 'bottom-right') {
+    if (arrowPosition === 'right' || arrowPosition === 'top-right' || arrowPosition === 'bottom-right') {
       return isDefined(endAddon) ? 'bg.muted' : 'bg.panel'
     }
     return 'bg.panel'
-  }, [position, startAddon, endAddon])
+  }, [arrowPosition, startAddon, endAddon])
+
+  const hasArrow = isDefined(arrowPosition)
+  const borderRadius = hasArrow ? 'inherit' : undefined
+  const inputGroup = (
+    <InputGroup
+      ref={ref}
+      borderRadius={borderRadius}
+      isolation={hasArrow ? 'auto' : undefined}
+      opacity={hasArrow ? undefined : opacity}
+      startAddon={startAddon}
+      startAddonProps={{ size, px: '1.5', borderRadius }}
+      endAddon={endAddon}
+      endAddonProps={{ size, px: 0, borderRadius }}
+    >
+      {children}
+    </InputGroup>
+  )
+
+  if (!hasArrow) {
+    return inputGroup
+  }
 
   return (
     <Box
       position="relative"
       width="100%"
       background="bg.panel"
-      borderTopLeftRadius={position === 'top-left' ? 0 : 'l2'}
-      borderTopRightRadius={position === 'top-right' ? 0 : 'l2'}
-      borderBottomLeftRadius={position === 'bottom-left' ? 0 : 'l2'}
-      borderBottomRightRadius={position === 'bottom-right' ? 0 : 'l2'}
+      borderTopLeftRadius={arrowPosition === 'top-left' ? 0 : 'l2'}
+      borderTopRightRadius={arrowPosition === 'top-right' ? 0 : 'l2'}
+      borderBottomLeftRadius={arrowPosition === 'bottom-left' ? 0 : 'l2'}
+      borderBottomRightRadius={arrowPosition === 'bottom-right' ? 0 : 'l2'}
       pointerEvents="auto"
       isolation="isolate"
       opacity={opacity}
@@ -67,7 +90,7 @@ export const NumberInputArrow: FC<NumberInputArrowProps> = ({
         borderColor="transparent"
         borderRadius="inherit"
         pointerEvents="none"
-        zIndex={NUMBER_INPUT_ARROW_Z_INDEX}
+        zIndex={INPUT_ARROW_Z_INDEX}
         css={{
           '&::before, &::after': {
             content: '""',
@@ -81,43 +104,24 @@ export const NumberInputArrow: FC<NumberInputArrowProps> = ({
           },
           '&::before': { color: 'border' },
           '&::after': { color: arrowFillColor },
-          ...NUMBER_INPUT_ARROW_STYLES[position],
+          ...INPUT_ARROW_STYLES[arrowPosition],
         }}
       />
-      <InputPropsProvider value={NUMBER_INPUT_ARROW_INPUT_PROPS}>
-        <InputGroup
-          borderRadius="inherit"
-          isolation="auto"
-          startAddon={startAddon}
-          startAddonProps={{
-            size,
-            px: '1.5',
-            borderRadius: 'inherit',
-          }}
-          endAddon={endAddon}
-          endAddonProps={{
-            size,
-            px: 0,
-            borderRadius: 'inherit',
-          }}
-        >
-          {children}
-        </InputGroup>
-      </InputPropsProvider>
+      <InputPropsProvider value={INPUT_ARROW_INPUT_PROPS}>{inputGroup}</InputPropsProvider>
     </Box>
   )
 }
 
-const NUMBER_INPUT_ARROW_Z_INDEX: number = 1
-const NUMBER_INPUT_FOCUS_Z_INDEX: number = 2
-const NUMBER_INPUT_ARROW_INPUT_PROPS: InputProps = {
-  _focusVisible: { zIndex: `${NUMBER_INPUT_FOCUS_Z_INDEX}!` },
+const INPUT_ARROW_Z_INDEX: number = 1
+const INPUT_FOCUS_Z_INDEX: number = 2
+const INPUT_ARROW_INPUT_PROPS: InputProps = {
+  _focusVisible: { zIndex: `${INPUT_FOCUS_Z_INDEX}!` },
 }
 
 const OFFSET_ARROW_LENGTH = 8
 const OFFSET_ARROW_INNER_LENGTH = OFFSET_ARROW_LENGTH - 1
 
-const NUMBER_INPUT_ARROW_STYLES: Record<NumberInputArrowPosition, SystemStyleObject> = {
+const INPUT_ARROW_STYLES: Record<InputArrowPosition, SystemStyleObject> = {
   top: {
     _before: {
       top: `-${OFFSET_ARROW_LENGTH}px`,

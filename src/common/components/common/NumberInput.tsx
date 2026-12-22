@@ -1,4 +1,4 @@
-import { Box, HStack, Input, InputGroup, Separator, type InputProps, type Tokens } from '@chakra-ui/react'
+import { Box, HStack, Input, Separator, type InputProps, type Tokens } from '@chakra-ui/react'
 import { useEffect, useRef, type FC, type ReactNode, type RefObject } from 'react'
 import { PiArrowCounterClockwise } from 'react-icons/pi'
 
@@ -6,7 +6,7 @@ import { useNumberEditorStepContext } from '../../contexts/NumberEditorStepConte
 import type { IssueSchema, SeveritySchema } from '../../schemas/issues'
 import { isDefined } from '../../utils/isDefined'
 import { EditorIconButton } from './EditorIconButton'
-import { NumberInputArrow, type NumberInputArrowPosition } from './NumberInputArrow'
+import { EditorInputGroup, type InputArrowPosition } from './EditorInputGroup'
 
 export type NumberInputProps = {
   inputRef?: RefObject<HTMLInputElement | null>
@@ -25,7 +25,7 @@ export type NumberInputProps = {
   step?: number
   size?: InputProps['size']
   opacity?: number
-  arrowPosition?: NumberInputArrowPosition
+  arrowPosition?: InputArrowPosition
 }
 
 const issueBorderColors: Partial<Record<SeveritySchema, Tokens['colors']>> = {
@@ -119,34 +119,20 @@ export const NumberInput: FC<NumberInputProps> = ({
 
   const resolvedEndAddon = endAddon ?? defaultEndAddon
 
-  if (isDefined(arrowPosition)) {
-    return (
-      <NumberInputArrow
-        position={arrowPosition}
-        startAddon={startAddon}
-        endAddon={resolvedEndAddon}
-        size={size}
-        opacity={opacity}
-      >
-        {input}
-      </NumberInputArrow>
-    )
-  }
-
-  if (!isDefined(startAddon) && !isDefined(resolvedEndAddon)) {
+  if (!isDefined(arrowPosition) && !isDefined(startAddon) && !isDefined(resolvedEndAddon)) {
     return input
   }
 
   return (
-    <InputGroup
+    <EditorInputGroup
       ref={groupRef}
+      arrowPosition={arrowPosition}
       endAddon={resolvedEndAddon}
-      endAddonProps={{ size, px: 0 }}
       startAddon={startAddon}
-      startAddonProps={{ size, px: '1.5' }}
+      size={size}
       opacity={opacity}
     >
       {input}
-    </InputGroup>
+    </EditorInputGroup>
   )
 }
