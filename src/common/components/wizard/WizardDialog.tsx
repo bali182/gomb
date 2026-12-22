@@ -70,7 +70,7 @@ export const WizardDialog = <T, R>({
                 )}
               </Dialog.Header>
               <WizardDialogForm>
-                <Box flexShrink="0" px="6" pb="4">
+                <Box flexShrink="0" px="6" pb="2">
                   {steps}
                 </Box>
                 <Dialog.Body asChild minH={0}>

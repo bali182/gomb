@@ -1,7 +1,7 @@
 import { Icon } from '@chakra-ui/react'
 import type { FC } from 'react'
 import type { IconType } from 'react-icons'
-import { PiInfo, PiWarningCircle } from 'react-icons/pi'
+import { PiInfo, PiWarning } from 'react-icons/pi'
 
 import type { SeveritySchema } from '../../schemas/issues'
 import { Tooltip } from './Tooltip'
@@ -18,8 +18,8 @@ type TooltipIconAppearance = {
 
 const tooltipIconAppearances: Record<SeveritySchema, TooltipIconAppearance> = {
   info: { icon: PiInfo, color: 'fg.muted' },
-  warning: { icon: PiWarningCircle, color: 'fg.warning' },
-  error: { icon: PiWarningCircle, color: 'fg.error' },
+  warning: { icon: PiWarning, color: 'fg.warning' },
+  error: { icon: PiWarning, color: 'fg.error' },
 }
 
 export const TooltipIcon: FC<TooltipIconProps> = ({ content, severity }) => {

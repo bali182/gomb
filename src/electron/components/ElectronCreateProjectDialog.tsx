@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router'
 import { NameGenerator } from '../../common/utils/factory/NameGenerator'
 import { ReadonlyModelObjectFactory } from '../../common/utils/factory/ReadonlyModelObjectFactory'
 
-import { CreateProjectColorsPage } from '../../common/components/create-project/CreateProjectColorsPage'
 import { CreateProjectStitchingPage } from '../../common/components/create-project/CreateProjectStitchingPage'
+import { CreateProjectVisualsPage } from '../../common/components/create-project/CreateProjectVisualsPage'
 import { WizardDialog } from '../../common/components/wizard/WizardDialog'
 import { WizardNavigation } from '../../common/components/wizard/WizardNavigation'
 import { WizardPages } from '../../common/components/wizard/WizardPages'
@@ -79,8 +79,8 @@ export const ElectronCreateProjectDialog: FC<ElectronCreateProjectDialogProps> =
     value: project,
   })
   const data = useMemo<ElectronCreateProjectWizardData>(
-    () => ({ editableValue, issues: validationIssues, filePath }),
-    [editableValue, validationIssues, filePath],
+    () => ({ project, editableValue, issues: validationIssues, filePath }),
+    [project, editableValue, validationIssues, filePath],
   )
   const onDataChange = useCallback(
     (updatedData: ElectronCreateProjectWizardData): void => {
@@ -127,7 +127,7 @@ export const ElectronCreateProjectDialog: FC<ElectronCreateProjectDialogProps> =
 
   return (
     <WizardDialog
-      height="2xl"
+      height="3xl"
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title={t.dialogs.createProject.title}
@@ -140,7 +140,7 @@ export const ElectronCreateProjectDialog: FC<ElectronCreateProjectDialogProps> =
         <WizardPages>
           <ElectronCreateProjectBasicsPage />
           <CreateProjectStitchingPage />
-          <CreateProjectColorsPage />
+          <CreateProjectVisualsPage />
         </WizardPages>
       }
       footer={

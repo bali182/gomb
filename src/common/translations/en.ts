@@ -46,13 +46,11 @@ import type {
 } from '../schemas/pocketOpening'
 import type {
   AppSettingsSchema,
-  ComponentColorSettingsSchema,
+  ColorSettingsSchema,
   ExportContentSettingsSchema,
   ExportLayoutSettingsSchema,
   ExportPageSettingsSchema,
   LanguageSchema,
-  SelectionColorSettingsSchema,
-  StitchingColorSettingsSchema,
 } from '../schemas/settings'
 import type {
   HasBasicOffsetsSchema,
@@ -69,6 +67,7 @@ import type {
   CloneComponentDialogSectionTranslationSchema,
   DialogTranslationSchema,
   EditorFieldTranslationSchema,
+  EditorFieldTranslations,
   EmptyStateTranslationSchema,
   EnumTranslationSchema,
   NativeDialogTranslationSchema,
@@ -759,43 +758,40 @@ export const EN = {
               tooltip: 'Shows where this project is saved on your computer.',
             },
           } satisfies SectionTranslationSchema<HasNameSchema>,
-          components: {
-            title: 'Component colours',
+          visuals: {
+            pocketItemColor: {
+              label: 'Cards/Notes',
+              tooltip: 'Sets the colour used for cards and banknotes shown inside pockets.',
+            },
             leatherColor: {
-              label: 'Leather colour',
+              label: 'Leather',
               tooltip: 'Sets the fill colour used to represent leather components.',
             },
             strokeColor: {
-              label: 'Outline colour',
+              label: 'Outline',
               tooltip: 'Sets the outline colour used around leather components.',
             },
-            pocketItemColor: {
-              label: 'Pocket contents colour',
-              tooltip: 'Sets the colour used for cards and banknotes shown inside pockets.',
-            },
-          } satisfies SectionTranslationSchema<ComponentColorSettingsSchema>,
-          stitching: {
-            title: 'Stitching colours',
-            stitchHoleColor: {
-              label: 'Stitch hole colour',
-              tooltip: 'Sets the colour used to display stitch holes.',
-            },
             stitchLineColor: {
-              label: 'Stitch line colour',
+              label: 'Stitch lines',
               tooltip: 'Sets the colour used to display stitch lines.',
             },
+            stitchLineThickness: {
+              label: 'Thickness',
+              tooltip: 'Sets how thick the visible stitch line is.',
+            },
+            stitchHoleColor: {
+              label: 'Stitch holes',
+              tooltip: 'Sets the colour used to display stitch holes.',
+            },
+            stitchHoleThickness: {
+              label: 'Thickness',
+              tooltip: 'Sets the width of each stitch hole.',
+            },
             threadColor: {
-              label: 'Thread colour',
+              label: 'Thread',
               tooltip: 'Sets the colour used to display thread.',
             },
-          } satisfies SectionTranslationSchema<StitchingColorSettingsSchema>,
-          selection: {
-            title: 'Selection colours',
-            selectionColor: {
-              label: 'Selection colour',
-              tooltip: 'Sets the highlight colour for selected components.',
-            },
-          } satisfies SectionTranslationSchema<SelectionColorSettingsSchema>,
+          } satisfies Partial<EditorFieldTranslations<keyof (ColorSettingsSchema & StitchLineCommonConfigSchema)>>,
         },
         export: {
           layout: {
@@ -1283,7 +1279,7 @@ export const EN = {
       steps: {
         basics: 'Basics',
         stitching: 'Stitching',
-        colors: 'Colors',
+        visuals: 'Visuals',
       },
       actions: {
         back: 'Back',

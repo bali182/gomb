@@ -3,8 +3,13 @@ import hu from 'timeago.js/lib/lang/hu'
 import type { BindingFieldAdderState } from '../components/binding-editors/bindingFieldUtils'
 import type { BindingFieldBlockReasonSchema } from '../schemas/bindings'
 import type { RootPanelFaceSideSchema } from '../schemas/components'
-import type { HasEntryComponentSchema, HasExitComponentSchema } from '../schemas/stitching'
 import type {
+  HasEntryComponentSchema,
+  HasExitComponentSchema,
+  StitchLineCommonConfigSchema,
+} from '../schemas/stitching'
+import type {
+  EditorFieldTranslations,
   EnumTranslationSchema,
   SectionTranslationSchema,
   StatusTagTranslationSchema,
@@ -12,7 +17,7 @@ import type {
 
 import { GOMB_EXTENSION } from '../constants/fileExtensions'
 import type { LimitReasonSchema } from '../schemas/limits'
-import type { LanguageSchema } from '../schemas/settings'
+import type { ColorSettingsSchema, LanguageSchema } from '../schemas/settings'
 import type { TranslationSchema } from './translationSchema'
 
 const language: LanguageSchema = 'hu-HU'
@@ -695,43 +700,40 @@ export const HU = {
               tooltip: 'Megmutatja, hová van mentve a projekt a számítógépen.',
             },
           },
-          components: {
-            title: 'Komponensszínek',
+          visuals: {
+            pocketItemColor: {
+              label: 'Zsebtartalom',
+              tooltip: 'A zsebekben megjelenő kártyák és bankjegyek színét állítja be.',
+            },
             leatherColor: {
-              label: 'Bőr színe',
+              label: 'Bőr',
               tooltip: 'A bőrkomponensek kitöltőszínét állítja be.',
             },
             strokeColor: {
-              label: 'Körvonal színe',
+              label: 'Körvonal',
               tooltip: 'A bőrkomponensek körvonalának színét állítja be.',
             },
-            pocketItemColor: {
-              label: 'Zsebtartalom színe',
-              tooltip: 'A zsebekben megjelenő kártyák és bankjegyek színét állítja be.',
-            },
-          },
-          stitching: {
-            title: 'Varrásszínek',
-            stitchHoleColor: {
-              label: 'Öltéslyuk színe',
-              tooltip: 'Az öltéslyukak megjelenítési színét állítja be.',
-            },
             stitchLineColor: {
-              label: 'Varrásvonal színe',
+              label: 'Varrásvonal',
               tooltip: 'A varrásvonalak megjelenítési színét állítja be.',
             },
+            stitchLineThickness: {
+              label: 'Vastagság',
+              tooltip: 'A látható varrásvonal vastagságát állítja be.',
+            },
+            stitchHoleColor: {
+              label: 'Öltéslyuk',
+              tooltip: 'Az öltéslyukak megjelenítési színét állítja be.',
+            },
+            stitchHoleThickness: {
+              label: 'Vastagsága',
+              tooltip: 'Az egyes öltéslyukak szélességét állítja be.',
+            },
             threadColor: {
-              label: 'Cérna színe',
+              label: 'Cérna',
               tooltip: 'A cérna megjelenítési színét állítja be.',
             },
-          },
-          selection: {
-            title: 'Kijelölés színei',
-            selectionColor: {
-              label: 'Kijelölés színe',
-              tooltip: 'A kijelölt komponensek kiemelőszínét állítja be.',
-            },
-          },
+          } satisfies Partial<EditorFieldTranslations<keyof (ColorSettingsSchema & StitchLineCommonConfigSchema)>>,
         },
         export: {
           layout: {
@@ -1219,7 +1221,7 @@ export const HU = {
       steps: {
         basics: 'Alapok',
         stitching: 'Varrás',
-        colors: 'Színek',
+        visuals: 'Megjelenés',
       },
       actions: {
         back: 'Vissza',

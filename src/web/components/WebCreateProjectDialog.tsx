@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router'
 import { NameGenerator } from '../../common/utils/factory/NameGenerator'
 import { ReadonlyModelObjectFactory } from '../../common/utils/factory/ReadonlyModelObjectFactory'
 
-import { CreateProjectColorsPage } from '../../common/components/create-project/CreateProjectColorsPage'
 import { CreateProjectStitchingPage } from '../../common/components/create-project/CreateProjectStitchingPage'
+import { CreateProjectVisualsPage } from '../../common/components/create-project/CreateProjectVisualsPage'
 import type { CreateProjectWizardData } from '../../common/components/create-project/types'
 import { WizardDialog } from '../../common/components/wizard/WizardDialog'
 import { WizardNavigation } from '../../common/components/wizard/WizardNavigation'
@@ -80,8 +80,8 @@ export const WebCreateProjectDialog: FC<WebCreateProjectDialogProps> = ({ isOpen
   })
 
   const data = useMemo<CreateProjectWizardData>(
-    () => ({ editableValue, issues: validationIssues }),
-    [editableValue, validationIssues],
+    () => ({ project, editableValue, issues: validationIssues }),
+    [project, editableValue, validationIssues],
   )
   const onDataChange = useCallback(
     (updatedData: CreateProjectWizardData): void => {
@@ -118,7 +118,7 @@ export const WebCreateProjectDialog: FC<WebCreateProjectDialogProps> = ({ isOpen
 
   return (
     <WizardDialog
-      height="2xl"
+      height="3xl"
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title={t.dialogs.createProject.title}
@@ -131,7 +131,7 @@ export const WebCreateProjectDialog: FC<WebCreateProjectDialogProps> = ({ isOpen
         <WizardPages>
           <WebCreateProjectBasicsPage />
           <CreateProjectStitchingPage />
-          <CreateProjectColorsPage />
+          <CreateProjectVisualsPage />
         </WizardPages>
       }
       footer={
