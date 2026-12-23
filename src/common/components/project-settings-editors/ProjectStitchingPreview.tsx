@@ -41,7 +41,7 @@ export const ProjectStitchingPreview = ({
     <chakra.path
       d={geometry.stitchLinePath}
       fill="none"
-      stroke="fg.muted"
+      stroke={colorSettings.strokeColor}
       strokeDasharray="1 0.75"
       strokeWidth={stitchingSettings.stitchLineThickness}
     />
@@ -54,7 +54,7 @@ export const ProjectStitchingPreview = ({
     />
     <chakra.g
       fill="none"
-      stroke="fg.muted"
+      stroke={colorSettings.strokeColor}
       strokeWidth={MEASUREMENT_STROKE_THICKNESS}
       strokeLinecap="round"
       strokeLinejoin="round"
