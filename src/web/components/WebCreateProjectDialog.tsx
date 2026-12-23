@@ -3,8 +3,9 @@ import { useNavigate } from 'react-router'
 import { NameGenerator } from '../../common/utils/factory/NameGenerator'
 import { ReadonlyModelObjectFactory } from '../../common/utils/factory/ReadonlyModelObjectFactory'
 
+import { CreateProjectColorsPage } from '../../common/components/create-project/CreateProjectColorsPage'
 import { CreateProjectStitchingPage } from '../../common/components/create-project/CreateProjectStitchingPage'
-import { CreateProjectVisualsPage } from '../../common/components/create-project/CreateProjectVisualsPage'
+import { CreateProjectStrokePage } from '../../common/components/create-project/CreateProjectStrokePage'
 import type { CreateProjectWizardData } from '../../common/components/create-project/types'
 import { WizardDialog } from '../../common/components/wizard/WizardDialog'
 import { WizardNavigation } from '../../common/components/wizard/WizardNavigation'
@@ -131,7 +132,8 @@ export const WebCreateProjectDialog: FC<WebCreateProjectDialogProps> = ({ isOpen
         <WizardPages>
           <WebCreateProjectBasicsPage />
           <CreateProjectStitchingPage />
-          <CreateProjectVisualsPage />
+          <CreateProjectColorsPage />
+          <CreateProjectStrokePage />
         </WizardPages>
       }
       footer={

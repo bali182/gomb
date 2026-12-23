@@ -117,7 +117,7 @@ const StitchingSettingCard = ({
       w="22%"
     >
       <Field.Root invalid={issue?.severity === 'error'} minW="0" css={{ '& input': { minW: 0 } }}>
-        <ProjectSettingCard
+        <ProjectSettingCard.Card
           arrowPosition={above ? 'bottom' : 'top'}
           heading={
             <Field.Label display="block" textStyle="xs" truncate>
@@ -130,7 +130,7 @@ const StitchingSettingCard = ({
           w="full"
         >
           {children}
-        </ProjectSettingCard>
+        </ProjectSettingCard.Card>
       </Field.Root>
     </Box>
   )

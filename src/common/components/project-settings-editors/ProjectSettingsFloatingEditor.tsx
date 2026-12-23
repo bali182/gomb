@@ -9,8 +9,9 @@ import type { EditableSchema } from '../../schemas/editable'
 import type { IssuesSchema } from '../../schemas/issues'
 import type { ProjectSchema } from '../../schemas/project'
 import { IdentityFloatingEditorHeader } from '../common/IdentityFloatingEditorHeader'
+import { ProjectColorsEditor } from './ProjectColorsEditor'
 import { ProjectStitchingSection } from './ProjectStitchingSection'
-import { ProjectVisualsEditor } from './ProjectVisualsEditor'
+import { ProjectStrokeEditor } from './ProjectStrokeEditor'
 
 type ProjectSettingsFloatingEditorProps = {
   project: ProjectSchema
@@ -48,15 +49,21 @@ export const ProjectSettingsFloatingEditor: FC<ProjectSettingsFloatingEditorProp
               <Tabs.Trigger value={ProjectSettingsEditorTabs.stitching}>
                 {t.project.editors.tabs.project.stitching}
               </Tabs.Trigger>
-              <Tabs.Trigger value={ProjectSettingsEditorTabs.visuals}>
-                {t.project.editors.tabs.project.visuals}
+              <Tabs.Trigger value={ProjectSettingsEditorTabs.colors}>
+                {t.project.editors.tabs.project.colors}
+              </Tabs.Trigger>
+              <Tabs.Trigger value={ProjectSettingsEditorTabs.stroke}>
+                {t.project.editors.tabs.project.stroke}
               </Tabs.Trigger>
             </Tabs.List>
             <Tabs.Content value={ProjectSettingsEditorTabs.stitching} pb="4">
               <ProjectStitchingSection project={project} editable={editable} issues={issues} onChange={onChange} />
             </Tabs.Content>
-            <Tabs.Content value={ProjectSettingsEditorTabs.visuals} pb="4">
-              <ProjectVisualsEditor project={project} editable={editable} issues={issues} onChange={onChange} />
+            <Tabs.Content value={ProjectSettingsEditorTabs.colors} pb="4">
+              <ProjectColorsEditor project={project} editable={editable} issues={issues} onChange={onChange} />
+            </Tabs.Content>
+            <Tabs.Content value={ProjectSettingsEditorTabs.stroke} pb="4">
+              <ProjectStrokeEditor project={project} editable={editable} issues={issues} onChange={onChange} />
             </Tabs.Content>
           </Tabs.Root>
         </Popover.Content>
