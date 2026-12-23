@@ -60,7 +60,12 @@ export const RecentProjects: FC<RecentProjectsProps> = ({ ProjectItem, children,
         }
         mb="2"
       >
-        <Input bg="bg.panel" onChange={handleSearchChange} placeholder="Keresés..." value={search} />
+        <Input
+          bg="bg.panel"
+          onChange={handleSearchChange}
+          placeholder={t.projects.recents.searchPlaceholder}
+          value={search}
+        />
       </InputGroup>
       <Listbox.Content overflowY="auto">
         {collection.items.map((project) => (

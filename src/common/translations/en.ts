@@ -107,6 +107,7 @@ export const EN = {
       delete: 'Delete',
     },
     recents: {
+      searchPlaceholder: 'Search…',
       remove: 'Remove from recent projects. The project file will not be deleted.',
       newerProjectVersion: 'Migration requires a newer version of the application.',
       empty: {

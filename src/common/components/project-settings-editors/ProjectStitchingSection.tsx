@@ -28,7 +28,7 @@ export const ProjectStitchingSection = ({ project, editable, issues, onChange }:
   }
 
   return (
-    <Stack containerType="inline-size" gap="2" maxW="2xl" mx="auto" px="5" w="full">
+    <Stack containerType="inline-size" gap="2" maxW="2xl" mx="auto" w="full">
       <Grid templateColumns="minmax(0, 1fr)">
         <StitchingSettingCard
           x={geometry.stitchMarginX}

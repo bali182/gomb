@@ -52,6 +52,7 @@ export const HU = {
       delete: 'Törlés',
     },
     recents: {
+      searchPlaceholder: 'Keresés…',
       remove: 'Eltávolítás a legutóbbi projektek közül. A projektfájl nem törlődik.',
       newerProjectVersion: 'A migrációhoz az alkalmazás újabb verziója szükséges.',
       empty: {
