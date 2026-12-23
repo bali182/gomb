@@ -6,7 +6,7 @@ import { STROKE_THICKNESS, VIEWBOX_PADDING } from '../../constants/drawing'
 import { useComputedAssembly } from '../../hooks/useComputedAssembly'
 import { useProject } from '../../hooks/useProject'
 import { useTranslation } from '../../hooks/useTranslation'
-import { getPointDistance } from '../../logic/geometryUtils'
+import { getPointDistance, padBoundingRect } from '../../logic/geometryUtils'
 import type { LineSchema, PointSchema, SizeSchema } from '../../schemas/geometry'
 import { isDefined } from '../../utils/isDefined'
 import { Label } from './Label'
@@ -104,15 +104,15 @@ export const MeasurementOverlay: FC = () => {
     [line],
   )
 
-  const { viewBox } = computedAssembly
+  const bounds = padBoundingRect(computedAssembly.viewBox, VIEWBOX_PADDING)
 
   return (
     <g>
       <rect
-        x={viewBox.x.minus(VIEWBOX_PADDING).toNumber()}
-        y={viewBox.y.minus(VIEWBOX_PADDING).toNumber()}
-        width={viewBox.width.plus(VIEWBOX_PADDING * 2).toNumber()}
-        height={viewBox.height.plus(VIEWBOX_PADDING * 2).toNumber()}
+        x={bounds.x.toNumber()}
+        y={bounds.y.toNumber()}
+        width={bounds.width.toNumber()}
+        height={bounds.height.toNumber()}
         fill="transparent"
         pointerEvents="all"
         cursor="crosshair"

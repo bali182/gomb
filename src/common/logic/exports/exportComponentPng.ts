@@ -20,7 +20,7 @@ import type { TranslationSchema } from '../../translations/translationSchema'
 import { accessors } from '../../utils/accessors'
 import { downloadBlob } from '../../utils/downloadBlob'
 import { isDefined } from '../../utils/isDefined'
-import { reflectRectHorizontally } from '../geometryUtils'
+import { padBoundingRect, reflectRectHorizontally } from '../geometryUtils'
 import { getComputedAssembly } from '../getComputedAssembly'
 import { renderSvgComponentToString } from './renderSvgComponentToString'
 import { renderSvgToPng } from './renderSvgToPng'
@@ -103,13 +103,6 @@ const findNestingLevel = (
   }
   return undefined
 }
-
-const padBoundingRect = (rect: RectSchema, padding: number): RectSchema => ({
-  x: rect.x.minus(padding),
-  y: rect.y.minus(padding),
-  width: rect.width.plus(padding * 2),
-  height: rect.height.plus(padding * 2),
-})
 
 const getComponentBoundingRects = (
   component: ComputedComponentSchema,

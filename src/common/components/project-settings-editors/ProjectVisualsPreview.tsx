@@ -1,24 +1,133 @@
-import { chakra } from '@chakra-ui/react'
+import { Box, Grid, chakra } from '@chakra-ui/react'
+import BigNumber from 'bignumber.js'
+import type { PropsWithChildren, ReactNode } from 'react'
 
-import { STROKE_THICKNESS } from '../../constants/drawing'
+import { STROKE_THICKNESS, THREAD_THICKNESS } from '../../constants/drawing'
+import { ZERO } from '../../constants/layout'
+import { padBoundingRect } from '../../logic/geometryUtils'
+import type { EditableSchema } from '../../schemas/editable'
+import type { NumberPointSchema, RectSchema } from '../../schemas/geometry'
+import type { IssuesSchema } from '../../schemas/issues'
+import type { ProjectSchema } from '../../schemas/project'
 import type { ColorSettingsSchema } from '../../schemas/settings'
 import type { StitchLineCommonConfigSchema } from '../../schemas/stitching'
+import { getViewBox } from '../../utils/getViewBox'
+import { isDefined } from '../../utils/isDefined'
+import { ProjectSettingCard } from './ProjectSettingCard'
+
+export type ProjectVisualsEditorProps = {
+  project: ProjectSchema
+  editable: EditableSchema<ProjectSchema>
+  issues: IssuesSchema<ProjectSchema>
+  onChange: (editable: EditableSchema<ProjectSchema>) => void
+}
 
 type ProjectVisualsPreviewProps = {
   colorSettings: ColorSettingsSchema
   stitchingSettings: StitchLineCommonConfigSchema
+  pocketItem?: ReactNode
+  leather?: ReactNode
+  outline?: ReactNode
+  stitchLine?: ReactNode
+  stitchHole?: ReactNode
+  thread?: ReactNode
 }
 
-export const projectVisualsViewBox = { x: -6.83325, y: -3, width: 112.9995, height: 73.76 }
+const pocketBounds: RectSchema = {
+  x: ZERO,
+  y: ZERO,
+  width: new BigNumber(103.1),
+  height: new BigNumber(67.76),
+}
+const previewBounds = padBoundingRect(pocketBounds, STROKE_THICKNESS / 2)
+const viewBox = getViewBox(previewBounds)
+const columnCount = 3
+const stitchLineY = 64.26
 
-export const ProjectVisualsPreview = ({ colorSettings, stitchingSettings }: ProjectVisualsPreviewProps) => (
-  <chakra.svg
-    aria-hidden="true"
-    display="block"
+export const ProjectVisualsPreview = ({
+  colorSettings,
+  stitchingSettings,
+  pocketItem,
+  leather,
+  outline,
+  stitchLine,
+  stitchHole,
+  thread,
+}: ProjectVisualsPreviewProps) => (
+  <Grid
+    containerType="inline-size"
+    gridTemplateColumns={`repeat(${columnCount}, minmax(0, 1fr))`}
+    maxW="xl"
+    mx="auto"
+    px="6"
+    rowGap="1.5"
     w="full"
-    h="auto"
-    viewBox={`${projectVisualsViewBox.x} ${projectVisualsViewBox.y} ${projectVisualsViewBox.width} ${projectVisualsViewBox.height}`}
   >
+    <PreviewSlot column={1} target={{ x: 12, y: 12 }} above>
+      {pocketItem}
+    </PreviewSlot>
+    <PreviewSlot column={2} target={{ x: 49.6665, y: 3.5 }} above>
+      {leather}
+    </PreviewSlot>
+    <PreviewSlot column={3} target={{ x: 87.333, y: 0 }} above>
+      {outline}
+    </PreviewSlot>
+    <Box gridColumn="1 / -1" gridRow={2} minW="0">
+      <PocketDrawing colorSettings={colorSettings} stitchingSettings={stitchingSettings} />
+    </Box>
+    <PreviewSlot column={1} target={{ x: 12, y: stitchLineY }}>
+      {stitchLine}
+    </PreviewSlot>
+    <PreviewSlot column={2} target={{ x: 49.6665, y: stitchLineY }}>
+      {stitchHole}
+    </PreviewSlot>
+    <PreviewSlot column={3} target={{ x: 87.333, y: 64.7555 }}>
+      {thread}
+    </PreviewSlot>
+  </Grid>
+)
+
+type PreviewSlotProps = PropsWithChildren<{
+  column: number
+  target: NumberPointSchema
+  above?: boolean
+}>
+
+const PreviewSlot = ({ column, target, above = false, children }: PreviewSlotProps) => {
+  if (!isDefined(children)) {
+    return null
+  }
+
+  const columnCenter = (column - 0.5) / columnCount
+  const edgeY = above ? previewBounds.y : previewBounds.y.plus(previewBounds.height)
+  const previewWidth = previewBounds.width.toNumber()
+  const horizontalOffset = ((target.x - previewBounds.x.toNumber()) / previewWidth - columnCenter) * 100
+  const verticalOffset = ((target.y - edgeY.toNumber()) / previewWidth) * 100
+
+  return (
+    <Box
+      alignSelf={above ? 'end' : 'start'}
+      gridColumn={column}
+      gridRow={above ? 1 : 3}
+      minW="0"
+      px="1"
+      transform={`translate(${horizontalOffset}cqw, ${verticalOffset}cqw)`}
+      zIndex="1"
+    >
+      <ProjectSettingCard.Frame arrowPosition={above ? 'bottom' : 'top'} maxW="32" mx="auto" w="full">
+        {children}
+      </ProjectSettingCard.Frame>
+    </Box>
+  )
+}
+
+type PocketDrawingProps = {
+  colorSettings: ColorSettingsSchema
+  stitchingSettings: StitchLineCommonConfigSchema
+}
+
+const PocketDrawing = ({ colorSettings, stitchingSettings }: PocketDrawingProps) => (
+  <chakra.svg aria-hidden="true" display="block" w="full" h="auto" viewBox={viewBox}>
     <g stroke={colorSettings.strokeColor} strokeWidth={STROKE_THICKNESS}>
       <path d={ROOT_PANEL_PATH} fill={colorSettings.leatherColor} />
       <path d={CARD_PATH} fill={colorSettings.pocketItemColor} />
@@ -36,7 +145,7 @@ export const ProjectVisualsPreview = ({ colorSettings, stitchingSettings }: Proj
         strokeWidth={stitchingSettings.stitchHoleThickness}
         strokeLinecap="round"
       />
-      <path d={THREAD_PATH} stroke={colorSettings.threadColor} strokeWidth="0.5" strokeLinecap="round" />
+      <path d={THREAD_PATH} stroke={colorSettings.threadColor} strokeWidth={THREAD_THICKNESS} strokeLinecap="round" />
     </g>
   </chakra.svg>
 )
@@ -47,8 +156,7 @@ const CARD_PATH =
   'M 11.93 7.02 L 91.17 7.02 A 3.18 3.18 0 0 1 94.35 10.2 L 94.35 57.82 A 3.18 3.18 0 0 1 91.17 61 L 11.93 61 A 3.18 3.18 0 0 1 8.75 57.82 L 8.75 10.2 A 3.18 3.18 0 0 1 11.93 7.02 Z'
 const POCKET_PATH =
   'M 0 16.8 L 8.00195336082771523259 16.8 A 28 28 0 0 1 20.63276959685534676625 19.81075268817204301075 A 65 65 0 0 0 49.95430728763377711225 26.8 L 53.14569271236622288775 26.8 A 65 65 0 0 0 82.46723040314465323375 19.81075268817204301075 A 28 28 0 0 1 95.09804663917228476741 16.8 L 103.1 16.8 L 103.1 57.76 A 10 10 0 0 1 93.1 67.76 L 10 67.76 A 10 10 0 0 1 0 57.76 Z'
-const STITCH_LINE_PATH =
-  'M 99.6 15 L 99.6 57.76 A 6.5 6.5 0 0 1 93.1 64.26 L 10 64.26 A 6.5 6.5 0 0 1 3.5 57.76 L 3.5 15'
+const STITCH_LINE_PATH = `M 99.6 15 L 99.6 57.76 A 6.5 6.5 0 0 1 93.1 ${stitchLineY} L 10 ${stitchLineY} A 6.5 6.5 0 0 1 3.5 57.76 L 3.5 15`
 
 const STITCH_HOLES_PATH = [
   'M 98.999 14.399 L 100.201 15.601',

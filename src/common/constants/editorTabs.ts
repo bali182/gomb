@@ -10,5 +10,6 @@ export const StitchLineEditorTabs = {
 
 export const ProjectSettingsEditorTabs = {
   stitching: 'stitching',
-  visuals: 'visuals',
+  colors: 'colors',
+  stroke: 'stroke',
 }

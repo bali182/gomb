@@ -107,6 +107,7 @@ export const EN = {
       delete: 'Delete',
     },
     recents: {
+      searchPlaceholder: 'Search…',
       remove: 'Remove from recent projects. The project file will not be deleted.',
       newerProjectVersion: 'Migration requires a newer version of the application.',
       empty: {
@@ -253,7 +254,8 @@ export const EN = {
         },
         project: {
           stitching: 'Stitching',
-          visuals: 'Visuals',
+          colors: 'Colours',
+          stroke: 'Stroke',
         },
       },
       pocketOpeningPreview: {
@@ -751,40 +753,50 @@ export const EN = {
               tooltip: 'Sets the length of each stitch hole.',
             },
           } satisfies Partial<EditorFieldTranslations<keyof StitchLineCommonConfigSchema>>,
-          visuals: {
+          colors: {
             pocketItemColor: {
-              label: 'Cards/items',
-              tooltip: 'Sets the colour used for cards and banknotes shown inside pockets.',
+              label: 'Pocket contents',
+              tooltip: 'Colour of the cards and banknotes shown in pockets.',
             },
             leatherColor: {
               label: 'Leather',
-              tooltip: 'Sets the fill colour used to represent leather components.',
+              tooltip: 'Fill colour of the leather pieces.',
             },
             strokeColor: {
               label: 'Outline',
-              tooltip: 'Sets the outline colour used around leather components.',
+              tooltip: 'Outline colour of the leather pieces.',
             },
             stitchLineColor: {
-              label: 'Stitch lines',
-              tooltip: 'Sets the colour and thickness of stitch guide lines.',
-            },
-            stitchLineThickness: {
-              label: 'Thickness',
-              tooltip: 'Sets how thick the visible stitch line is.',
+              label: 'Stitch line',
+              tooltip: 'Colour of the stitch line.',
             },
             stitchHoleColor: {
-              label: 'Stitch holes',
-              tooltip: 'Sets the colour and thickness of stitch holes.',
-            },
-            stitchHoleThickness: {
-              label: 'Thickness',
-              tooltip: 'Sets the width of each stitch hole.',
+              label: 'Stitch hole',
+              tooltip: 'Colour of the stitch holes.',
             },
             threadColor: {
               label: 'Thread',
-              tooltip: 'Sets the colour and thickness of the thread.',
+              tooltip: 'Colour of the thread.',
             },
-          } satisfies Partial<EditorFieldTranslations<keyof (ColorSettingsSchema & StitchLineCommonConfigSchema)>>,
+          } satisfies Partial<EditorFieldTranslations<keyof ColorSettingsSchema>>,
+          stroke: {
+            outlineThickness: {
+              label: 'Outline',
+              tooltip: 'Outline thickness of the leather pieces.',
+            },
+            stitchLineThickness: {
+              label: 'Stitch line',
+              tooltip: 'Thickness of the stitch line.',
+            },
+            stitchHoleThickness: {
+              label: 'Stitch hole',
+              tooltip: 'Width of the stitch holes.',
+            },
+            threadThickness: {
+              label: 'Thread',
+              tooltip: 'Thickness of the thread.',
+            },
+          } satisfies EditorFieldTranslations<string>,
         },
         export: {
           layout: {
@@ -1269,11 +1281,23 @@ export const EN = {
     },
     createProject: {
       title: 'Create new project',
-      illustration: 'The diagram is illustrative.',
       steps: {
-        basics: 'Basics',
-        stitching: 'Stitching',
-        visuals: 'Visuals',
+        basics: {
+          title: 'Basics',
+          description: 'You can rename the project later.',
+        },
+        stitching: {
+          title: 'Stitching',
+          description: 'Illustration only. Click the project name for defaults or a stitch line for its own settings.',
+        },
+        colors: {
+          title: 'Colours',
+          description: 'You can change these colours later in the project editor.',
+        },
+        stroke: {
+          title: 'Stroke',
+          description: 'You can change thicknesses later in the project or stitch line editor.',
+        },
       },
       actions: {
         back: 'Back',

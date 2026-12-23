@@ -5,6 +5,7 @@ import {
   STITCH_LINE_LABEL_BACKGROUND_COLOR,
   STITCH_LINE_LABEL_COLOR,
   STROKE_THICKNESS,
+  THREAD_THICKNESS,
 } from '../constants/drawing'
 import { getComponentColor } from '../utils/getComponentColor'
 import { isDefined } from '../utils/isDefined'
@@ -221,7 +222,7 @@ export const useAssemblyDrawArea = ({ isInteractive, editorTabs }: UseEditorDraw
         return applyOpacity(threadColor, selectionOpacities.stitchLines[stitchLine.id].stroke)
       },
       getThreadThickness: () => {
-        return 0.5
+        return THREAD_THICKNESS
       },
     }
   }, [

@@ -28,8 +28,8 @@ export const CreateProjectStitchingPage = () => {
 
   const { isActive } = useWizardPage({
     id: 'stitching',
-    title: t.dialogs.createProject.steps.stitching,
-    description: t.dialogs.createProject.illustration,
+    title: t.dialogs.createProject.steps.stitching.title,
+    description: t.dialogs.createProject.steps.stitching.description,
     icon: PiNeedle,
     status,
   })

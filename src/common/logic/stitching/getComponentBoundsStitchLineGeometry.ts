@@ -4,6 +4,7 @@ import { RectSchema } from '../../schemas/geometry'
 import type { ResolvedComponentBoundsStitchLineSchema, StitchSideSchema } from '../../schemas/stitching'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
+import { padBoundingRect } from '../geometryUtils'
 import type { ComponentBoundsStitchLineTarget } from './helperTypes'
 import { getStitchLineCornerRadius } from './stitchLineRadiusUtils'
 import { normalizeStitchLineSidesAndCorners, STITCH_LINE_SIDE_AND_CORNER_ORDER } from './stitchLineSidesAndCorners'
@@ -157,19 +158,9 @@ const getStitchLineBoundingRect = (
 ): RectSchema => {
   switch (targetType) {
     case 'component':
-      return {
-        x: target.boundingRect.x.plus(margin),
-        y: target.boundingRect.y.plus(margin),
-        width: target.boundingRect.width.minus(margin.times(2)),
-        height: target.boundingRect.height.minus(margin.times(2)),
-      }
+      return padBoundingRect(target.boundingRect, margin.negated())
     case 'hole':
-      return {
-        x: target.boundingRect.x.minus(margin),
-        y: target.boundingRect.y.minus(margin),
-        width: target.boundingRect.width.plus(margin.times(2)),
-        height: target.boundingRect.height.plus(margin.times(2)),
-      }
+      return padBoundingRect(target.boundingRect, margin)
   }
 }
 

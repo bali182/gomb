@@ -28,7 +28,7 @@ export const ProjectStitchingSection = ({ project, editable, issues, onChange }:
   }
 
   return (
-    <Stack containerType="inline-size" gap="2" maxW="2xl" mx="auto" px="5" w="full">
+    <Stack containerType="inline-size" gap="2" maxW="2xl" mx="auto" w="full">
       <Grid templateColumns="minmax(0, 1fr)">
         <StitchingSettingCard
           x={geometry.stitchMarginX}
@@ -117,7 +117,7 @@ const StitchingSettingCard = ({
       w="22%"
     >
       <Field.Root invalid={issue?.severity === 'error'} minW="0" css={{ '& input': { minW: 0 } }}>
-        <ProjectSettingCard
+        <ProjectSettingCard.Card
           arrowPosition={above ? 'bottom' : 'top'}
           heading={
             <Field.Label display="block" textStyle="xs" truncate>
@@ -130,7 +130,7 @@ const StitchingSettingCard = ({
           w="full"
         >
           {children}
-        </ProjectSettingCard>
+        </ProjectSettingCard.Card>
       </Field.Root>
     </Box>
   )

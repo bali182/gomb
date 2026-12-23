@@ -1,5 +1,6 @@
 import { useId, type FC, type SVGAttributes } from 'react'
 
+import { padBoundingRect } from '../../logic/geometryUtils'
 import type { RectSchema } from '../../schemas/geometry'
 
 const SELECTION_SHADOW_BLUR = 1
@@ -26,10 +27,11 @@ export const SelectionShadow: FC<SelectionShadowProps> = ({ color, paths, boundi
   const maxStrokeWidth = Math.max(0, ...paths.map((shadowPath) => shadowPath.strokeWidth))
   // Include the default miter limit as well as the blur's three-sigma extent.
   const padding = maxStrokeWidth * 2 + SELECTION_SHADOW_BLUR * 3
-  const x = boundingRect.x.minus(padding).toNumber()
-  const y = boundingRect.y.minus(padding).toNumber()
-  const width = boundingRect.width.plus(padding * 2).toNumber()
-  const height = boundingRect.height.plus(padding * 2).toNumber()
+  const bounds = padBoundingRect(boundingRect, padding)
+  const x = bounds.x.toNumber()
+  const y = bounds.y.toNumber()
+  const width = bounds.width.toNumber()
+  const height = bounds.height.toNumber()
 
   return (
     <>

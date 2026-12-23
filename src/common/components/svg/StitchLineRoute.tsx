@@ -7,7 +7,7 @@ import { useSvgFace } from '../../contexts/SvgFaceContext'
 import { useComputedAssembly } from '../../hooks/useComputedAssembly'
 import { useGlobalSettings } from '../../hooks/useGlobalSettings'
 import { useStitchLineRoutePaths } from '../../hooks/useStitchLineRoutePaths'
-import { reflectRectHorizontally } from '../../logic/geometryUtils'
+import { padBoundingRect, reflectRectHorizontally } from '../../logic/geometryUtils'
 import type { ComputedStitchRouteSchema } from '../../schemas/computed'
 import type { RectSchema } from '../../schemas/geometry'
 import type { ResolvedStitchLineSchema } from '../../schemas/stitching'
@@ -47,12 +47,7 @@ export const StitchLineRoute: FC<StitchLineRouteProps> = ({ route, stitchLine, p
         stitchLineThickness ?? 1,
         stitchLine.stitchHoleLength + Math.max(stitchHoleThickness ?? 1, threadThickness ?? 1),
       ) / 2
-    const boundingRect: RectSchema = {
-      x: route.boundingRect.x.minus(padding),
-      y: route.boundingRect.y.minus(padding),
-      width: route.boundingRect.width.plus(padding * 2),
-      height: route.boundingRect.height.plus(padding * 2),
-    }
+    const boundingRect = padBoundingRect(route.boundingRect, padding)
     return isDefined(reflectionAxisX) ? reflectRectHorizontally(boundingRect, reflectionAxisX) : boundingRect
   }, [
     route.boundingRect,

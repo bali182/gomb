@@ -52,6 +52,7 @@ export const HU = {
       delete: 'Törlés',
     },
     recents: {
+      searchPlaceholder: 'Keresés…',
       remove: 'Eltávolítás a legutóbbi projektek közül. A projektfájl nem törlődik.',
       newerProjectVersion: 'A migrációhoz az alkalmazás újabb verziója szükséges.',
       empty: {
@@ -198,7 +199,8 @@ export const HU = {
         },
         project: {
           stitching: 'Varrás',
-          visuals: 'Megjelenés',
+          colors: 'Színek',
+          stroke: 'Körvonal',
         },
       },
       pocketOpeningPreview: {
@@ -693,40 +695,50 @@ export const HU = {
               tooltip: 'Az egyes öltéslyukak hosszát állítja be.',
             },
           } satisfies Partial<EditorFieldTranslations<keyof StitchLineCommonConfigSchema>>,
-          visuals: {
+          colors: {
             pocketItemColor: {
               label: 'Zsebtartalom',
-              tooltip: 'A zsebekben megjelenő kártyák és bankjegyek színét állítja be.',
+              tooltip: 'A zsebekben látható kártyák és bankjegyek színe.',
             },
             leatherColor: {
               label: 'Bőr',
-              tooltip: 'A bőrkomponensek kitöltőszínét állítja be.',
+              tooltip: 'A bőrdarabok kitöltőszíne.',
             },
             strokeColor: {
               label: 'Körvonal',
-              tooltip: 'A bőrkomponensek körvonalának színét állítja be.',
+              tooltip: 'A bőrdarabok körvonalának színe.',
             },
             stitchLineColor: {
               label: 'Varrásvonal',
-              tooltip: 'A varrásvonalak színét és vastagságát állítja be.',
-            },
-            stitchLineThickness: {
-              label: 'Vastagság',
-              tooltip: 'A látható varrásvonal vastagságát állítja be.',
+              tooltip: 'A varrásvonal színe.',
             },
             stitchHoleColor: {
               label: 'Öltéslyuk',
-              tooltip: 'Az öltéslyukak színét és vastagságát állítja be.',
-            },
-            stitchHoleThickness: {
-              label: 'Vastagsága',
-              tooltip: 'Az egyes öltéslyukak szélességét állítja be.',
+              tooltip: 'Az öltéslyukak színe.',
             },
             threadColor: {
               label: 'Cérna',
-              tooltip: 'A cérna színét és vastagságát állítja be.',
+              tooltip: 'A cérna színe.',
             },
-          } satisfies Partial<EditorFieldTranslations<keyof (ColorSettingsSchema & StitchLineCommonConfigSchema)>>,
+          } satisfies Partial<EditorFieldTranslations<keyof ColorSettingsSchema>>,
+          stroke: {
+            outlineThickness: {
+              label: 'Körvonal',
+              tooltip: 'A bőrdarabok körvonalának vastagsága.',
+            },
+            stitchLineThickness: {
+              label: 'Varrásvonal',
+              tooltip: 'A varrásvonal vastagsága.',
+            },
+            stitchHoleThickness: {
+              label: 'Öltéslyuk',
+              tooltip: 'Az öltéslyukak szélessége.',
+            },
+            threadThickness: {
+              label: 'Cérna',
+              tooltip: 'A cérna vastagsága.',
+            },
+          } satisfies EditorFieldTranslations<string>,
         },
         export: {
           layout: {
@@ -1211,11 +1223,23 @@ export const HU = {
     },
     createProject: {
       title: 'Új projekt létrehozása',
-      illustration: 'Az ábra illusztráció.',
       steps: {
-        basics: 'Alapok',
-        stitching: 'Varrás',
-        visuals: 'Megjelenés',
+        basics: {
+          title: 'Alapok',
+          description: 'A projekt nevét később is megváltoztathatod.',
+        },
+        stitching: {
+          title: 'Varrás',
+          description: 'Szemléltető ábra. A méretek a projekt vagy a varrás szerkesztőjében állíthatók.',
+        },
+        colors: {
+          title: 'Színek',
+          description: 'A színeket később a projekt szerkesztőjében is módosíthatod.',
+        },
+        stroke: {
+          title: 'Körvonal',
+          description: 'A vastagságokat később a projekt vagy a varrásvonal szerkesztőjében módosíthatod.',
+        },
       },
       actions: {
         back: 'Vissza',

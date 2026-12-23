@@ -12,6 +12,7 @@ export const SELECTED_HOLE_STROKE_COLOR = '#0f6cbd'
 
 export const STITCH_HOLE_FOOTPRINT_OPACITY = 0.2
 export const STROKE_THICKNESS = 0.3
+export const THREAD_THICKNESS = 0.5
 export const LAYOUT_COMPONENT_BORDER_DASHARRAY = '2 1'
 export const VIEWBOX_PADDING = 10
 export const POCKET_ITEM_STITCH_MASK_ID = 'pocket-item-stitch-mask'

@@ -15,6 +15,7 @@ import { EditorDialogsProvider } from './EditorDialogsProvider'
 import { EditorFrame } from './EditorFrame'
 import { EditorSubProjectTabs } from './EditorSubProjectTabs'
 import { GlobalSettingsButton } from './GlobalSettingsButton'
+import { SubProjectComputationState } from './SubProjectComputationState'
 
 type EditorContentProps = {
   menu: ReactElement
@@ -35,7 +36,7 @@ export const EditorContent: FC<EditorContentProps> = ({ menu, projects, subProje
             </>
           }
           subProjectTabs={<EditorSubProjectTabs />}
-          drawArea={isDefined(subProjectId) ? <MissingSubProjectState /> : <EmptyProjectState />}
+          drawArea={isDefined(subProjectId) ? <SubProjectComputationState /> : <EmptyProjectState />}
         />
       </EditorDialogsProvider>
     )
@@ -81,18 +82,6 @@ const EmptyProjectState: FC = () => {
       description={t.project.errors.noModules.description}
       icon={<PiWarningCircle />}
       title={t.project.errors.noModules.title}
-    />
-  )
-}
-
-const MissingSubProjectState: FC = () => {
-  const { t } = useTranslation()
-
-  return (
-    <CommonEmptyState
-      description={t.project.errors.moduleNotFound.description}
-      icon={<PiWarningCircle />}
-      title={t.project.errors.moduleNotFound.title}
     />
   )
 }

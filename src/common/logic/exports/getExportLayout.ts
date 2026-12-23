@@ -9,6 +9,7 @@ import type {
 } from '../../schemas/export'
 import type { PointSchema, RectSchema, SizeSchema } from '../../schemas/geometry'
 import type { ExportSettingsSchema } from '../../schemas/settings'
+import { padBoundingRect } from '../geometryUtils'
 import { translateRect } from '../translateRect'
 import {
   createExportRect,
@@ -92,8 +93,7 @@ export const getExportLayout = (
 }
 
 const getUsableRect = (pageSize: SizeSchema, padding: number): RectSchema => {
-  const inset = new BigNumber(padding)
-  return createExportRect(inset, inset, pageSize.width.minus(inset.times(2)), pageSize.height.minus(inset.times(2)))
+  return padBoundingRect(createExportRect(ZERO, ZERO, pageSize.width, pageSize.height), -padding)
 }
 
 const canFit = (width: BigNumber, height: BigNumber, usableRect: RectSchema): boolean =>
@@ -104,14 +104,8 @@ const getExportElementStrokeBoundingRect = (
   context: DrawAreaContextValue,
 ): RectSchema => {
   const thickness = context.componentStyles.getBorderThickness({ component: element.component }) ?? 0
-  const padding = new BigNumber(thickness).dividedBy(2)
-  const rect = getExportElementLayoutBoundingRect(element)
-  return createExportRect(
-    rect.x.minus(padding),
-    rect.y.minus(padding),
-    rect.width.plus(thickness),
-    rect.height.plus(thickness),
-  )
+  const padding = new BigNumber(thickness).times(0.5)
+  return padBoundingRect(getExportElementLayoutBoundingRect(element), padding)
 }
 
 const layoutElements = (

@@ -15,7 +15,7 @@ import {
 import { useAssembly } from '../../hooks/useAssembly'
 import { useComputedAssembly } from '../../hooks/useComputedAssembly'
 import { usePath } from '../../hooks/usePath'
-import { getHorizontalReflectionTransform } from '../../logic/geometryUtils'
+import { getHorizontalReflectionTransform, padBoundingRect } from '../../logic/geometryUtils'
 import type { DrawAreaComponentBackgroundStyleParams, DrawAreaComponentStyleParams } from '../../schemas/drawArea'
 import type { PathSchema } from '../../schemas/geometry'
 import { isDefined } from '../../utils/isDefined'
@@ -34,10 +34,11 @@ export const PocketItemStitchMask: FC<PocketItemStitchMaskProps> = ({ componentI
   const component = accessor.component.byId(componentId)
   const root = computedAccessor.component.rootPanel()
   const axisX = root.boundingRect.x.plus(root.boundingRect.width.dividedBy(2))
-  const x = computedAssembly.viewBox.x.minus(VIEWBOX_PADDING).toNumber()
-  const y = computedAssembly.viewBox.y.minus(VIEWBOX_PADDING).toNumber()
-  const width = computedAssembly.viewBox.width.plus(VIEWBOX_PADDING * 2).toNumber()
-  const height = computedAssembly.viewBox.height.plus(VIEWBOX_PADDING * 2).toNumber()
+  const bounds = padBoundingRect(computedAssembly.viewBox, VIEWBOX_PADDING)
+  const x = bounds.x.toNumber()
+  const y = bounds.y.toNumber()
+  const width = bounds.width.toNumber()
+  const height = bounds.height.toNumber()
   let content: ReactNode
   switch (component.type) {
     case 'root-panel':
