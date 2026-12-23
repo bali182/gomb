@@ -13,8 +13,8 @@ import { ElectronFilePicker } from './ElectronFilePicker'
 
 type ElectronProjectBasicSectionProps = {
   editable: EditableSchema<ProjectSchema>
-  filePath: string
-  filePathIssue: LoadableSchema<IssueSchema | undefined>
+  editedFilePath: string
+  filePath: LoadableSchema<string, IssueSchema>
   isFilePathManuallyModified: boolean
   issues: IssuesSchema<ProjectSchema>
   onChange: (updated: EditableSchema<ProjectSchema>) => void
@@ -25,8 +25,8 @@ type ElectronProjectBasicSectionProps = {
 
 export const ElectronProjectBasicSection: FC<ElectronProjectBasicSectionProps> = ({
   editable,
+  editedFilePath,
   filePath,
-  filePathIssue,
   isFilePathManuallyModified,
   issues,
   onChange,
@@ -46,11 +46,10 @@ export const ElectronProjectBasicSection: FC<ElectronProjectBasicSectionProps> =
 
   return (
     <SectionGroup.Section>
-      <SectionGroup.SectionHeader>{t.project.editors.sections.project.basic.title}</SectionGroup.SectionHeader>
-      <SectionGroup.SectionRowTitle tooltip={t.project.editors.sections.project.basic.name.tooltip}>
+      <SectionGroup.SectionRowTitle pl="0" tooltip={t.project.editors.sections.project.basic.name.tooltip}>
         {t.project.editors.sections.project.basic.name.label}
       </SectionGroup.SectionRowTitle>
-      <SectionGroup.SectionRowEditor issue={issues.name}>
+      <SectionGroup.SectionRowEditor issue={issues.name} pr="0">
         <EditorTextInput
           modelId={editable.id}
           field="name"
@@ -61,16 +60,16 @@ export const ElectronProjectBasicSection: FC<ElectronProjectBasicSectionProps> =
           value={editable.name}
         />
       </SectionGroup.SectionRowEditor>
-      <SectionGroup.SectionRowTitle tooltip={t.project.editors.sections.project.basic.filePath.tooltip}>
+      <SectionGroup.SectionRowTitle pl="0" tooltip={t.project.editors.sections.project.basic.filePath.tooltip}>
         {t.project.editors.sections.project.basic.filePath.label}
       </SectionGroup.SectionRowTitle>
-      <SectionGroup.SectionRowEditor issue={Loadable.get(filePathIssue)}>
+      <SectionGroup.SectionRowEditor issue={Loadable.hasError(filePath) ? filePath.error : undefined} pr="0">
         <ElectronFilePicker
           isManuallyModified={isFilePathManuallyModified}
           onChange={onFilePathChange}
           onFilePickerButtonPressed={onFilePickerButtonPressed}
           onReset={onFilePathReset}
-          value={filePath}
+          value={editedFilePath}
         />
       </SectionGroup.SectionRowEditor>
     </SectionGroup.Section>

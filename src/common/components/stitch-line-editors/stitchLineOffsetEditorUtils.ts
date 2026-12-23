@@ -14,7 +14,7 @@ import type {
   StitchDirectionSchema,
 } from '../../schemas/stitching'
 import { isDefined } from '../../utils/isDefined'
-import type { NumberInputArrowPosition } from '../common/NumberInputArrow'
+import type { InputArrowPosition } from '../common/EditorInputGroup'
 
 export type StitchLineOffsetEndpoint = 'start' | 'end'
 
@@ -66,7 +66,7 @@ export const getStitchLineOffsetArrowPosition = (
   position: StitchLineSideOrCornerField | undefined,
   otherPosition: StitchLineSideOrCornerField | undefined,
   endpoint: StitchLineOffsetEndpoint,
-): NumberInputArrowPosition | undefined => {
+): InputArrowPosition | undefined => {
   if (!isDefined(position)) {
     return undefined
   }
@@ -85,7 +85,7 @@ export const getStitchLineOffsetArrowPosition = (
   return STITCH_LINE_OFFSET_ARROW_POSITIONS[position]
 }
 
-const STITCH_LINE_OFFSET_ARROW_POSITIONS: Record<StitchLineSideOrCornerField, NumberInputArrowPosition> = {
+const STITCH_LINE_OFFSET_ARROW_POSITIONS: Record<StitchLineSideOrCornerField, InputArrowPosition> = {
   top: 'top',
   right: 'right',
   bottom: 'bottom',

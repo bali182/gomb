@@ -7,8 +7,8 @@ import type { PocketOrientationSchema } from '../../../schemas/components'
 import type { EditableSchema } from '../../../schemas/editable'
 import type { IssuesSchema } from '../../../schemas/issues'
 import type { StitchDirectionSchema, TPocketStitchLineSchema } from '../../../schemas/stitching'
+import type { InputArrowPosition } from '../../common/EditorInputGroup'
 import { EditorNumberInput } from '../../common/EditorNumberInput'
-import type { NumberInputArrowPosition } from '../../common/NumberInputArrow'
 import { SectionGroup } from '../../common/SectionGroup'
 import { Tooltip } from '../../common/Tooltip'
 import { StitchLineEndOffsetIcon } from '../../icons/StitchLineEndOffsetIcon'
@@ -52,7 +52,7 @@ export const PocketStitchingSection = ({ editable, issues, onChange }: PocketSti
       <SectionGroup.SectionHeader>
         {t.project.editors.sections.stitchLines.pocketStitching.title}
       </SectionGroup.SectionHeader>
-      <SectionGroup.SectionFullWidthContent padded={false}>
+      <SectionGroup.SectionFullWidthContent px="0">
         <TPocketStitchLineDiagram
           stitchDirection={editable.stitchDirection}
           orientation={orientation}
@@ -118,7 +118,7 @@ export const PocketStitchingSection = ({ editable, issues, onChange }: PocketSti
   )
 }
 
-const T_POCKET_OFFSET_ARROW_POSITIONS: Record<PocketOrientationSchema, NumberInputArrowPosition> = {
+const T_POCKET_OFFSET_ARROW_POSITIONS: Record<PocketOrientationSchema, InputArrowPosition> = {
   up: 'bottom',
   down: 'top',
   right: 'left',

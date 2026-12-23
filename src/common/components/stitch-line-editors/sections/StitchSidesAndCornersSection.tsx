@@ -12,8 +12,8 @@ import type { CornerRadiusSchema } from '../../../schemas/geometry'
 import type { IssuesSchema } from '../../../schemas/issues'
 import type { ComponentBoundsStitchLineSchema, StitchDirectionSchema } from '../../../schemas/stitching'
 import { isDefined } from '../../../utils/isDefined'
+import type { InputArrowPosition } from '../../common/EditorInputGroup'
 import { EditorNumberInput } from '../../common/EditorNumberInput'
-import type { NumberInputArrowPosition } from '../../common/NumberInputArrow'
 import { SectionGroup } from '../../common/SectionGroup'
 import { Tooltip } from '../../common/Tooltip'
 import { StitchLineDirectionControl } from '../StitchLineDirectionControl'
@@ -82,12 +82,12 @@ export const StitchSidesAndCornersSection = ({
   const startCanonicalEndpoint = getStitchLineOffsetCanonicalEndpoint(editable.stitchDirection, 'start')
   const endCanonicalEndpoint = getStitchLineOffsetCanonicalEndpoint(editable.stitchDirection, 'end')
 
-  const startArrowPosition = useMemo<NumberInputArrowPosition | undefined>(
+  const startArrowPosition = useMemo<InputArrowPosition | undefined>(
     () => getStitchLineOffsetArrowPosition(startPosition, endPosition, startCanonicalEndpoint),
     [startPosition, endPosition, startCanonicalEndpoint],
   )
 
-  const endArrowPosition = useMemo<NumberInputArrowPosition | undefined>(
+  const endArrowPosition = useMemo<InputArrowPosition | undefined>(
     () => getStitchLineOffsetArrowPosition(endPosition, startPosition, endCanonicalEndpoint),
     [endPosition, startPosition, endCanonicalEndpoint],
   )
@@ -118,7 +118,7 @@ export const StitchSidesAndCornersSection = ({
       <SectionGroup.SectionHeader>
         {t.project.editors.sections.stitchLines.sidesAndCorners.title}
       </SectionGroup.SectionHeader>
-      <SectionGroup.SectionFullWidthContent padded={false}>
+      <SectionGroup.SectionFullWidthContent px="0">
         <StitchLineSidesAndCorners
           editable={editable}
           onChange={onChange}

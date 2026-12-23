@@ -1,22 +1,30 @@
-import { useCallback, useMemo, useState, type FC } from 'react'
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useMemo, useState, type FC } from 'react'
 import { useNavigate } from 'react-router'
 import { NameGenerator } from '../../common/utils/factory/NameGenerator'
 import { ReadonlyModelObjectFactory } from '../../common/utils/factory/ReadonlyModelObjectFactory'
 
-import { EditDialog } from '../../common/components/EditDialog'
+import { CreateProjectStitchingPage } from '../../common/components/create-project/CreateProjectStitchingPage'
+import { CreateProjectVisualsPage } from '../../common/components/create-project/CreateProjectVisualsPage'
+import type { CreateProjectWizardData } from '../../common/components/create-project/types'
+import { WizardDialog } from '../../common/components/wizard/WizardDialog'
+import { WizardNavigation } from '../../common/components/wizard/WizardNavigation'
+import { WizardPages } from '../../common/components/wizard/WizardPages'
+import { WizardSteps } from '../../common/components/wizard/WizardSteps'
 import { LANGUAGE } from '../../common/constants/language'
 import { useEditableModel } from '../../common/hooks/useEditableModel'
 import { useTranslation } from '../../common/hooks/useTranslation'
+import { Loadable } from '../../common/loadable'
 import { addAssembly } from '../../common/operations/project/addAssembly'
+import type { IssueSchema } from '../../common/schemas/issues'
+import type { LoadableSchema } from '../../common/schemas/loadable'
 import type { ProjectSchema } from '../../common/schemas/project'
 import type { ProjectBasedValidationContextSchema } from '../../common/schemas/validation'
 import { createProject } from '../../common/utils/createProject'
-import { hasValidationErrors } from '../../common/utils/hasValidationErrors'
 import { IdGenerator } from '../../common/utils/random/IdGenerator'
 import { validateProjectSchema } from '../../common/validators/validateProjectSchema'
 import { useProjects } from '../hooks/useProjects'
 import { webAppRoutes } from '../webAppRoutes'
-import { WebProjectSettingsEditor } from './project-settings-editors/WebProjectSettingsEditor'
+import { WebCreateProjectBasicsPage } from './create-project/WebCreateProjectBasicsPage'
 
 type WebCreateProjectDialogProps = {
   isOpen: boolean
@@ -36,9 +44,24 @@ export const WebCreateProjectDialog: FC<WebCreateProjectDialogProps> = ({ isOpen
 
   const [project, setProject] = useState<ProjectSchema>(() => createEmptyProject())
 
-  const resetProject = useCallback((): void => {
+  const [result, setResult] = useState<LoadableSchema<string, readonly IssueSchema[]>>(Loadable.uninitialized())
+
+  const resetProject = useEffectEvent((): void => {
     setProject(createEmptyProject())
-  }, [createEmptyProject])
+    setResult(Loadable.uninitialized())
+  })
+
+  useLayoutEffect(() => {
+    if (isOpen) {
+      resetProject()
+    }
+  }, [isOpen])
+
+  useEffect(() => {
+    if (result.type === 'loaded') {
+      navigate(result.data)
+    }
+  }, [navigate, result])
 
   const context = useMemo<ProjectBasedValidationContextSchema>(
     () => ({ language: LANGUAGE, projects, t: t.validation }),
@@ -56,35 +79,68 @@ export const WebCreateProjectDialog: FC<WebCreateProjectDialogProps> = ({ isOpen
     value: project,
   })
 
-  const hasErrors = useMemo<boolean>(() => hasValidationErrors<ProjectSchema>(validationIssues), [validationIssues])
+  const data = useMemo<CreateProjectWizardData>(
+    () => ({ project, editableValue, issues: validationIssues }),
+    [project, editableValue, validationIssues],
+  )
+  const onDataChange = useCallback(
+    (updatedData: CreateProjectWizardData): void => {
+      if (updatedData.editableValue !== editableValue) {
+        setValue(updatedData.editableValue)
+      }
+    },
+    [editableValue, setValue],
+  )
 
-  const handleSubmit = useCallback((): void => {
-    const validationResult = validateProjectSchema(editableValue, project, context)
+  const handleSubmit = useCallback(
+    (submittedData: CreateProjectWizardData): void => {
+      setResult(Loadable.loading())
 
-    if (!validationResult.isValid) {
-      return
-    }
+      try {
+        const validationResult = validateProjectSchema(submittedData.editableValue, project, context)
+        if (validationResult.isValid) {
+          const { project: createdProject, assembly: initialAssembly } = addAssembly(validationResult.value, {
+            modelFactory: new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(t)),
+            faceNames: t.project.editors.enums.components.rootPanelFaceName,
+          })
+          addProject(createdProject)
+          setResult(Loadable.loaded(webAppRoutes.subProject(createdProject.id, initialAssembly.id)))
+          return
+        }
+      } catch {
+        // Report the create failure through the dialog.
+      }
 
-    const { project: createdProject, assembly: initialAssembly } = addAssembly(validationResult.value, {
-      modelFactory: new ReadonlyModelObjectFactory(new IdGenerator(), new NameGenerator(t)),
-      faceNames: t.project.editors.enums.components.rootPanelFaceName,
-    })
-    addProject(createdProject)
-    onOpenChange(false)
-    navigate(webAppRoutes.subProject(createdProject.id, initialAssembly.id))
-  }, [addProject, context, editableValue, navigate, onOpenChange, project, t])
+      setResult(Loadable.failed([{ message: t.dialogs.createProject.errors.saveFailed, severity: 'error' }]))
+    },
+    [addProject, context, project, t],
+  )
 
   return (
-    <EditDialog
-      canSubmit={!hasErrors}
+    <WizardDialog
+      height="49rem"
       isOpen={isOpen}
       onOpenChange={onOpenChange}
-      onResetData={resetProject}
-      onSubmit={handleSubmit}
-      submit={t.dialogs.createProject.positiveAction}
       title={t.dialogs.createProject.title}
-    >
-      <WebProjectSettingsEditor editable={editableValue} issues={validationIssues} onChange={setValue} />
-    </EditDialog>
+      data={data}
+      onDataChange={onDataChange}
+      onSubmit={handleSubmit}
+      result={result}
+      steps={<WizardSteps />}
+      pages={
+        <WizardPages>
+          <WebCreateProjectBasicsPage />
+          <CreateProjectStitchingPage />
+          <CreateProjectVisualsPage />
+        </WizardPages>
+      }
+      footer={
+        <WizardNavigation
+          backLabel={t.dialogs.createProject.actions.back}
+          nextLabel={t.dialogs.createProject.actions.next}
+          submitLabel={t.dialogs.createProject.actions.submit}
+        />
+      }
+    />
   )
 }
