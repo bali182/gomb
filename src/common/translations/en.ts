@@ -774,7 +774,7 @@ export const EN = {
           } satisfies Partial<EditorFieldTranslations<keyof StitchLineCommonConfigSchema>>,
           visuals: {
             pocketItemColor: {
-              label: 'Cards/Notes',
+              label: 'Cards/items',
               tooltip: 'Sets the colour used for cards and banknotes shown inside pockets.',
             },
             leatherColor: {
@@ -787,7 +787,7 @@ export const EN = {
             },
             stitchLineColor: {
               label: 'Stitch lines',
-              tooltip: 'Sets the colour used to display stitch lines.',
+              tooltip: 'Sets the colour and thickness of stitch guide lines.',
             },
             stitchLineThickness: {
               label: 'Thickness',
@@ -795,7 +795,7 @@ export const EN = {
             },
             stitchHoleColor: {
               label: 'Stitch holes',
-              tooltip: 'Sets the colour used to display stitch holes.',
+              tooltip: 'Sets the colour and thickness of stitch holes.',
             },
             stitchHoleThickness: {
               label: 'Thickness',
@@ -803,7 +803,7 @@ export const EN = {
             },
             threadColor: {
               label: 'Thread',
-              tooltip: 'Sets the colour used to display thread.',
+              tooltip: 'Sets the colour and thickness of the thread.',
             },
           } satisfies Partial<EditorFieldTranslations<keyof (ColorSettingsSchema & StitchLineCommonConfigSchema)>>,
         },

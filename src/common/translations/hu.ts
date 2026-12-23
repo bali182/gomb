@@ -729,7 +729,7 @@ export const HU = {
             },
             stitchLineColor: {
               label: 'Varrásvonal',
-              tooltip: 'A varrásvonalak megjelenítési színét állítja be.',
+              tooltip: 'A varrásvonalak színét és vastagságát állítja be.',
             },
             stitchLineThickness: {
               label: 'Vastagság',
@@ -737,7 +737,7 @@ export const HU = {
             },
             stitchHoleColor: {
               label: 'Öltéslyuk',
-              tooltip: 'Az öltéslyukak megjelenítési színét állítja be.',
+              tooltip: 'Az öltéslyukak színét és vastagságát állítja be.',
             },
             stitchHoleThickness: {
               label: 'Vastagsága',
@@ -745,7 +745,7 @@ export const HU = {
             },
             threadColor: {
               label: 'Cérna',
-              tooltip: 'A cérna megjelenítési színét állítja be.',
+              tooltip: 'A cérna színét és vastagságát állítja be.',
             },
           } satisfies Partial<EditorFieldTranslations<keyof (ColorSettingsSchema & StitchLineCommonConfigSchema)>>,
         },
