@@ -225,27 +225,6 @@ export const EN = {
           stitchCountVisible: 'Hole count visibility',
         },
       },
-      project: {
-        name: 'Project',
-        colors: {
-          name: 'Colours',
-          leatherColor: 'Leather colour',
-          stitchHoleColor: 'Stitch hole colour',
-          stitchLineColor: 'Stitch line colour',
-          strokeColor: 'Stroke colour',
-          selectionColor: 'Selection colour',
-          pocketItemColor: 'Pocket contents colour',
-          threadColor: 'Thread colour',
-        },
-        stitching: {
-          name: 'Stitching',
-          margin: 'Margin',
-          holeLength: 'Hole length',
-          holeDistance: 'Hole spacing',
-          holeThickness: 'Hole thickness',
-          lineThickness: 'Line thickness',
-        },
-      },
       about: {
         name: 'About',
         resources: {
@@ -273,8 +252,8 @@ export const EN = {
           overrides: 'Overrides',
         },
         project: {
-          basic: 'Basics',
           stitching: 'Stitching',
+          visuals: 'Visuals',
         },
       },
       pocketOpeningPreview: {

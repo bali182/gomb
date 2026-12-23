@@ -170,27 +170,6 @@ export const HU = {
           stitchCountVisible: 'Lyukszám láthatósága',
         },
       },
-      project: {
-        name: 'Projekt',
-        colors: {
-          name: 'Színek',
-          leatherColor: 'Bőr színe',
-          stitchHoleColor: 'Öltéslyuk színe',
-          stitchLineColor: 'Varrásvonal színe',
-          strokeColor: 'Körvonal színe',
-          selectionColor: 'Kijelölés színe',
-          pocketItemColor: 'Zsebtartalom színe',
-          threadColor: 'Cérna színe',
-        },
-        stitching: {
-          name: 'Varrás',
-          margin: 'Margó',
-          holeLength: 'Lyuk hossza',
-          holeDistance: 'Lyuktávolság',
-          holeThickness: 'Lyuk vastagsága',
-          lineThickness: 'Vonal vastagsága',
-        },
-      },
       about: {
         name: 'Névjegy',
         resources: {
@@ -218,8 +197,8 @@ export const HU = {
           overrides: 'Felülírások',
         },
         project: {
-          basic: 'Alapok',
           stitching: 'Varrás',
+          visuals: 'Megjelenés',
         },
       },
       pocketOpeningPreview: {

@@ -1,10 +1,11 @@
 import { Box, HStack, Popover } from '@chakra-ui/react'
 import type { FC, ReactElement, ReactNode } from 'react'
+import { isDefined } from '../../utils/isDefined'
 import { SubProjectComputationIcon } from '../SubProjectComputationFeedback'
 
 type FloatingEditorHeaderProps = {
   icon: ReactNode
-  menu: ReactElement
+  menu?: ReactElement
   rightAddon?: ReactNode
   title: ReactNode
 }
@@ -22,10 +23,12 @@ export const FloatingEditorHeader: FC<FloatingEditorHeaderProps> = ({ icon, menu
           {title}
         </Box>
       </HStack>
-      <HStack gap="2" flexShrink="0">
-        {rightAddon}
-        {menu}
-      </HStack>
+      {(isDefined(rightAddon) || isDefined(menu)) && (
+        <HStack gap="2" flexShrink="0">
+          {rightAddon}
+          {menu}
+        </HStack>
+      )}
     </HStack>
   </Popover.Header>
 )

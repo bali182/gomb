@@ -11,7 +11,7 @@ type IdentityFloatingEditorHeaderProps<T> = {
   editable: EditableSchema<T>
   icon: ReactNode
   issues: IssuesSchema<T>
-  menu: ReactElement
+  menu?: ReactElement
   onChange: (updated: EditableSchema<T>) => void
   rightAddon?: ReactNode
 }

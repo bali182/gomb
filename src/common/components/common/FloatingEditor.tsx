@@ -1,6 +1,7 @@
-import { Popover, usePopover } from '@chakra-ui/react'
+import { Popover, Portal, usePopover } from '@chakra-ui/react'
 import { FC, MouseEvent, ReactNode, useCallback, useEffect } from 'react'
 
+import { portalRef } from '../../portalRefs'
 import { isDefined } from '../../utils/isDefined'
 
 type FloatingEditorProps = {
@@ -76,20 +77,22 @@ export const FloatingEditor: FC<FloatingEditorProps> = ({
 
   return (
     <Popover.RootProvider value={popover}>
-      <Popover.Positioner>
-        <Popover.Content
-          onClick={stopPropagation}
-          onMouseUp={stopPropagation}
-          width="450px"
-          maxHeight={maxHeight}
-          display="flex"
-          flexDirection="column"
-          zIndex="popover"
-        >
-          <Popover.Arrow />
-          {children}
-        </Popover.Content>
-      </Popover.Positioner>
+      <Portal container={portalRef}>
+        <Popover.Positioner>
+          <Popover.Content
+            onClick={stopPropagation}
+            onMouseUp={stopPropagation}
+            width="450px"
+            maxHeight={maxHeight}
+            display="flex"
+            flexDirection="column"
+            zIndex="popover"
+          >
+            <Popover.Arrow />
+            {children}
+          </Popover.Content>
+        </Popover.Positioner>
+      </Portal>
     </Popover.RootProvider>
   )
 }
