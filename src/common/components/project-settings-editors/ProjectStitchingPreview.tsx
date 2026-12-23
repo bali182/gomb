@@ -32,7 +32,7 @@ export const ProjectStitchingPreview = ({
   stitchingSettings,
 }: ProjectStitchingPreviewProps) => (
   <chakra.svg aria-hidden="true" alignSelf="start" display="block" gridArea="1 / 1" w="full" h="auto" viewBox={viewBox}>
-    <path
+    <chakra.path
       d={leatherPath}
       fill={colorSettings.leatherColor}
       stroke={colorSettings.strokeColor}
@@ -42,10 +42,9 @@ export const ProjectStitchingPreview = ({
       d={geometry.stitchLinePath}
       fill="none"
       stroke={colorSettings.strokeColor}
-      strokeDasharray="1 0.75"
       strokeWidth={stitchingSettings.stitchLineThickness}
     />
-    <path
+    <chakra.path
       d={geometry.stitchHolesPath}
       fill="none"
       stroke={colorSettings.stitchHoleColor}
