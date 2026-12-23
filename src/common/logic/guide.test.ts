@@ -49,7 +49,7 @@ describe('Guide layout and geometry', () => {
     const linked = setStretchBinding(createBaseOperationParams(updated), {
       modelId: 'guide',
       fields: ['bottomStretch', 'topStretch'],
-    })
+    }).assembly
     expect(Object.values(linked.bindings)[0].fields.every((field) => field.type === 'guide-binding-field')).toBe(true)
     const resolved = applyResolution({ input: updated, target: linked, inputDiff: getAssemblyDiff(updated, linked) })
     expect(accessors.assembly(resolved).component.guide('guide').bottomStretch).toBe(12)
@@ -67,7 +67,10 @@ describe('Guide layout and geometry', () => {
       },
       stitchLines: [d.componentBoundsStitchLine({ id: 'stitch', targetType: 'component', targetId: 'guide' })],
     }
-    const cloned = cloneComponent(createBaseOperationParams(source), createCloneComponentParams(source, 'guide'))
+    const cloned = cloneComponent(
+      createBaseOperationParams(source),
+      createCloneComponentParams(source, 'guide'),
+    ).assembly
     const clone = accessors
       .assembly(cloned)
       .component.guides()
@@ -83,16 +86,16 @@ describe('Guide layout and geometry', () => {
       id: clone.id,
       targetParentId: 'target',
       beforeComponentId: undefined,
-    })
+    }).assembly
     expect(accessors.assembly(moved).component.parent(clone.id).id).toBe('target')
     expect(
       moveComponent(createBaseOperationParams(moved), {
         id: clone.id,
         targetParentId: 'guide',
         beforeComponentId: undefined,
-      }),
+      }).assembly,
     ).toBe(moved)
-    const deleted = deleteComponent(createBaseOperationParams(moved), { id: clone.id })
+    const deleted = deleteComponent(createBaseOperationParams(moved), { id: clone.id }).assembly
     expect(accessors.assembly(deleted).optional.component.byId(clone.id)).toBeUndefined()
     expect(accessors.assembly(deleted).optional.component.byId(clone.children[0])).toBeUndefined()
     expect(accessors.assembly(deleted).component.guide('guide').children).toEqual(['child'])
@@ -100,7 +103,7 @@ describe('Guide layout and geometry', () => {
 
   it('rejects new holes on Guide and removes unsupported saved holes', () => {
     const source = fixture()
-    expect(addHole(createBaseOperationParams(source), { targetId: 'guide' })).toBe(source)
+    expect(addHole(createBaseOperationParams(source), { targetId: 'guide' }).assembly).toBe(source)
     const saved = { ...source, holes: [d.hole({ id: 'hole', componentId: 'guide' })] }
     const computed = getComputedAssembly(saved, defaultStitchingSettings)
     expect(computed.holes).toEqual({})
@@ -343,9 +346,9 @@ describe('Guide layout and geometry', () => {
     expect(canAddChild(guide, 'panel', accessor)).toBe(true)
     expect(canAddChild(guide, 'pocket-cluster', accessor)).toBe(true)
     expect(canAddHole(guide)).toBe(false)
-    expect(addComponent(createBaseOperationParams(source), { parentId: 'guide', position: 'end', type: 'guide' })).toBe(
-      source,
-    )
+    expect(
+      addComponent(createBaseOperationParams(source), { parentId: 'guide', position: 'end', type: 'guide' }).assembly,
+    ).toBe(source)
   })
 
   it.each(['horizontal', 'vertical'] as const)(
@@ -360,14 +363,15 @@ describe('Guide layout and geometry', () => {
         bottomStretch: 5,
       })
       const guide = accessors.assembly(source).component.guide('guide')
-      const result = flip(createBaseOperationParams(source), { model: guide, axis })
+      const result = flip(createBaseOperationParams(source), { model: guide, axis }).assembly
       expect(accessors.assembly(result).component.guide('guide')).toMatchObject(
         axis === 'horizontal'
           ? { xAnchor: 'end', leftStretch: 3, rightStretch: 2 }
           : { yAnchor: 'start', topStretch: 5, bottomStretch: 4 },
       )
       expect(
-        flip(createBaseOperationParams(result), { model: accessors.assembly(result).component.guide('guide'), axis }),
+        flip(createBaseOperationParams(result), { model: accessors.assembly(result).component.guide('guide'), axis })
+          .assembly,
       ).toEqual(source)
     },
   )

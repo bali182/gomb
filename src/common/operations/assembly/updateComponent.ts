@@ -1,15 +1,21 @@
-import type { BaseAssemblyOperationParamsSchema, UpdateComponentParamsSchema } from '../../schemas/operations'
-import { AssemblySchema } from '../../schemas/subProject'
+import type {
+  BaseAssemblyOperationParamsSchema,
+  UpdateComponentOperationResultSchema,
+  UpdateComponentParamsSchema,
+} from '../../schemas/operations'
 
 export const updateComponent = (
   { assembly }: BaseAssemblyOperationParamsSchema,
   { component }: UpdateComponentParamsSchema,
-): AssemblySchema => {
+): UpdateComponentOperationResultSchema => {
   return {
-    ...assembly,
-    components: {
-      ...assembly.components,
-      [component.id]: component,
+    assembly: {
+      ...assembly,
+      components: {
+        ...assembly.components,
+        [component.id]: component,
+      },
     },
+    componentId: component.id,
   }
 }

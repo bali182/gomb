@@ -42,7 +42,7 @@ describe('editBindings', () => {
       cd: { id: 'cd', type: 'equal-binding', fields: [field('c'), field('d')] },
     })
     const snapshot = structuredClone(source)
-    const result = editBindings(createBaseOperationParams(source), { edits: [request(['b', 'c'])] })
+    const result = editBindings(createBaseOperationParams(source), { edits: [request(['b', 'c'])] }).assembly
     const bindings = Object.values(result.bindings)
     expect(bindings).toHaveLength(1)
     expect(bindings[0].fields.map((field) => field.modelId)).toEqual(['b', 'c'])
@@ -59,7 +59,7 @@ describe('editBindings', () => {
       ab: { id: 'ab', type: 'equal-binding', fields: [field('a'), field('b')] },
       cd: { id: 'cd', type: 'equal-binding', fields: [field('c'), field('d')] },
     })
-    const result = editBindings(createBaseOperationParams(source), { edits: [request(['a', 'b'], 'unbind')] })
+    const result = editBindings(createBaseOperationParams(source), { edits: [request(['a', 'b'], 'unbind')] }).assembly
     expect(result.bindings).toEqual({ cd: source.bindings.cd })
     expect(result.bindings.cd).toBe(source.bindings.cd)
     expect(result.components).toBe(source.components)
@@ -79,20 +79,22 @@ describe('editBindings', () => {
           ],
         },
       ],
-    })
+    }).assembly
     expect(result).toBe(source)
   })
 
   it('returns the original project for untouched or already satisfied requests', () => {
     const source = fixture({ ab: { id: 'ab', type: 'equal-binding', fields: [field('a'), field('b')] } })
-    expect(editBindings(createBaseOperationParams(source), { edits: [] })).toBe(source)
-    expect(editBindings(createBaseOperationParams(source), { edits: [request(['a', 'b'])] })).toBe(source)
-    expect(editBindings(createBaseOperationParams(source), { edits: [request(['c', 'd'], 'unbind')] })).toBe(source)
+    expect(editBindings(createBaseOperationParams(source), { edits: [] }).assembly).toBe(source)
+    expect(editBindings(createBaseOperationParams(source), { edits: [request(['a', 'b'])] }).assembly).toBe(source)
+    expect(editBindings(createBaseOperationParams(source), { edits: [request(['c', 'd'], 'unbind')] }).assembly).toBe(
+      source,
+    )
   })
 
   it('leaves value propagation to the existing resolver and preserves selection order', () => {
     const source = fixture()
-    const updated = editBindings(createBaseOperationParams(source), { edits: [request(['b', 'a'])] })
+    const updated = editBindings(createBaseOperationParams(source), { edits: [request(['b', 'a'])] }).assembly
     expect(accessors.assembly(updated).component.panel('a').width).toBe(100)
     const resolved = applyResolution({ input: updated, target: updated, inputDiff: getAssemblyDiff(source, updated) })
     expect(accessors.assembly(resolved).component.panel('a').width).toBe(200)
@@ -102,7 +104,7 @@ describe('editBindings', () => {
 
   it('disconnects before resolving so removed fields do not adopt the new value', () => {
     const source = fixture({ old: { id: 'old', type: 'equal-binding', fields: [field('a'), field('b'), field('c')] } })
-    const updated = editBindings(createBaseOperationParams(source), { edits: [request(['b', 'a'])] })
+    const updated = editBindings(createBaseOperationParams(source), { edits: [request(['b', 'a'])] }).assembly
     const resolved = applyResolution({ input: updated, target: updated, inputDiff: getAssemblyDiff(source, updated) })
     expect(accessors.assembly(resolved).component.panel('a').width).toBe(200)
     expect(accessors.assembly(resolved).component.panel('b').width).toBe(200)

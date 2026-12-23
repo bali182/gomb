@@ -79,7 +79,7 @@ describe('deleteOrphanedBindingFields', () => {
 
   it('removes the deleted pocket item field and preserves the other binding members', () => {
     const source = fixture()
-    const afterDelete = deletePocketItem(createBaseOperationParams(source), { id: 'item' })
+    const afterDelete = deletePocketItem(createBaseOperationParams(source), { id: 'item' }).assembly
     const computed = getComputedAssembly(afterDelete, defaultStitchingSettings)
     const result = deleteOrphanedBindingFields(afterDelete, computed)
     expect(result.bindings.linked.fields).toEqual(fields.filter((field) => field.modelId !== 'item'))
@@ -148,7 +148,7 @@ describe('deleteOrphanedBindingFields', () => {
   it('cleans members after patchers remove holes and stitches belonging to a deleted component', () => {
     const source = fixture()
     const original = structuredClone(source)
-    const deleted = deleteComponent(createBaseOperationParams(source), { id: 'panel' })
+    const deleted = deleteComponent(createBaseOperationParams(source), { id: 'panel' }).assembly
     const result = getPatchedAssembly(deleted, getComputedAssembly(deleted, defaultStitchingSettings))
     expect(result.holes).toEqual([])
     expect(result.stitchLines.map((stitchLine) => stitchLine.id)).not.toContain('bounds')

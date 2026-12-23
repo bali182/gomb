@@ -1,5 +1,8 @@
-import { AddComponentParamsSchema, BaseAssemblyOperationParamsSchema } from '../../schemas/operations'
-import { AssemblySchema } from '../../schemas/subProject'
+import {
+  AddComponentOperationResultSchema,
+  AddComponentParamsSchema,
+  BaseAssemblyOperationParamsSchema,
+} from '../../schemas/operations'
 import { accessors } from '../../utils/accessors'
 import { getAssemblyIds } from '../../utils/idCollectorUtils'
 import { isDefined } from '../../utils/isDefined'
@@ -10,7 +13,7 @@ import { getInsertionIndex } from './utils/getInsertionIndex'
 export const addComponent = (
   { assembly, project, settings, readonlyFactory }: BaseAssemblyOperationParamsSchema,
   { parentId, position, type, color }: AddComponentParamsSchema,
-): AssemblySchema => {
+): AddComponentOperationResultSchema => {
   const accessor = accessors.assembly(assembly)
   const parent = accessor.optional.component.byId(parentId)
 
@@ -21,12 +24,12 @@ export const addComponent = (
     narrowers.is.rootPanel(parent) ||
     ((type === 'guide' || narrowers.is.guide(parent)) && !canAddChild(parent, type, accessor))
   ) {
-    return assembly
+    return { assembly, componentId: undefined }
   }
 
   const insertionIndex = getInsertionIndex(position, parent.children.length)
   if (!Number.isInteger(insertionIndex) || insertionIndex < 0 || insertionIndex > parent.children.length) {
-    return assembly
+    return { assembly, componentId: undefined }
   }
   const component = readonlyFactory.createComponent({
     type,
@@ -37,14 +40,21 @@ export const addComponent = (
     forbiddenNames: accessor.component.names(),
   })
   return {
-    ...assembly,
-    components: {
-      ...assembly.components,
-      [parent.id]: {
-        ...parent,
-        children: [...parent.children.slice(0, insertionIndex), component.id, ...parent.children.slice(insertionIndex)],
+    assembly: {
+      ...assembly,
+      components: {
+        ...assembly.components,
+        [parent.id]: {
+          ...parent,
+          children: [
+            ...parent.children.slice(0, insertionIndex),
+            component.id,
+            ...parent.children.slice(insertionIndex),
+          ],
+        },
+        [component.id]: component,
       },
-      [component.id]: component,
     },
+    componentId: component.id,
   }
 }

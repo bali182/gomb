@@ -27,8 +27,8 @@ describe('deleteComponent', () => {
   it('protects a front pocket while its cluster contains T-pockets and deletes an entire cluster tree', () => {
     const source = fixture()
     const snapshot = structuredClone(source)
-    expect(deleteComponent(createBaseOperationParams(source), { id: 'front-a' })).toBe(source)
-    const deleted = deleteComponent(createBaseOperationParams(source), { id: 'first' })
+    expect(deleteComponent(createBaseOperationParams(source), { id: 'front-a' }).assembly).toBe(source)
+    const deleted = deleteComponent(createBaseOperationParams(source), { id: 'first' }).assembly
     expect(deleted.components['front-a']).toBeUndefined()
     expect(deleted.components.child).toBeUndefined()
     expect(source).toEqual(snapshot)
@@ -44,7 +44,8 @@ describe('deleteComponent', () => {
     const before = structuredClone(alone)
     const front = accessors.assembly(alone).component.frontPocket('front-a')
 
-    const result = deleteComponent(createBaseOperationParams(alone), { id: front.id })
+    const { assembly: result, componentIds } = deleteComponent(createBaseOperationParams(alone), { id: front.id })
+    expect(componentIds).toEqual(['front-a', 'child'])
     expect(result.components['front-a']).toBeUndefined()
     expect(result.components.child).toBeUndefined()
     expect(accessors.assembly(result).component.pocketCluster('first').children).toEqual([])

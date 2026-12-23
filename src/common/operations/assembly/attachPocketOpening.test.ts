@@ -34,10 +34,16 @@ describe('attachPocketOpening', () => {
   it('updates pockets at every depth in the target subtree and preserves unrelated references and the input', () => {
     const source = fixture()
     const snapshot = structuredClone(source)
-    const result = attachPocketOpening(createBaseOperationParams(source), {
+    const {
+      assembly: result,
+      pocketOpeningId,
+      componentIds,
+    } = attachPocketOpening(createBaseOperationParams(source), {
       openingId: 'replacement',
       componentId: 'panel',
     })
+    expect(pocketOpeningId).toBe('replacement')
+    expect(componentIds).toEqual(['front', 'nested-front', 'nested-t'])
     const accessor = accessors.assembly(result)
     for (const id of ['front', 't', 'nested-front', 'nested-t']) {
       expect(narrowers.assert.pocket(accessor.component.byId(id)).openingId).toBe('replacement')
@@ -70,7 +76,7 @@ describe('attachPocketOpening', () => {
     const result = attachPocketOpening(createBaseOperationParams(source), {
       openingId: 'replacement',
       componentId: 'front',
-    })
+    }).assembly
     const accessor = accessors.assembly(result)
     expect(accessor.component.frontPocket('front').openingId).toBe('replacement')
     expect(result.components.guide).toBe(source.components.guide)
@@ -86,7 +92,7 @@ describe('attachPocketOpening', () => {
     const result = attachPocketOpening(createBaseOperationParams(source), {
       openingId: 'replacement',
       componentId: 'nested-t',
-    })
+    }).assembly
     expect(accessors.assembly(result).component.tPocket('nested-t').openingId).toBe('replacement')
     expect(result.components['nested-front']).toBe(source.components['nested-front'])
   })
@@ -97,7 +103,7 @@ describe('attachPocketOpening', () => {
       attachPocketOpening(createBaseOperationParams(source), {
         openingId: 'old',
         componentId: 'front',
-      }),
+      }).assembly,
     ).toBe(source)
   })
 
@@ -106,7 +112,7 @@ describe('attachPocketOpening', () => {
     const result = attachPocketOpening(createBaseOperationParams(source), {
       openingId: 'replacement',
       componentId: 'root',
-    })
+    }).assembly
     const accessor = accessors.assembly(result)
     expect(accessor.component.frontPocket('front').openingId).toBe('replacement')
     expect(accessor.component.tPocket('nested-t').openingId).toBe('replacement')
@@ -118,7 +124,7 @@ describe('attachPocketOpening', () => {
     const result = attachPocketOpening(createBaseOperationParams(source), {
       openingId: 'replacement',
       componentId: 'front-face',
-    })
+    }).assembly
     expect(accessors.assembly(result).component.frontPocket('nested-front').openingId).toBe('replacement')
     expect(result.components['back-front']).toBe(source.components['back-front'])
   })
@@ -127,12 +133,12 @@ describe('attachPocketOpening', () => {
     const updated = attachPocketOpening(createBaseOperationParams(fixture()), {
       openingId: 'replacement',
       componentId: 'panel',
-    })
+    }).assembly
     expect(
       attachPocketOpening(createBaseOperationParams(updated), {
         openingId: 'replacement',
         componentId: 'panel',
-      }),
+      }).assembly,
     ).toBe(updated)
   })
 
@@ -142,7 +148,7 @@ describe('attachPocketOpening', () => {
       attachPocketOpening(createBaseOperationParams(source), {
         openingId: 'replacement',
         componentId: 'empty',
-      }),
+      }).assembly,
     ).toBe(source)
   })
 
@@ -151,6 +157,6 @@ describe('attachPocketOpening', () => {
     { openingId: 'replacement', componentId: 'missing' },
   ])('returns the original snapshot for unknown IDs: %o', (params) => {
     const source = fixture()
-    expect(attachPocketOpening(createBaseOperationParams(source), params)).toBe(source)
+    expect(attachPocketOpening(createBaseOperationParams(source), params).assembly).toBe(source)
   })
 })

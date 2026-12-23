@@ -56,7 +56,7 @@ const fixture = (bindings: Record<string, EqualBindingSchema>): AssemblySchema =
 const setWidth = (assembly: AssemblySchema, id: string, width: number): AssemblySchema =>
   updateComponent(createBaseOperationParams(assembly), {
     component: { ...accessors.assembly(assembly).component.panel(id), width },
-  })
+  }).assembly
 const resolveEdit = (before: AssemblySchema, after: AssemblySchema): AssemblySchema =>
   applyResolution({ input: after, target: after, inputDiff: getAssemblyDiff(before, after) })
 
@@ -85,7 +85,7 @@ describe('applyResolution before patching', () => {
     })
     const resizedItem = updatePocketItem(createBaseOperationParams(source), {
       pocketItem: { ...accessors.assembly(source).pocketItem.byId('item'), width: 42 },
-    })
+    }).assembly
     const afterItemEdit = resolveEdit(source, resizedItem)
     expect(accessors.assembly(afterItemEdit).component.panel('a').width).toBe(42)
 
@@ -98,10 +98,10 @@ describe('applyResolution before patching', () => {
     const panel = accessors.assembly(before).component.panel('a')
     const identical = updateComponent(createBaseOperationParams(before), {
       component: { ...panel, width: 20, height: 20 },
-    })
+    }).assembly
     const different = updateComponent(createBaseOperationParams(before), {
       component: { ...panel, width: 20, height: 30 },
-    })
+    }).assembly
     expect(accessors.assembly(resolveEdit(before, identical)).component.panel('b').width).toBe(20)
     const result = resolveEdit(before, different)
     expect(accessors.assembly(result).component.panel('a').height).toBe(20)
@@ -115,7 +115,7 @@ describe('applyResolution before patching', () => {
     })
     const input = updateComponent(createBaseOperationParams(setWidth(before, 'b', 30)), {
       component: { ...accessors.assembly(before).component.panel('c'), height: 40 },
-    })
+    }).assembly
     const panel = accessors.assembly(resolveEdit(before, input)).component.panel('a')
     expect(panel.width).toBe(30)
     expect(panel.height).toBe(40)
@@ -175,8 +175,10 @@ describe('applyResolution before patching', () => {
     const source = fixture({ linked: equal('linked', [field('a')]) })
     const before = updateComponent(createBaseOperationParams(setWidth(source, 'a', 25)), {
       component: d.frontPocket({ id: 'b' }),
-    })
-    const edited = updateComponent(createBaseOperationParams(before), { component: d.panel({ id: 'b', width: 99 }) })
+    }).assembly
+    const edited = updateComponent(createBaseOperationParams(before), {
+      component: d.panel({ id: 'b', width: 99 }),
+    }).assembly
     const input: AssemblySchema = {
       ...edited,
       bindings: { linked: equal('linked', [field('b'), field('a')]) },
@@ -215,11 +217,11 @@ describe('applyResolution before patching', () => {
     const before = fixture({ linked: equal('linked', [field('a'), field('b')]) })
     const input = updateComponent(createBaseOperationParams(before), {
       component: { ...accessors.assembly(before).component.panel('b'), name: 'Renamed' },
-    })
+    }).assembly
     expect(resolveEdit(before, input)).toBe(input)
     const cloned = updateComponent(createBaseOperationParams(input), {
       component: { ...accessors.assembly(input).component.panel('a'), id: 'copy' },
-    })
+    }).assembly
     expect(resolveEdit(input, cloned)).toBe(cloned)
   })
 
@@ -231,13 +233,13 @@ describe('applyResolution before patching', () => {
     const before = fixture({ linked: equal('linked', fields) })
     const stitchLine = { ...accessors.assembly(before).stitchLine.bounds('s2') }
     delete stitchLine.stitchMargin
-    const input = updateStitchLine(createBaseOperationParams(before), { stitchLine })
+    const input = updateStitchLine(createBaseOperationParams(before), { stitchLine }).assembly
     const result = resolveEdit(before, input)
     expect(accessors.assembly(result).stitchLine.bounds('s1')).not.toHaveProperty('stitchMargin')
     expect(getBindingFieldValue(accessors.assembly(result).binding.model(fields[1]), fields[1])).toBeUndefined()
     const explicit = updateStitchLine(createBaseOperationParams(result), {
       stitchLine: { ...stitchLine, stitchMargin: undefined },
-    })
+    }).assembly
     expect(resolveEdit(result, explicit)).toBe(explicit)
   })
 
@@ -245,7 +247,7 @@ describe('applyResolution before patching', () => {
     const before = fixture({ linked: equal('linked', [field('a', 'mainAxisAnchor'), field('b', 'offAxisAnchor')]) })
     const input = updateComponent(createBaseOperationParams(before), {
       component: { ...accessors.assembly(before).component.panel('b'), offAxisAnchor: 'end' },
-    })
+    }).assembly
     const result = resolveEdit(before, input)
     expect(accessors.assembly(result).component.panel('a').mainAxisAnchor).toBe('end')
   })
@@ -276,12 +278,12 @@ describe('applyResolution after patching', () => {
     const before = fixture({ linked: equal('linked', fields) })
     const stitchLine = { ...accessors.assembly(before).stitchLine.bounds('s2') }
     delete stitchLine.stitchMargin
-    const edited = updateStitchLine(createBaseOperationParams(before), { stitchLine })
+    const edited = updateStitchLine(createBaseOperationParams(before), { stitchLine }).assembly
     const inputDiff = getAssemblyDiff(before, edited)
     const input = applyResolution({ input: edited, target: edited, inputDiff })
     const patched = updateStitchLine(createBaseOperationParams(input), {
       stitchLine: { ...accessors.assembly(input).stitchLine.bounds('s2'), stitchMargin: 15 },
-    })
+    }).assembly
     const result = applyResolution({ input, target: patched, inputDiff, patchDiff: getAssemblyDiff(input, patched) })
     expect(accessors.assembly(result).stitchLine.bounds('s1')).not.toHaveProperty('stitchMargin')
     expect(accessors.assembly(result).stitchLine.bounds('s2')).not.toHaveProperty('stitchMargin')

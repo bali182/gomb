@@ -44,7 +44,7 @@ describe.each<LayoutOrientationSchema>(['horizontal', 'vertical'])('flip %s layo
         flip(createBaseOperationParams(original), {
           model: accessors.assembly(original).component.rootPanelFace(root.frontFaceId),
           axis: axis,
-        }),
+        }).assembly,
       )
       const expected = layoutOrientation === axis ? mirrored[mainAxisAnchor] : mainAxisAnchor
       expect(result.component.rootPanelFace('root-front').mainAxisAnchor).toBe(expected)
@@ -56,13 +56,13 @@ describe.each<LayoutOrientationSchema>(['horizontal', 'vertical'])('flip %s layo
             flip(createBaseOperationParams(original), {
               model: accessors.assembly(original).component.rootPanelFace(root.frontFaceId),
               axis: axis,
-            }),
+            }).assembly,
           ),
           {
             model: accessors.assembly(original).component.rootPanelFace(root.frontFaceId),
             axis: axis,
           },
-        ),
+        ).assembly,
       ).toEqual(original)
     })
 
@@ -91,7 +91,7 @@ describe.each<LayoutOrientationSchema>(['horizontal', 'vertical'])('flip %s layo
         flip(createBaseOperationParams(original), {
           model: accessors.assembly(original).component.rootPanelFace(root.frontFaceId),
           axis: layoutOrientation,
-        }),
+        }).assembly,
         defaultStitchingSettings,
       )
       const position = layoutOrientation === 'horizontal' ? 'x' : 'y'
@@ -213,7 +213,7 @@ describe.each(axes)('flip: %s', (axis) => {
       axis === 'horizontal'
         ? { topStretch: -2, rightStretch: 7, bottomStretch: 5, leftStretch: 3 }
         : { topStretch: 5, rightStretch: 3, bottomStretch: -2, leftStretch: 7 }
-    const result = flip(createBaseOperationParams(original), { model: panel, axis: axis })
+    const result = flip(createBaseOperationParams(original), { model: panel, axis: axis }).assembly
     expect(result.components.panel).toEqual({
       ...panel,
       ...mirroredRadii[axis],
@@ -233,7 +233,7 @@ describe.each(axes)('flip: %s', (axis) => {
     const result = flip(createBaseOperationParams(original), {
       model: accessors.assembly(original).component.rootPanelFace(root.frontFaceId),
       axis,
-    })
+    }).assembly
     expect(result.components.root).toBe(root)
     expect(result.components[root.backFaceId]).toBe(original.components[root.backFaceId])
   })
@@ -255,7 +255,7 @@ describe.each(axes)('flip: %s', (axis) => {
         flip(createBaseOperationParams(original), {
           model: accessors.assembly(original).component.rootPanelFace(root.frontFaceId),
           axis: axis,
-        }),
+        }).assembly,
       )
       expect(result.component.rootPanelFace('root-front').children).toEqual(
         axis === layoutOrientation ? ['c', 'b', 'a'] : ['a', 'b', 'c'],
@@ -283,7 +283,7 @@ describe.each(axes)('flip: %s', (axis) => {
         grandchild: d.panel({ id: 'grandchild', offAxisAnchor: 'start', ...radii }),
       },
     }
-    const result = accessors.assembly(flip(createBaseOperationParams(original), { model: front, axis: axis }))
+    const result = accessors.assembly(flip(createBaseOperationParams(original), { model: front, axis: axis }).assembly)
     expect(result.component.frontPocket('front').children).toEqual(['sibling', 'panel'])
     expect(result.component.panel('grandchild').offAxisAnchor).toBe('end')
     expect(result.component.panel('grandchild')).toMatchObject(mirroredRadii[axis])
@@ -309,7 +309,7 @@ describe.each(axes)('flip: %s', (axis) => {
       axis === 'horizontal'
         ? { xAnchor: expected, xOffset: anchor === 'middle' ? -11 : 11 }
         : { yAnchor: expected, yOffset: anchor === 'middle' ? 17 : -17 }
-    expect(flip(createBaseOperationParams(original), { model: hole, axis: axis }).holes[0]).toEqual({
+    expect(flip(createBaseOperationParams(original), { model: hole, axis: axis }).assembly.holes[0]).toEqual({
       ...hole,
       ...mirroredRadii[axis],
       ...position,
@@ -327,7 +327,7 @@ describe.each(axes)('flip: %s', (axis) => {
       ...radii,
     })
     const original = d.assembly({ id: 'sp', root, holes: [hole], stitchLines: [ownStitch, otherStitch] })
-    const result = flip(createBaseOperationParams(original), { model: hole, axis: axis })
+    const result = flip(createBaseOperationParams(original), { model: hole, axis: axis }).assembly
     expect(result.components.root).toBe(root)
     expect(result.stitchLines[0]).toMatchObject(mirroredRadii[axis])
     expect(result.stitchLines[1]).toBe(otherStitch)
@@ -378,7 +378,7 @@ describe.each(axes)('flip: %s', (axis) => {
             bottomLeftCorner: true,
             bottomRightCorner: false,
           }
-    const result = flip(createBaseOperationParams(original), { model: stitchLine, axis: axis })
+    const result = flip(createBaseOperationParams(original), { model: stitchLine, axis: axis }).assembly
     expect(result.stitchLines[0]).toEqual({
       ...stitchLine,
       ...mirroredRadii[axis],
@@ -430,7 +430,7 @@ describe.each(axes)('flip: %s', (axis) => {
       holes: [ownHole, outsideHole],
       stitchLines: [componentStitch, holeStitch, outsideStitch, outsideHoleStitch],
     })
-    const result = flip(createBaseOperationParams(original), { model: selected, axis: axis })
+    const result = flip(createBaseOperationParams(original), { model: selected, axis: axis }).assembly
     expect(result.components.child).toMatchObject(mirroredRadii[axis])
     expect(result.components.outside).toBe(outside)
     expect(result.components.root).toBe(root)
@@ -468,18 +468,18 @@ describe.each(axes)('flip: %s', (axis) => {
       stitchLines: [stitchLine, holeStitch],
     })
 
-    const componentResult = flip(createBaseOperationParams(original), { model: component, axis: axis })
+    const componentResult = flip(createBaseOperationParams(original), { model: component, axis: axis }).assembly
     expect(componentResult.components.shared).toMatchObject(mirroredRadii[axis])
     expect(componentResult.holes[0]).toBe(hole)
     expect(componentResult.stitchLines).toEqual(original.stitchLines)
 
-    const holeResult = flip(createBaseOperationParams(original), { model: hole, axis: axis })
+    const holeResult = flip(createBaseOperationParams(original), { model: hole, axis: axis }).assembly
     expect(holeResult.components.shared).toBe(component)
     expect(holeResult.holes[0]).toMatchObject(mirroredRadii[axis])
     expect(holeResult.stitchLines[0]).toBe(stitchLine)
     expect(holeResult.stitchLines[1]).toMatchObject(mirroredRadii[axis])
 
-    const stitchResult = flip(createBaseOperationParams(original), { model: stitchLine, axis: axis })
+    const stitchResult = flip(createBaseOperationParams(original), { model: stitchLine, axis: axis }).assembly
     expect(stitchResult.components.shared).toBe(component)
     expect(stitchResult.holes[0]).toBe(hole)
     expect(stitchResult.stitchLines[1]).toBe(holeStitch)
@@ -489,8 +489,8 @@ describe.each(axes)('flip: %s', (axis) => {
   it('uses the current stored model instead of stale values supplied by a caller', () => {
     const original = createClusterAssembly('up')
     const stale = d.rootPanel({ id: 'root', ...radii, topLeftRadius: 99 })
-    expect(flip(createBaseOperationParams(original), { model: stale, axis: axis })).toEqual(
-      flip(createBaseOperationParams(original), { model: original.components.root, axis: axis }),
+    expect(flip(createBaseOperationParams(original), { model: stale, axis: axis }).assembly).toEqual(
+      flip(createBaseOperationParams(original), { model: original.components.root, axis: axis }).assembly,
     )
   })
 
@@ -504,7 +504,7 @@ describe.each(axes)('flip: %s', (axis) => {
       ...radii,
     })
     const original = { ...source, stitchLines: [boundsStitch, pocketStitch] }
-    const pocketResult = flip(createBaseOperationParams(original), { model: pocketStitch, axis: axis })
+    const pocketResult = flip(createBaseOperationParams(original), { model: pocketStitch, axis: axis }).assembly
     expect(pocketResult.stitchLines[0]).toBe(boundsStitch)
     expect(pocketResult.stitchLines[1]).toEqual({
       ...pocketStitch,
@@ -514,7 +514,7 @@ describe.each(axes)('flip: %s', (axis) => {
     })
 
     const reordered = { ...original, stitchLines: [pocketStitch, boundsStitch] }
-    const boundsResult = flip(createBaseOperationParams(reordered), { model: boundsStitch, axis: axis })
+    const boundsResult = flip(createBaseOperationParams(reordered), { model: boundsStitch, axis: axis }).assembly
     expect(boundsResult.stitchLines[0]).toBe(pocketStitch)
     expect(boundsResult.stitchLines[1]).toMatchObject({
       type: 'component-bounds-stitch-line',
@@ -535,13 +535,13 @@ describe.each(orientationCases)(
       }
       const original = { ...fixture, components: { ...fixture.components, cluster } }
       const before = structuredClone(original)
-      const result = flip(createBaseOperationParams(original), { model: cluster, axis: axis })
+      const result = flip(createBaseOperationParams(original), { model: cluster, axis: axis }).assembly
       const flippedCluster = accessors.assembly(result).component.pocketCluster(cluster.id)
       expect(flippedCluster).toMatchObject({
         ...mirroredRadii[axis],
         orientation: expectedOrientation,
       })
-      expect(flip(createBaseOperationParams(result), { model: flippedCluster, axis: axis })).toEqual(original)
+      expect(flip(createBaseOperationParams(result), { model: flippedCluster, axis: axis }).assembly).toEqual(original)
       expect(original).toEqual(before)
     })
 
@@ -575,7 +575,7 @@ describe.each(orientationCases)(
       const clusterResult = flip(createBaseOperationParams(original), {
         model: source.component.pocketCluster('cluster'),
         axis: axis,
-      })
+      }).assembly
       const accessor = accessors.assembly(clusterResult)
       expect(accessor.stitchLine.tPocket('shared')).toMatchObject({
         targetId: 'cluster',
@@ -590,7 +590,7 @@ describe.each(orientationCases)(
       })
       expect(accessor.stitchLine.tPocket('unrelated')).toBe(unrelated)
       const pocketResult = accessors.assembly(
-        flip(createBaseOperationParams(original), { model: source.component.tPocket('t'), axis: axis }),
+        flip(createBaseOperationParams(original), { model: source.component.tPocket('t'), axis: axis }).assembly,
       )
       expect(pocketResult.stitchLine.tPocket('shared')).toBe(shared)
       const beforeGeometry = accessors.computedAssembly(getComputedAssembly(original, defaultStitchingSettings))
@@ -628,7 +628,7 @@ describe.each(orientationCases)(
         flip(createBaseOperationParams(clusterResult), {
           model: accessor.component.pocketCluster('cluster'),
           axis: axis,
-        }),
+        }).assembly,
       ).toEqual(original)
       expect(original).toEqual(snapshot)
     })
@@ -637,7 +637,8 @@ describe.each(orientationCases)(
       const original = createClusterAssembly(orientation)
       const source = accessors.assembly(original)
       const result = accessors.assembly(
-        flip(createBaseOperationParams(original), { model: source.component.pocketCluster('cluster'), axis: axis }),
+        flip(createBaseOperationParams(original), { model: source.component.pocketCluster('cluster'), axis: axis })
+          .assembly,
       )
       expect(result.component.pocketCluster('cluster')).toMatchObject({
         orientation: expectedOrientation,
@@ -692,7 +693,7 @@ describe.each(orientationCases)(
         }
         const cluster = accessors.assembly(original).component.pocketCluster('cluster')
         const before = getComputedAssembly(original, defaultStitchingSettings)
-        const flipped = flip(createBaseOperationParams(original), { model: cluster, axis: axis })
+        const flipped = flip(createBaseOperationParams(original), { model: cluster, axis: axis }).assembly
         const after = getComputedAssembly(flipped, defaultStitchingSettings)
         const beforeSource = accessors.computedAssembly(before)
         const afterSource = accessors.computedAssembly(after)
@@ -722,7 +723,7 @@ describe.each(orientationCases)(
       const original = createClusterAssembly(orientation)
       const source = accessors.assembly(original)
       const tResult = accessors.assembly(
-        flip(createBaseOperationParams(original), { model: source.component.tPocket('t'), axis: axis }),
+        flip(createBaseOperationParams(original), { model: source.component.tPocket('t'), axis: axis }).assembly,
       )
       expect(tResult.component.tPocket('t').openingId).toBe(source.component.tPocket('t').openingId)
       expect(tResult.pocketOpening.byId('t-opening')).toBe(source.pocketOpening.byId('t-opening'))
@@ -730,7 +731,8 @@ describe.each(orientationCases)(
       expect(tResult.component.pocketCluster('cluster')).toBe(source.component.pocketCluster('cluster'))
       expect(tResult.component.frontPocket('front')).toBe(source.component.frontPocket('front'))
       const frontResult = accessors.assembly(
-        flip(createBaseOperationParams(original), { model: source.component.frontPocket('front'), axis: axis }),
+        flip(createBaseOperationParams(original), { model: source.component.frontPocket('front'), axis: axis })
+          .assembly,
       )
       expect(frontResult.component.frontPocket('front')).toEqual({
         ...source.component.frontPocket('front'),
@@ -748,7 +750,7 @@ describe.each(orientationCases)(
         const source = accessors.assembly(fixture)
         const stitchLine = { ...source.stitchLine.tPocket('t-stitch'), stitchDirection }
         const original = { ...fixture, stitchLines: [stitchLine] }
-        const result = flip(createBaseOperationParams(original), { model: stitchLine, axis: axis })
+        const result = flip(createBaseOperationParams(original), { model: stitchLine, axis: axis }).assembly
         expect(result.components).toBe(original.components)
         expect(result.stitchLines[0]).toEqual(
           swapsEnds
@@ -778,7 +780,8 @@ describe.each(orientationCases)(
       }
       const source = accessors.assembly(original)
       const result = accessors.assembly(
-        flip(createBaseOperationParams(original), { model: source.component.pocketCluster('cluster'), axis: axis }),
+        flip(createBaseOperationParams(original), { model: source.component.pocketCluster('cluster'), axis: axis })
+          .assembly,
       )
       const rect: RectSchema = {
         x: new BigNumber(11),
@@ -849,7 +852,8 @@ describe.each(orientationCases)(
           },
         }
         const result = accessors.assembly(
-          flip(createBaseOperationParams(current), { model: source.component.pocketCluster('cluster'), axis: axis }),
+          flip(createBaseOperationParams(current), { model: source.component.pocketCluster('cluster'), axis: axis })
+            .assembly,
         )
         expect(result.pocketOpening.byId(result.component.tPocket('t').openingId)).toBe(opening)
         expect(result.pocketOpening.byId(result.component.frontPocket('front').openingId)).toBe(opening)
@@ -865,8 +869,8 @@ describe.each(orientationCases)(
       const snapshot = structuredClone(original)
       const models = [...Object.values(original.components), ...original.holes, ...original.stitchLines]
       for (const model of models) {
-        const flipped = flip(createBaseOperationParams(original), { model: model, axis: axis })
-        expect(flip(createBaseOperationParams(flipped), { model: model, axis: axis })).toEqual(snapshot)
+        const flipped = flip(createBaseOperationParams(original), { model: model, axis: axis }).assembly
+        expect(flip(createBaseOperationParams(flipped), { model: model, axis: axis }).assembly).toEqual(snapshot)
         expect(original).toEqual(snapshot)
       }
     })
@@ -903,17 +907,17 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])('optical
         components: [cluster, t, front],
         pocketOpenings: [opening],
       })
-      const pocketFlip = flip(createBaseOperationParams(source), { model: t, axis: axis })
+      const pocketFlip = flip(createBaseOperationParams(source), { model: t, axis: axis }).assembly
       expect(pocketFlip.pocketOpenings).toBe(source.pocketOpenings)
       expect(accessors.assembly(pocketFlip).component.tPocket('t').openingId).toBe(opening.id)
-      const clusterFlip = flip(createBaseOperationParams(source), { model: cluster, axis: axis })
+      const clusterFlip = flip(createBaseOperationParams(source), { model: cluster, axis: axis }).assembly
       expect(clusterFlip.pocketOpenings).toBe(source.pocketOpenings)
       expect(accessors.assembly(clusterFlip).component.tPocket('t').openingId).toBe(opening.id)
       expect(
         flip(createBaseOperationParams(clusterFlip), {
           model: accessors.assembly(clusterFlip).component.pocketCluster('cluster'),
           axis: axis,
-        }),
+        }).assembly,
       ).toEqual(source)
     })
   })
@@ -930,11 +934,11 @@ it.each(axes)('mirrors asymmetric hole stretch along %s and restores it with a s
     leftStretch: -7,
   })
   const source = d.assembly({ id: 'sub', root: d.rootPanel({ id: 'root' }), holes: [hole] })
-  const result = flip(createBaseOperationParams(source), { model: hole, axis })
+  const result = flip(createBaseOperationParams(source), { model: hole, axis }).assembly
   expect(result.holes[0]).toMatchObject(
     axis === 'horizontal'
       ? { topStretch: 2, rightStretch: -7, bottomStretch: 5, leftStretch: -3, autoWidth: true }
       : { topStretch: 5, rightStretch: -3, bottomStretch: 2, leftStretch: -7, autoWidth: true },
   )
-  expect(flip(createBaseOperationParams(result), { model: result.holes[0], axis })).toEqual(source)
+  expect(flip(createBaseOperationParams(result), { model: result.holes[0], axis }).assembly).toEqual(source)
 })

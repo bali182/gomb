@@ -41,9 +41,17 @@ describe('addBindings', () => {
   it('creates the complete batch with source-first fields, unique ids and no input mutation', () => {
     const source = fixture()
     const snapshot = structuredClone(source)
-    const result = addBindings(createBaseOperationParams(source), { bindings: [width, height] })
+    const {
+      assembly: result,
+      bindingIds,
+      bindingFieldIds,
+    } = addBindings(createBaseOperationParams(source), {
+      bindings: [width, height],
+    })
     const bindings = Object.values(result.bindings)
     expect(bindings).toHaveLength(2)
+    expect(bindingIds).toEqual(bindings.map((binding) => binding.id))
+    expect(bindingFieldIds).toEqual(bindings.flatMap((binding) => binding.fields.map((field) => field.id)))
     expect(bindings.map((binding) => binding.fields.map((field) => field.field))).toEqual([
       ['width', 'width'],
       ['height', 'height'],
@@ -61,7 +69,7 @@ describe('addBindings', () => {
 
   it('uses the opening model values when resolving every new binding', () => {
     const source = fixture()
-    const updated = addBindings(createBaseOperationParams(source), { bindings: [width, height] })
+    const updated = addBindings(createBaseOperationParams(source), { bindings: [width, height] }).assembly
     const resolved = applyResolution({ input: updated, target: updated, inputDiff: getAssemblyDiff(source, updated) })
     const accessor = accessors.assembly(resolved)
     expect(accessor.component.panel('first').width).toBe(100)
@@ -72,7 +80,10 @@ describe('addBindings', () => {
 
   it('returns the same subproject for an empty batch', () => {
     const source = fixture()
-    expect(addBindings(createBaseOperationParams(source), { bindings: [] })).toBe(source)
+    const result = addBindings(createBaseOperationParams(source), { bindings: [] })
+    expect(result.assembly).toBe(source)
+    expect(result.bindingIds).toEqual([])
+    expect(result.bindingFieldIds).toEqual([])
   })
 
   const invalid: BindingFieldInputSchema[] = [
@@ -87,16 +98,16 @@ describe('addBindings', () => {
     const snapshot = structuredClone(source)
     const result = addBindings(createBaseOperationParams(source), {
       bindings: [height, { type: 'equal-binding', fields: [width.fields[0], field] }],
-    })
+    }).assembly
     expect(result).toBe(source)
     expect(source).toEqual(snapshot)
   })
 
   it('rejects fields already bound in a previous operation or the same batch', () => {
     const original = fixture()
-    const source = addBindings(createBaseOperationParams(original), { bindings: [width] })
-    expect(addBindings(createBaseOperationParams(source), { bindings: [height, width] })).toBe(source)
-    expect(addBindings(createBaseOperationParams(original), { bindings: [width, width] })).toBe(original)
+    const source = addBindings(createBaseOperationParams(original), { bindings: [width] }).assembly
+    expect(addBindings(createBaseOperationParams(source), { bindings: [height, width] }).assembly).toBe(source)
+    expect(addBindings(createBaseOperationParams(original), { bindings: [width, width] }).assembly).toBe(original)
   })
 
   it('rejects duplicate fields and bindings with fewer than two fields', () => {
@@ -105,15 +116,15 @@ describe('addBindings', () => {
       expect(
         addBindings(createBaseOperationParams(source), {
           bindings: [height, { type: 'equal-binding', fields }],
-        }),
+        }).assembly,
       ).toBe(source)
     }
   })
 
   it('keeps existing bindings when adding a different field', () => {
     const original = fixture()
-    const source = addBindings(createBaseOperationParams(original), { bindings: [width] })
-    const result = addBindings(createBaseOperationParams(source), { bindings: [height] })
+    const source = addBindings(createBaseOperationParams(original), { bindings: [width] }).assembly
+    const result = addBindings(createBaseOperationParams(source), { bindings: [height] }).assembly
     for (const [id, binding] of Object.entries(source.bindings)) {
       expect(result.bindings[id]).toBe(binding)
     }

@@ -43,7 +43,7 @@ describe('getAssemblyDiff', () => {
     const before = fixture()
     const snapshot = structuredClone(before)
     const panel = { ...accessors.assembly(before).component.panel('panel'), width: 25 }
-    const after = updateComponent(createBaseOperationParams(before), { component: panel })
+    const after = updateComponent(createBaseOperationParams(before), { component: panel }).assembly
     const diff = getAssemblyDiff(before, after)
     expect(Object.keys(diff.components)).toEqual(['panel'])
     expect(diff.components.panel.before).toBe(before.components.panel)

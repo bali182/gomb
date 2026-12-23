@@ -1,5 +1,8 @@
-import type { BaseAssemblyOperationParamsSchema, UpdatePocketItemParamsSchema } from '../../schemas/operations'
-import type { AssemblySchema } from '../../schemas/subProject'
+import type {
+  BaseAssemblyOperationParamsSchema,
+  UpdatePocketItemOperationResultSchema,
+  UpdatePocketItemParamsSchema,
+} from '../../schemas/operations'
 import { accessors } from '../../utils/accessors'
 import { comparators } from '../../utils/comparators'
 import { isDefined } from '../../utils/isDefined'
@@ -7,10 +10,13 @@ import { isDefined } from '../../utils/isDefined'
 export const updatePocketItem = (
   { assembly }: BaseAssemblyOperationParamsSchema,
   { pocketItem }: UpdatePocketItemParamsSchema,
-): AssemblySchema => {
+): UpdatePocketItemOperationResultSchema => {
   const current = accessors.assembly(assembly).optional.pocketItem.byId(pocketItem.id)
   if (!isDefined(current) || comparators.pocketItem(current, pocketItem)) {
-    return assembly
+    return { assembly, pocketItemId: undefined }
   }
-  return { ...assembly, pocketItems: { ...assembly.pocketItems, [pocketItem.id]: pocketItem } }
+  return {
+    assembly: { ...assembly, pocketItems: { ...assembly.pocketItems, [pocketItem.id]: pocketItem } },
+    pocketItemId: pocketItem.id,
+  }
 }

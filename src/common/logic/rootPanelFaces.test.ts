@@ -100,7 +100,7 @@ describe('root panel faces', () => {
   it('mirrors just one face while preserving root shape and the other face', () => {
     const assembly = fixture()
     const face = accessors.assembly(assembly).component.rootPanelFace('root-back')
-    const result = flip(createBaseOperationParams(assembly), { model: face, axis: 'vertical' })
+    const result = flip(createBaseOperationParams(assembly), { model: face, axis: 'vertical' }).assembly
     expect(accessors.assembly(result).component.childIds(face.id)).toEqual(['back-b', 'back-a'])
     expect(result.components.root).toBe(assembly.components.root)
     expect(result.components['root-front']).toBe(assembly.components['root-front'])

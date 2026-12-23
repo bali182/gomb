@@ -1,16 +1,22 @@
-import type { AddPocketOpeningParamsSchema, BaseAssemblyOperationParamsSchema } from '../../schemas/operations'
-import type { AssemblySchema } from '../../schemas/subProject'
+import type {
+  AddPocketOpeningOperationResultSchema,
+  AddPocketOpeningParamsSchema,
+  BaseAssemblyOperationParamsSchema,
+} from '../../schemas/operations'
 import { accessors } from '../../utils/accessors'
 import { getAssemblyIds } from '../../utils/idCollectorUtils'
 
 export const addPocketOpening = (
   { assembly, readonlyFactory }: BaseAssemblyOperationParamsSchema,
   { type }: AddPocketOpeningParamsSchema,
-): AssemblySchema => {
+): AddPocketOpeningOperationResultSchema => {
   const opening = readonlyFactory.createPocketOpening({
     type,
     forbiddenIds: getAssemblyIds(assembly),
     forbiddenNames: accessors.assembly(assembly).pocketOpening.names(),
   })
-  return { ...assembly, pocketOpenings: { ...assembly.pocketOpenings, [opening.id]: opening } }
+  return {
+    assembly: { ...assembly, pocketOpenings: { ...assembly.pocketOpenings, [opening.id]: opening } },
+    pocketOpeningId: opening.id,
+  }
 }

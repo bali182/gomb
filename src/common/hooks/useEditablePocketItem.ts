@@ -33,7 +33,9 @@ export const useEditablePocketItem = (itemId: string): UseEditablePocketItemResu
     [project, assembly, computedAssembly, t.validation],
   )
   const commit = useCallback(
-    (value: PocketItemSchema): void => updatePocketItem({ pocketItem: value }),
+    (value: PocketItemSchema): void => {
+      updatePocketItem({ pocketItem: value })
+    },
     [updatePocketItem],
   )
   const { editableValue, validationIssues, setValue } = useEditableModel({

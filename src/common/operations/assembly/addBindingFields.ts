@@ -1,5 +1,8 @@
-import type { AddBindingFieldsParamsSchema, BaseAssemblyOperationParamsSchema } from '../../schemas/operations'
-import type { AssemblySchema } from '../../schemas/subProject'
+import type {
+  AddBindingFieldsOperationResultSchema,
+  AddBindingFieldsParamsSchema,
+  BaseAssemblyOperationParamsSchema,
+} from '../../schemas/operations'
 import { accessors } from '../../utils/accessors'
 import { isDefined } from '../../utils/isDefined'
 import { getAddedBindingFields } from './utils/getAddedBindingFields'
@@ -7,21 +10,22 @@ import { getAddedBindingFields } from './utils/getAddedBindingFields'
 export const addBindingFields = (
   { assembly, readonlyFactory }: BaseAssemblyOperationParamsSchema,
   { bindingId, fields: inputs }: AddBindingFieldsParamsSchema,
-): AssemblySchema => {
+): AddBindingFieldsOperationResultSchema => {
   const accessor = accessors.assembly(assembly)
   const binding = accessor.optional.binding.byId(bindingId)
   if (!isDefined(binding)) {
-    return assembly
+    return { assembly, bindingId: undefined, bindingFieldIds: [] }
   }
   const fields = getAddedBindingFields(assembly, readonlyFactory, binding, inputs)
   if (fields.length === binding.fields.length) {
-    return assembly
+    return { assembly, bindingId: undefined, bindingFieldIds: [] }
   }
   return {
-    ...assembly,
-    bindings: {
-      ...assembly.bindings,
-      [bindingId]: { ...binding, fields },
+    assembly: {
+      ...assembly,
+      bindings: { ...assembly.bindings, [bindingId]: { ...binding, fields } },
     },
+    bindingId,
+    bindingFieldIds: fields.slice(binding.fields.length).map((field) => field.id),
   }
 }

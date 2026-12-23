@@ -1,39 +1,53 @@
 import { areBindingValuesEqual } from '../../logic/bindings/bindingFieldValues'
-import type { BaseAssemblyOperationParamsSchema, InsertPocketItemParamsSchema } from '../../schemas/operations'
-import type { AssemblySchema } from '../../schemas/subProject'
+import type {
+  BaseAssemblyOperationParamsSchema,
+  InsertPocketItemOperationResultSchema,
+  InsertPocketItemParamsSchema,
+} from '../../schemas/operations'
 import { accessors } from '../../utils/accessors'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
 import { updateComponents } from '../../utils/updateComponents'
-import { updateComponent } from './updateComponent'
 
 export const insertPocketItem = (
-  base: BaseAssemblyOperationParamsSchema,
+  { assembly }: BaseAssemblyOperationParamsSchema,
   { id, componentId, beforeItemId }: InsertPocketItemParamsSchema,
-): AssemblySchema => {
-  const { assembly } = base
+): InsertPocketItemOperationResultSchema => {
   const accessor = accessors.assembly(assembly)
   const target = accessor.optional.component.byId(componentId)
   if (!isDefined(target) || !isDefined(accessor.optional.pocketItem.byId(id))) {
-    return assembly
+    return { assembly, pocketItemId: undefined, componentIds: [] }
   }
 
   if (narrowers.is.pocket(target)) {
     const itemIds = getNextPocketItemIds(target.itemIds, id, beforeItemId)
-    return itemIds === target.itemIds ? assembly : updateComponent(base, { component: { ...target, itemIds } })
+    if (itemIds === target.itemIds) {
+      return { assembly, pocketItemId: undefined, componentIds: [] }
+    }
+    return {
+      assembly: { ...assembly, components: { ...assembly.components, [componentId]: { ...target, itemIds } } },
+      pocketItemId: id,
+      componentIds: [componentId],
+    }
   }
 
   const descendantIds = new Set(accessor.component.descendantIds(componentId))
-  return updateComponents({
+  const componentIds: string[] = []
+  const updated = updateComponents({
     assembly,
     mapper: (idOfComponent, component) => {
       if (!descendantIds.has(idOfComponent) || !narrowers.is.pocket(component)) {
         return component
       }
       const itemIds = getNextPocketItemIds(component.itemIds, id)
-      return itemIds === component.itemIds ? component : { ...component, itemIds }
+      if (itemIds === component.itemIds) {
+        return component
+      }
+      componentIds.push(idOfComponent)
+      return { ...component, itemIds }
     },
   })
+  return { assembly: updated, pocketItemId: updated === assembly ? undefined : id, componentIds }
 }
 
 const getNextPocketItemIds = (itemIds: string[], id: string, beforeItemId?: string): string[] => {

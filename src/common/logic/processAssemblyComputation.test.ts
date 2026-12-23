@@ -90,7 +90,7 @@ const pocketContentsFields: BindingFieldInputSchema[] = [
 const bindPocketContents = (source: AssemblySchema): AssemblySchema => {
   const input = addBindings(createBaseOperationParams(source), {
     bindings: [{ type: 'equal-binding', fields: pocketContentsFields }],
-  })
+  }).assembly
   return processAssemblyComputation(input, defaultStitchingSettings, source).assembly
 }
 
@@ -143,10 +143,12 @@ describe('processAssemblyComputation', () => {
 
   it('keeps the manually edited value when a patcher resets that field', () => {
     const source = offsetFixture()
-    const previous = updateHole(createBaseOperationParams(source), { hole: { ...source.holes[0], xOffset: 15 } })
+    const previous = updateHole(createBaseOperationParams(source), {
+      hole: { ...source.holes[0], xOffset: 15 },
+    }).assembly
     const input = updateStitchLine(createBaseOperationParams(previous), {
       stitchLine: { ...accessors.assembly(previous).stitchLine.bounds('stitch'), startOffset: 25 },
-    })
+    }).assembly
     const result = processAssemblyComputation(input, defaultStitchingSettings, previous)
     const assembly = result.assembly
     expect(accessors.assembly(assembly).hole.byId('hole').xOffset).toBe(25)
@@ -158,7 +160,7 @@ describe('processAssemblyComputation', () => {
 
   it('preserves offsets when their endpoint is temporarily inactive', () => {
     const source = offsetFixture()
-    const input = updateHole(createBaseOperationParams(source), { hole: { ...source.holes[0], xOffset: 15 } })
+    const input = updateHole(createBaseOperationParams(source), { hole: { ...source.holes[0], xOffset: 15 } }).assembly
     const result = processAssemblyComputation(input, defaultStitchingSettings, input)
     expect(accessors.assembly(result.assembly).hole.byId('hole').xOffset).toBe(15)
     expect(accessors.assembly(result.assembly).stitchLine.bounds('stitch').startOffset).toBe(15)
@@ -197,7 +199,9 @@ describe('processAssemblyComputation', () => {
         ]),
       },
     })
-    const input = updateHole(createBaseOperationParams(before), { hole: { ...before.holes[1], topLeftRadius: 60 } })
+    const input = updateHole(createBaseOperationParams(before), {
+      hole: { ...before.holes[1], topLeftRadius: 60 },
+    }).assembly
     const result = processAssemblyComputation(input, defaultStitchingSettings, before)
     expect(result.assembly.holes.map((hole) => hole.topLeftRadius)).toEqual([60, 60])
     expect(result.computedAssembly.holes.large.cornerRadius.topLeft.toNumber()).toBe(30)
@@ -239,7 +243,7 @@ describe('processAssemblyComputation', () => {
     const mirrored = flip(createBaseOperationParams(before), {
       model: accessors.assembly(before).component.rootPanelFace('root-front'),
       axis: 'horizontal',
-    })
+    }).assembly
     const result = processAssemblyComputation(mirrored, defaultStitchingSettings, before)
     expect(accessors.assembly(result.assembly).component.panel('a').topLeftRadius).toBe(20)
     expect(accessors.assembly(result.assembly).component.panel('b').topLeftRadius).toBe(20)
@@ -258,7 +262,7 @@ describe('processAssemblyComputation', () => {
         size: equal('size', [{ id: 'panel-width', type: 'panel-binding-field', modelId: 'panel', field: 'width' }]),
       },
     })
-    const input = deleteComponent(createBaseOperationParams(before), { id: 'panel' })
+    const input = deleteComponent(createBaseOperationParams(before), { id: 'panel' }).assembly
     const result = processAssemblyComputation(input, defaultStitchingSettings, before)
     expect(
       result.assembly.stitchLines.map(
@@ -286,7 +290,7 @@ describe('processAssemblyComputation', () => {
         ]),
       },
     })
-    const input = deletePocketOpening(createBaseOperationParams(before), { id: 'removed' })
+    const input = deletePocketOpening(createBaseOperationParams(before), { id: 'removed' }).assembly
     const result = processAssemblyComputation(input, defaultStitchingSettings, before)
     expect(accessors.assembly(result.assembly).component.tPocket('a').openingId).toBe(before.defaultPocketOpening)
     expect(accessors.assembly(result.assembly).component.tPocket('b').openingId).toBe(before.defaultPocketOpening)
@@ -306,7 +310,7 @@ describe('pocket contents bindings', () => {
     const input = addBindingFields(createBaseOperationParams(bound), {
       bindingId: Object.values(bound.bindings)[0].id,
       fields: [{ type: 't-pocket-binding-field', modelId: 'extra', field: 'itemIds' }],
-    })
+    }).assembly
     const { assembly } = processAssemblyComputation(input, defaultStitchingSettings, bound)
     const accessor = accessors.assembly(assembly)
     const lists = ['front', 'back', 'extra'].map((id) => accessor.component.pocket(id).itemIds)
@@ -320,7 +324,7 @@ describe('pocket contents bindings', () => {
       id: 'extra',
       componentId: 'back',
       beforeItemId: 'second',
-    })
+    }).assembly
     const afterInsert = processAssemblyComputation(inserted, defaultStitchingSettings, bound).assembly
     expect(accessors.assembly(afterInsert).component.frontPocket('front').itemIds).toEqual(['first', 'extra', 'second'])
 
@@ -328,11 +332,14 @@ describe('pocket contents bindings', () => {
       id: 'second',
       componentId: 'front',
       beforeItemId: 'first',
-    })
+    }).assembly
     const afterReorder = processAssemblyComputation(reordered, defaultStitchingSettings, afterInsert).assembly
     expect(accessors.assembly(afterReorder).component.tPocket('back').itemIds).toEqual(['second', 'first', 'extra'])
 
-    const removed = removePocketItem(createBaseOperationParams(afterReorder), { id: 'first', pocketId: 'back' })
+    const removed = removePocketItem(createBaseOperationParams(afterReorder), {
+      id: 'first',
+      pocketId: 'back',
+    }).assembly
     const afterRemove = processAssemblyComputation(removed, defaultStitchingSettings, afterReorder).assembly
     const accessor = accessors.assembly(afterRemove)
     const frontItemIds = accessor.component.frontPocket('front').itemIds
@@ -347,7 +354,7 @@ describe('pocket contents bindings', () => {
     (itemIds) => {
       const bound = bindPocketContents(pocketContentsFixture())
       const front = accessors.assembly(bound).component.frontPocket('front')
-      const input = updateComponent(createBaseOperationParams(bound), { component: { ...front, itemIds } })
+      const input = updateComponent(createBaseOperationParams(bound), { component: { ...front, itemIds } }).assembly
       const { assembly } = processAssemblyComputation(input, defaultStitchingSettings, bound)
       const accessor = accessors.assembly(assembly)
       expect(accessor.component.frontPocket('front').itemIds).toEqual(['second', 'first'])

@@ -1,6 +1,9 @@
-import type { BaseAssemblyOperationParamsSchema, ClonePocketOpeningParamsSchema } from '../../schemas/operations'
+import type {
+  BaseAssemblyOperationParamsSchema,
+  ClonePocketOpeningOperationResultSchema,
+  ClonePocketOpeningParamsSchema,
+} from '../../schemas/operations'
 import type { PocketOpeningSchema } from '../../schemas/pocketOpening'
-import type { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { isDefined } from '../../utils/isDefined'
 import { getCloneIdMappings } from './utils/getCloneIdMappings'
@@ -8,10 +11,10 @@ import { getCloneIdMappings } from './utils/getCloneIdMappings'
 export const clonePocketOpening = (
   { assembly, id: idGenerator, name: nameGenerator }: BaseAssemblyOperationParamsSchema,
   { id: openingId }: ClonePocketOpeningParamsSchema,
-): AssemblySchema => {
+): ClonePocketOpeningOperationResultSchema => {
   const source = accessors.assembly(assembly).optional.pocketOpening.byId(openingId)
   if (!isDefined(source)) {
-    return assembly
+    return { assembly, pocketOpeningId: undefined }
   }
   const idMappings = getCloneIdMappings(assembly, idGenerator)
   const usedNames = accessors.assembly(assembly).pocketOpening.names()
@@ -21,10 +24,13 @@ export const clonePocketOpening = (
     name: nameGenerator.getByBaseName(source.name, usedNames),
   }
   return {
-    ...assembly,
-    pocketOpenings: {
-      ...assembly.pocketOpenings,
-      [cloned.id]: cloned,
+    assembly: {
+      ...assembly,
+      pocketOpenings: {
+        ...assembly.pocketOpenings,
+        [cloned.id]: cloned,
+      },
     },
+    pocketOpeningId: cloned.id,
   }
 }

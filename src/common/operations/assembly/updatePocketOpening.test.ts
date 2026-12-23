@@ -48,7 +48,10 @@ describe('updatePocketOpening', () => {
     const { assembly, opening, t, front } = fixture()
     const snapshot = structuredClone(assembly)
     const changedOpening: SlantedPocketOpeningSchema = { ...opening, slantOffset: 900 }
-    const updated = updatePocketOpening(createBaseOperationParams(assembly), { opening: changedOpening })
+    const { assembly: updated, pocketOpeningId } = updatePocketOpening(createBaseOperationParams(assembly), {
+      opening: changedOpening,
+    })
+    expect(pocketOpeningId).toBe(changedOpening.id)
     expect(updated.components).toBe(assembly.components)
     expect(accessors.assembly(updated).pocketOpening.byId(t.openingId)).toBe(changedOpening)
     expect(accessors.assembly(updated).pocketOpening.byId(front.openingId)).toBe(changedOpening)
@@ -62,10 +65,10 @@ describe('updatePocketOpening', () => {
     expect(
       updatePocketOpening(createBaseOperationParams(assembly), {
         opening: { id: opening.id, name: opening.name, type: 'straight' },
-      }),
+      }).assembly,
     ).toBe(assembly)
-    expect(updatePocketOpening(createBaseOperationParams(assembly), { opening: { ...opening, id: 'missing' } })).toBe(
-      assembly,
-    )
+    expect(
+      updatePocketOpening(createBaseOperationParams(assembly), { opening: { ...opening, id: 'missing' } }).assembly,
+    ).toBe(assembly)
   })
 })

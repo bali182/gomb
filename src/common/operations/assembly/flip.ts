@@ -9,16 +9,22 @@ import type {
   RootPanelFaceSchema,
 } from '../../schemas/components'
 import type { HoleSchema } from '../../schemas/hole'
-import type { BaseAssemblyOperationParamsSchema, FlipParamsSchema } from '../../schemas/operations'
+import type {
+  BaseAssemblyOperationParamsSchema,
+  FlipOperationResultSchema,
+  FlipParamsSchema,
+} from '../../schemas/operations'
 import type { ComponentBoundsStitchLineSchema, StitchLineSchema } from '../../schemas/stitching'
 import type { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
-import { updateHole } from './updateHole'
 
-export const flip = (base: BaseAssemblyOperationParamsSchema, { model, axis }: FlipParamsSchema): AssemblySchema => {
-  const { assembly } = base
+export const flip = (
+  { assembly }: BaseAssemblyOperationParamsSchema,
+  { model, axis }: FlipParamsSchema,
+): FlipOperationResultSchema => {
+  // TODO: Return IDs for flipped components, holes and stitch lines.
   const accessor = accessors.assembly(assembly)
   switch (model.type) {
     case 'pocket-item':
@@ -26,51 +32,58 @@ export const flip = (base: BaseAssemblyOperationParamsSchema, { model, axis }: F
     case 'slanted':
     case 'recessed':
     case 'optical-illusion':
-      return assembly
+      return { assembly }
     case 'root-panel':
-      return assembly
+      return { assembly }
     case 'root-panel-face':
-      return flipComponentSubtree(assembly, accessor.component.rootPanelFace(model.id), axis)
+      return { assembly: flipComponentSubtree(assembly, accessor.component.rootPanelFace(model.id), axis) }
     case 'guide':
-      return flipComponentSubtree(assembly, accessor.component.guide(model.id), axis)
+      return { assembly: flipComponentSubtree(assembly, accessor.component.guide(model.id), axis) }
     case 'panel':
-      return flipComponentSubtree(assembly, accessor.component.panel(model.id), axis)
+      return { assembly: flipComponentSubtree(assembly, accessor.component.panel(model.id), axis) }
     case 'pocket-cluster':
-      return flipComponentSubtree(assembly, accessor.component.pocketCluster(model.id), axis)
+      return { assembly: flipComponentSubtree(assembly, accessor.component.pocketCluster(model.id), axis) }
     case 'front-pocket':
-      return flipComponentSubtree(assembly, accessor.component.frontPocket(model.id), axis)
+      return { assembly: flipComponentSubtree(assembly, accessor.component.frontPocket(model.id), axis) }
     case 't-pocket':
-      return flipComponentSubtree(assembly, accessor.component.tPocket(model.id), axis)
+      return { assembly: flipComponentSubtree(assembly, accessor.component.tPocket(model.id), axis) }
     case 'hole': {
       const hole = accessor.hole.byId(model.id)
-      const updated = updateHole(base, { hole: flipHole(hole, axis) })
+      const flipped = flipHole(hole, axis)
       return {
-        ...updated,
-        stitchLines: assembly.stitchLines.map((stitchLine) =>
-          stitchLine.targetType === 'hole' && stitchLine.targetId === hole.id
-            ? flipStitchLine(stitchLine, assembly, axis)
-            : stitchLine,
-        ),
+        assembly: {
+          ...assembly,
+          holes: assembly.holes.map((candidate) => (candidate.id === hole.id ? flipped : candidate)),
+          stitchLines: assembly.stitchLines.map((stitchLine) =>
+            stitchLine.targetType === 'hole' && stitchLine.targetId === hole.id
+              ? flipStitchLine(stitchLine, assembly, axis)
+              : stitchLine,
+          ),
+        },
       }
     }
     case 'component-bounds-stitch-line': {
       const stitchLine = accessor.stitchLine.bounds(model.id)
       return {
-        ...assembly,
-        stitchLines: assembly.stitchLines.map((candidate) =>
-          candidate === stitchLine ? flipStitchLine(candidate, assembly, axis) : candidate,
-        ),
+        assembly: {
+          ...assembly,
+          stitchLines: assembly.stitchLines.map((candidate) =>
+            candidate === stitchLine ? flipStitchLine(candidate, assembly, axis) : candidate,
+          ),
+        },
       }
     }
     case 't-pocket-stitch-line': {
       const stitchLine = accessor.stitchLine.tPocket(model.id)
       const flipped = flipStitchLine(stitchLine, assembly, axis)
       if (flipped === stitchLine) {
-        return assembly
+        return { assembly }
       }
       return {
-        ...assembly,
-        stitchLines: assembly.stitchLines.map((candidate) => (candidate === stitchLine ? flipped : candidate)),
+        assembly: {
+          ...assembly,
+          stitchLines: assembly.stitchLines.map((candidate) => (candidate === stitchLine ? flipped : candidate)),
+        },
       }
     }
   }

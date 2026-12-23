@@ -26,18 +26,19 @@ const fixture = () => {
 describe('moveComponent', () => {
   it('moves T-pockets between clusters and keeps each front last', () => {
     const source = fixture()
-    const moved = moveComponent(createBaseOperationParams(source), {
+    const { assembly: moved, componentId } = moveComponent(createBaseOperationParams(source), {
       id: 'a',
       targetParentId: 'second',
       beforeComponentId: 'b',
     })
+    expect(componentId).toBe('a')
     expect(accessors.assembly(moved).component.childIds('first')).toEqual(['front-a'])
     expect(accessors.assembly(moved).component.childIds('second')).toEqual(['a', 'b', 'front-b'])
     const reordered = moveComponent(createBaseOperationParams(moved), {
       id: 'a',
       targetParentId: 'second',
       beforeComponentId: 'front-b',
-    })
+    }).assembly
     expect(accessors.assembly(reordered).component.childIds('second')).toEqual(['b', 'a', 'front-b'])
   })
 
@@ -49,14 +50,14 @@ describe('moveComponent', () => {
         id: 'front-a',
         targetParentId: 'second',
         beforeComponentId: undefined,
-      }),
+      }).assembly,
     ).toBe(source)
     expect(
       moveComponent(createBaseOperationParams(source), {
         id: 'a',
         targetParentId: 'root-front',
         beforeComponentId: undefined,
-      }),
+      }).assembly,
     ).toBe(source)
     expect(source).toEqual(snapshot)
   })
@@ -79,7 +80,7 @@ describe('moveComponent', () => {
         id: 'front-a',
         targetParentId: 'empty',
         beforeComponentId: undefined,
-      }),
+      }).assembly,
     ).toBe(source)
     expect(source).toEqual(snapshot)
   })

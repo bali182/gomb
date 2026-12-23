@@ -1,17 +1,20 @@
-import type { BaseAssemblyOperationParamsSchema, SetDefaultPocketOpeningParamsSchema } from '../../schemas/operations'
-import type { AssemblySchema } from '../../schemas/subProject'
+import type {
+  BaseAssemblyOperationParamsSchema,
+  SetDefaultPocketOpeningOperationResultSchema,
+  SetDefaultPocketOpeningParamsSchema,
+} from '../../schemas/operations'
 import { accessors } from '../../utils/accessors'
 import { isDefined } from '../../utils/isDefined'
 
 export const setDefaultPocketOpening = (
   { assembly }: BaseAssemblyOperationParamsSchema,
   { id }: SetDefaultPocketOpeningParamsSchema,
-): AssemblySchema => {
+): SetDefaultPocketOpeningOperationResultSchema => {
   if (
     assembly.defaultPocketOpening === id ||
     !isDefined(accessors.assembly(assembly).optional.pocketOpening.byId(id))
   ) {
-    return assembly
+    return { assembly, pocketOpeningId: undefined }
   }
-  return { ...assembly, defaultPocketOpening: id }
+  return { assembly: { ...assembly, defaultPocketOpening: id }, pocketOpeningId: id }
 }

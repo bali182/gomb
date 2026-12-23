@@ -1,20 +1,22 @@
-import type { BaseAssemblyOperationParamsSchema, RotatePocketItemParamsSchema } from '../../schemas/operations'
+import type {
+  BaseAssemblyOperationParamsSchema,
+  RotatePocketItemOperationResultSchema,
+  RotatePocketItemParamsSchema,
+} from '../../schemas/operations'
 import type { PocketItemSchema } from '../../schemas/pocketItem'
-import type { AssemblySchema } from '../../schemas/subProject'
 import type { TranslationSchema } from '../../translations/translationSchema'
 import { accessors } from '../../utils/accessors'
+import { comparators } from '../../utils/comparators'
 import { isDefined } from '../../utils/isDefined'
-import { updatePocketItem } from './updatePocketItem'
 
 export const rotatePocketItem = (
-  base: BaseAssemblyOperationParamsSchema,
+  { assembly, t, name: nameGenerator }: BaseAssemblyOperationParamsSchema,
   { id }: RotatePocketItemParamsSchema,
-): AssemblySchema => {
-  const { assembly, t, name: nameGenerator } = base
+): RotatePocketItemOperationResultSchema => {
   const accessor = accessors.assembly(assembly)
   const item = accessor.optional.pocketItem.byId(id)
   if (!isDefined(item)) {
-    return assembly
+    return { assembly, pocketItemId: undefined }
   }
 
   let name = getRotatedPocketItemName(item, t)
@@ -26,7 +28,11 @@ export const rotatePocketItem = (
     }
   }
 
-  return updatePocketItem(base, { pocketItem: { ...item, name, width: item.height, height: item.width } })
+  const pocketItem: PocketItemSchema = { ...item, name, width: item.height, height: item.width }
+  if (comparators.pocketItem(item, pocketItem)) {
+    return { assembly, pocketItemId: undefined }
+  }
+  return { assembly: { ...assembly, pocketItems: { ...assembly.pocketItems, [id]: pocketItem } }, pocketItemId: id }
 }
 
 const getRotatedPocketItemName = (item: PocketItemSchema, t: TranslationSchema): string => {
