@@ -1,17 +1,20 @@
-import type { BaseAssemblyOperationParamsSchema, CloneStitchLineParamsSchema } from '../../schemas/operations'
+import type {
+  BaseAssemblyOperationParamsSchema,
+  CloneStitchLineOperationResultSchema,
+  CloneStitchLineParamsSchema,
+} from '../../schemas/operations'
 import type { StitchLineSchema } from '../../schemas/stitching'
-import type { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { getCloneIdMappings } from './utils/getCloneIdMappings'
 
 export const cloneStitchLine = (
   { assembly, id: idGenerator, name: nameGenerator }: BaseAssemblyOperationParamsSchema,
   { id: stitchLineId }: CloneStitchLineParamsSchema,
-): AssemblySchema => {
+): CloneStitchLineOperationResultSchema => {
   const sourceStitchLineIndex = assembly.stitchLines.findIndex((stitchLine) => stitchLine.id === stitchLineId)
 
   if (sourceStitchLineIndex < 0) {
-    return assembly
+    return { assembly, stitchLineId: undefined }
   }
 
   const idMappings = getCloneIdMappings(assembly, idGenerator)
@@ -24,11 +27,14 @@ export const cloneStitchLine = (
   }
 
   return {
-    ...assembly,
-    stitchLines: [
-      ...assembly.stitchLines.slice(0, sourceStitchLineIndex + 1),
-      clonedStitchLine,
-      ...assembly.stitchLines.slice(sourceStitchLineIndex + 1),
-    ],
+    assembly: {
+      ...assembly,
+      stitchLines: [
+        ...assembly.stitchLines.slice(0, sourceStitchLineIndex + 1),
+        clonedStitchLine,
+        ...assembly.stitchLines.slice(sourceStitchLineIndex + 1),
+      ],
+    },
+    stitchLineId: clonedStitchLine.id,
   }
 }

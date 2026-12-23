@@ -1,8 +1,11 @@
 import type { StitchLineSideOrCornerField } from '../../logic/stitching/stitchLineSidesAndCorners'
 import type { PocketOrientationSchema } from '../../schemas/components'
-import type { AddStitchLineParamsSchema, BaseAssemblyOperationParamsSchema } from '../../schemas/operations'
+import type {
+  AddStitchLineOperationResultSchema,
+  AddStitchLineParamsSchema,
+  BaseAssemblyOperationParamsSchema,
+} from '../../schemas/operations'
 import { StitchLineSchema } from '../../schemas/stitching'
-import { AssemblySchema } from '../../schemas/subProject'
 import { accessors } from '../../utils/accessors'
 import { getAssemblyIds } from '../../utils/idCollectorUtils'
 import { isDefined } from '../../utils/isDefined'
@@ -18,7 +21,7 @@ const POCKET_OPENING_STITCH_FIELDS: Record<PocketOrientationSchema, readonly Sti
 export const addStitchLine = (
   { assembly, readonlyFactory }: BaseAssemblyOperationParamsSchema,
   params: AddStitchLineParamsSchema,
-): AssemblySchema => {
+): AddStitchLineOperationResultSchema => {
   const forbiddenIds = getAssemblyIds(assembly)
   const forbiddenNames = accessors.assembly(assembly).stitchLine.names()
   let stitchLine: StitchLineSchema
@@ -53,7 +56,10 @@ export const addStitchLine = (
     }
   }
   return {
-    ...assembly,
-    stitchLines: [...assembly.stitchLines, stitchLine],
+    assembly: {
+      ...assembly,
+      stitchLines: [...assembly.stitchLines, stitchLine],
+    },
+    stitchLineId: stitchLine.id,
   }
 }

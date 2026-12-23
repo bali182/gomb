@@ -1,5 +1,8 @@
-import type { AddHoleParamsSchema, BaseAssemblyOperationParamsSchema } from '../../schemas/operations'
-import type { AssemblySchema } from '../../schemas/subProject'
+import type {
+  AddHoleOperationResultSchema,
+  AddHoleParamsSchema,
+  BaseAssemblyOperationParamsSchema,
+} from '../../schemas/operations'
 import { accessors } from '../../utils/accessors'
 import { getAssemblyIds } from '../../utils/idCollectorUtils'
 import { isDefined } from '../../utils/isDefined'
@@ -7,12 +10,12 @@ import { isDefined } from '../../utils/isDefined'
 export const addHole = (
   { assembly, readonlyFactory }: BaseAssemblyOperationParamsSchema,
   params: AddHoleParamsSchema,
-): AssemblySchema => {
+): AddHoleOperationResultSchema => {
   const accessor = accessors.assembly(assembly)
   const unsupportedOwner =
     accessor.optional.component.pocketCluster(params.targetId) ?? accessor.optional.component.guide(params.targetId)
   if (isDefined(unsupportedOwner)) {
-    return assembly
+    return { assembly, holeId: undefined }
   }
   const hole = readonlyFactory.createHole({
     componentId: params.targetId,
@@ -20,7 +23,10 @@ export const addHole = (
     forbiddenNames: accessors.assembly(assembly).hole.names(),
   })
   return {
-    ...assembly,
-    holes: [...assembly.holes, hole],
+    assembly: {
+      ...assembly,
+      holes: [...assembly.holes, hole],
+    },
+    holeId: hole.id,
   }
 }

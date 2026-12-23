@@ -52,11 +52,15 @@ describe('clonePocketOpening', () => {
   it.each(openings)('copies $type with a new ID and name', (opening) => {
     const source = fixture(opening)
     const snapshot = structuredClone(source)
-    const result = clonePocketOpening(createBaseOperationParams(source, { name: nameGenerator }), { id: opening.id })
+    const { assembly: result, pocketOpeningId } = clonePocketOpening(
+      createBaseOperationParams(source, { name: nameGenerator }),
+      { id: opening.id },
+    )
     const originalIds = getAssemblyIds(source)
     const copies = Object.values(result.pocketOpenings).filter((opening) => !originalIds.has(opening.id))
     expect(copies).toHaveLength(1)
     const cloned = copies[0]
+    expect(pocketOpeningId).toBe(cloned.id)
 
     expect(cloned).toEqual({ ...opening, id: expect.any(String), name: 'Opening 1' })
     expect(cloned.id.startsWith(`${opening.type}-pocket-opening-`)).toBe(true)
@@ -90,7 +94,9 @@ describe('clonePocketOpening', () => {
         occupied: { id: 'occupied', type: 'straight', name: 'Opening 2' },
       },
     }
-    const result = clonePocketOpening(createBaseOperationParams(source, { name: nameGenerator }), { id: opening.id })
+    const result = clonePocketOpening(createBaseOperationParams(source, { name: nameGenerator }), {
+      id: opening.id,
+    }).assembly
     const originalIds = getAssemblyIds(source)
     const copies = Object.values(result.pocketOpenings).filter((opening) => !originalIds.has(opening.id))
     expect(copies).toHaveLength(1)
@@ -102,7 +108,7 @@ describe('clonePocketOpening', () => {
     const source = fixture(openings[0])
     const result = clonePocketOpening(createBaseOperationParams(source, { name: nameGenerator }), {
       id: source.defaultPocketOpening,
-    })
+    }).assembly
     expect(Object.keys(result.pocketOpenings)).toHaveLength(Object.keys(source.pocketOpenings).length + 1)
     expect(result.defaultPocketOpening).toBe(source.defaultPocketOpening)
     expect(result.pocketOpenings[source.defaultPocketOpening]).toBe(source.pocketOpenings[source.defaultPocketOpening])
@@ -134,7 +140,7 @@ describe('clonePocketOpening', () => {
     const snapshot = structuredClone(source)
     const result = clonePocketOpening(createBaseOperationParams(source, { name: nameGenerator }), {
       id: openings[1].id,
-    })
+    }).assembly
     expect(result.bindings).toBe(source.bindings)
     expect(result.components).toBe(source.components)
     expect(source).toEqual(snapshot)
@@ -143,9 +149,9 @@ describe('clonePocketOpening', () => {
   it('returns the same subproject for a missing source', () => {
     const source = fixture(openings[0])
     const snapshot = structuredClone(source)
-    expect(clonePocketOpening(createBaseOperationParams(source, { name: nameGenerator }), { id: 'missing' })).toBe(
-      source,
-    )
+    expect(
+      clonePocketOpening(createBaseOperationParams(source, { name: nameGenerator }), { id: 'missing' }).assembly,
+    ).toBe(source)
     expect(source).toEqual(snapshot)
   })
 })

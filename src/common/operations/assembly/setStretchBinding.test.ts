@@ -41,7 +41,7 @@ describe('setStretchBinding', () => {
     const added = setStretchBinding(createBaseOperationParams(source), {
       modelId: 'hole',
       fields: ['bottomStretch', 'topStretch'],
-    })
+    }).assembly
     const binding = Object.values(added.bindings)[0]
     expect(binding.fields.map((field) => field.field)).toEqual(['topStretch', 'bottomStretch'])
     expect(binding.fields.every((field) => field.modelId === 'hole' && field.type === 'hole-binding-field')).toBe(true)
@@ -57,9 +57,9 @@ describe('setStretchBinding', () => {
       inputDiff: getAssemblyDiff(resolved, edited),
     })
     expect(accessors.assembly(propagated).hole.byId('hole').topStretch).toBe(-6)
-    expect(setStretchBinding(createBaseOperationParams(propagated), { modelId: 'hole', fields: [] }).bindings).toEqual(
-      {},
-    )
+    expect(
+      setStretchBinding(createBaseOperationParams(propagated), { modelId: 'hole', fields: [] }).assembly.bindings,
+    ).toEqual({})
     expect(source.holes[0].bottomStretch).toBe(-4)
   })
 
@@ -70,7 +70,7 @@ describe('setStretchBinding', () => {
     const result = setStretchBinding(createBaseOperationParams(source), {
       modelId: 'panel',
       fields: ['bottomStretch', 'topStretch'],
-    })
+    }).assembly
     const bindings = Object.values(result.bindings)
     expect(bindings).toHaveLength(1)
     const binding = bindings[0]
@@ -89,10 +89,16 @@ describe('setStretchBinding', () => {
     const existing = binding('stretch', ['topStretch', 'rightStretch'])
     const source = fixture({ stretch: existing })
     const snapshot = structuredClone(source)
-    const result = setStretchBinding(createBaseOperationParams(source), {
+    const operation = setStretchBinding(createBaseOperationParams(source), {
       modelId: 'panel',
       fields: ['leftStretch', 'rightStretch'],
     })
+    const result = operation.assembly
+    expect(operation.createdBindingId).toBeUndefined()
+    expect(operation.updatedBindingId).toBe('stretch')
+    expect(operation.deletedBindingId).toBeUndefined()
+    expect(operation.addedBindingFieldIds).toEqual([result.bindings.stretch.fields[1].id])
+    expect(operation.removedBindingFieldIds).toEqual([existing.fields[0].id])
     expect(Object.keys(result.bindings)).toEqual(['stretch'])
     expect(result.bindings.stretch.fields.map((field) => field.field)).toEqual(['rightStretch', 'leftStretch'])
     expect(result.bindings.stretch.fields[0]).toBe(existing.fields[1])
@@ -104,7 +110,7 @@ describe('setStretchBinding', () => {
     const result = setStretchBinding(createBaseOperationParams(source), {
       modelId: 'panel',
       fields: ['leftStretch', 'bottomStretch', 'rightStretch', 'topStretch', 'leftStretch'],
-    })
+    }).assembly
     expect(Object.values(result.bindings)[0].fields.map((field) => field.field)).toEqual(STRETCH_FIELD_ORDER)
   })
 
@@ -113,7 +119,7 @@ describe('setStretchBinding', () => {
     for (const fields of selections) {
       const source = fixture({ stretch: binding('stretch', STRETCH_FIELD_ORDER) })
       const snapshot = structuredClone(source)
-      const result = setStretchBinding(createBaseOperationParams(source), { modelId: 'panel', fields })
+      const result = setStretchBinding(createBaseOperationParams(source), { modelId: 'panel', fields }).assembly
       expect(result.bindings).toEqual({})
       expect(source).toEqual(snapshot)
     }
@@ -125,7 +131,7 @@ describe('setStretchBinding', () => {
       setStretchBinding(createBaseOperationParams(source), {
         modelId: 'panel',
         fields: ['leftStretch', 'topStretch'],
-      }),
+      }).assembly,
     ).toBe(source)
   })
 
@@ -133,7 +139,7 @@ describe('setStretchBinding', () => {
     const source = fixture()
     const selections: (readonly (keyof HasStretchSchema)[])[] = [[], ['rightStretch']]
     for (const fields of selections) {
-      expect(setStretchBinding(createBaseOperationParams(source), { modelId: 'panel', fields })).toBe(source)
+      expect(setStretchBinding(createBaseOperationParams(source), { modelId: 'panel', fields }).assembly).toBe(source)
     }
   })
 
@@ -158,11 +164,11 @@ describe('setStretchBinding', () => {
     const added = setStretchBinding(createBaseOperationParams(source), {
       modelId: 'panel',
       fields: ['rightStretch', 'leftStretch'],
-    })
+    }).assembly
     expect(Object.values(added.bindings)).toHaveLength(3)
     expect(added.bindings.external).toBe(external)
     expect(added.bindings.radius).toBe(unrelated)
-    const removed = setStretchBinding(createBaseOperationParams(added), { modelId: 'panel', fields: [] })
+    const removed = setStretchBinding(createBaseOperationParams(added), { modelId: 'panel', fields: [] }).assembly
     expect(removed.bindings).toEqual(source.bindings)
     expect(removed.bindings.external).toBe(external)
     expect(source).toEqual(snapshot)
@@ -182,7 +188,7 @@ describe('setStretchBinding', () => {
       setStretchBinding(createBaseOperationParams(source), {
         modelId: 'panel',
         fields: ['topStretch', 'bottomStretch'],
-      }),
+      }).assembly,
     ).toBe(source)
     expect(source).toEqual(snapshot)
   })
@@ -194,7 +200,7 @@ describe('setStretchBinding', () => {
     })
     const snapshot = structuredClone(source)
     for (const fields of [[], STRETCH_FIELD_ORDER]) {
-      expect(setStretchBinding(createBaseOperationParams(source), { modelId: 'panel', fields })).toBe(source)
+      expect(setStretchBinding(createBaseOperationParams(source), { modelId: 'panel', fields }).assembly).toBe(source)
     }
     expect(source).toEqual(snapshot)
   })
@@ -204,7 +210,7 @@ describe('setStretchBinding', () => {
     const result = setStretchBinding(createBaseOperationParams(source), {
       modelId: 'cluster',
       fields: ['rightStretch', 'leftStretch'],
-    })
+    }).assembly
     expect(
       Object.values(result.bindings)[0].fields.every(
         (field) => field.modelId === 'cluster' && field.type === 'pocket-cluster-binding-field',
@@ -217,7 +223,7 @@ describe('setStretchBinding', () => {
     const updated = setStretchBinding(createBaseOperationParams(source), {
       modelId: 'panel',
       fields: ['leftStretch', 'topStretch'],
-    })
+    }).assembly
     const resolved = applyResolution({
       input: source,
       target: updated,
@@ -243,7 +249,7 @@ describe('setStretchBinding', () => {
       setStretchBinding(createBaseOperationParams(source), {
         modelId,
         fields: ['topStretch', 'rightStretch'],
-      }),
+      }).assembly,
     ).toBe(source)
   })
 })

@@ -154,6 +154,10 @@ export const EN = {
         title: 'No pocket items yet.',
         description: 'Choose a template with the Create button.',
       },
+      noBindings: {
+        title: 'No bindings yet',
+        description: 'Use Create to add a binding.',
+      },
       noModuleSelected: {
         title: 'No assembly selected',
         description: 'Select or create an assembly.',
@@ -305,6 +309,7 @@ export const EN = {
           empty: 'Empty',
           addFields: {
             title: 'Add fields',
+            firstFieldTitle: 'Choose the first field to bind',
             components: 'Components',
             pocketOpenings: 'Pocket openings',
             modelId: {
@@ -1038,10 +1043,6 @@ export const EN = {
         selectBindingOpening: {
           title: 'Select another pocket opening',
           description: 'Select another pocket opening to choose common properties.',
-        },
-        noBindingFields: {
-          title: 'No bound fields yet',
-          description: 'Choose an object and then a field below to create a binding.',
         },
         missingFrontPocket: {
           title: 'Empty pocket cluster',

@@ -1,5 +1,8 @@
-import type { BaseAssemblyOperationParamsSchema, MoveComponentParamsSchema } from '../../schemas/operations'
-import { AssemblySchema } from '../../schemas/subProject'
+import type {
+  BaseAssemblyOperationParamsSchema,
+  MoveComponentOperationResultSchema,
+  MoveComponentParamsSchema,
+} from '../../schemas/operations'
 import { accessors } from '../../utils/accessors'
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
@@ -8,10 +11,10 @@ import { canMoveComponent } from './utils/componentRules'
 export const moveComponent = (
   { assembly }: BaseAssemblyOperationParamsSchema,
   { beforeComponentId, id, targetParentId }: MoveComponentParamsSchema,
-): AssemblySchema => {
+): MoveComponentOperationResultSchema => {
   const accessor = accessors.assembly(assembly)
   if (!canMoveComponent(accessor, { beforeComponentId, id, targetParentId })) {
-    return assembly
+    return { assembly, componentId: undefined }
   }
   const movedComponent = accessor.optional.component.byId(id)
   const targetParent = accessor.optional.component.byId(targetParentId)
@@ -22,17 +25,17 @@ export const moveComponent = (
     !isDefined(targetParent) ||
     narrowers.is.rootPanel(targetParent)
   ) {
-    return assembly
+    return { assembly, componentId: undefined }
   }
 
   if (accessor.component.descendantIds(movedComponent.id, true).includes(targetParentId)) {
-    return assembly
+    return { assembly, componentId: undefined }
   }
 
   const sourceParent = accessor.optional.component.parent(id)
 
   if (!isDefined(sourceParent) || narrowers.is.rootPanel(sourceParent)) {
-    return assembly
+    return { assembly, componentId: undefined }
   }
 
   const sourceChildren = removeChild(sourceParent.children, id)
@@ -40,26 +43,29 @@ export const moveComponent = (
   const updatedTargetChildren = insertChildBefore(targetChildren, id, beforeComponentId)
 
   if (!isDefined(updatedTargetChildren)) {
-    return assembly
+    return { assembly, componentId: undefined }
   }
 
   if (sourceParent.id === targetParent.id && areEqualChildren(sourceParent.children, updatedTargetChildren)) {
-    return assembly
+    return { assembly, componentId: undefined }
   }
 
   return {
-    ...assembly,
-    components: {
-      ...assembly.components,
-      [sourceParent.id]: {
-        ...sourceParent,
-        children: sourceChildren,
-      },
-      [targetParent.id]: {
-        ...targetParent,
-        children: updatedTargetChildren,
+    assembly: {
+      ...assembly,
+      components: {
+        ...assembly.components,
+        [sourceParent.id]: {
+          ...sourceParent,
+          children: sourceChildren,
+        },
+        [targetParent.id]: {
+          ...targetParent,
+          children: updatedTargetChildren,
+        },
       },
     },
+    componentId: id,
   }
 }
 

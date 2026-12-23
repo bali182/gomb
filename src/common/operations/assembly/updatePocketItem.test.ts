@@ -45,7 +45,10 @@ describe('updatePocketItem', () => {
       color: '#abcdef',
       topLeftRadius: 7,
     }
-    const result = updatePocketItem(createBaseOperationParams(source), { pocketItem: changed })
+    const { assembly: result, pocketItemId } = updatePocketItem(createBaseOperationParams(source), {
+      pocketItem: changed,
+    })
+    expect(pocketItemId).toBe(changed.id)
     expect(result.pocketItems.shared).toBe(changed)
     expect(result.pocketItems.other).toBe(source.pocketItems.other)
     expect(result.components).toBe(source.components)
@@ -65,16 +68,16 @@ describe('updatePocketItem', () => {
   it('returns the original assembly for an absent ID, identical instance or equal copy', () => {
     const source = fixture()
     const base = createBaseOperationParams(source)
-    expect(updatePocketItem(base, { pocketItem: { ...pocketItem, id: 'missing' } })).toBe(source)
-    expect(updatePocketItem(base, { pocketItem })).toBe(source)
-    expect(updatePocketItem(base, { pocketItem: { ...pocketItem } })).toBe(source)
+    expect(updatePocketItem(base, { pocketItem: { ...pocketItem, id: 'missing' } }).assembly).toBe(source)
+    expect(updatePocketItem(base, { pocketItem }).assembly).toBe(source)
+    expect(updatePocketItem(base, { pocketItem: { ...pocketItem } }).assembly).toBe(source)
   })
 
   it('allows clearing the optional color', () => {
     const source = fixture()
     const result = updatePocketItem(createBaseOperationParams(source), {
       pocketItem: { ...pocketItem, color: undefined },
-    })
+    }).assembly
     expect(result.pocketItems.shared.color).toBeUndefined()
     expect(source.pocketItems.shared.color).toBe('#123456')
   })

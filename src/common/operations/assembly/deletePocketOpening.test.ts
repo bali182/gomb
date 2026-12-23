@@ -45,7 +45,15 @@ describe('deletePocketOpening', () => {
   it('reassigns all users to the current default without changing unrelated components', () => {
     const { assembly, defaultOpening, root, cluster } = fixture()
     const snapshot = structuredClone(assembly)
-    const updated = deletePocketOpening(createBaseOperationParams(assembly), { id: 'shared' })
+    const {
+      assembly: updated,
+      pocketOpeningId,
+      componentIds,
+    } = deletePocketOpening(createBaseOperationParams(assembly), {
+      id: 'shared',
+    })
+    expect(pocketOpeningId).toBe('shared')
+    expect(componentIds).toEqual(['t', 'front'])
     const accessor = accessors.assembly(updated)
     expect(accessor.component.tPocket('t').openingId).toBe(defaultOpening.id)
     expect(accessor.component.frontPocket('front').openingId).toBe(defaultOpening.id)
@@ -57,18 +65,19 @@ describe('deletePocketOpening', () => {
 
   it('protects the current default rather than the initial default ID', () => {
     const { assembly, originalDefaultOpeningId } = fixture()
-    expect(deletePocketOpening(createBaseOperationParams(assembly), { id: assembly.defaultPocketOpening })).toBe(
-      assembly,
-    )
-    expect(deletePocketOpening(createBaseOperationParams(assembly), { id: 'missing' })).toBe(assembly)
     expect(
-      deletePocketOpening(createBaseOperationParams(assembly), { id: originalDefaultOpeningId }).pocketOpenings,
+      deletePocketOpening(createBaseOperationParams(assembly), { id: assembly.defaultPocketOpening }).assembly,
+    ).toBe(assembly)
+    expect(deletePocketOpening(createBaseOperationParams(assembly), { id: 'missing' }).assembly).toBe(assembly)
+    expect(
+      deletePocketOpening(createBaseOperationParams(assembly), { id: originalDefaultOpeningId }).assembly
+        .pocketOpenings,
     ).not.toHaveProperty(originalDefaultOpeningId)
   })
 
   it('preserves the components record when deleting an unused opening', () => {
     const { assembly, originalDefaultOpeningId } = fixture()
-    const updated = deletePocketOpening(createBaseOperationParams(assembly), { id: originalDefaultOpeningId })
+    const updated = deletePocketOpening(createBaseOperationParams(assembly), { id: originalDefaultOpeningId }).assembly
     expect(updated.components).toBe(assembly.components)
     expect(updated.pocketOpenings).not.toHaveProperty(originalDefaultOpeningId)
     expect(assembly.pocketOpenings).toHaveProperty(originalDefaultOpeningId)

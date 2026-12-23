@@ -99,6 +99,10 @@ export const HU = {
         title: 'Még nincs zsebtartalom.',
         description: 'A Létrehozás gombbal választhatsz sablont.',
       },
+      noBindings: {
+        title: 'Még nincs kötés',
+        description: 'A Létrehozás gombbal adhatsz hozzá kötést.',
+      },
       noModuleSelected: {
         title: 'Nincs kiválasztott terv',
         description: 'Válassz vagy hozz létre egy tervet.',
@@ -250,6 +254,7 @@ export const HU = {
           empty: 'Üres',
           addFields: {
             title: 'Mezők hozzáadása',
+            firstFieldTitle: 'Válaszd ki a kötés első mezőjét',
             components: 'Komponensek',
             pocketOpenings: 'Zsebnyílások',
             modelId: {
@@ -980,10 +985,6 @@ export const HU = {
         selectBindingOpening: {
           title: 'Válassz még egy zsebnyílást',
           description: 'Válassz még egy zsebnyílást a közös mezők kiválasztásához.',
-        },
-        noBindingFields: {
-          title: 'Még nincsenek hozzáadott mezők',
-          description: 'Válassz alább egy elemet, majd egy mezőt.',
         },
         missingFrontPocket: {
           title: 'Üres zsebzsoport',

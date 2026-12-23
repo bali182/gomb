@@ -42,47 +42,87 @@ import { updateStitchLine as updateStitchLinePure } from '../operations/assembly
 import type { ReadonlyModelObjectFactorySchema } from '../schemas/factory'
 import type { IdGeneratorSchema, NameGeneratorSchema } from '../schemas/idGenerator'
 import type {
+  AddBindingFieldsOperationResultSchema,
   AddBindingFieldsParamsSchema,
+  AddBindingOperationResultSchema,
   AddBindingParamsSchema,
+  AddBindingsOperationResultSchema,
   AddBindingsParamsSchema,
+  AddComponentOperationResultSchema,
   AddComponentParamsSchema,
+  AddComponentsOperationResultSchema,
   AddComponentsParamsSchema,
+  AddHoleOperationResultSchema,
   AddHoleParamsSchema,
+  AddPocketItemOperationResultSchema,
   AddPocketItemParamsSchema,
+  AddPocketOpeningOperationResultSchema,
   AddPocketOpeningParamsSchema,
+  AddStitchLineOperationResultSchema,
   AddStitchLineParamsSchema,
   AssemblyHistoryThrottleKeySchema,
+  AssemblyOperationResultSchema,
   AssemblyOperationSchema,
+  AttachPocketOpeningOperationResultSchema,
   AttachPocketOpeningParamsSchema,
   BaseAssemblyOperationParamsSchema,
+  CloneComponentOperationResultSchema,
   CloneComponentParamsSchema,
+  CloneHoleOperationResultSchema,
   CloneHoleParamsSchema,
+  ClonePocketItemOperationResultSchema,
   ClonePocketItemParamsSchema,
+  ClonePocketOpeningOperationResultSchema,
   ClonePocketOpeningParamsSchema,
+  CloneStitchLineOperationResultSchema,
   CloneStitchLineParamsSchema,
+  DeleteBindingFieldOperationResultSchema,
   DeleteBindingFieldParamsSchema,
+  DeleteBindingOperationResultSchema,
   DeleteBindingParamsSchema,
+  DeleteComponentOperationResultSchema,
   DeleteComponentParamsSchema,
+  DeleteHoleOperationResultSchema,
   DeleteHoleParamsSchema,
+  DeleteModelBindingFieldsOperationResultSchema,
   DeleteModelBindingFieldsParamsSchema,
+  DeletePocketItemOperationResultSchema,
   DeletePocketItemParamsSchema,
+  DeletePocketOpeningOperationResultSchema,
   DeletePocketOpeningParamsSchema,
+  DeleteStitchLineOperationResultSchema,
   DeleteStitchLineParamsSchema,
+  EditBindingsOperationResultSchema,
   EditBindingsParamsSchema,
+  FlipOperationResultSchema,
   FlipParamsSchema,
+  InsertPocketItemOperationResultSchema,
   InsertPocketItemParamsSchema,
+  MoveComponentOperationResultSchema,
   MoveComponentParamsSchema,
+  MoveHoleOperationResultSchema,
   MoveHoleParamsSchema,
+  MoveStitchLineOperationResultSchema,
   MoveStitchLineParamsSchema,
+  RemovePocketItemOperationResultSchema,
   RemovePocketItemParamsSchema,
+  RotatePocketItemOperationResultSchema,
   RotatePocketItemParamsSchema,
+  SetCornerRadiusBindingOperationResultSchema,
   SetCornerRadiusBindingParamsSchema,
+  SetDefaultPocketOpeningOperationResultSchema,
   SetDefaultPocketOpeningParamsSchema,
+  SetStretchBindingOperationResultSchema,
   SetStretchBindingParamsSchema,
+  UpdateComponentOperationResultSchema,
   UpdateComponentParamsSchema,
+  UpdateHoleOperationResultSchema,
   UpdateHoleParamsSchema,
+  UpdatePocketItemOperationResultSchema,
   UpdatePocketItemParamsSchema,
+  UpdatePocketOpeningOperationResultSchema,
   UpdatePocketOpeningParamsSchema,
+  UpdateStitchLineOperationResultSchema,
   UpdateStitchLineParamsSchema,
 } from '../schemas/operations'
 import type { ProjectSchema } from '../schemas/project'
@@ -99,45 +139,47 @@ import { useSubProjectHistory } from './useSubProjectHistory'
 import { useTranslation } from './useTranslation'
 
 export type UseAssemblyOperationsOutput = {
-  addComponent: (params: AddComponentParamsSchema) => void
-  addComponents: (params: AddComponentsParamsSchema) => void
-  addBinding: (params: AddBindingParamsSchema) => void
-  addBindings: (params: AddBindingsParamsSchema) => void
-  editBindings: (params: EditBindingsParamsSchema) => void
-  addBindingFields: (params: AddBindingFieldsParamsSchema) => void
-  addHole: (params: AddHoleParamsSchema) => void
-  addPocketItem: (params: AddPocketItemParamsSchema) => void
-  addPocketOpening: (params: AddPocketOpeningParamsSchema) => void
-  addStitchLine: (params: AddStitchLineParamsSchema) => void
-  attachPocketOpening: (params: AttachPocketOpeningParamsSchema) => void
-  cloneComponent: (params: CloneComponentParamsSchema) => void
-  cloneHole: (params: CloneHoleParamsSchema) => void
-  clonePocketItem: (params: ClonePocketItemParamsSchema) => void
-  rotatePocketItem: (params: RotatePocketItemParamsSchema) => void
-  cloneStitchLine: (params: CloneStitchLineParamsSchema) => void
-  clonePocketOpening: (params: ClonePocketOpeningParamsSchema) => void
-  deleteComponent: (params: DeleteComponentParamsSchema) => void
-  deleteHole: (params: DeleteHoleParamsSchema) => void
-  deleteStitchLine: (params: DeleteStitchLineParamsSchema) => void
-  deletePocketItem: (params: DeletePocketItemParamsSchema) => void
-  insertPocketItem: (params: InsertPocketItemParamsSchema) => void
-  removePocketItem: (params: RemovePocketItemParamsSchema) => void
-  deletePocketOpening: (params: DeletePocketOpeningParamsSchema) => void
-  deleteBinding: (params: DeleteBindingParamsSchema) => void
-  deleteBindingField: (params: DeleteBindingFieldParamsSchema) => void
-  deleteModelBindingFields: (params: DeleteModelBindingFieldsParamsSchema) => void
-  setCornerRadiusBinding: (params: SetCornerRadiusBindingParamsSchema) => void
-  setDefaultPocketOpening: (params: SetDefaultPocketOpeningParamsSchema) => void
-  setStretchBinding: (params: SetStretchBindingParamsSchema) => void
-  moveComponent: (params: MoveComponentParamsSchema) => void
-  moveHole: (params: MoveHoleParamsSchema) => void
-  moveStitchLine: (params: MoveStitchLineParamsSchema) => void
-  updateComponent: (params: UpdateComponentParamsSchema) => void
-  updateHole: (params: UpdateHoleParamsSchema) => void
-  updateStitchLine: (params: UpdateStitchLineParamsSchema) => void
-  updatePocketItem: (params: UpdatePocketItemParamsSchema) => void
-  updatePocketOpening: (params: UpdatePocketOpeningParamsSchema) => void
-  flip: (params: FlipParamsSchema) => void
+  addComponent: (params: AddComponentParamsSchema) => AddComponentOperationResultSchema
+  addComponents: (params: AddComponentsParamsSchema) => AddComponentsOperationResultSchema
+  addBinding: (params: AddBindingParamsSchema) => AddBindingOperationResultSchema
+  addBindings: (params: AddBindingsParamsSchema) => AddBindingsOperationResultSchema
+  editBindings: (params: EditBindingsParamsSchema) => EditBindingsOperationResultSchema
+  addBindingFields: (params: AddBindingFieldsParamsSchema) => AddBindingFieldsOperationResultSchema
+  addHole: (params: AddHoleParamsSchema) => AddHoleOperationResultSchema
+  addPocketItem: (params: AddPocketItemParamsSchema) => AddPocketItemOperationResultSchema
+  addPocketOpening: (params: AddPocketOpeningParamsSchema) => AddPocketOpeningOperationResultSchema
+  addStitchLine: (params: AddStitchLineParamsSchema) => AddStitchLineOperationResultSchema
+  attachPocketOpening: (params: AttachPocketOpeningParamsSchema) => AttachPocketOpeningOperationResultSchema
+  cloneComponent: (params: CloneComponentParamsSchema) => CloneComponentOperationResultSchema
+  cloneHole: (params: CloneHoleParamsSchema) => CloneHoleOperationResultSchema
+  clonePocketItem: (params: ClonePocketItemParamsSchema) => ClonePocketItemOperationResultSchema
+  rotatePocketItem: (params: RotatePocketItemParamsSchema) => RotatePocketItemOperationResultSchema
+  cloneStitchLine: (params: CloneStitchLineParamsSchema) => CloneStitchLineOperationResultSchema
+  clonePocketOpening: (params: ClonePocketOpeningParamsSchema) => ClonePocketOpeningOperationResultSchema
+  deleteComponent: (params: DeleteComponentParamsSchema) => DeleteComponentOperationResultSchema
+  deleteHole: (params: DeleteHoleParamsSchema) => DeleteHoleOperationResultSchema
+  deleteStitchLine: (params: DeleteStitchLineParamsSchema) => DeleteStitchLineOperationResultSchema
+  deletePocketItem: (params: DeletePocketItemParamsSchema) => DeletePocketItemOperationResultSchema
+  insertPocketItem: (params: InsertPocketItemParamsSchema) => InsertPocketItemOperationResultSchema
+  removePocketItem: (params: RemovePocketItemParamsSchema) => RemovePocketItemOperationResultSchema
+  deletePocketOpening: (params: DeletePocketOpeningParamsSchema) => DeletePocketOpeningOperationResultSchema
+  deleteBinding: (params: DeleteBindingParamsSchema) => DeleteBindingOperationResultSchema
+  deleteBindingField: (params: DeleteBindingFieldParamsSchema) => DeleteBindingFieldOperationResultSchema
+  deleteModelBindingFields: (
+    params: DeleteModelBindingFieldsParamsSchema,
+  ) => DeleteModelBindingFieldsOperationResultSchema
+  setCornerRadiusBinding: (params: SetCornerRadiusBindingParamsSchema) => SetCornerRadiusBindingOperationResultSchema
+  setDefaultPocketOpening: (params: SetDefaultPocketOpeningParamsSchema) => SetDefaultPocketOpeningOperationResultSchema
+  setStretchBinding: (params: SetStretchBindingParamsSchema) => SetStretchBindingOperationResultSchema
+  moveComponent: (params: MoveComponentParamsSchema) => MoveComponentOperationResultSchema
+  moveHole: (params: MoveHoleParamsSchema) => MoveHoleOperationResultSchema
+  moveStitchLine: (params: MoveStitchLineParamsSchema) => MoveStitchLineOperationResultSchema
+  updateComponent: (params: UpdateComponentParamsSchema) => UpdateComponentOperationResultSchema
+  updateHole: (params: UpdateHoleParamsSchema) => UpdateHoleOperationResultSchema
+  updateStitchLine: (params: UpdateStitchLineParamsSchema) => UpdateStitchLineOperationResultSchema
+  updatePocketItem: (params: UpdatePocketItemParamsSchema) => UpdatePocketItemOperationResultSchema
+  updatePocketOpening: (params: UpdatePocketOpeningParamsSchema) => UpdatePocketOpeningOperationResultSchema
+  flip: (params: FlipParamsSchema) => FlipOperationResultSchema
 }
 
 export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperationsOutput => {
@@ -167,313 +209,274 @@ export const useAssemblyOperations = (assemblyId: string): UseAssemblyOperations
   )
 
   const executeOperation = useCallback(
-    <Params>(operation: AssemblyOperationSchema<Params>, params: NoInfer<Params>): void => {
+    <Params, Result extends AssemblyOperationResultSchema>(
+      operation: AssemblyOperationSchema<Params, Result>,
+      params: NoInfer<Params>,
+    ): Result => {
       const currentProject = ensureProject(project)
       const currentAssembly = narrowers.assert.assembly(accessors.project(currentProject).subProject(assemblyId))
-      const updated = operation(createBaseOperationParams(currentProject, currentAssembly), params)
-      if (updated === currentAssembly) {
-        return
+      const result = operation(createBaseOperationParams(currentProject, currentAssembly), params)
+      if (result.assembly === currentAssembly) {
+        return result
       }
       recordChange(currentAssembly)
       setProject({
         ...currentProject,
-        subProjects: currentProject.subProjects.map((candidate) => (candidate.id === assemblyId ? updated : candidate)),
+        subProjects: currentProject.subProjects.map((candidate) =>
+          candidate.id === assemblyId ? result.assembly : candidate,
+        ),
       })
+      return result
     },
     [project, assemblyId, createBaseOperationParams, recordChange, setProject],
   )
 
   const executeThrottledOperation = useCallback(
-    <Params>(
-      operation: AssemblyOperationSchema<Params>,
+    <Params, Result extends AssemblyOperationResultSchema>(
+      operation: AssemblyOperationSchema<Params, Result>,
       params: NoInfer<Params>,
       throttleKey: AssemblyHistoryThrottleKeySchema,
-    ): void => {
+    ): Result => {
       const currentProject = ensureProject(project)
       const currentAssembly = narrowers.assert.assembly(accessors.project(currentProject).subProject(assemblyId))
-      const updated = operation(createBaseOperationParams(currentProject, currentAssembly), params)
-      if (updated === currentAssembly) {
-        return
+      const result = operation(createBaseOperationParams(currentProject, currentAssembly), params)
+      if (result.assembly === currentAssembly) {
+        return result
       }
       recordThrottledUpdate(throttleKey, currentAssembly)
       setProject({
         ...currentProject,
-        subProjects: currentProject.subProjects.map((candidate) => (candidate.id === assemblyId ? updated : candidate)),
+        subProjects: currentProject.subProjects.map((candidate) =>
+          candidate.id === assemblyId ? result.assembly : candidate,
+        ),
       })
+      return result
     },
     [project, assemblyId, createBaseOperationParams, recordThrottledUpdate, setProject],
   )
 
   const addComponent = useCallback(
-    (params: AddComponentParamsSchema): void => {
-      executeOperation(addComponentPure, params)
-    },
+    (params: AddComponentParamsSchema): AddComponentOperationResultSchema => executeOperation(addComponentPure, params),
     [executeOperation],
   )
 
   const addComponents = useCallback(
-    (params: AddComponentsParamsSchema): void => {
-      executeOperation(addComponentsPure, params)
-    },
+    (params: AddComponentsParamsSchema): AddComponentsOperationResultSchema =>
+      executeOperation(addComponentsPure, params),
     [executeOperation],
   )
 
   const addBinding = useCallback(
-    (params: AddBindingParamsSchema): void => {
-      executeOperation(addBindingPure, params)
-    },
+    (params: AddBindingParamsSchema): AddBindingOperationResultSchema => executeOperation(addBindingPure, params),
     [executeOperation],
   )
 
   const addBindings = useCallback(
-    (params: AddBindingsParamsSchema): void => {
-      executeOperation(addBindingsPure, params)
-    },
+    (params: AddBindingsParamsSchema): AddBindingsOperationResultSchema => executeOperation(addBindingsPure, params),
     [executeOperation],
   )
 
   const addBindingFields = useCallback(
-    (params: AddBindingFieldsParamsSchema): void => {
-      executeOperation(addBindingFieldsPure, params)
-    },
+    (params: AddBindingFieldsParamsSchema): AddBindingFieldsOperationResultSchema =>
+      executeOperation(addBindingFieldsPure, params),
     [executeOperation],
   )
 
   const editBindings = useCallback(
-    (params: EditBindingsParamsSchema): void => {
-      executeOperation(editBindingsPure, params)
-    },
+    (params: EditBindingsParamsSchema): EditBindingsOperationResultSchema => executeOperation(editBindingsPure, params),
     [executeOperation],
   )
 
   const addHole = useCallback(
-    (params: AddHoleParamsSchema): void => {
-      executeOperation(addHolePure, params)
-    },
+    (params: AddHoleParamsSchema): AddHoleOperationResultSchema => executeOperation(addHolePure, params),
     [executeOperation],
   )
 
   const addPocketItem = useCallback(
-    (params: AddPocketItemParamsSchema): void => {
-      executeOperation(addPocketItemPure, params)
-    },
+    (params: AddPocketItemParamsSchema): AddPocketItemOperationResultSchema =>
+      executeOperation(addPocketItemPure, params),
     [executeOperation],
   )
 
   const addPocketOpening = useCallback(
-    (params: AddPocketOpeningParamsSchema): void => {
-      executeOperation(addPocketOpeningPure, params)
-    },
+    (params: AddPocketOpeningParamsSchema): AddPocketOpeningOperationResultSchema =>
+      executeOperation(addPocketOpeningPure, params),
     [executeOperation],
   )
 
   const addStitchLine = useCallback(
-    (params: AddStitchLineParamsSchema): void => {
-      executeOperation(addStitchLinePure, params)
-    },
+    (params: AddStitchLineParamsSchema): AddStitchLineOperationResultSchema =>
+      executeOperation(addStitchLinePure, params),
     [executeOperation],
   )
 
   const cloneComponent = useCallback(
-    (params: CloneComponentParamsSchema): void => {
-      executeOperation(cloneComponentPure, params)
-    },
+    (params: CloneComponentParamsSchema): CloneComponentOperationResultSchema =>
+      executeOperation(cloneComponentPure, params),
     [executeOperation],
   )
 
   const cloneHole = useCallback(
-    (params: CloneHoleParamsSchema): void => {
-      executeOperation(cloneHolePure, params)
-    },
+    (params: CloneHoleParamsSchema): CloneHoleOperationResultSchema => executeOperation(cloneHolePure, params),
     [executeOperation],
   )
 
   const cloneStitchLine = useCallback(
-    (params: CloneStitchLineParamsSchema): void => {
-      executeOperation(cloneStitchLinePure, params)
-    },
+    (params: CloneStitchLineParamsSchema): CloneStitchLineOperationResultSchema =>
+      executeOperation(cloneStitchLinePure, params),
     [executeOperation],
   )
 
   const clonePocketItem = useCallback(
-    (params: ClonePocketItemParamsSchema): void => {
-      executeOperation(clonePocketItemPure, params)
-    },
+    (params: ClonePocketItemParamsSchema): ClonePocketItemOperationResultSchema =>
+      executeOperation(clonePocketItemPure, params),
     [executeOperation],
   )
 
   const rotatePocketItem = useCallback(
-    (params: RotatePocketItemParamsSchema): void => {
-      executeOperation(rotatePocketItemPure, params)
-    },
+    (params: RotatePocketItemParamsSchema): RotatePocketItemOperationResultSchema =>
+      executeOperation(rotatePocketItemPure, params),
     [executeOperation],
   )
 
   const clonePocketOpening = useCallback(
-    (params: ClonePocketOpeningParamsSchema): void => {
-      executeOperation(clonePocketOpeningPure, params)
-    },
+    (params: ClonePocketOpeningParamsSchema): ClonePocketOpeningOperationResultSchema =>
+      executeOperation(clonePocketOpeningPure, params),
     [executeOperation],
   )
 
   const deleteComponent = useCallback(
-    (params: DeleteComponentParamsSchema): void => {
-      executeOperation(deleteComponentPure, params)
-    },
+    (params: DeleteComponentParamsSchema): DeleteComponentOperationResultSchema =>
+      executeOperation(deleteComponentPure, params),
     [executeOperation],
   )
 
   const deleteHole = useCallback(
-    (params: DeleteHoleParamsSchema): void => {
-      executeOperation(deleteHolePure, params)
-    },
+    (params: DeleteHoleParamsSchema): DeleteHoleOperationResultSchema => executeOperation(deleteHolePure, params),
     [executeOperation],
   )
 
   const deleteStitchLine = useCallback(
-    (params: DeleteStitchLineParamsSchema): void => {
-      executeOperation(deleteStitchLinePure, params)
-    },
+    (params: DeleteStitchLineParamsSchema): DeleteStitchLineOperationResultSchema =>
+      executeOperation(deleteStitchLinePure, params),
     [executeOperation],
   )
 
   const deletePocketItem = useCallback(
-    (params: DeletePocketItemParamsSchema): void => {
-      executeOperation(deletePocketItemPure, params)
-    },
+    (params: DeletePocketItemParamsSchema): DeletePocketItemOperationResultSchema =>
+      executeOperation(deletePocketItemPure, params),
     [executeOperation],
   )
 
   const insertPocketItem = useCallback(
-    (params: InsertPocketItemParamsSchema): void => {
-      executeOperation(insertPocketItemPure, params)
-    },
+    (params: InsertPocketItemParamsSchema): InsertPocketItemOperationResultSchema =>
+      executeOperation(insertPocketItemPure, params),
     [executeOperation],
   )
 
   const removePocketItem = useCallback(
-    (params: RemovePocketItemParamsSchema): void => {
-      executeOperation(removePocketItemPure, params)
-    },
+    (params: RemovePocketItemParamsSchema): RemovePocketItemOperationResultSchema =>
+      executeOperation(removePocketItemPure, params),
     [executeOperation],
   )
 
   const deletePocketOpening = useCallback(
-    (params: DeletePocketOpeningParamsSchema): void => {
-      executeOperation(deletePocketOpeningPure, params)
-    },
+    (params: DeletePocketOpeningParamsSchema): DeletePocketOpeningOperationResultSchema =>
+      executeOperation(deletePocketOpeningPure, params),
     [executeOperation],
   )
 
   const deleteBinding = useCallback(
-    (params: DeleteBindingParamsSchema): void => {
-      executeOperation(deleteBindingPure, params)
-    },
+    (params: DeleteBindingParamsSchema): DeleteBindingOperationResultSchema =>
+      executeOperation(deleteBindingPure, params),
     [executeOperation],
   )
 
   const deleteBindingField = useCallback(
-    (params: DeleteBindingFieldParamsSchema): void => {
-      executeOperation(deleteBindingFieldPure, params)
-    },
+    (params: DeleteBindingFieldParamsSchema): DeleteBindingFieldOperationResultSchema =>
+      executeOperation(deleteBindingFieldPure, params),
     [executeOperation],
   )
 
   const deleteModelBindingFields = useCallback(
-    (params: DeleteModelBindingFieldsParamsSchema): void => {
-      executeOperation(deleteModelBindingFieldsPure, params)
-    },
+    (params: DeleteModelBindingFieldsParamsSchema): DeleteModelBindingFieldsOperationResultSchema =>
+      executeOperation(deleteModelBindingFieldsPure, params),
     [executeOperation],
   )
 
   const setCornerRadiusBinding = useCallback(
-    (params: SetCornerRadiusBindingParamsSchema): void => {
-      executeOperation(setCornerRadiusBindingPure, params)
-    },
+    (params: SetCornerRadiusBindingParamsSchema): SetCornerRadiusBindingOperationResultSchema =>
+      executeOperation(setCornerRadiusBindingPure, params),
     [executeOperation],
   )
 
   const setStretchBinding = useCallback(
-    (params: SetStretchBindingParamsSchema): void => {
-      executeOperation(setStretchBindingPure, params)
-    },
+    (params: SetStretchBindingParamsSchema): SetStretchBindingOperationResultSchema =>
+      executeOperation(setStretchBindingPure, params),
     [executeOperation],
   )
 
   const attachPocketOpening = useCallback(
-    (params: AttachPocketOpeningParamsSchema): void => {
-      executeOperation(attachPocketOpeningPure, params)
-    },
+    (params: AttachPocketOpeningParamsSchema): AttachPocketOpeningOperationResultSchema =>
+      executeOperation(attachPocketOpeningPure, params),
     [executeOperation],
   )
 
   const setDefaultPocketOpening = useCallback(
-    (params: SetDefaultPocketOpeningParamsSchema): void => {
-      executeOperation(setDefaultPocketOpeningPure, params)
-    },
+    (params: SetDefaultPocketOpeningParamsSchema): SetDefaultPocketOpeningOperationResultSchema =>
+      executeOperation(setDefaultPocketOpeningPure, params),
     [executeOperation],
   )
 
   const moveComponent = useCallback(
-    (params: MoveComponentParamsSchema): void => {
-      executeOperation(moveComponentPure, params)
-    },
+    (params: MoveComponentParamsSchema): MoveComponentOperationResultSchema =>
+      executeOperation(moveComponentPure, params),
     [executeOperation],
   )
 
   const moveHole = useCallback(
-    (params: MoveHoleParamsSchema): void => {
-      executeOperation(moveHolePure, params)
-    },
+    (params: MoveHoleParamsSchema): MoveHoleOperationResultSchema => executeOperation(moveHolePure, params),
     [executeOperation],
   )
 
   const moveStitchLine = useCallback(
-    (params: MoveStitchLineParamsSchema): void => {
-      executeOperation(moveStitchLinePure, params)
-    },
+    (params: MoveStitchLineParamsSchema): MoveStitchLineOperationResultSchema =>
+      executeOperation(moveStitchLinePure, params),
     [executeOperation],
   )
 
   const updateComponent = useCallback(
-    (params: UpdateComponentParamsSchema): void => {
-      executeThrottledOperation(updateComponentPure, params, `component:${params.component.id}`)
-    },
+    (params: UpdateComponentParamsSchema): UpdateComponentOperationResultSchema =>
+      executeThrottledOperation(updateComponentPure, params, `component:${params.component.id}`),
     [executeThrottledOperation],
   )
 
   const updateHole = useCallback(
-    (params: UpdateHoleParamsSchema): void => {
-      executeThrottledOperation(updateHolePure, params, `hole:${params.hole.id}`)
-    },
+    (params: UpdateHoleParamsSchema): UpdateHoleOperationResultSchema =>
+      executeThrottledOperation(updateHolePure, params, `hole:${params.hole.id}`),
     [executeThrottledOperation],
   )
 
   const updateStitchLine = useCallback(
-    (params: UpdateStitchLineParamsSchema): void => {
-      executeThrottledOperation(updateStitchLinePure, params, `stitch-line:${params.stitchLine.id}`)
-    },
+    (params: UpdateStitchLineParamsSchema): UpdateStitchLineOperationResultSchema =>
+      executeThrottledOperation(updateStitchLinePure, params, `stitch-line:${params.stitchLine.id}`),
     [executeThrottledOperation],
   )
 
   const updatePocketItem = useCallback(
-    (params: UpdatePocketItemParamsSchema): void => {
-      executeThrottledOperation(updatePocketItemPure, params, `pocket-item:${params.pocketItem.id}`)
-    },
+    (params: UpdatePocketItemParamsSchema): UpdatePocketItemOperationResultSchema =>
+      executeThrottledOperation(updatePocketItemPure, params, `pocket-item:${params.pocketItem.id}`),
     [executeThrottledOperation],
   )
 
   const updatePocketOpening = useCallback(
-    (params: UpdatePocketOpeningParamsSchema): void => {
-      executeThrottledOperation(updatePocketOpeningPure, params, `opening:${params.opening.id}`)
-    },
+    (params: UpdatePocketOpeningParamsSchema): UpdatePocketOpeningOperationResultSchema =>
+      executeThrottledOperation(updatePocketOpeningPure, params, `opening:${params.opening.id}`),
     [executeThrottledOperation],
   )
 
   const flip = useCallback(
-    (params: FlipParamsSchema): void => {
-      executeOperation(flipPure, params)
-    },
+    (params: FlipParamsSchema): FlipOperationResultSchema => executeOperation(flipPure, params),
     [executeOperation],
   )
 

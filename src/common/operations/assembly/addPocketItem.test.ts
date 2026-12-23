@@ -34,11 +34,12 @@ describe('addPocketItem', () => {
       components: [d.frontPocket({ id: 'pocket', itemIds: ['existing'] })],
     })
     const snapshot = structuredClone(source)
-    const result = addPocketItem(createBaseOperationParams(source), params)
+    const { assembly: result, pocketItemId } = addPocketItem(createBaseOperationParams(source), params)
     const created = accessors
       .assembly(result)
       .pocketItem.pocketItems()
       .find((item) => item.id !== existing.id)!
+    expect(pocketItemId).toBe(created.id)
     expect(created).toEqual({
       ...existing,
       id: expect.stringMatching(/^pocket-item-/),
@@ -48,7 +49,7 @@ describe('addPocketItem', () => {
     expect(result.components).toBe(source.components)
     expect(accessors.assembly(result).component.frontPocket('pocket').itemIds).toEqual(['existing'])
     expect(source).toEqual(snapshot)
-    const second = addPocketItem(createBaseOperationParams(result), params)
+    const second = addPocketItem(createBaseOperationParams(result), params).assembly
     const items = accessors.assembly(second).pocketItem.pocketItems()
     expect(items.map((item) => item.name)).toEqual(['EUR (landscape) 1', 'EUR (landscape) 2', 'EUR (landscape) 3'])
     expect(new Set(items.map((item) => item.id)).size).toBe(3)
@@ -60,7 +61,7 @@ describe('addPocketItem', () => {
     const base = createBaseOperationParams(source, {
       project: d.project({ id: 'project', subProjects: [source, other] }),
     })
-    const result = addPocketItem(base, { ...params, color: undefined })
+    const result = addPocketItem(base, { ...params, color: undefined }).assembly
     const [created] = accessors.assembly(result).pocketItem.pocketItems()
     expect(created.name).toBe('EUR (landscape) 1')
     expect(created).not.toHaveProperty('color')
@@ -78,7 +79,7 @@ describe('addPocketItem', () => {
     const result = addPocketItem(createBaseOperationParams(source), {
       template: pocketItemTemplates.custom,
       orientation: 'portrait',
-    })
+    }).assembly
     const created = accessors
       .assembly(result)
       .pocketItem.pocketItems()

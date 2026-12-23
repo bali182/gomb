@@ -37,7 +37,13 @@ export const BindingFieldList: FC<BindingFieldListProps> = ({ binding }) => {
   return (
     <VStack align="stretch" gap="2">
       {Array.from(groups, ([name, fields]) => (
-        <BindingFieldGroup key={name} bindingId={binding.id} name={name} fields={fields} />
+        <BindingFieldGroup
+          key={name}
+          bindingId={binding.id}
+          name={name}
+          fields={fields}
+          canDelete={binding.fields.length > 1}
+        />
       ))}
     </VStack>
   )
@@ -47,9 +53,10 @@ type BindingFieldGroupProps = {
   bindingId: string
   name: BindingFieldNameSchema
   fields: BindingFieldSchema[]
+  canDelete: boolean
 }
 
-const BindingFieldGroup: FC<BindingFieldGroupProps> = ({ bindingId, name, fields }) => {
+const BindingFieldGroup: FC<BindingFieldGroupProps> = ({ bindingId, name, fields, canDelete }) => {
   const { t } = useTranslation()
 
   return (
@@ -62,7 +69,7 @@ const BindingFieldGroup: FC<BindingFieldGroupProps> = ({ bindingId, name, fields
       </HStack>
       <BindingLinkedList gap={1} iconSize={3} connectorWidth={3.5}>
         {fields.map((field) => (
-          <BindingFieldBinding key={field.id} bindingId={bindingId} field={field} />
+          <BindingFieldBinding key={field.id} bindingId={bindingId} field={field} canDelete={canDelete} />
         ))}
       </BindingLinkedList>
     </VStack>
@@ -72,9 +79,10 @@ const BindingFieldGroup: FC<BindingFieldGroupProps> = ({ bindingId, name, fields
 type BindingFieldBindingProps = {
   bindingId: string
   field: BindingFieldSchema
+  canDelete: boolean
 }
 
-const BindingFieldBinding: FC<BindingFieldBindingProps> = ({ bindingId, field }) => {
+const BindingFieldBinding: FC<BindingFieldBindingProps> = ({ bindingId, field, canDelete }) => {
   const { assembly, accessor, isComputing } = useAssembly()
   const { deleteBindingField } = useAssemblyOperations(assembly.id)
   const model = accessor.optional.binding.model(field)
@@ -101,9 +109,18 @@ const BindingFieldBinding: FC<BindingFieldBindingProps> = ({ bindingId, field })
           ))}
         </Breadcrumb.List>
       </Breadcrumb.Root>
-      <EditorIconButton readOnly={isComputing} size="2xs" variant="ghost" flexShrink="0" onClick={handleDelete}>
-        <PiTrash />
-      </EditorIconButton>
+      {canDelete && (
+        <EditorIconButton
+          readOnly={isComputing}
+          size="2xs"
+          variant="ghost"
+          colorPalette="red"
+          flexShrink="0"
+          onClick={handleDelete}
+        >
+          <PiTrash />
+        </EditorIconButton>
+      )}
     </HStack>
   )
 }

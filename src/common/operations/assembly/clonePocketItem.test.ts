@@ -31,12 +31,13 @@ describe('clonePocketItem', () => {
   it('copies the item under a free assembly ID and a unique name without changing pocket references', () => {
     const source = fixture()
     const snapshot = structuredClone(source)
-    const result = clonePocketItem(createBaseOperationParams(source), { id: item.id })
+    const { assembly: result, pocketItemId } = clonePocketItem(createBaseOperationParams(source), { id: item.id })
     const sourceIds = getAssemblyIds(source)
     const accessor = accessors.assembly(result)
     const copies = accessor.pocketItem.pocketItems().filter((candidate) => !sourceIds.has(candidate.id))
 
     expect(copies).toHaveLength(1)
+    expect(pocketItemId).toBe(copies[0].id)
     expect(copies[0]).toEqual({ ...item, id: expect.stringMatching(/^pocket-item-/), name: 'Card 3' })
     expect(accessor.pocketItem.byId(item.id)).toBe(item)
     expect(result.components).toBe(source.components)
@@ -47,6 +48,6 @@ describe('clonePocketItem', () => {
 
   it('returns the original assembly when the source item is missing', () => {
     const source = fixture()
-    expect(clonePocketItem(createBaseOperationParams(source), { id: 'missing' })).toBe(source)
+    expect(clonePocketItem(createBaseOperationParams(source), { id: 'missing' }).assembly).toBe(source)
   })
 })

@@ -41,7 +41,7 @@ describe('model creation in add operations', () => {
     const base = createBaseOperationParams(source)
     base.settings.edit.addBaseColor = addBaseColor
     base.project.colorSettings.leatherColor = 'blue'
-    const result = addComponent(base, { parentId: 'root-front', type: 'panel', position: 'end' })
+    const result = addComponent(base, { parentId: 'root-front', type: 'panel', position: 'end' }).assembly
     const added =
       result.components[
         accessors.assembly(result).component.childIds(accessors.assembly(result).component.rootPanel().frontFaceId)[
@@ -57,7 +57,7 @@ describe('model creation in add operations', () => {
     const base = createBaseOperationParams(source)
     base.settings.edit.addBaseColor = true
     base.project.colorSettings.leatherColor = 'blue'
-    const result = addComponent(base, { parentId: 'root-front', type: 'panel', position: 'end', color: 'red' })
+    const result = addComponent(base, { parentId: 'root-front', type: 'panel', position: 'end', color: 'red' }).assembly
     expect(
       narrowers.assert.panel(
         result.components[
@@ -75,8 +75,8 @@ describe('model creation in add operations', () => {
     const snapshot = structuredClone(source)
     const modelFactory = createFactory()
     const params = { type: 'panel' as const, parentId: 'root-front', position: 'end' as const }
-    const first = addComponent(createBaseOperationParams(source, { readonlyFactory: modelFactory }), params)
-    const second = addComponent(createBaseOperationParams(first, { readonlyFactory: modelFactory }), params)
+    const first = addComponent(createBaseOperationParams(source, { readonlyFactory: modelFactory }), params).assembly
+    const second = addComponent(createBaseOperationParams(first, { readonlyFactory: modelFactory }), params).assembly
     const firstId = accessors
       .assembly(first)
       .component.childIds(accessors.assembly(first).component.rootPanel().frontFaceId)[
@@ -107,7 +107,7 @@ describe('model creation in add operations', () => {
       type: 't-pocket',
       position: 'end',
       color: 'red',
-    })
+    }).assembly
     const pocket = accessors
       .assembly(result)
       .component.tPocket(accessors.assembly(result).component.childIds('cluster')[0])
@@ -125,12 +125,15 @@ describe('model creation in add operations', () => {
     const modelFactory = createFactory()
     const createComponent = vi.spyOn(modelFactory, 'createComponent')
     const params = { parentId: 'root-front', type: 'panel' as const, position: -1 }
-    expect(addComponent(createBaseOperationParams(source, { readonlyFactory: modelFactory }), params)).toBe(source)
-    expect(() =>
-      addComponent(createBaseOperationParams(source, { readonlyFactory: modelFactory }), {
-        ...params,
-        parentId: 'missing',
-      }),
+    expect(addComponent(createBaseOperationParams(source, { readonlyFactory: modelFactory }), params).assembly).toBe(
+      source,
+    )
+    expect(
+      () =>
+        addComponent(createBaseOperationParams(source, { readonlyFactory: modelFactory }), {
+          ...params,
+          parentId: 'missing',
+        }).assembly,
     ).toThrow('Missing parent')
     expect(createComponent).not.toHaveBeenCalled()
   })
@@ -140,8 +143,11 @@ describe('model creation in add operations', () => {
     const snapshot = structuredClone(source)
     const modelFactory = createFactory()
     const createHole = vi.spyOn(modelFactory, 'createHole')
-    const result = addHole(createBaseOperationParams(source, { readonlyFactory: modelFactory }), { targetId: 'panel' })
+    const { assembly: result, holeId } = addHole(createBaseOperationParams(source, { readonlyFactory: modelFactory }), {
+      targetId: 'panel',
+    })
     expect(result.holes[result.holes.length - 1]).toMatchObject({ componentId: 'panel', name: 'Hole 2' })
+    expect(holeId).toBe(result.holes[result.holes.length - 1].id)
     expect(createHole).toHaveBeenCalledWith(expect.objectContaining({ forbiddenIds: getAssemblyIds(source) }))
     expect(source).toEqual(snapshot)
   })
@@ -150,9 +156,9 @@ describe('model creation in add operations', () => {
     const source = fixture()
     const modelFactory = createFactory()
     const createHole = vi.spyOn(modelFactory, 'createHole')
-    expect(addHole(createBaseOperationParams(source, { readonlyFactory: modelFactory }), { targetId: 'cluster' })).toBe(
-      source,
-    )
+    expect(
+      addHole(createBaseOperationParams(source, { readonlyFactory: modelFactory }), { targetId: 'cluster' }).assembly,
+    ).toBe(source)
     expect(createHole).not.toHaveBeenCalled()
   })
 
@@ -160,10 +166,14 @@ describe('model creation in add operations', () => {
     const source = fixture()
     const snapshot = structuredClone(source)
     const modelFactory = createFactory()
-    const result = addStitchLine(createBaseOperationParams(source, { readonlyFactory: modelFactory }), {
-      targetId: 'hole',
-      targetType: 'hole',
-    })
+    const { assembly: result, stitchLineId } = addStitchLine(
+      createBaseOperationParams(source, { readonlyFactory: modelFactory }),
+      {
+        targetId: 'hole',
+        targetType: 'hole',
+      },
+    )
+    expect(stitchLineId).toBe(result.stitchLines[result.stitchLines.length - 1].id)
     expect(result.stitchLines[result.stitchLines.length - 1]).toMatchObject({
       ...defaultComponentBoundsStitchLine,
       type: 'component-bounds-stitch-line',
@@ -193,7 +203,7 @@ describe('model creation in add operations', () => {
           type: 'component-bounds-stitch-line',
           targetId,
           targetType: 'component',
-        })
+        }).assembly
         expect(result.stitchLines[result.stitchLines.length - 1]).toMatchObject({
           type: 'component-bounds-stitch-line',
           targetId,
@@ -218,7 +228,7 @@ describe('model creation in add operations', () => {
       type: 'component-bounds-stitch-line',
       targetType: 'component',
       targetId,
-    })
+    }).assembly
     expect(result.stitchLines[result.stitchLines.length - 1]).toMatchObject(defaultComponentBoundsStitchLine)
   })
 
@@ -236,7 +246,7 @@ describe('model creation in add operations', () => {
     const result = addStitchLine(createBaseOperationParams(source, { readonlyFactory: createFactory() }), {
       targetType: 'hole',
       targetId: 'hole',
-    })
+    }).assembly
     expect(result.stitchLines[result.stitchLines.length - 1]).toMatchObject(defaultComponentBoundsStitchLine)
   })
 
@@ -255,7 +265,7 @@ describe('model creation in add operations', () => {
       type: 't-pocket-stitch-line',
       targetType: 'component',
       targetId,
-    })
+    }).assembly
     expect(result.stitchLines[result.stitchLines.length - 1]).toEqual({
       ...defaultTPocketStitchLine,
       type: 't-pocket-stitch-line',
@@ -269,28 +279,54 @@ describe('model creation in add operations', () => {
   it('adds an opening using the current names without changing the default reference', () => {
     const source = fixture()
     const snapshot = structuredClone(source)
-    const result = addPocketOpening(createBaseOperationParams(source, { readonlyFactory: createFactory() }), {
-      type: 'straight',
-    })
+    const { assembly: result, pocketOpeningId } = addPocketOpening(
+      createBaseOperationParams(source, { readonlyFactory: createFactory() }),
+      {
+        type: 'straight',
+      },
+    )
     const added = Object.values(result.pocketOpenings).find(
       (opening) => !Object.prototype.hasOwnProperty.call(source.pocketOpenings, opening.id),
     )
     expect(added).toMatchObject({ type: 'straight', name: 'Straight 3' })
+    expect(pocketOpeningId).toBe(added?.id)
     expect(result.defaultPocketOpening).toBe(source.defaultPocketOpening)
     expect(source).toEqual(snapshot)
   })
 
-  it('creates an empty binding without changing the source', () => {
+  it('creates a binding with its first field without changing the source', () => {
     const source = fixture()
     const snapshot = structuredClone(source)
-    const result = addBinding(createBaseOperationParams(source, { readonlyFactory: createFactory() }), {
+    const {
+      assembly: result,
+      bindingId,
+      bindingFieldId,
+    } = addBinding(createBaseOperationParams(source, { readonlyFactory: createFactory() }), {
       type: 'equal-binding',
+      field: { type: 'root-panel-binding-field', modelId: 'root', field: 'width' },
     })
     const binding = Object.values(result.bindings)[0]
-    expect(binding).toMatchObject({ type: 'equal-binding', fields: [] })
+    expect(bindingId).toBe(binding.id)
+    expect(bindingFieldId).toBe(binding.fields[0].id)
+    expect(binding).toMatchObject({
+      type: 'equal-binding',
+      fields: [{ type: 'root-panel-binding-field', modelId: 'root', field: 'width' }],
+    })
     expect(binding.id).toMatch(/^equal-binding-/)
     expect(source).toEqual(snapshot)
     expect(source.bindings).toEqual({})
+  })
+
+  it('leaves the assembly unchanged if the first binding field is invalid', () => {
+    const source = fixture()
+    const result = addBinding(createBaseOperationParams(source, { readonlyFactory: createFactory() }), {
+      type: 'equal-binding',
+      field: { type: 'root-panel-binding-field', modelId: 'missing', field: 'width' },
+    })
+    expect(result.assembly).toBe(source)
+    expect(result.bindingId).toBeUndefined()
+    expect(result.bindingFieldId).toBeUndefined()
+    expect(result.assembly.bindings).toEqual({})
   })
 
   it('adds and returns the new subproject while preserving the project snapshot', () => {

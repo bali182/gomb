@@ -43,7 +43,7 @@ describe('insertPocketItem', () => {
       id: 'shared',
       componentId: 'front',
       beforeItemId: 'last',
-    })
+    }).assembly
     expect(accessors.assembly(result).component.frontPocket('front').itemIds).toEqual(['first', 'shared', 'last'])
     expect(result.components.back).toBe(source.components.back)
     expect(result.pocketItems).toBe(source.pocketItems)
@@ -54,7 +54,7 @@ describe('insertPocketItem', () => {
     const result = insertPocketItem(createBaseOperationParams(fixture()), {
       id: 'shared',
       componentId: 'front',
-    })
+    }).assembly
     expect(accessors.assembly(result).component.frontPocket('front').itemIds).toEqual(['first', 'last', 'shared'])
   })
 
@@ -63,17 +63,23 @@ describe('insertPocketItem', () => {
       id: 'last',
       componentId: 'front',
       beforeItemId: 'first',
-    })
+    }).assembly
     expect(accessors.assembly(result).component.frontPocket('front').itemIds).toEqual(['last', 'first'])
   })
 
   it('appends or reorders the item in every descendant pocket while preserving unrelated pockets', () => {
     const source = fixture()
-    const result = insertPocketItem(createBaseOperationParams(source), {
+    const {
+      assembly: result,
+      pocketItemId,
+      componentIds,
+    } = insertPocketItem(createBaseOperationParams(source), {
       id: 'last',
       componentId: 'panel',
       beforeItemId: 'shared',
     })
+    expect(pocketItemId).toBe('last')
+    expect(componentIds).toEqual(['nested-front'])
     const accessor = accessors.assembly(result)
     expect(accessor.component.pocket('front').itemIds).toEqual(['first', 'last'])
     expect(accessor.component.pocket('nested-front').itemIds).toEqual(['shared', 'last'])
@@ -86,7 +92,7 @@ describe('insertPocketItem', () => {
 
   it('inserts a missing item at the end of each targeted list and keeps the existing source reference', () => {
     const source = fixture()
-    const result = insertPocketItem(createBaseOperationParams(source), { id: 'shared', componentId: 'panel' })
+    const result = insertPocketItem(createBaseOperationParams(source), { id: 'shared', componentId: 'panel' }).assembly
     const accessor = accessors.assembly(result)
     expect(accessor.component.pocket('front').itemIds).toEqual(['first', 'last', 'shared'])
     expect(accessor.component.pocket('nested-front').itemIds).toEqual(['last', 'shared'])
@@ -98,7 +104,7 @@ describe('insertPocketItem', () => {
 
   it('updates only the direct target when the selected pocket itself contains descendant pockets', () => {
     const source = fixture()
-    const result = insertPocketItem(createBaseOperationParams(source), { id: 'shared', componentId: 'front' })
+    const result = insertPocketItem(createBaseOperationParams(source), { id: 'shared', componentId: 'front' }).assembly
     expect(accessors.assembly(result).component.pocket('front').itemIds).toEqual(['first', 'last', 'shared'])
     expect(result.components['nested-t']).toBe(source.components['nested-t'])
   })
@@ -106,8 +112,10 @@ describe('insertPocketItem', () => {
   it('returns the original assembly when the item is already last in every target pocket', () => {
     const source = fixture()
     const base = createBaseOperationParams(source)
-    const result = insertPocketItem(base, { id: 'shared', componentId: 'panel' })
-    expect(insertPocketItem({ ...base, assembly: result }, { id: 'shared', componentId: 'panel' })).toBe(result)
+    const result = insertPocketItem(base, { id: 'shared', componentId: 'panel' }).assembly
+    expect(insertPocketItem({ ...base, assembly: result }, { id: 'shared', componentId: 'panel' }).assembly).toBe(
+      result,
+    )
   })
 
   it.each([
@@ -122,7 +130,7 @@ describe('insertPocketItem', () => {
     'returns the original assembly for an invalid or unchanged insertion: $id, $componentId, $beforeItemId',
     (params) => {
       const source = fixture()
-      expect(insertPocketItem(createBaseOperationParams(source), params)).toBe(source)
+      expect(insertPocketItem(createBaseOperationParams(source), params).assembly).toBe(source)
     },
   )
 })

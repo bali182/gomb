@@ -42,9 +42,13 @@ describe('cloneStitchLine', () => {
       ],
     })
     const snapshot = structuredClone(source)
-    const result = cloneStitchLine(createBaseOperationParams(source, { name: nameGenerator }), { id: 'stitch' })
+    const { assembly: result, stitchLineId } = cloneStitchLine(
+      createBaseOperationParams(source, { name: nameGenerator }),
+      { id: 'stitch' },
+    )
     expect(result.stitchLines).toHaveLength(2)
     expect(result.stitchLines[0]).toBe(source.stitchLines[0])
+    expect(stitchLineId).toBe(result.stitchLines[1].id)
     expect(result.stitchLines[1]).toEqual({
       ...source.stitchLines[0],
       id: expect.stringMatching(/^component-bounds-stitch-line-/),
@@ -57,6 +61,8 @@ describe('cloneStitchLine', () => {
   })
   it('retains the source for an unknown stitch line', () => {
     const source = d.assembly({ id: 'sub', root: d.rootPanel({ id: 'root' }) })
-    expect(cloneStitchLine(createBaseOperationParams(source, { name: nameGenerator }), { id: 'missing' })).toBe(source)
+    expect(
+      cloneStitchLine(createBaseOperationParams(source, { name: nameGenerator }), { id: 'missing' }).assembly,
+    ).toBe(source)
   })
 })

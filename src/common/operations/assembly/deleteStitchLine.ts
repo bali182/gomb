@@ -1,12 +1,15 @@
-import type { BaseAssemblyOperationParamsSchema, DeleteStitchLineParamsSchema } from '../../schemas/operations'
-import { AssemblySchema } from '../../schemas/subProject'
+import type {
+  BaseAssemblyOperationParamsSchema,
+  DeleteStitchLineOperationResultSchema,
+  DeleteStitchLineParamsSchema,
+} from '../../schemas/operations'
 
 export const deleteStitchLine = (
   { assembly }: BaseAssemblyOperationParamsSchema,
   { id }: DeleteStitchLineParamsSchema,
-): AssemblySchema => {
-  return {
-    ...assembly,
-    stitchLines: assembly.stitchLines.filter((stitchLine) => stitchLine.id !== id),
-  }
+): DeleteStitchLineOperationResultSchema => {
+  const stitchLines = assembly.stitchLines.filter((stitchLine) => stitchLine.id !== id)
+  return stitchLines.length === assembly.stitchLines.length
+    ? { assembly, stitchLineId: undefined }
+    : { assembly: { ...assembly, stitchLines }, stitchLineId: id }
 }

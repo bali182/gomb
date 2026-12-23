@@ -53,7 +53,7 @@ describe('addBindingFields', () => {
     const result = addBindingFields(createBaseOperationParams(source, { readonlyFactory: modelFactory }), {
       bindingId: 'binding',
       fields: [input],
-    })
+    }).assembly
     expect(result).toBe(source)
     expect(result.bindings.binding.fields).toEqual([])
   })
@@ -61,7 +61,11 @@ describe('addBindingFields', () => {
   it('creates a batch through the factory and accepts compatible number fields across models', () => {
     const source = fixture()
     const snapshot = structuredClone(source)
-    const result = addBindingFields(createBaseOperationParams(source, { readonlyFactory: modelFactory }), {
+    const {
+      assembly: result,
+      bindingId,
+      bindingFieldIds,
+    } = addBindingFields(createBaseOperationParams(source, { readonlyFactory: modelFactory }), {
       bindingId: 'binding',
       fields: [
         { type: 'panel-binding-field', modelId: 'panel', field: 'width' },
@@ -69,6 +73,8 @@ describe('addBindingFields', () => {
       ],
     })
     expect(result.bindings.binding.fields).toHaveLength(2)
+    expect(bindingId).toBe('binding')
+    expect(bindingFieldIds).toEqual(result.bindings.binding.fields.map((field) => field.id))
     expect(new Set(result.bindings.binding.fields.map((field) => field.id)).size).toBe(2)
     const originalIds = getAssemblyIds(source)
     for (const field of result.bindings.binding.fields) {
@@ -92,13 +98,13 @@ describe('addBindingFields', () => {
       const source = addBindingFields(createBaseOperationParams(fixture(), { readonlyFactory: modelFactory }), {
         bindingId: 'binding',
         fields: [{ type: 'panel-binding-field', modelId: 'panel', field: 'width' }],
-      })
+      }).assembly
       const snapshot = structuredClone(source)
       expect(
         addBindingFields(createBaseOperationParams(source, { readonlyFactory: modelFactory }), {
           bindingId: 'binding',
           fields: [field],
-        }),
+        }).assembly,
       ).toBe(source)
       expect(source).toEqual(snapshot)
     },
@@ -108,11 +114,11 @@ describe('addBindingFields', () => {
     const source = addBindingFields(createBaseOperationParams(fixture(), { readonlyFactory: modelFactory }), {
       bindingId: 'binding',
       fields: [{ type: 'component-bounds-stitch-line-binding-field', modelId: 'first-stitch', field: 'stitchMargin' }],
-    })
+    }).assembly
     const result = addBindingFields(createBaseOperationParams(source, { readonlyFactory: modelFactory }), {
       bindingId: 'binding',
       fields: [{ type: 'component-bounds-stitch-line-binding-field', modelId: 'second-stitch', field: 'stitchMargin' }],
-    })
+    }).assembly
     expect(result.bindings.binding.fields).toHaveLength(2)
     expect(
       addBindingFields(createBaseOperationParams(source, { readonlyFactory: modelFactory }), {
@@ -125,7 +131,7 @@ describe('addBindingFields', () => {
           },
           { type: 'panel-binding-field', modelId: 'panel', field: 'height' },
         ],
-      }),
+      }).assembly,
     ).toBe(source)
   })
 
@@ -133,7 +139,7 @@ describe('addBindingFields', () => {
     const first = addBindingFields(createBaseOperationParams(fixture(), { readonlyFactory: modelFactory }), {
       bindingId: 'binding',
       fields: [{ type: 'panel-binding-field', modelId: 'panel', field: 'width' }],
-    })
+    }).assembly
     const source: AssemblySchema = {
       ...first,
       bindings: { ...first.bindings, other: { id: 'other', type: 'equal-binding', fields: [] } },
@@ -143,7 +149,7 @@ describe('addBindingFields', () => {
       addBindingFields(createBaseOperationParams(source, { readonlyFactory: modelFactory }), {
         bindingId: 'other',
         fields: [{ type: 'panel-binding-field', modelId: 'panel', field: 'width' }],
-      }),
+      }).assembly,
     ).toBe(source)
     expect(source).toEqual(snapshot)
   })
@@ -152,7 +158,7 @@ describe('addBindingFields', () => {
     const first = addBindingFields(createBaseOperationParams(fixture(), { readonlyFactory: modelFactory }), {
       bindingId: 'binding',
       fields: [{ type: 'panel-binding-field', modelId: 'panel', field: 'width' }],
-    })
+    }).assembly
     const source: AssemblySchema = {
       ...first,
       bindings: {
@@ -167,7 +173,7 @@ describe('addBindingFields', () => {
     const result = addBindingFields(createBaseOperationParams(source, { readonlyFactory: modelFactory }), {
       bindingId: 'other',
       fields: [{ type: 'panel-binding-field', modelId: 'panel', field: 'height' }],
-    })
+    }).assembly
     expect(result.bindings.other.fields).toHaveLength(2)
     expect(result.bindings.other.fields[1]).toMatchObject({ modelId: 'panel', field: 'height' })
     expect(result.bindings.binding).toBe(source.bindings.binding)
@@ -177,23 +183,27 @@ describe('addBindingFields', () => {
     const first = addBindingFields(createBaseOperationParams(fixture(), { readonlyFactory: modelFactory }), {
       bindingId: 'binding',
       fields: [{ type: 'panel-binding-field', modelId: 'panel', field: 'width' }],
-    })
+    }).assembly
     const source: AssemblySchema = {
       ...first,
       bindings: { ...first.bindings, other: { id: 'other', type: 'equal-binding', fields: [] } },
     }
     const snapshot = structuredClone(source)
-    const available =
+    const id = first.bindings.binding.fields[0].id
+    const removal =
       removed === 'field'
-        ? deleteBindingField(createBaseOperationParams(source), {
-            bindingId: 'binding',
-            id: first.bindings.binding.fields[0].id,
-          })
+        ? deleteBindingField(createBaseOperationParams(source), { bindingId: 'binding', id })
         : deleteBinding(createBaseOperationParams(source), { id: 'binding' })
-    const result = addBindingFields(createBaseOperationParams(available, { readonlyFactory: modelFactory }), {
+    expect(removal.bindingId).toBe('binding')
+    if ('bindingFieldId' in removal) {
+      expect(removal.bindingFieldId).toBe(id)
+    } else {
+      expect(removal.bindingFieldIds).toEqual([id])
+    }
+    const result = addBindingFields(createBaseOperationParams(removal.assembly, { readonlyFactory: modelFactory }), {
       bindingId: 'other',
       fields: [{ type: 'panel-binding-field', modelId: 'panel', field: 'width' }],
-    })
+    }).assembly
     expect(result.bindings.other.fields).toHaveLength(1)
     expect(result.bindings.other.fields[0]).toMatchObject({ modelId: 'panel', field: 'width' })
     expect(source).toEqual(snapshot)
@@ -205,7 +215,7 @@ describe('addBindingFields', () => {
       addBindingFields(createBaseOperationParams(source, { readonlyFactory: modelFactory }), {
         bindingId: 'missing',
         fields: [{ type: 'panel-binding-field', modelId: 'panel', field: 'width' }],
-      }),
+      }).assembly,
     ).toBe(source)
   })
 
@@ -222,7 +232,7 @@ describe('addBindingFields', () => {
         { type: 'panel-binding-field', modelId: 'panel', field: 'layoutOrientation' },
         { type: 'hole-binding-field', modelId: 'hole', field: 'height' },
       ],
-    })
+    }).assembly
     expect(result.bindings.binding.fields.map((field) => [field.modelId, field.field])).toEqual([
       ['panel', 'width'],
       ['hole', 'height'],
@@ -238,7 +248,7 @@ describe('addBindingFields', () => {
         { type: 'component-bounds-stitch-line-binding-field', modelId: 'second-stitch', field: 'stitchHoleLength' },
         { type: 'component-bounds-stitch-line-binding-field', modelId: 'second-stitch', field: 'stitchMargin' },
       ],
-    })
+    }).assembly
     expect(result.bindings.binding.fields.map((field) => field.field)).toEqual(['stitchMargin', 'stitchMargin'])
   })
 
@@ -248,7 +258,7 @@ describe('addBindingFields', () => {
       addBindingFields(createBaseOperationParams(source, { readonlyFactory: modelFactory }), {
         bindingId: 'binding',
         fields: [],
-      }),
+      }).assembly,
     ).toBe(source)
     expect(
       addBindingFields(createBaseOperationParams(source, { readonlyFactory: modelFactory }), {
@@ -257,7 +267,7 @@ describe('addBindingFields', () => {
           { type: 'panel-binding-field', modelId: 'missing', field: 'width' },
           { type: 'panel-binding-field', modelId: 'auto', field: 'width' },
         ],
-      }),
+      }).assembly,
     ).toBe(source)
   })
 })

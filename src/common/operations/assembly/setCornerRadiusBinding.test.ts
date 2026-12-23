@@ -55,13 +55,19 @@ describe('setCornerRadiusBinding', () => {
     const source = fixture()
     const snapshot = structuredClone(source)
     const sourceIds = getAssemblyIds(source)
-    const result = setCornerRadiusBinding(createBaseOperationParams(source), {
+    const creation = setCornerRadiusBinding(createBaseOperationParams(source), {
       modelId: 'panel',
       fields: ['bottomRightRadius', 'topLeftRadius'],
     })
+    const result = creation.assembly
     const bindings = Object.values(result.bindings)
     expect(bindings).toHaveLength(1)
     const binding = bindings[0]
+    expect(creation.createdBindingId).toBe(binding.id)
+    expect(creation.updatedBindingId).toBeUndefined()
+    expect(creation.deletedBindingId).toBeUndefined()
+    expect(creation.addedBindingFieldIds).toEqual(binding.fields.map((field) => field.id))
+    expect(creation.removedBindingFieldIds).toEqual([])
     expect(binding.fields.map((field) => field.field)).toEqual(['topLeftRadius', 'bottomRightRadius'])
     expect(binding.fields.every((field) => field.modelId === 'panel' && field.type === 'panel-binding-field')).toBe(
       true,
@@ -78,7 +84,7 @@ describe('setCornerRadiusBinding', () => {
     const result = setCornerRadiusBinding(createBaseOperationParams(source), {
       modelId: 'item',
       fields: CORNER_RADIUS_FIELD_ORDER,
-    })
+    }).assembly
 
     const bindings = Object.values(result.bindings)
     expect(bindings).toHaveLength(1)
@@ -87,11 +93,13 @@ describe('setCornerRadiusBinding', () => {
       bindings[0].fields.every((field) => field.type === 'pocket-item-binding-field' && field.modelId === 'item'),
     ).toBe(true)
 
-    const unbound = setCornerRadiusBinding(createBaseOperationParams(result), {
+    const removal = setCornerRadiusBinding(createBaseOperationParams(result), {
       modelId: 'item',
       fields: [],
     })
-    expect(unbound.bindings).toEqual({})
+    expect(removal.assembly.bindings).toEqual({})
+    expect(removal.deletedBindingId).toBe(bindings[0].id)
+    expect(removal.removedBindingFieldIds).toEqual(bindings[0].fields.map((field) => field.id))
   })
 
   it('changes the existing binding while retaining its id and surviving field ids', () => {
@@ -106,7 +114,7 @@ describe('setCornerRadiusBinding', () => {
     const result = setCornerRadiusBinding(createBaseOperationParams(source), {
       modelId: 'panel',
       fields: ['bottomRightRadius', 'topLeftRadius', 'bottomLeftRadius'],
-    })
+    }).assembly
     expect(Object.keys(result.bindings)).toEqual(['radius', 'width'])
     expect(result.bindings.radius.fields.map((field) => field.field)).toEqual([
       'topLeftRadius',
@@ -123,7 +131,7 @@ describe('setCornerRadiusBinding', () => {
     const result = setCornerRadiusBinding(createBaseOperationParams(source), {
       modelId: 'panel',
       fields: ['bottomRightRadius', 'bottomLeftRadius', 'topRightRadius', 'topLeftRadius', 'topLeftRadius'],
-    })
+    }).assembly
     expect(Object.values(result.bindings)[0].fields.map((field) => field.field)).toEqual(CORNER_RADIUS_FIELD_ORDER)
   })
 
@@ -131,7 +139,7 @@ describe('setCornerRadiusBinding', () => {
   it.each(emptySelections)('deletes the internal binding for selection %j', (...fields) => {
     const source = fixture({ radius: pair('radius', CORNER_RADIUS_FIELD_ORDER) })
     const snapshot = structuredClone(source)
-    const result = setCornerRadiusBinding(createBaseOperationParams(source), { modelId: 'panel', fields })
+    const result = setCornerRadiusBinding(createBaseOperationParams(source), { modelId: 'panel', fields }).assembly
     expect(result.bindings).toEqual({})
     expect(source).toEqual(snapshot)
   })
@@ -142,11 +150,13 @@ describe('setCornerRadiusBinding', () => {
       setCornerRadiusBinding(createBaseOperationParams(source), {
         modelId: 'panel',
         fields: ['bottomRightRadius', 'topLeftRadius'],
-      }),
+      }).assembly,
     ).toBe(source)
     const unbound = fixture()
     for (const fields of emptySelections) {
-      expect(setCornerRadiusBinding(createBaseOperationParams(unbound), { modelId: 'panel', fields })).toBe(unbound)
+      expect(setCornerRadiusBinding(createBaseOperationParams(unbound), { modelId: 'panel', fields }).assembly).toBe(
+        unbound,
+      )
     }
   })
 
@@ -157,17 +167,17 @@ describe('setCornerRadiusBinding', () => {
     const added = setCornerRadiusBinding(createBaseOperationParams(source), {
       modelId: 'panel',
       fields: ['bottomLeftRadius', 'bottomRightRadius'],
-    })
+    }).assembly
     expect(Object.values(added.bindings)).toHaveLength(2)
     expect(added.bindings.external).toBe(external)
-    const removed = setCornerRadiusBinding(createBaseOperationParams(added), { modelId: 'panel', fields: [] })
+    const removed = setCornerRadiusBinding(createBaseOperationParams(added), { modelId: 'panel', fields: [] }).assembly
     expect(removed.bindings).toEqual({ external })
     expect(removed.bindings.external).toBe(external)
     expect(
       setCornerRadiusBinding(createBaseOperationParams(source), {
         modelId: 'panel',
         fields: ['topLeftRadius', 'topRightRadius'],
-      }),
+      }).assembly,
     ).toBe(source)
   })
 
@@ -177,7 +187,9 @@ describe('setCornerRadiusBinding', () => {
       bottom: pair('bottom', ['bottomLeftRadius', 'bottomRightRadius']),
     })
     for (const fields of [[], CORNER_RADIUS_FIELD_ORDER]) {
-      expect(setCornerRadiusBinding(createBaseOperationParams(source), { modelId: 'panel', fields })).toBe(source)
+      expect(setCornerRadiusBinding(createBaseOperationParams(source), { modelId: 'panel', fields }).assembly).toBe(
+        source,
+      )
     }
   })
 
@@ -201,13 +213,13 @@ describe('setCornerRadiusBinding', () => {
         setCornerRadiusBinding(createBaseOperationParams(source), {
           modelId,
           fields: ['topLeftRadius', 'topRightRadius'],
-        }),
+        }).assembly,
       ).toBe(source)
     }
     const result = setCornerRadiusBinding(createBaseOperationParams(source), {
       modelId: 'cluster',
       fields: ['bottomLeftRadius', 'bottomRightRadius'],
-    })
+    }).assembly
     expect(Object.values(result.bindings)[0].fields.map((field) => field.type)).toEqual([
       'pocket-cluster-binding-field',
       'pocket-cluster-binding-field',
@@ -219,7 +231,7 @@ describe('setCornerRadiusBinding', () => {
     const result = setCornerRadiusBinding(createBaseOperationParams(source), {
       modelId,
       fields: ['topLeftRadius', 'topRightRadius'],
-    })
+    }).assembly
     expect(Object.values(result.bindings)[0].fields.every((field) => field.modelId === modelId)).toBe(true)
   })
 
@@ -228,7 +240,7 @@ describe('setCornerRadiusBinding', () => {
     const updated = setCornerRadiusBinding(createBaseOperationParams(source), {
       modelId: 'panel',
       fields: ['bottomRightRadius', 'topLeftRadius'],
-    })
+    }).assembly
     const resolved = applyResolution({ input: source, target: updated, inputDiff: getAssemblyDiff(source, updated) })
     expect(accessors.assembly(resolved).component.panel('panel').bottomRightRadius).toBe(10)
     const panel = accessors.assembly(resolved).component.panel('panel')
@@ -250,7 +262,7 @@ describe('setCornerRadiusBinding', () => {
       setCornerRadiusBinding(createBaseOperationParams(source), {
         modelId: 'missing',
         fields: ['topLeftRadius', 'topRightRadius'],
-      }),
+      }).assembly,
     ).toBe(source)
   })
 })

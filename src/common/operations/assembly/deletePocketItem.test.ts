@@ -37,7 +37,15 @@ describe('deletePocketItem', () => {
   it('removes all referencing pocket entries while preserving order and unrelated objects', () => {
     const source = fixture()
     const snapshot = structuredClone(source)
-    const result = deletePocketItem(createBaseOperationParams(source), { id: 'shared' })
+    const {
+      assembly: result,
+      pocketItemId,
+      componentIds,
+    } = deletePocketItem(createBaseOperationParams(source), {
+      id: 'shared',
+    })
+    expect(pocketItemId).toBe('shared')
+    expect(componentIds).toEqual(['a', 'b'])
     const accessor = accessors.assembly(result)
     expect(accessor.optional.pocketItem.byId('shared')).toBeUndefined()
     expect(accessor.component.tPocket('a').itemIds).toEqual(['first', 'last'])
@@ -52,10 +60,10 @@ describe('deletePocketItem', () => {
 
   it('deletes an unreferenced item without copying components', () => {
     const source = fixture()
-    const result = deletePocketItem(createBaseOperationParams(source), { id: 'unused' })
+    const result = deletePocketItem(createBaseOperationParams(source), { id: 'unused' }).assembly
     expect(result).toBe(source)
     const withUnused = { ...source, pocketItems: { ...source.pocketItems, unused: { ...pocketItem, id: 'unused' } } }
-    const deleted = deletePocketItem(createBaseOperationParams(withUnused), { id: 'unused' })
+    const deleted = deletePocketItem(createBaseOperationParams(withUnused), { id: 'unused' }).assembly
     expect(deleted.components).toBe(withUnused.components)
     expect(deleted.pocketItems).toEqual(source.pocketItems)
   })

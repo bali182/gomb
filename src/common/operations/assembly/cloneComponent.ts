@@ -4,6 +4,7 @@ import type { HoleSchema } from '../../schemas/hole'
 import type { NameGeneratorSchema } from '../../schemas/idGenerator'
 import type {
   BaseAssemblyOperationParamsSchema,
+  CloneComponentOperationResultSchema,
   CloneComponentParamsSchema,
   CloneSectionKey,
 } from '../../schemas/operations'
@@ -25,43 +26,46 @@ import { getCloneIdMappings } from './utils/getCloneIdMappings'
 export const cloneComponent = (
   { assembly, id: idGenerator, name: nameGenerator }: BaseAssemblyOperationParamsSchema,
   params: CloneComponentParamsSchema,
-): AssemblySchema => {
+): CloneComponentOperationResultSchema => {
   const accessor = accessors.assembly(assembly)
   const source = accessor.optional.component.byId(params.rootId)
   if (!isDefined(source) || !canCloneComponent(source)) {
-    return assembly
+    return { assembly }
   }
   const parent = accessor.optional.component.parent(source.id)
   if (!isDefined(parent) || narrowers.is.rootPanel(parent)) {
-    return assembly
+    return { assembly }
   }
   const sourceIndex = parent.children.indexOf(source.id)
   const normalized = normalizeCloneComponentParams(assembly, params)
   const selection = getCloneComponentSelection(assembly, normalized)
   if (sourceIndex < 0 || !selection.valid) {
-    return assembly
+    return { assembly }
   }
   assertValidCloneActions(params, normalized)
   const idMappings = getCloneIdMappings(assembly, idGenerator)
   const clonedComponents = cloneSelectedComponents(assembly, normalized, selection, idMappings, nameGenerator)
+  // TODO: Return IDs for cloned models and updated bindings.
   return {
-    ...assembly,
-    components: {
-      ...assembly.components,
-      ...clonedComponents,
-      [parent.id]: {
-        ...parent,
-        children: [
-          ...parent.children.slice(0, sourceIndex + 1),
-          idMappings[source.id],
-          ...parent.children.slice(sourceIndex + 1),
-        ],
+    assembly: {
+      ...assembly,
+      components: {
+        ...assembly.components,
+        ...clonedComponents,
+        [parent.id]: {
+          ...parent,
+          children: [
+            ...parent.children.slice(0, sourceIndex + 1),
+            idMappings[source.id],
+            ...parent.children.slice(sourceIndex + 1),
+          ],
+        },
       },
+      holes: cloneSelectedHoles(assembly, selection, idMappings, nameGenerator),
+      stitchLines: cloneSelectedStitchLines(assembly, selection, idMappings, nameGenerator),
+      pocketOpenings: cloneSelectedOpenings(assembly, selection, idMappings, nameGenerator),
+      bindings: cloneSelectedBindings(assembly, normalized, selection, idMappings),
     },
-    holes: cloneSelectedHoles(assembly, selection, idMappings, nameGenerator),
-    stitchLines: cloneSelectedStitchLines(assembly, selection, idMappings, nameGenerator),
-    pocketOpenings: cloneSelectedOpenings(assembly, selection, idMappings, nameGenerator),
-    bindings: cloneSelectedBindings(assembly, normalized, selection, idMappings),
   }
 }
 

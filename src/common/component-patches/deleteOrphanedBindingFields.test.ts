@@ -79,7 +79,7 @@ describe('deleteOrphanedBindingFields', () => {
 
   it('removes the deleted pocket item field and preserves the other binding members', () => {
     const source = fixture()
-    const afterDelete = deletePocketItem(createBaseOperationParams(source), { id: 'item' })
+    const afterDelete = deletePocketItem(createBaseOperationParams(source), { id: 'item' }).assembly
     const computed = getComputedAssembly(afterDelete, defaultStitchingSettings)
     const result = deleteOrphanedBindingFields(afterDelete, computed)
     expect(result.bindings.linked.fields).toEqual(fields.filter((field) => field.modelId !== 'item'))
@@ -134,18 +134,21 @@ describe('deleteOrphanedBindingFields', () => {
     expect(deleteOrphanedBindingFields(source, getComputedAssembly(source, defaultStitchingSettings))).toBe(source)
   })
 
-  it('preserves an empty binding through the complete patcher chain', () => {
+  it('removes empty and newly orphaned bindings through the complete patcher chain', () => {
     const source = fixture()
-    source.bindings.linked = { ...source.bindings.linked, fields: [] }
+    source.bindings = {
+      ...source.bindings,
+      empty: { id: 'empty', type: 'equal-binding', fields: [] },
+      orphaned: { id: 'orphaned', type: 'equal-binding', fields: [{ ...fields[0], modelId: 'missing' }] },
+    }
     const result = getPatchedAssembly(source, getComputedAssembly(source, defaultStitchingSettings))
-    expect(result.bindings).toBe(source.bindings)
-    expect(result.bindings.linked.fields).toEqual([])
+    expect(result.bindings).toEqual({ linked: source.bindings.linked })
   })
 
   it('cleans members after patchers remove holes and stitches belonging to a deleted component', () => {
     const source = fixture()
     const original = structuredClone(source)
-    const deleted = deleteComponent(createBaseOperationParams(source), { id: 'panel' })
+    const deleted = deleteComponent(createBaseOperationParams(source), { id: 'panel' }).assembly
     const result = getPatchedAssembly(deleted, getComputedAssembly(deleted, defaultStitchingSettings))
     expect(result.holes).toEqual([])
     expect(result.stitchLines.map((stitchLine) => stitchLine.id)).not.toContain('bounds')

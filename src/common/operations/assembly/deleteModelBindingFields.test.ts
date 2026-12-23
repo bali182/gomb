@@ -56,8 +56,16 @@ describe('deleteModelBindingFields', () => {
   it('removes all matching fields across bindings and deletes only bindings that become empty', () => {
     const source = fixture()
     const snapshot = structuredClone(source)
-    const result = deleteModelBindingFields(createBaseOperationParams(source), { modelId: 'panel' })
+    const {
+      assembly: result,
+      updatedBindingIds,
+      deletedBindingIds,
+      deletedBindingFieldIds,
+    } = deleteModelBindingFields(createBaseOperationParams(source), { modelId: 'panel' })
 
+    expect(updatedBindingIds).toEqual(['width'])
+    expect(deletedBindingIds).toEqual(['height'])
+    expect(deletedBindingFieldIds).toEqual(['panel-width', 'panel-height'])
     expect(result.bindings.width.fields).toEqual([source.bindings.width.fields[1]])
     expect(result.bindings.width.fields[0]).toBe(source.bindings.width.fields[1])
     expect(result.bindings).not.toHaveProperty('height')
@@ -74,13 +82,13 @@ describe('deleteModelBindingFields', () => {
   it('removes multiple different properties of the model from the same binding', () => {
     const source = fixture()
     source.bindings.width.fields.push(source.bindings.height.fields[0])
-    const result = deleteModelBindingFields(createBaseOperationParams(source), { modelId: 'panel' })
+    const result = deleteModelBindingFields(createBaseOperationParams(source), { modelId: 'panel' }).assembly
     expect(result.bindings.width.fields).toEqual([source.bindings.width.fields[1]])
   })
 
   it.each(['missing', 'opening'])('returns the original subproject when %s has no fields', (modelId) => {
     const source = fixture()
-    expect(deleteModelBindingFields(createBaseOperationParams(source), { modelId })).toBe(source)
+    expect(deleteModelBindingFields(createBaseOperationParams(source), { modelId }).assembly).toBe(source)
   })
 
   const fields: BindingFieldSchema[] = [
@@ -103,7 +111,7 @@ describe('deleteModelBindingFields', () => {
         only: { id: 'only', type: 'equal-binding', fields: [field] },
       },
     }
-    const result = deleteModelBindingFields(createBaseOperationParams(source), { modelId: field.modelId })
+    const result = deleteModelBindingFields(createBaseOperationParams(source), { modelId: field.modelId }).assembly
     expect(result.bindings).toEqual({})
     expect(source.bindings.only.fields).toEqual([field])
   })

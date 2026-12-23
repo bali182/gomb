@@ -1,8 +1,11 @@
 import { getBindingFieldInputs } from '../../logic/bindings/getBindingFieldInputs'
 import { STRETCH_FIELD_ORDER, getStretchBindingState } from '../../logic/bindings/stretchBindingUtils'
 import type { BindingFieldSchema } from '../../schemas/bindings'
-import type { BaseAssemblyOperationParamsSchema, SetStretchBindingParamsSchema } from '../../schemas/operations'
-import type { AssemblySchema } from '../../schemas/subProject'
+import type {
+  BaseAssemblyOperationParamsSchema,
+  SetStretchBindingOperationResultSchema,
+  SetStretchBindingParamsSchema,
+} from '../../schemas/operations'
 import { accessors } from '../../utils/accessors'
 import { getAssemblyIds } from '../../utils/idCollectorUtils'
 import { isDefined } from '../../utils/isDefined'
@@ -10,43 +13,57 @@ import { isDefined } from '../../utils/isDefined'
 export const setStretchBinding = (
   { assembly, readonlyFactory }: BaseAssemblyOperationParamsSchema,
   { modelId, fields: selectedFields }: SetStretchBindingParamsSchema,
-): AssemblySchema => {
+): SetStretchBindingOperationResultSchema => {
+  const unchanged: SetStretchBindingOperationResultSchema = {
+    assembly,
+    createdBindingId: undefined,
+    updatedBindingId: undefined,
+    deletedBindingId: undefined,
+    addedBindingFieldIds: [],
+    removedBindingFieldIds: [],
+  }
   const state = getStretchBindingState(assembly, modelId)
   if (
     !isDefined(state) ||
     state.hasMultipleBindings ||
     selectedFields.some((field) => state.disabledFields.includes(field))
   ) {
-    return assembly
+    return unchanged
   }
   const selected = STRETCH_FIELD_ORDER.filter((field) => selectedFields.includes(field))
   const existing = state.binding
   if (selected.length < 2) {
     if (!isDefined(existing)) {
-      return assembly
+      return unchanged
     }
     const bindings = { ...assembly.bindings }
     delete bindings[existing.id]
-    return { ...assembly, bindings }
+    return {
+      ...unchanged,
+      assembly: { ...assembly, bindings },
+      deletedBindingId: existing.id,
+      removedBindingFieldIds: existing.fields.map((field) => field.id),
+    }
   }
   if (
     isDefined(existing) &&
     existing.fields.length === selected.length &&
     existing.fields.every((field, index) => field.field === selected[index])
   ) {
-    return assembly
+    return unchanged
   }
 
   const accessor = accessors.assembly(assembly)
   const model = accessor.optional.component.byId(modelId) ?? accessor.optional.hole.byId(modelId)
   if (!isDefined(model)) {
-    return assembly
+    return unchanged
   }
   const inputs = getBindingFieldInputs(model)
   const forbiddenIds = getAssemblyIds(assembly)
   const binding = existing ?? readonlyFactory.createBinding({ type: 'equal-binding', forbiddenIds })
   forbiddenIds.add(binding.id)
   const fields: BindingFieldSchema[] = []
+  const addedBindingFieldIds: string[] = []
   for (const field of selected) {
     const member = existing?.fields.find((member) => member.field === field)
     if (isDefined(member)) {
@@ -55,14 +72,21 @@ export const setStretchBinding = (
     }
     const input = inputs.find((input) => input.field === field)
     if (!isDefined(input)) {
-      return assembly
+      return unchanged
     }
     const added = readonlyFactory.createBindingField({ ...input, forbiddenIds })
     forbiddenIds.add(added.id)
     fields.push(added)
+    addedBindingFieldIds.push(added.id)
   }
   return {
-    ...assembly,
-    bindings: { ...assembly.bindings, [binding.id]: { ...binding, fields } },
+    assembly: { ...assembly, bindings: { ...assembly.bindings, [binding.id]: { ...binding, fields } } },
+    createdBindingId: isDefined(existing) ? undefined : binding.id,
+    updatedBindingId: existing?.id,
+    deletedBindingId: undefined,
+    addedBindingFieldIds,
+    removedBindingFieldIds:
+      existing?.fields.filter((member) => !fields.some((field) => field.id === member.id)).map((member) => member.id) ??
+      [],
   }
 }

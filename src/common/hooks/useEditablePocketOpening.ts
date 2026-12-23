@@ -33,7 +33,9 @@ export const useEditablePocketOpening = (openingId: string): UseEditablePocketOp
     [project, assembly, computedAssembly, t.validation],
   )
   const commit = useCallback(
-    (value: PocketOpeningSchema): void => updatePocketOpening({ opening: value }),
+    (value: PocketOpeningSchema): void => {
+      updatePocketOpening({ opening: value })
+    },
     [updatePocketOpening],
   )
   const { editableValue, validationIssues, setValue } = useEditableModel({

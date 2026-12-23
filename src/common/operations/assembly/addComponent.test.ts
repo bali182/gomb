@@ -48,11 +48,15 @@ describe('addComponent', () => {
     const source = fixture()
     const before = structuredClone(source)
     const component = d.panel({ id: 'new' })
-    const result = addComponent(createBaseOperationParams(source, { readonlyFactory: createFactory(component) }), {
-      parentId: 'root-front',
-      type: component.type,
-      position,
-    })
+    const { assembly: result, componentId } = addComponent(
+      createBaseOperationParams(source, { readonlyFactory: createFactory(component) }),
+      {
+        parentId: 'root-front',
+        type: component.type,
+        position,
+      },
+    )
+    expect(componentId).toBe(component.id)
 
     expect(
       accessors.assembly(result).component.childIds(accessors.assembly(result).component.rootPanel().frontFaceId),
@@ -66,7 +70,7 @@ describe('addComponent', () => {
     const result = addComponent(
       createBaseOperationParams(source, { readonlyFactory: createFactory(d.panel({ id: 'new' })) }),
       { parentId: 'root-front', type: 'panel', position },
-    )
+    ).assembly
 
     expect(result).toBe(source)
     expect(result.components.new).toBeUndefined()
@@ -77,7 +81,7 @@ describe('addComponent', () => {
     const added = addComponent(
       createBaseOperationParams(source, { readonlyFactory: createFactory(d.tPocket({ id: 'new' })) }),
       { parentId: 'first', type: 't-pocket', position: 'start' },
-    )
+    ).assembly
     expect(accessors.assembly(added).component.childIds('first')).toEqual(['new', 'a', 'front-a'])
   })
 
@@ -86,7 +90,7 @@ describe('addComponent', () => {
     const result = addComponent(
       createBaseOperationParams(source, { readonlyFactory: createFactory(d.tPocket({ id: 'new' })) }),
       { parentId: 'first', type: 't-pocket', position: 1 },
-    )
+    ).assembly
 
     expect(accessors.assembly(result).component.childIds('first')).toEqual(['a', 'new', 'front-a'])
   })
@@ -98,7 +102,7 @@ describe('addComponent', () => {
       const result = addComponent(
         createBaseOperationParams(source, { readonlyFactory: createFactory(d.tPocket({ id: 'new' })) }),
         { parentId: 'first', type: 't-pocket', position },
-      )
+      ).assembly
 
       expect(accessors.assembly(result).component.childIds('first')).toEqual(['a', 'front-a', 'new'])
     },
@@ -119,7 +123,7 @@ describe('addComponent', () => {
     const result = addComponent(
       createBaseOperationParams(source, { readonlyFactory: createFactory(d.frontPocket({ id: 'recovered' })) }),
       { parentId: 'first', type: 'front-pocket', position },
-    )
+    ).assembly
 
     expect(accessors.assembly(result).component.childIds('first')).toEqual(expected)
     expect(source).toEqual(before)
@@ -133,7 +137,7 @@ describe('addComponent', () => {
       parentId: 'root-front',
       type: cluster.type,
       position: 'end',
-    })
+    }).assembly
     expect(
       accessors.assembly(result).component.childIds(accessors.assembly(result).component.rootPanel().frontFaceId),
     ).toEqual(['first', 'second', 'empty'])
@@ -152,14 +156,14 @@ describe('addComponent', () => {
       parentId: 'root-front',
       type: cluster.type,
       position: 'end',
-    })
+    }).assembly
     const result = pockets.reduce<AssemblySchema>(
       (current, pocket) =>
         addComponent(createBaseOperationParams(current, { readonlyFactory: createFactory(pocket) }), {
           parentId: cluster.id,
           type: pocket.type,
           position: 'end',
-        }),
+        }).assembly,
       withCluster,
     )
 
@@ -185,7 +189,7 @@ describe('addComponent', () => {
           addComponent(
             createBaseOperationParams(empty, { readonlyFactory: createFactory(d.frontPocket({ id: 'recovered' })) }),
             { parentId: 'first', type: 'front-pocket', position: 'end' },
-          ),
+          ).assembly,
         )
         .component.childIds('first'),
     ).toEqual(['recovered'])

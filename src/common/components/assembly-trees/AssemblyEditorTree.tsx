@@ -1,17 +1,18 @@
 import { Badge, HStack } from '@chakra-ui/react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FC } from 'react'
-import { PiPlusCircle } from 'react-icons/pi'
 import { useAssemblyTree } from '../../contexts/AssemblyTreeContext'
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
 import { useAssembly } from '../../hooks/useAssembly'
 import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
 import { useGlobalSettings } from '../../hooks/useGlobalSettings'
 import { useTranslation } from '../../hooks/useTranslation'
+import type { BindingFieldInputSchema } from '../../schemas/factory'
 import type { AddPocketItemParamsSchema } from '../../schemas/operations'
 import type { PocketOpeningSchema } from '../../schemas/pocketOpening'
 import type { TreeSectionsSettingsSchema } from '../../schemas/settings'
 import { isDefined } from '../../utils/isDefined'
 import { selection as selectionIds } from '../../utils/selection/selection'
+import { AddBindingPopover } from '../action-menus/AddBindingPopover'
 import { AddPocketItemPopover } from '../action-menus/AddPocketItemPopover'
 import { AddPocketOpeningMenu } from '../action-menus/AddPocketOpeningMenu'
 import {
@@ -49,7 +50,7 @@ export const AssemblyEditorTree: FC = () => {
   const [treeSections, setTreeSections] = useState<TreeSectionsSettingsSchema>(() => settings.ui.treeSections)
   const accordionRef = useRef<ResizableAccordionHandle>(null)
   const { selection, flipRootPanelFace } = useDrawAreaContext()
-  const { selected, clearSelection } = selection
+  const { selected, clearSelection, select } = selection
   const { collection, expandedNodeIds, setExpandedNodeIds } = useAssemblyTree()
 
   useEffect(() => {
@@ -102,11 +103,18 @@ export const AssemblyEditorTree: FC = () => {
     setExpandedNodeIds(collection.getBranchValues())
   }, [collection, setExpandedNodeIds])
 
-  const handleAddBinding = useCallback((): void => {
-    setEditingInputId(undefined)
-    addBinding({ type: 'equal-binding' })
-    accordionRef.current?.setItemState('bindings', { open: true })
-  }, [addBinding, setEditingInputId])
+  const handleAddBinding = useCallback(
+    (field: BindingFieldInputSchema): boolean => {
+      const { bindingId } = addBinding({ type: 'equal-binding', field })
+      if (!isDefined(bindingId)) {
+        return false
+      }
+
+      select(selectionIds.create.equalBinding(bindingId))
+      return true
+    },
+    [addBinding, select],
+  )
 
   const handleAddPocketOpening = useCallback(
     (type: PocketOpeningSchema['type']): void => {
@@ -208,12 +216,7 @@ export const AssemblyEditorTree: FC = () => {
                 </Badge>
               </HStack>
             }
-            actions={
-              <ResizableAccordionHeaderButton disabled={isComputing} onClick={handleAddBinding}>
-                <PiPlusCircle />
-                {t.project.editors.actions.bindings.add}
-              </ResizableAccordionHeaderButton>
-            }
+            actions={<AddBindingPopover onAdd={handleAddBinding} />}
           >
             <EditorBindingTree />
           </ResizableAccordionItem>

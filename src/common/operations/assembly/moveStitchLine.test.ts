@@ -35,12 +35,16 @@ describe('moveStitchLine', () => {
     }
     const snapshot = structuredClone(source)
     for (const targetId of ['empty', 'without-front', 'a']) {
-      expect(moveStitchLine(createBaseOperationParams(source), { id: 'line', targetId, targetType: 'component' })).toBe(
-        source,
-      )
+      expect(
+        moveStitchLine(createBaseOperationParams(source), { id: 'line', targetId, targetType: 'component' }).assembly,
+      ).toBe(source)
     }
     for (const targetId of ['first', 'front-a']) {
-      const moved = moveStitchLine(createBaseOperationParams(source), { id: 'line', targetId, targetType: 'component' })
+      const moved = moveStitchLine(createBaseOperationParams(source), {
+        id: 'line',
+        targetId,
+        targetType: 'component',
+      }).assembly
       expect(moved.stitchLines[0]).toEqual({ ...source.stitchLines[0], targetId })
       expect(moved.components).toBe(source.components)
     }
@@ -53,22 +57,23 @@ describe('moveStitchLine', () => {
       stitchLines: [d.tPocketStitchLine({ id: 'line', targetId: 'a', targetType: 'component' })],
     }
     const snapshot = structuredClone(source)
-    const moved = moveStitchLine(createBaseOperationParams(source), {
+    const { assembly: moved, stitchLineId } = moveStitchLine(createBaseOperationParams(source), {
       id: 'line',
       targetId: 'first',
       targetType: 'component',
     })
+    expect(stitchLineId).toBe('line')
     expect(moved.stitchLines[0].targetId).toBe('first')
     const returned = moveStitchLine(createBaseOperationParams(moved), {
       id: 'line',
       targetId: 'b',
       targetType: 'component',
-    })
+    }).assembly
     expect(returned.stitchLines[0].targetId).toBe('b')
     for (const targetId of ['front-a', 'root', 'child']) {
-      expect(moveStitchLine(createBaseOperationParams(moved), { id: 'line', targetId, targetType: 'component' })).toBe(
-        moved,
-      )
+      expect(
+        moveStitchLine(createBaseOperationParams(moved), { id: 'line', targetId, targetType: 'component' }).assembly,
+      ).toBe(moved)
     }
     expect(source).toEqual(snapshot)
   })

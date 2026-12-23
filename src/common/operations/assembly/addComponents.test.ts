@@ -37,9 +37,14 @@ describe('addComponents', () => {
           stitchingSettings: base.project.stitchingSettings,
         }),
       ])
-      const result = addComponents(base, { parentId: 'root-front', position, createComponents })
+      const { assembly: result, componentIds } = addComponents(base, {
+        parentId: 'root-front',
+        position,
+        createComponents,
+      })
       const added = Object.values(result.components).filter((component) => !sourceIds.has(component.id))
       const addedIds = added.map((component) => component.id)
+      expect(componentIds).toEqual(addedIds)
       const index = position === 'start' ? 0 : position === 'end' ? 2 : position
       expect(
         accessors.assembly(result).component.childIds(accessors.assembly(result).component.rootPanel().frontFaceId),
@@ -72,7 +77,8 @@ describe('addComponents', () => {
       const source = fixture()
       const createComponents = vi.fn(() => [])
       expect(
-        addComponents(createBaseOperationParams(source), { parentId: 'root-front', position, createComponents }),
+        addComponents(createBaseOperationParams(source), { parentId: 'root-front', position, createComponents })
+          .assembly,
       ).toBe(source)
       expect(createComponents).not.toHaveBeenCalled()
     },
@@ -81,8 +87,10 @@ describe('addComponents', () => {
   it('rejects a missing parent before creating the batch', () => {
     const source = fixture()
     const createComponents = vi.fn(() => [])
-    expect(() =>
-      addComponents(createBaseOperationParams(source), { parentId: 'missing', position: 'end', createComponents }),
+    expect(
+      () =>
+        addComponents(createBaseOperationParams(source), { parentId: 'missing', position: 'end', createComponents })
+          .assembly,
     ).toThrow('Missing parent')
     expect(createComponents).not.toHaveBeenCalled()
   })
@@ -94,7 +102,7 @@ describe('addComponents', () => {
         parentId: 'root-front',
         position: 'end',
         createComponents: () => [],
-      }),
+      }).assembly,
     ).toBe(source)
   })
 })

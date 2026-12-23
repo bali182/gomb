@@ -43,7 +43,8 @@ describe('rotatePocketItem', () => {
   it('swaps the dimensions and keeps the ID, radii, color, bindings and pocket references', () => {
     const source = fixture()
     const snapshot = structuredClone(source)
-    const result = rotatePocketItem(createBaseOperationParams(source), { id: item.id })
+    const { assembly: result, pocketItemId } = rotatePocketItem(createBaseOperationParams(source), { id: item.id })
+    expect(pocketItemId).toBe(item.id)
     const accessor = accessors.assembly(result)
 
     expect(accessor.pocketItem.byId(item.id)).toEqual({ ...item, width: 50, height: 90, name: 'Card (portrait) 7' })
@@ -66,7 +67,7 @@ describe('rotatePocketItem', () => {
     { name: 'Card (landscape) spare', width: 90, height: 50, t: EN, expected: 'Card (landscape) spare' },
   ])('uses the name $expected for $name with dimensions $width × $height', ({ name, width, height, t, expected }) => {
     const source = fixture({ ...item, name, width, height })
-    const result = rotatePocketItem(createBaseOperationParams(source, { t }), { id: item.id })
+    const result = rotatePocketItem(createBaseOperationParams(source, { t }), { id: item.id }).assembly
 
     expect(accessors.assembly(result).pocketItem.byId(item.id)).toEqual({
       ...item,
@@ -81,18 +82,18 @@ describe('rotatePocketItem', () => {
     { originalName: 'Card (landscape)', takenName: 'Card (portrait)', expected: 'Card (portrait) 1' },
   ])('uses $expected when $takenName is taken', ({ originalName, takenName, expected }) => {
     const source = fixture({ ...item, name: originalName }, takenName)
-    const result = rotatePocketItem(createBaseOperationParams(source), { id: item.id })
+    const result = rotatePocketItem(createBaseOperationParams(source), { id: item.id }).assembly
 
     expect(accessors.assembly(result).pocketItem.byId(item.id).name).toBe(expected)
   })
 
   it('returns the original assembly when the item is missing', () => {
     const source = fixture()
-    expect(rotatePocketItem(createBaseOperationParams(source), { id: 'missing' })).toBe(source)
+    expect(rotatePocketItem(createBaseOperationParams(source), { id: 'missing' }).assembly).toBe(source)
   })
 
   it('returns the original assembly when equal dimensions and a plain name produce no change', () => {
     const source = fixture({ ...item, name: 'Custom', width: 50, height: 50 })
-    expect(rotatePocketItem(createBaseOperationParams(source), { id: item.id })).toBe(source)
+    expect(rotatePocketItem(createBaseOperationParams(source), { id: item.id }).assembly).toBe(source)
   })
 })

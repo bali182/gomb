@@ -36,6 +36,7 @@ type TreeComboboxProps = {
   value: string[]
   inputValue: string
   open: boolean
+  autoFocus?: boolean
   readOnly: boolean
   ids?: TreeComboboxIds
   control: ReactNode
@@ -54,6 +55,7 @@ export const TreeCombobox: FC<TreeComboboxProps> = ({
   value,
   inputValue,
   open,
+  autoFocus = true,
   readOnly,
   ids,
   control,
@@ -81,6 +83,7 @@ export const TreeCombobox: FC<TreeComboboxProps> = ({
     value,
     inputValue,
     open,
+    autoFocus,
     readOnly,
     inputBehavior: searching ? 'autohighlight' : 'none',
     openOnClick: true,

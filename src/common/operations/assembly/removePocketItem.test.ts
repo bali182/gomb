@@ -32,7 +32,16 @@ const fixture = () =>
 describe('removePocketItem', () => {
   it('removes just the selected pocket reference and preserves the remaining order', () => {
     const source = fixture()
-    const result = removePocketItem(createBaseOperationParams(source), { id: 'shared', pocketId: 'back' })
+    const {
+      assembly: result,
+      pocketItemId,
+      componentId,
+    } = removePocketItem(createBaseOperationParams(source), {
+      id: 'shared',
+      pocketId: 'back',
+    })
+    expect(pocketItemId).toBe('shared')
+    expect(componentId).toBe('back')
     expect(accessors.assembly(result).component.tPocket('back').itemIds).toEqual(['first', 'last'])
     expect(result.components.front).toBe(source.components.front)
     expect(result.pocketItems).toBe(source.pocketItems)
@@ -46,6 +55,6 @@ describe('removePocketItem', () => {
     { id: 'first', pocketId: 'front' },
   ])('returns the original assembly when $id cannot be removed from $pocketId', (params) => {
     const source = fixture()
-    expect(removePocketItem(createBaseOperationParams(source), params)).toBe(source)
+    expect(removePocketItem(createBaseOperationParams(source), params).assembly).toBe(source)
   })
 })
