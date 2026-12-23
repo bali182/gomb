@@ -3,6 +3,7 @@ import { VIEWBOX_PADDING } from '../../constants/drawing'
 import { useDrawAreaContext } from '../../contexts/DrawAreaContext'
 import { useComputedAssembly } from '../../hooks/useComputedAssembly'
 import { useMeasurement } from '../../hooks/useMeasurement'
+import { padBoundingRect } from '../../logic/geometryUtils'
 import { svgLabelsPortalRef, svgSelectionPortalRef } from '../../portalRefs'
 import { getViewBox } from '../../utils/getViewBox'
 import { MeasurementOverlay } from './MeasurementOverlay'
@@ -24,14 +25,13 @@ export const SvgRoot = ({ faceIdAboveRoot, overlaysVisible = true }: SvgRootProp
   const { isMeasuring } = useMeasurement()
   const { computedAssembly: computedProject } = useComputedAssembly()
 
-  const viewBox = getViewBox(computedProject.viewBox, VIEWBOX_PADDING)
-  const svgWidth = computedProject.viewBox.width.plus(VIEWBOX_PADDING * 2)
-  const svgHeight = computedProject.viewBox.height.plus(VIEWBOX_PADDING * 2)
+  const bounds = padBoundingRect(computedProject.viewBox, VIEWBOX_PADDING)
+  const viewBox = getViewBox(bounds)
 
   return (
     <svg
-      width={`${svgWidth.toString()}mm`}
-      height={`${svgHeight.toString()}mm`}
+      width={`${bounds.width.toString()}mm`}
+      height={`${bounds.height.toString()}mm`}
       style={{ display: 'block' }}
       viewBox={viewBox}
     >

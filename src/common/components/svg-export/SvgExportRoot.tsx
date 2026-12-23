@@ -4,6 +4,7 @@ import type { FC } from 'react'
 import { STROKE_THICKNESS } from '../../constants/drawing'
 import { ZERO } from '../../constants/layout'
 import { ExportDrawAreaContext } from '../../contexts/ExportDrawAreaContext'
+import { padBoundingRect } from '../../logic/geometryUtils'
 import type { DrawAreaContextValue } from '../../schemas/drawArea'
 import type { ExportLayoutSchema } from '../../schemas/export'
 import type { RectSchema, SizeSchema } from '../../schemas/geometry'
@@ -26,15 +27,14 @@ export const SvgExportRoot: FC<SvgExportRootProps> = ({ context, layout, pageSiz
       ZERO,
     ),
   }
-  const width = boundingRect.width.plus(STROKE_THICKNESS)
-  const height = boundingRect.height.plus(STROKE_THICKNESS)
-  const viewBox = getViewBox(boundingRect, STROKE_THICKNESS / 2)
+  const bounds = padBoundingRect(boundingRect, STROKE_THICKNESS / 2)
+  const viewBox = getViewBox(bounds)
 
   return (
     <ExportDrawAreaContext.Provider value={context}>
       <svg
-        width={`${width.toString()}mm`}
-        height={`${height.toString()}mm`}
+        width={`${bounds.width.toString()}mm`}
+        height={`${bounds.height.toString()}mm`}
         xmlns="http://www.w3.org/2000/svg"
         style={{ display: 'block' }}
         viewBox={viewBox}

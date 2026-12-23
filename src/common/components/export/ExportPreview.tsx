@@ -16,6 +16,7 @@ import {
   type ExportPreviewContextValue,
 } from '../../contexts/ExportPreviewContext'
 import { useTranslation } from '../../hooks/useTranslation'
+import { padBoundingRect } from '../../logic/geometryUtils'
 import type { DrawAreaContextValue } from '../../schemas/drawArea'
 import type { ExportLayoutSchema, ExportPageSchema } from '../../schemas/export'
 import type { RectSchema, SizeSchema } from '../../schemas/geometry'
@@ -97,11 +98,11 @@ const ExportPreviewPage: FC<ExportPreviewPageProps> = ({ page, scale }) => {
     let right = paper.x.plus(paper.width)
     let bottom = paper.y.plus(paper.height)
     for (const { placement } of page.elements) {
-      const rect = placement.placementBoundingRect
-      left = BigNumber.minimum(left, rect.x.minus(strokePadding))
-      top = BigNumber.minimum(top, rect.y.minus(strokePadding))
-      right = BigNumber.maximum(right, rect.x.plus(rect.width).plus(strokePadding))
-      bottom = BigNumber.maximum(bottom, rect.y.plus(rect.height).plus(strokePadding))
+      const rect = padBoundingRect(placement.placementBoundingRect, strokePadding)
+      left = BigNumber.minimum(left, rect.x)
+      top = BigNumber.minimum(top, rect.y)
+      right = BigNumber.maximum(right, rect.x.plus(rect.width))
+      bottom = BigNumber.maximum(bottom, rect.y.plus(rect.height))
     }
     return { x: left, y: top, width: right.minus(left), height: bottom.minus(top) }
   }, [page, preview.strokeWidth])
@@ -121,7 +122,7 @@ const ExportPreviewPage: FC<ExportPreviewPageProps> = ({ page, scale }) => {
           xmlns="http://www.w3.org/2000/svg"
           width={bounds.width.toNumber() * scale}
           height={bounds.height.toNumber() * scale}
-          viewBox={getViewBox(bounds, 0)}
+          viewBox={getViewBox(bounds)}
           style={{ display: 'block', maxWidth: 'none', overflow: 'visible' }}
         >
           <SvgExportPage page={page} />

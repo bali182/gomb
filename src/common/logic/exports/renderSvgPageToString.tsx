@@ -18,7 +18,7 @@ export const renderSvgPageToString = ({ page, context }: RenderSvgPageToStringPa
         xmlns="http://www.w3.org/2000/svg"
         width={`${page.boundingRect.width.toString()}mm`}
         height={`${page.boundingRect.height.toString()}mm`}
-        viewBox={getViewBox(page.boundingRect, 0)}
+        viewBox={getViewBox(page.boundingRect)}
       >
         <SvgExportPage page={page} showPageBorder={false} />
       </svg>

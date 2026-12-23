@@ -1,12 +1,17 @@
 import { Box, Grid, chakra } from '@chakra-ui/react'
+import BigNumber from 'bignumber.js'
 import type { PropsWithChildren, ReactNode } from 'react'
 
 import { STROKE_THICKNESS, THREAD_THICKNESS } from '../../constants/drawing'
+import { ZERO } from '../../constants/layout'
+import { padBoundingRect } from '../../logic/geometryUtils'
 import type { EditableSchema } from '../../schemas/editable'
+import type { NumberPointSchema, RectSchema } from '../../schemas/geometry'
 import type { IssuesSchema } from '../../schemas/issues'
 import type { ProjectSchema } from '../../schemas/project'
 import type { ColorSettingsSchema } from '../../schemas/settings'
 import type { StitchLineCommonConfigSchema } from '../../schemas/stitching'
+import { getViewBox } from '../../utils/getViewBox'
 import { isDefined } from '../../utils/isDefined'
 import { ProjectSettingCard } from './ProjectSettingCard'
 
@@ -28,7 +33,15 @@ type ProjectVisualsPreviewProps = {
   thread?: ReactNode
 }
 
-const viewBox = { x: -6.83325, y: -3, width: 112.9995, height: 73.76 }
+const pocketBounds: RectSchema = {
+  x: ZERO,
+  y: ZERO,
+  width: new BigNumber(103.1),
+  height: new BigNumber(67.76),
+}
+const previewBounds = padBoundingRect(pocketBounds, STROKE_THICKNESS / 2)
+const viewBox = getViewBox(previewBounds)
+const columnCount = 3
 const stitchLineY = 64.26
 
 export const ProjectVisualsPreview = ({
@@ -43,32 +56,32 @@ export const ProjectVisualsPreview = ({
 }: ProjectVisualsPreviewProps) => (
   <Grid
     containerType="inline-size"
-    gridTemplateColumns="repeat(3, minmax(0, 1fr))"
+    gridTemplateColumns={`repeat(${columnCount}, minmax(0, 1fr))`}
     maxW="xl"
     mx="auto"
     px="6"
     rowGap="1.5"
     w="full"
   >
-    <PreviewSlot column={1} y={12} above>
+    <PreviewSlot column={1} target={{ x: 12, y: 12 }} above>
       {pocketItem}
     </PreviewSlot>
-    <PreviewSlot column={2} y={3.5} above>
+    <PreviewSlot column={2} target={{ x: 49.6665, y: 3.5 }} above>
       {leather}
     </PreviewSlot>
-    <PreviewSlot column={3} y={0} above>
+    <PreviewSlot column={3} target={{ x: 87.333, y: 0 }} above>
       {outline}
     </PreviewSlot>
     <Box gridColumn="1 / -1" gridRow={2} minW="0">
       <PocketDrawing colorSettings={colorSettings} stitchingSettings={stitchingSettings} />
     </Box>
-    <PreviewSlot column={1} y={stitchLineY}>
+    <PreviewSlot column={1} target={{ x: 12, y: stitchLineY }}>
       {stitchLine}
     </PreviewSlot>
-    <PreviewSlot column={2} y={stitchLineY}>
+    <PreviewSlot column={2} target={{ x: 49.6665, y: stitchLineY }}>
       {stitchHole}
     </PreviewSlot>
-    <PreviewSlot column={3} y={64.7555}>
+    <PreviewSlot column={3} target={{ x: 87.333, y: 64.7555 }}>
       {thread}
     </PreviewSlot>
   </Grid>
@@ -76,17 +89,20 @@ export const ProjectVisualsPreview = ({
 
 type PreviewSlotProps = PropsWithChildren<{
   column: number
-  y: number
+  target: NumberPointSchema
   above?: boolean
 }>
 
-const PreviewSlot = ({ column, y, above = false, children }: PreviewSlotProps) => {
+const PreviewSlot = ({ column, target, above = false, children }: PreviewSlotProps) => {
   if (!isDefined(children)) {
     return null
   }
 
-  const previewEdge = above ? viewBox.y : viewBox.y + viewBox.height
-  const verticalOffset = ((y - previewEdge) / viewBox.width) * 100
+  const columnCenter = (column - 0.5) / columnCount
+  const edgeY = above ? previewBounds.y : previewBounds.y.plus(previewBounds.height)
+  const previewWidth = previewBounds.width.toNumber()
+  const horizontalOffset = ((target.x - previewBounds.x.toNumber()) / previewWidth - columnCenter) * 100
+  const verticalOffset = ((target.y - edgeY.toNumber()) / previewWidth) * 100
 
   return (
     <Box
@@ -95,7 +111,7 @@ const PreviewSlot = ({ column, y, above = false, children }: PreviewSlotProps) =
       gridRow={above ? 1 : 3}
       minW="0"
       px="1"
-      transform={`translateY(${verticalOffset}cqw)`}
+      transform={`translate(${horizontalOffset}cqw, ${verticalOffset}cqw)`}
       zIndex="1"
     >
       <ProjectSettingCard.Frame arrowPosition={above ? 'bottom' : 'top'} maxW="32" mx="auto" w="full">
@@ -111,13 +127,7 @@ type PocketDrawingProps = {
 }
 
 const PocketDrawing = ({ colorSettings, stitchingSettings }: PocketDrawingProps) => (
-  <chakra.svg
-    aria-hidden="true"
-    display="block"
-    w="full"
-    h="auto"
-    viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
-  >
+  <chakra.svg aria-hidden="true" display="block" w="full" h="auto" viewBox={viewBox}>
     <g stroke={colorSettings.strokeColor} strokeWidth={STROKE_THICKNESS}>
       <path d={ROOT_PANEL_PATH} fill={colorSettings.leatherColor} />
       <path d={CARD_PATH} fill={colorSettings.pocketItemColor} />

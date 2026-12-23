@@ -1,6 +1,17 @@
-import type BigNumber from 'bignumber.js'
+import BigNumber from 'bignumber.js'
 
 import type { PathSchema, PointSchema, RectSchema } from '../schemas/geometry'
+
+export const padBoundingRect = (rect: RectSchema, padding: number | BigNumber): RectSchema => {
+  const inset = new BigNumber(padding)
+  const totalPadding = inset.times(2)
+  return {
+    x: rect.x.minus(inset),
+    y: rect.y.minus(inset),
+    width: rect.width.plus(totalPadding),
+    height: rect.height.plus(totalPadding),
+  }
+}
 
 export const getPointDistance = (first: PointSchema, second: PointSchema): BigNumber => {
   const deltaX = first.x.minus(second.x)

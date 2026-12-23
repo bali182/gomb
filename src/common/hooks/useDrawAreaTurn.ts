@@ -4,6 +4,7 @@ import BigNumber from 'bignumber.js'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type AnimationEvent } from 'react'
 import { VIEWBOX_PADDING } from '../constants/drawing'
 import { useDrawAreaContext } from '../contexts/DrawAreaContext'
+import { padBoundingRect } from '../logic/geometryUtils'
 import type { ComputedRootPanelSchema } from '../schemas/computed'
 import type { ProjectSchema } from '../schemas/project'
 import type { SelectionIdSchema } from '../schemas/selectionId'
@@ -123,16 +124,12 @@ export const useDrawAreaTurn = (): UseDrawAreaTurnResult => {
     }
     const centerX = root.boundingRect.x.plus(root.boundingRect.width.dividedBy(2))
     const centerY = root.boundingRect.y.plus(root.boundingRect.height.dividedBy(2))
-    const svgWidth = computedAssembly.viewBox.width.plus(VIEWBOX_PADDING * 2)
-    const offsetX = centerX.minus(computedAssembly.viewBox.x).plus(VIEWBOX_PADDING)
+    const bounds = padBoundingRect(computedAssembly.viewBox, VIEWBOX_PADDING)
+    const offsetX = centerX.minus(bounds.x)
     // Since sin(angle) <= angle, matching the retreat to the angle keeps every point behind the original plane.
-    const retreat = BigNumber.maximum(offsetX, svgWidth.minus(offsetX)).times(Math.PI / 2)
-    const originX = offsetX.dividedBy(svgWidth).times(100)
-    const originY = centerY
-      .minus(computedAssembly.viewBox.y)
-      .plus(VIEWBOX_PADDING)
-      .dividedBy(computedAssembly.viewBox.height.plus(VIEWBOX_PADDING * 2))
-      .times(100)
+    const retreat = BigNumber.maximum(offsetX, bounds.width.minus(offsetX)).times(Math.PI / 2)
+    const originX = offsetX.dividedBy(bounds.width).times(100)
+    const originY = centerY.minus(bounds.y).dividedBy(bounds.height).times(100)
     return { origin: `${originX.toString()}% ${originY.toString()}%`, retreat: `${retreat.toString()}mm` }
   }, [root, computedAssembly])
 
