@@ -90,9 +90,9 @@ type WizardDialogHeaderProps = {
 }
 
 const WizardDialogHeader = ({ title, errorMessage }: WizardDialogHeaderProps) => {
-  const { activePageId, pages } = useWizard()
+  const { activePage } = useWizard()
   const hasErrorMessage = isDefined(errorMessage) && errorMessage.trim().length > 0
-  const description = hasErrorMessage ? errorMessage : pages.find((page) => page.id === activePageId)?.description
+  const description = hasErrorMessage ? errorMessage : activePage?.description
 
   return (
     <Dialog.Header flexDirection="column">

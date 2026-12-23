@@ -4,9 +4,8 @@ import { isDefined } from '../../utils/isDefined'
 import { useWizard } from './useWizard'
 
 export const WizardSteps = () => {
-  const { pages, activePageId, canGoTo, goTo } = useWizard()
-  const activeIndex = pages.findIndex((page) => page.id === activePageId)
-  if (activeIndex === -1) {
+  const { pages, activeIndex, canGoTo, goTo } = useWizard()
+  if (!isDefined(activeIndex)) {
     return null
   }
 

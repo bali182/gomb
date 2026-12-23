@@ -31,7 +31,8 @@ export type WizardApi<T> = {
   setData: (data: T) => void
   pages: readonly WizardPageRegistration[]
   activePageId: string | undefined
-  activePage: WizardPageRegistration | undefined
+  activePage: WizardPageRegistration | undefined
+  activeIndex: number | undefined
   canGoTo: (id: string) => boolean
   canGoNext: boolean
   canGoBack: boolean

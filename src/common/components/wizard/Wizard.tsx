@@ -15,13 +15,15 @@ export const Wizard = <T, R>({ data, onDataChange, onSubmit, result, children }:
     () => [...registeredPages.values()].sort((previous, next) => previous.index - next.index),
     [registeredPages],
   )
-  const activePage = isDefined(selectedPageId) ? registeredPages.get(selectedPageId) : undefined
-  const activePageId = isDefined(activePage) ? activePage.id : pages[0]?.id
-  const activeIndex = pages.findIndex((page) => page.id === activePageId)
-  const nextPage = pages[activeIndex + 1]
-  const previousPage = pages[activeIndex - 1]
+  const selectedPage = isDefined(selectedPageId) ? registeredPages.get(selectedPageId) : undefined
+  const activePage = selectedPage ?? pages[0]
+  const activePageId = activePage?.id
+  const pageIndex = pages.findIndex((page) => page.id === activePageId)
+  const activeIndex = pageIndex >= 0 ? pageIndex : undefined
+  const nextPage = isDefined(activeIndex) ? pages[activeIndex + 1] : undefined
+  const previousPage = isDefined(activeIndex) ? pages[activeIndex - 1] : undefined
   const navigationBlocked = !Loadable.isSettled(result)
-  const isLastPage = activeIndex >= 0 && activeIndex === pages.length - 1
+  const isLastPage = isDefined(activeIndex) && activeIndex >= 0 && activeIndex === pages.length - 1
   const canSubmit = !navigationBlocked && isLastPage && pages.every(canAdvanceFrom)
 
   useLayoutEffect(() => {
@@ -49,7 +51,7 @@ export const Wizard = <T, R>({ data, onDataChange, onSubmit, result, children }:
   const canGoTo = useCallback(
     (id: string): boolean => {
       const targetIndex = pages.findIndex((page) => page.id === id)
-      if (navigationBlocked || targetIndex === -1) {
+      if (navigationBlocked || targetIndex === -1 || !isDefined(activeIndex)) {
         return false
       }
       if (targetIndex <= activeIndex) {
@@ -95,6 +97,7 @@ export const Wizard = <T, R>({ data, onDataChange, onSubmit, result, children }:
       pages,
       activePage,
       activePageId,
+      activeIndex,
       canGoTo,
       canGoNext: isDefined(nextPage) && canGoTo(nextPage.id),
       canGoBack: !navigationBlocked && isDefined(previousPage),
@@ -113,6 +116,7 @@ export const Wizard = <T, R>({ data, onDataChange, onSubmit, result, children }:
       pages,
       activePage,
       activePageId,
+      activeIndex,
       canGoTo,
       nextPage,
       navigationBlocked,
