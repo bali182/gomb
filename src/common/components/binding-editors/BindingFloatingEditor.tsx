@@ -46,6 +46,7 @@ export const BindingFloatingEditor: FC<BindingFloatingEditorProps> = ({ binding,
         </Box>
         <Box flexShrink="0">
           <BindingFieldAdder
+            autoFocus
             key={binding.id}
             binding={binding}
             title={t.project.editors.sections.bindings.addFields.title}

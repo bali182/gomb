@@ -44,6 +44,8 @@ export const AddBindingPopover: FC<AddBindingPopoverProps> = ({ onAdd }) => {
             <Popover.Title srOnly>{t.project.editors.actions.bindings.add}</Popover.Title>
             <Popover.Body>
               <BindingFieldAdder
+                autoFocus
+                defaultOpen
                 title={t.project.editors.sections.bindings.addFields.firstFieldTitle}
                 onAdd={handleAdd}
               />

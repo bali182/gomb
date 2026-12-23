@@ -50,6 +50,8 @@ type BindingFieldComboboxIds = {
 }
 
 type BindingFieldComboboxProps = {
+  autoFocus?: boolean
+  defaultOpen?: boolean
   modelChoices: BindingModelChoice[]
   propertyChoices: BindingPropertyChoice[]
   selection: BindingFieldAdderState
@@ -58,6 +60,8 @@ type BindingFieldComboboxProps = {
 }
 
 export const BindingFieldCombobox: FC<BindingFieldComboboxProps> = ({
+  defaultOpen = false,
+  autoFocus,
   modelChoices,
   propertyChoices,
   selection,
@@ -68,7 +72,7 @@ export const BindingFieldCombobox: FC<BindingFieldComboboxProps> = ({
   const { inferPocketItemType } = usePocketItemTemplates()
   const { t } = useTranslation()
   const [search, setSearch] = useState<string>('')
-  const [open, setOpen] = useState<boolean>(false)
+  const [open, setOpen] = useState<boolean>(defaultOpen)
   const inputRef = useRef<HTMLInputElement>(null)
   const addButtonRef = useRef<HTMLButtonElement>(null)
 
@@ -200,6 +204,7 @@ export const BindingFieldCombobox: FC<BindingFieldComboboxProps> = ({
 
   return (
     <TreeCombobox
+      autoFocus={autoFocus}
       items={items}
       groups={isDefined(selectedModel) ? undefined : groups}
       value={comboboxValue}

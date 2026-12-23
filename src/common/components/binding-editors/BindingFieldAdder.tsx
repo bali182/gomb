@@ -17,6 +17,8 @@ import { getBindingFieldLabel } from './bindingFieldUtils'
 
 type BindingFieldAdderProps = {
   binding?: BindingSchema
+  defaultOpen?: boolean
+  autoFocus?: boolean
   title: string
   onAdd: (field: BindingFieldInputSchema) => void
 }
@@ -36,7 +38,7 @@ const getBindingTreeModel = (
   }
 }
 
-export const BindingFieldAdder: FC<BindingFieldAdderProps> = ({ binding, title, onAdd }) => {
+export const BindingFieldAdder: FC<BindingFieldAdderProps> = ({ binding, defaultOpen, title, autoFocus, onAdd }) => {
   const { assembly, accessor, isComputing, setEditingInputId } = useAssembly()
   const { t } = useTranslation()
   const [selection, setSelection] = useState<BindingFieldAdderState>({ modelId: undefined, property: undefined })
@@ -128,6 +130,8 @@ export const BindingFieldAdder: FC<BindingFieldAdderProps> = ({ binding, title, 
         {title}
       </Text>
       <BindingFieldCombobox
+        autoFocus={autoFocus}
+        defaultOpen={defaultOpen}
         modelChoices={modelChoices}
         propertyChoices={properties}
         selection={selection}
