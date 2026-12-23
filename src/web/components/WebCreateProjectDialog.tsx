@@ -119,7 +119,7 @@ export const WebCreateProjectDialog: FC<WebCreateProjectDialogProps> = ({ isOpen
 
   return (
     <WizardDialog
-      height="49rem"
+      height="46rem"
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       title={t.dialogs.createProject.title}

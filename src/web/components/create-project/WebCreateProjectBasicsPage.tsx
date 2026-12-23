@@ -25,7 +25,8 @@ export const WebCreateProjectBasicsPage = () => {
 
   const { isActive } = useWizardPage({
     id: 'basics',
-    title: t.dialogs.createProject.steps.basics,
+    title: t.dialogs.createProject.steps.basics.title,
+    description: t.dialogs.createProject.steps.basics.description,
     icon: PiInfo,
     status,
   })

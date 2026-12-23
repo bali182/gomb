@@ -1280,12 +1280,23 @@ export const EN = {
     },
     createProject: {
       title: 'Create new project',
-      illustration: 'The diagram is illustrative.',
       steps: {
-        basics: 'Basics',
-        stitching: 'Stitching',
-        colors: 'Colours',
-        stroke: 'Stroke',
+        basics: {
+          title: 'Basics',
+          description: 'You can rename the project later.',
+        },
+        stitching: {
+          title: 'Stitching',
+          description: 'Illustration only. Click the project name for defaults or a stitch line for its own settings.',
+        },
+        colors: {
+          title: 'Colours',
+          description: 'You can change these colours later in the project editor.',
+        },
+        stroke: {
+          title: 'Stroke',
+          description: 'You can change thicknesses later in the project or stitch line editor.',
+        },
       },
       actions: {
         back: 'Back',

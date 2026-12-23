@@ -1222,12 +1222,23 @@ export const HU = {
     },
     createProject: {
       title: 'Új projekt létrehozása',
-      illustration: 'Az ábra illusztráció.',
       steps: {
-        basics: 'Alapok',
-        stitching: 'Varrás',
-        colors: 'Színek',
-        stroke: 'Körvonal',
+        basics: {
+          title: 'Alapok',
+          description: 'A projekt nevét később is megváltoztathatod.',
+        },
+        stitching: {
+          title: 'Varrás',
+          description: 'Szemléltető ábra. A méretek a projekt vagy a varrás szerkesztőjében állíthatók.',
+        },
+        colors: {
+          title: 'Színek',
+          description: 'A színeket később a projekt szerkesztőjében is módosíthatod.',
+        },
+        stroke: {
+          title: 'Körvonal',
+          description: 'A vastagságokat később a projekt vagy a varrásvonal szerkesztőjében módosíthatod.',
+        },
       },
       actions: {
         back: 'Vissza',

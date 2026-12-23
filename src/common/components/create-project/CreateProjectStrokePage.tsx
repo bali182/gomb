@@ -27,8 +27,8 @@ export const CreateProjectStrokePage = () => {
 
   const { isActive } = useWizardPage({
     id: 'stroke',
-    title: t.dialogs.createProject.steps.stroke,
-    description: t.dialogs.createProject.illustration,
+    title: t.dialogs.createProject.steps.stroke.title,
+    description: t.dialogs.createProject.steps.stroke.description,
     icon: PiLineSegmentFill,
     status,
   })
