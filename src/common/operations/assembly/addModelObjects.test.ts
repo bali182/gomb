@@ -280,17 +280,31 @@ describe('model creation in add operations', () => {
     expect(source).toEqual(snapshot)
   })
 
-  it('creates an empty binding without changing the source', () => {
+  it('creates a binding with its first field without changing the source', () => {
     const source = fixture()
     const snapshot = structuredClone(source)
     const result = addBinding(createBaseOperationParams(source, { readonlyFactory: createFactory() }), {
       type: 'equal-binding',
+      field: { type: 'root-panel-binding-field', modelId: 'root', field: 'width' },
     })
     const binding = Object.values(result.bindings)[0]
-    expect(binding).toMatchObject({ type: 'equal-binding', fields: [] })
+    expect(binding).toMatchObject({
+      type: 'equal-binding',
+      fields: [{ type: 'root-panel-binding-field', modelId: 'root', field: 'width' }],
+    })
     expect(binding.id).toMatch(/^equal-binding-/)
     expect(source).toEqual(snapshot)
     expect(source.bindings).toEqual({})
+  })
+
+  it('leaves the assembly unchanged if the first binding field is invalid', () => {
+    const source = fixture()
+    const result = addBinding(createBaseOperationParams(source, { readonlyFactory: createFactory() }), {
+      type: 'equal-binding',
+      field: { type: 'root-panel-binding-field', modelId: 'missing', field: 'width' },
+    })
+    expect(result).toBe(source)
+    expect(result.bindings).toEqual({})
   })
 
   it('adds and returns the new subproject while preserving the project snapshot', () => {

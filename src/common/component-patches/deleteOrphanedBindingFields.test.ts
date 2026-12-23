@@ -134,12 +134,15 @@ describe('deleteOrphanedBindingFields', () => {
     expect(deleteOrphanedBindingFields(source, getComputedAssembly(source, defaultStitchingSettings))).toBe(source)
   })
 
-  it('preserves an empty binding through the complete patcher chain', () => {
+  it('removes empty and newly orphaned bindings through the complete patcher chain', () => {
     const source = fixture()
-    source.bindings.linked = { ...source.bindings.linked, fields: [] }
+    source.bindings = {
+      ...source.bindings,
+      empty: { id: 'empty', type: 'equal-binding', fields: [] },
+      orphaned: { id: 'orphaned', type: 'equal-binding', fields: [{ ...fields[0], modelId: 'missing' }] },
+    }
     const result = getPatchedAssembly(source, getComputedAssembly(source, defaultStitchingSettings))
-    expect(result.bindings).toBe(source.bindings)
-    expect(result.bindings.linked.fields).toEqual([])
+    expect(result.bindings).toEqual({ linked: source.bindings.linked })
   })
 
   it('cleans members after patchers remove holes and stitches belonging to a deleted component', () => {

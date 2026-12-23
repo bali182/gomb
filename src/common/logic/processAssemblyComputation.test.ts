@@ -245,7 +245,7 @@ describe('processAssemblyComputation', () => {
     expect(accessors.assembly(result.assembly).component.panel('b').topLeftRadius).toBe(20)
   })
 
-  it('retains reference cleanup and removes orphaned binding fields without deleting bindings', () => {
+  it('cleans up references and removes a binding with no surviving fields', () => {
     const before = d.assembly({
       frontFace: d.rootPanelFace({ id: 'root-front', children: ['panel'] }),
       id: 'sub',
@@ -265,7 +265,7 @@ describe('processAssemblyComputation', () => {
         (stitchLine) => accessors.assembly(result.assembly).stitchLine.bounds(stitchLine.id).entryComponentId,
       ),
     ).toEqual([undefined, undefined])
-    expect(result.assembly.bindings.size.fields).toEqual([])
+    expect(result.assembly.bindings).not.toHaveProperty('size')
     expect(result.assembly.components).not.toHaveProperty('panel')
   })
 

@@ -3,6 +3,7 @@ import { addAutoStitchLineRadii } from './addAutoStitchLineRadii'
 import { addComputedHoleSizes } from './addComputedHoleSizes'
 import { addComputedSizes } from './addComputedSizes'
 import { adjustStitchLines } from './adjustStitchLines'
+import { deleteEmptyBindings } from './deleteEmptyBindings'
 import { deleteOrphanedBindingFields } from './deleteOrphanedBindingFields'
 import { deleteOrphanedHoles } from './deleteOrphanedHoles'
 import { deleteOrphanedStitchLines } from './deleteOrphanedStitchLines'
@@ -27,6 +28,7 @@ const patchers: PatcherFunctionSchema[] = [
   adjustStitchLines,
   addAutoStitchLineRadii,
   deleteOrphanedBindingFields,
+  deleteEmptyBindings,
 ]
 
 export const getPatchedAssembly = (

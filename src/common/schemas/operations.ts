@@ -58,6 +58,7 @@ export type AddComponentsParamsSchema = {
 
 export type AddBindingParamsSchema = {
   type: BindingSchema['type']
+  field: BindingFieldInputSchema
 }
 
 export type AddBindingWithFieldsParamsSchema = {

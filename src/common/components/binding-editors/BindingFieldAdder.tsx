@@ -2,7 +2,6 @@ import { Box, Text } from '@chakra-ui/react'
 import { useCallback, useMemo, useState, type FC } from 'react'
 import { bindingFieldCompatibility } from '../../data/bindingFieldCompatibility'
 import { useAssembly } from '../../hooks/useAssembly'
-import { useAssemblyOperations } from '../../hooks/useAssemblyOperations'
 import { useTranslation } from '../../hooks/useTranslation'
 import { bindingFieldBlockers } from '../../logic/bindings/bindingFieldBlockers'
 import { getBindingFieldInputs } from '../../logic/bindings/getBindingFieldInputs'
@@ -17,7 +16,9 @@ import type { BindingFieldAdderState } from './bindingFieldUtils'
 import { getBindingFieldLabel } from './bindingFieldUtils'
 
 type BindingFieldAdderProps = {
-  binding: BindingSchema
+  binding?: BindingSchema
+  title: string
+  onAdd: (field: BindingFieldInputSchema) => void
 }
 
 const getBindingTreeModel = (
@@ -35,9 +36,8 @@ const getBindingTreeModel = (
   }
 }
 
-export const BindingFieldAdder: FC<BindingFieldAdderProps> = ({ binding }) => {
+export const BindingFieldAdder: FC<BindingFieldAdderProps> = ({ binding, title, onAdd }) => {
   const { assembly, accessor, isComputing, setEditingInputId } = useAssembly()
-  const { addBindingFields } = useAssemblyOperations(assembly.id)
   const { t } = useTranslation()
   const [selection, setSelection] = useState<BindingFieldAdderState>({ modelId: undefined, property: undefined })
   const componentTree = useComponentTreeCollection(assembly)
@@ -53,12 +53,14 @@ export const BindingFieldAdder: FC<BindingFieldAdderProps> = ({ binding }) => {
         ) {
           return false
         }
-        return binding.fields.every((member) => {
-          const memberModel = accessor.optional.binding.model(member)
-          return isDefined(memberModel) && bindingFieldCompatibility[memberModel.type][member.field] === group
-        })
+        return (
+          binding?.fields.every((member) => {
+            const memberModel = accessor.optional.binding.model(member)
+            return isDefined(memberModel) && bindingFieldCompatibility[memberModel.type][member.field] === group
+          }) ?? true
+        )
       }),
-    [accessor, binding.fields],
+    [accessor, binding],
   )
 
   const modelChoices = useMemo<BindingModelChoice[]>(() => {
@@ -116,14 +118,14 @@ export const BindingFieldAdder: FC<BindingFieldAdderProps> = ({ binding }) => {
       return
     }
     setEditingInputId(undefined)
-    addBindingFields({ bindingId: binding.id, fields: [selectedProperty.field] })
+    onAdd(selectedProperty.field)
     setSelection({ modelId: undefined, property: undefined })
-  }, [addBindingFields, binding.id, isComputing, selectedProperty, setEditingInputId])
+  }, [isComputing, onAdd, selectedProperty, setEditingInputId])
 
   return (
     <Box bg="bg.muted" borderWidth="1px" borderRadius="md" p="3" minW="0">
       <Text textStyle="sm" fontWeight="bold" mb="3">
-        {t.project.editors.sections.bindings.addFields.title}
+        {title}
       </Text>
       <BindingFieldCombobox
         modelChoices={modelChoices}
