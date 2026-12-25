@@ -1,24 +1,16 @@
 import {
   HasAutoSizeSchema,
-  HasChildrenSchema,
+  HasComponentPlacementSchema,
   HasCornerRadiusSchema,
   HasIdSchema,
+  HasMaterialSchema,
   HasNameSchema,
   HasPocketItemSchema,
   HasPocketOpeningSchema,
   HasStretchSchema,
   HasTypeSchema,
 } from './common'
-import { ComponentLayoutSchema } from './layouts'
-import { ComponentPlacementSchema } from './placements'
-
-export type HasComponentLayoutSchema = {
-  layout: ComponentLayoutSchema
-}
-
-export type HasComponentPlacementSchema = {
-  placement?: ComponentPlacementSchema
-}
+import { HasBackFaceSchema, HasFrontFaceSchema } from './face'
 
 export type HasTPocketTabWidthSchema = {
   tPocketTabWidth: number
@@ -28,16 +20,12 @@ export type HasTPocketTaperSchema = {
   tPocketTaper: number
 }
 
-export type HasMaterialSchema = {
-  material: boolean
-}
-
 export type PanelSchema = HasTypeSchema<'panel'> &
   HasIdSchema &
   HasNameSchema &
-  HasChildrenSchema &
+  HasFrontFaceSchema &
+  HasBackFaceSchema &
   HasCornerRadiusSchema &
-  HasComponentLayoutSchema &
   HasComponentPlacementSchema &
   HasAutoSizeSchema &
   HasStretchSchema &
@@ -46,18 +34,23 @@ export type PanelSchema = HasTypeSchema<'panel'> &
 export type FrontPocketSchema = HasTypeSchema<'front-pocket'> &
   HasIdSchema &
   HasNameSchema &
-  HasChildrenSchema &
+  HasFrontFaceSchema &
+  HasBackFaceSchema &
   HasCornerRadiusSchema &
-  HasComponentLayoutSchema &
   HasPocketOpeningSchema &
   HasPocketItemSchema
 
 export type TPocketSchema = HasTypeSchema<'t-pocket'> &
   HasIdSchema &
   HasNameSchema &
+  // Does not support children. For compatibilitys sake the face pattern is kept here as well,
+  // but children are currently not supported, will not be rendered, and will be immediately
+  // removed if a t-pocket model is loaded with children.
+  HasFrontFaceSchema &
+  HasBackFaceSchema &
   HasPocketOpeningSchema &
   HasPocketItemSchema &
   HasTPocketTabWidthSchema &
   HasTPocketTaperSchema
 
-export type LayoutOwnerComponentSchema = PanelSchema | FrontPocketSchema
+export type ComponentSchema = PanelSchema | FrontPocketSchema | TPocketSchema

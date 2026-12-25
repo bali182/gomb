@@ -1,3 +1,6 @@
+import { ComponentLayoutSchema } from './layouts'
+import { ComponentPlacementSchema } from './placements'
+
 export type AnchorSchema = 'start' | 'middle' | 'end'
 export type PocketOrientationSchema = 'up' | 'down' | 'left' | 'right'
 
@@ -13,8 +16,16 @@ export type HasNameSchema = {
   name: string
 }
 
+export type HasColorSchema = {
+  color?: string
+}
+
 export type HasChildrenSchema = {
   children: string[]
+}
+
+export type HasMaterialSchema = {
+  material: boolean
 }
 
 export type HasGapSchema = {
@@ -79,4 +90,12 @@ export type HasPocketItemSchema = {
   itemCrossAxisOffset: number
   /** Offset from the closed pocket edge toward the opening, in mm (min 0). */
   itemOpeningOffset: number
+}
+
+export type HasComponentLayoutSchema = {
+  layout: ComponentLayoutSchema
+}
+
+export type HasComponentPlacementSchema = {
+  placement?: ComponentPlacementSchema
 }
