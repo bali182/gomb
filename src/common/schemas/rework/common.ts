@@ -1,0 +1,82 @@
+export type AnchorSchema = 'start' | 'middle' | 'end'
+export type PocketOrientationSchema = 'up' | 'down' | 'left' | 'right'
+
+export type HasTypeSchema<T extends string> = {
+  type: T
+}
+
+export type HasIdSchema<Id extends string = string> = {
+  id: Id
+}
+
+export type HasNameSchema = {
+  name: string
+}
+
+export type HasChildrenSchema = {
+  children: string[]
+}
+
+export type HasGapSchema = {
+  gap: number
+  autoGap: number
+}
+
+export type HasAnchorSchema = {
+  anchor: AnchorSchema
+}
+
+export type HasPocketStepSchema = {
+  pocketStep: number
+}
+
+export type HasPocketOrientationSchema = {
+  pocketOrientation: PocketOrientationSchema
+}
+
+export type HasXYOffsetSchema = {
+  xOffset: number
+  yOffset: number
+}
+
+export type HasAnchorsSchema = {
+  xAnchor: AnchorSchema
+  yAnchor: AnchorSchema
+}
+
+export type HasCornerRadiusSchema = {
+  topLeftRadius: number
+  topRightRadius: number
+  bottomLeftRadius: number
+  bottomRightRadius: number
+}
+
+export type HasStretchSchema = {
+  topStretch: number
+  rightStretch: number
+  bottomStretch: number
+  leftStretch: number
+}
+
+export type HasSizeSchema = {
+  width: number
+  height: number
+}
+
+export type HasAutoSizeSchema = HasSizeSchema & {
+  autoWidth: boolean
+  autoHeight: boolean
+}
+
+export type HasPocketOpeningSchema = {
+  openingId: string
+}
+
+export type HasPocketItemSchema = {
+  /** Ordered references to independent pocket items. */
+  itemIds: string[]
+  /** Signed offset from the pocket center across the opening direction, in mm. */
+  itemCrossAxisOffset: number
+  /** Offset from the closed pocket edge toward the opening, in mm (min 0). */
+  itemOpeningOffset: number
+}
