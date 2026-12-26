@@ -121,10 +121,7 @@ export type ComponentReferenceSchema = HasTypeSchema<'component'> & HasIdSchema
 /** A typed reference to a hole. */
 export type HoleReferenceSchema = HasTypeSchema<'hole'> & HasIdSchema
 
-/**
- * Identifies one face of a component. Cluster stitch lines use this to select the face whose
- * PocketClusterLayout owns the target T-pockets.
- */
+/** Identifies a component face for references that require face-local geometry. */
 export type ComponentFaceReferenceSchema = HasTypeSchema<'component-face'> & HasIdSchema & HasFaceReferenceSchema
 
 export type TargetReferenceSchema = ComponentReferenceSchema | HoleReferenceSchema | ComponentFaceReferenceSchema
