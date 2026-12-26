@@ -9,12 +9,38 @@ import {
   HasIdSchema,
   HasNameSchema,
   HasOffsetsSchema,
-  HasStitchDirectionSchema,
-  HasStitchedCornersSchema,
-  HasStitchedSidesSchema,
   HasTargetReferenceSchema,
   HasTypeSchema,
 } from './common'
+
+export type StitchDirectionSchema = 'start-to-end' | 'end-to-start'
+export type StitchSideSchema = 'top' | 'right' | 'bottom' | 'left'
+export type StitchCornerSchema = 'top-left' | 'top-right' | 'bottom-right' | 'bottom-left'
+
+/** Are we stitching the given side? */
+export type HasStitchedSidesSchema = {
+  top: boolean
+  right: boolean
+  bottom: boolean
+  left: boolean
+}
+
+/** Are we stitching the given corner (which may or may not have a radius)? */
+export type HasStitchedCornersSchema = {
+  topLeftCorner: boolean
+  topRightCorner: boolean
+  bottomRightCorner: boolean
+  bottomLeftCorner: boolean
+}
+
+/** Are we stitching in the cannonical direction or the opposite? */
+export type HasStitchDirectionSchema = {
+  stitchDirection: StitchDirectionSchema
+}
+
+export type HasStitchLineVisualsReferenceSchema = {
+  visualsId: string
+}
 
 export type ComponentBoundsStitchLineOwnSchema = HasOffsetsSchema &
   HasAutoCornerRadiusSchema &
@@ -23,12 +49,14 @@ export type ComponentBoundsStitchLineOwnSchema = HasOffsetsSchema &
   HasStitchedSidesSchema &
   HasEntryComponentSchema &
   HasExitComponentSchema &
-  HasStitchDirectionSchema
+  HasStitchDirectionSchema &
+  HasStitchLineVisualsReferenceSchema
 
 export type PocketBottomStitchLineOwnSchema = HasOffsetsSchema &
   HasStitchDirectionSchema &
   HasEntryComponentSchema &
-  HasExitComponentSchema
+  HasExitComponentSchema &
+  HasStitchLineVisualsReferenceSchema
 
 /**
  * Stitches the outer boundary of a component or hole.

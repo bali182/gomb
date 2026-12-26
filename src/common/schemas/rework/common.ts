@@ -4,10 +4,6 @@ import { ComponentPlacementSchema } from './placements'
 export type AnchorSchema = 'start' | 'middle' | 'end'
 export type PocketOrientationSchema = 'up' | 'down' | 'left' | 'right'
 
-export type StitchDirectionSchema = 'start-to-end' | 'end-to-start'
-export type StitchSideSchema = 'top' | 'right' | 'bottom' | 'left'
-export type StitchCornerSchema = 'top-left' | 'top-right' | 'bottom-right' | 'bottom-left'
-
 export type FaceNameSchema = 'front' | 'back'
 
 export type HasTypeSchema<T extends string> = {
@@ -117,26 +113,6 @@ export type HasFaceReferenceSchema = {
 export type HasOffsetsSchema = {
   startOffset: number
   endOffset: number
-}
-
-// Are we stitching the given side?
-export type HasStitchedSidesSchema = {
-  top: boolean
-  right: boolean
-  bottom: boolean
-  left: boolean
-}
-
-// Are we stitching the given corner (which may or may not have a radius)?
-export type HasStitchedCornersSchema = {
-  topLeftCorner: boolean
-  topRightCorner: boolean
-  bottomRightCorner: boolean
-  bottomLeftCorner: boolean
-}
-
-export type HasStitchDirectionSchema = {
-  stitchDirection: StitchDirectionSchema
 }
 
 /** A typed reference to a component. */
