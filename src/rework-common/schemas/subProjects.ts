@@ -1,3 +1,4 @@
+import type { BindingSchema } from './bindings'
 import type { HasIdSchema, HasRootSchema, HasTypeSchema } from './common'
 import type { ComponentSchema } from './components'
 import type { HoleSchema } from './hole'
@@ -9,7 +10,7 @@ export type AssemblySchema = HasIdSchema &
   HasTypeSchema<'assembly'> &
   HasRootSchema & {
     defaultPocketOpening: string
-    // bindings: Record<string, BindingSchema> TODO
+    bindings: Record<string, BindingSchema>
     components: Record<string, ComponentSchema>
     pocketItems: Record<string, PocketItemSchema>
     pocketOpenings: Record<string, PocketOpeningSchema>
