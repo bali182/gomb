@@ -1,4 +1,4 @@
-import { HasTypeSchema } from './common'
+import { HasIdSchema, HasNameSchema, HasTypeSchema } from './common'
 
 export type StitchLineColorsSchema = {
   stitchHoleColor: string
@@ -39,7 +39,10 @@ export type HasStitchLineStyleSchema = {
   style: StitchLineStyleSchema
 }
 
-export type StitchLineVisualsSchema = HasStitchLineColorsSchema &
+export type StitchLineVisualsSchema = HasIdSchema &
+  HasNameSchema &
+  HasTypeSchema<'stitch-line-visuals'> &
+  HasStitchLineColorsSchema &
   HasStitchLineGeometrySchema &
   HasStitchLineAppearanceSchema &
   HasStitchLineStyleSchema

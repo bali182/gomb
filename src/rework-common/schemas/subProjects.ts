@@ -5,6 +5,7 @@ import type { HoleSchema } from './hole'
 import type { PocketItemSchema } from './pocketItem'
 import type { PocketOpeningSchema } from './pocketOpenings'
 import type { StitchLineSchema } from './stitching'
+import { StitchLineVisualsSchema } from './stitchingVisuals'
 
 export type AssemblySchema = HasIdSchema &
   HasTypeSchema<'assembly'> &
@@ -16,6 +17,7 @@ export type AssemblySchema = HasIdSchema &
     pocketOpenings: Record<string, PocketOpeningSchema>
     holes: Record<string, HoleSchema>
     stitchLines: Record<string, StitchLineSchema>
+    stitchLineVisuals: Record<string, StitchLineVisualsSchema>
   }
 
 export type SubProjectSchema = AssemblySchema // | PatternSchema
