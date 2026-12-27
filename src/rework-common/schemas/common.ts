@@ -1,5 +1,5 @@
-import { ComponentLayoutSchema } from './layouts'
-import { ComponentPlacementSchema } from './placements'
+import type { ComponentLayoutSchema } from './layouts'
+import type { ComponentPlacementSchema } from './placements'
 
 export type AnchorSchema = 'start' | 'middle' | 'end'
 export type PocketOrientationSchema = 'up' | 'down' | 'left' | 'right'
@@ -16,6 +16,10 @@ export type HasIdSchema<Id extends string = string> = {
 
 export type HasNameSchema = {
   name: string
+}
+
+export type HasRootSchema = {
+  root?: string
 }
 
 export type HasColorSchema = {
@@ -145,10 +149,18 @@ export type HasEntryComponentSchema = {
   entry: EntryTargetSchema
 }
 
+export type HasResolvedEntryComponentSchema = {
+  entry: Required<EntryTargetSchema>
+}
+
 /**
  * Last physical component pierced, including that component.
  * Omitted means the computed default exit.
  */
 export type HasExitComponentSchema = {
   exit?: ComponentReferenceSchema
+}
+
+export type HasResolvedExitComponentSchema = {
+  exit: ComponentReferenceSchema
 }

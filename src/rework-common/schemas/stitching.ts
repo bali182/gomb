@@ -1,4 +1,4 @@
-import {
+import type {
   ComponentBoundsStitchLineTargetSchema,
   ComponentFaceReferenceSchema,
   ComponentReferenceSchema,
@@ -87,3 +87,5 @@ export type PocketClusterStitchLineSchema = HasTypeSchema<'pocket-cluster-stitch
   HasNameSchema &
   HasTargetReferenceSchema<ComponentFaceReferenceSchema> &
   PocketBottomStitchLineOwnSchema
+
+export type StitchLineSchema = ComponentBoundsStitchLineSchema | TPocketStitchLineSchema | PocketClusterStitchLineSchema
