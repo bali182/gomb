@@ -7,6 +7,7 @@ import {
   HasNameSchema,
   HasPocketItemSchema,
   HasPocketOpeningSchema,
+  HasSizeSchema,
   HasStretchSchema,
   HasTypeSchema,
 } from './common'
@@ -27,6 +28,7 @@ export type PanelSchema = HasTypeSchema<'panel'> &
   HasBackFaceSchema &
   HasCornerRadiusSchema &
   HasComponentPlacementSchema &
+  HasSizeSchema &
   HasAutoSizeSchema &
   HasStretchSchema &
   HasMaterialSchema

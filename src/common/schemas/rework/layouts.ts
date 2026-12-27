@@ -1,8 +1,18 @@
-import { HasAnchorSchema, HasGapSchema, HasPocketOrientationSchema, HasPocketStepSchema, HasTypeSchema } from './common'
+import {
+  HasAnchorSchema,
+  HasAutoGapSchema,
+  HasGapSchema,
+  HasPocketOrientationSchema,
+  HasPocketStepSchema,
+  HasTypeSchema,
+} from './common'
 
-export type HorizontalLayoutSchema = HasTypeSchema<'horizontal-layout'> & HasGapSchema & HasAnchorSchema
+export type HorizontalLayoutSchema = HasTypeSchema<'horizontal-layout'> &
+  HasGapSchema &
+  HasAutoGapSchema &
+  HasAnchorSchema
 
-export type VerticalLayoutSchema = HasTypeSchema<'vertical-layout'> & HasGapSchema & HasAnchorSchema
+export type VerticalLayoutSchema = HasTypeSchema<'vertical-layout'> & HasGapSchema & HasAutoGapSchema & HasAnchorSchema
 
 export type AnchoredLayoutSchema = HasTypeSchema<'anchored-layout'>
 

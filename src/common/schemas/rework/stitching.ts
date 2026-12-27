@@ -43,8 +43,8 @@ export type HasStitchLineVisualsReferenceSchema = {
 }
 
 export type ComponentBoundsStitchLineOwnSchema = HasOffsetsSchema &
-  HasAutoCornerRadiusSchema &
   HasCornerRadiusSchema &
+  HasAutoCornerRadiusSchema &
   HasStitchedCornersSchema &
   HasStitchedSidesSchema &
   HasEntryComponentSchema &

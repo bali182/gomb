@@ -30,9 +30,12 @@ export type HasMaterialSchema = {
   material: boolean
 }
 
+export type HasAutoGapSchema = {
+  autoGap: boolean
+}
+
 export type HasGapSchema = {
   gap: number
-  autoGap: number
 }
 
 export type HasAnchorSchema = {
@@ -80,7 +83,7 @@ export type HasSizeSchema = {
   height: number
 }
 
-export type HasAutoSizeSchema = HasSizeSchema & {
+export type HasAutoSizeSchema = {
   autoWidth: boolean
   autoHeight: boolean
 }

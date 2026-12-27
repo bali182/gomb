@@ -5,6 +5,7 @@ import {
   HasCornerRadiusSchema,
   HasIdSchema,
   HasNameSchema,
+  HasSizeSchema,
   HasStretchSchema,
   HasTargetReferenceSchema,
   HasTypeSchema,
@@ -16,6 +17,7 @@ export type HoleSchema = HasTypeSchema<'hole'> &
   HasNameSchema &
   HasAnchorsSchema &
   HasXYOffsetSchema &
+  HasSizeSchema &
   HasAutoSizeSchema &
   HasStretchSchema &
   HasCornerRadiusSchema &
