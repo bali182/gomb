@@ -42,8 +42,8 @@ export type HasModelIdSchema = {
   modelId: string
 }
 
-export type HasFieldSchema<Field extends string> = {
-  field: Field
+export type HasFieldSchema<Path extends string> = {
+  path: Path
 }
 
 /*
