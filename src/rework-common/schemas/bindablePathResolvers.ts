@@ -8,7 +8,6 @@ import type {
   PocketItemBindingPathSchema,
   RecessedPocketOpeningBindingPathSchema,
   SlantedPocketOpeningBindingPathSchema,
-  StitchLineVisualsBindingPathSchema,
   TPocketBindingPathSchema,
   TPocketStitchLineBindingPathSchema,
 } from './bindings'
@@ -25,7 +24,6 @@ import type {
   PocketClusterStitchLineSchema,
   TPocketStitchLineSchema,
 } from './stitching'
-import type { StitchLineVisualsSchema } from './stitchingVisuals'
 
 export type BindablePathResolverSchema<Model, Paths extends string> = (model: Model) => Paths[]
 
@@ -55,9 +53,5 @@ export type BindablePathResolversSchema = {
   'pocket-cluster-stitch-line-binding-field': BindablePathResolverSchema<
     PocketClusterStitchLineSchema,
     PocketClusterStitchLineBindingPathSchema
-  >
-  'stitch-line-visuals-binding-field': BindablePathResolverSchema<
-    StitchLineVisualsSchema,
-    StitchLineVisualsBindingPathSchema
   >
 }

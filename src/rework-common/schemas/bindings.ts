@@ -12,7 +12,6 @@ import type {
   PocketClusterStitchLineSchema,
   TPocketStitchLineSchema,
 } from './stitching'
-import type { StitchLineVisualsSchema } from './stitchingVisuals'
 
 /**
  * Produces the dot-separated paths to every possible leaf value of Value.
@@ -164,19 +163,6 @@ export type PocketClusterStitchLineBindingPathSchema = NarrowPathsSchema<
   'startOffset' | 'endOffset' | 'stitchDirection'
 >
 
-export type StitchLineVisualsBindingPathSchema = NarrowPathsSchema<
-  BindingPathSchema<StitchLineVisualsSchema>,
-  | 'colors.stitchHoleColor'
-  | 'colors.stitchLineColor'
-  | 'colors.threadColor'
-  | 'geometry.stitchMargin'
-  | 'geometry.stitchHoleDistance'
-  | 'appearance.stitchLineThickness'
-  | 'appearance.threadThickness'
-  | 'style.stitchHoleLength'
-  | 'style.stitchHoleThickness'
->
-
 export type ModelBindingPathSchema =
   | PanelBindingPathSchema
   | ComponentBoundsStitchLineBindingPathSchema
@@ -189,7 +175,6 @@ export type ModelBindingPathSchema =
   | OpticalIllusionPocketOpeningBindingPathSchema
   | TPocketStitchLineBindingPathSchema
   | PocketClusterStitchLineBindingPathSchema
-  | StitchLineVisualsBindingPathSchema
 
 type BaseBindingFieldSchema<Type extends string, Field extends string> = HasIdSchema &
   HasTypeSchema<Type> &
@@ -242,11 +227,6 @@ export type PocketClusterStitchLineBindingFieldSchema = BaseBindingFieldSchema<
   PocketClusterStitchLineBindingPathSchema
 >
 
-export type StitchLineVisualsBindingFieldSchema = BaseBindingFieldSchema<
-  'stitch-line-visuals-binding-field',
-  StitchLineVisualsBindingPathSchema
->
-
 export type BindingFieldSchema =
   | PocketItemBindingFieldSchema
   | HoleBindingFieldSchema
@@ -259,7 +239,6 @@ export type BindingFieldSchema =
   | ComponentBoundsStitchLineBindingFieldSchema
   | TPocketStitchLineBindingFieldSchema
   | PocketClusterStitchLineBindingFieldSchema
-  | StitchLineVisualsBindingFieldSchema
 
 export type BindingValueSchema = string | number | boolean | undefined | string[]
 

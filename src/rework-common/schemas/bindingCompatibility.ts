@@ -8,27 +8,18 @@ import type {
   PocketItemBindingPathSchema,
   RecessedPocketOpeningBindingPathSchema,
   SlantedPocketOpeningBindingPathSchema,
-  StitchLineVisualsBindingPathSchema,
   TPocketBindingPathSchema,
   TPocketStitchLineBindingPathSchema,
 } from './bindings'
 
 export type BindingCompatibilityGroupSchema =
-  | 'string'
   | 'string[]'
   | 'number'
-  | 'boolean'
   | 'enum:anchor'
   | 'enum:pocket-orientation'
   | 'enum:pocket-opening-side'
   | 'enum:stitch-direction'
   | 'reference:pocket-opening'
-  | 'field:stitch-margin'
-  | 'field:stitch-hole-length'
-  | 'field:stitch-hole-distance'
-  | 'field:stitch-hole-thickness'
-  | 'field:stitch-line-thickness'
-  | 'field:thread-thickness'
 
 export type BindingFieldCompatibilitySchema = {
   'pocket-item-binding-field': Record<PocketItemBindingPathSchema, BindingCompatibilityGroupSchema>
@@ -51,5 +42,4 @@ export type BindingFieldCompatibilitySchema = {
     PocketClusterStitchLineBindingPathSchema,
     BindingCompatibilityGroupSchema
   >
-  'stitch-line-visuals-binding-field': Record<StitchLineVisualsBindingPathSchema, BindingCompatibilityGroupSchema>
 }

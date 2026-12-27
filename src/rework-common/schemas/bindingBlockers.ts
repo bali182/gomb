@@ -9,7 +9,6 @@ import type {
   PocketItemBindingPathSchema,
   RecessedPocketOpeningBindingPathSchema,
   SlantedPocketOpeningBindingPathSchema,
-  StitchLineVisualsBindingPathSchema,
   TPocketBindingPathSchema,
   TPocketStitchLineBindingPathSchema,
 } from './bindings'
@@ -35,5 +34,4 @@ export type BindingFieldBlockerDefinitionsSchema = {
   'component-bounds-stitch-line-binding-field': ModelBindingFieldBlockersSchema<ComponentBoundsStitchLineBindingPathSchema>
   't-pocket-stitch-line-binding-field': ModelBindingFieldBlockersSchema<TPocketStitchLineBindingPathSchema>
   'pocket-cluster-stitch-line-binding-field': ModelBindingFieldBlockersSchema<PocketClusterStitchLineBindingPathSchema>
-  'stitch-line-visuals-binding-field': ModelBindingFieldBlockersSchema<StitchLineVisualsBindingPathSchema>
 }
