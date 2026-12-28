@@ -6,7 +6,7 @@ export type PocketOrientationSchema = 'up' | 'down' | 'left' | 'right'
 
 export type FaceNameSchema = 'front' | 'back'
 
-export type HasTypeSchema<T extends string> = {
+export type HasTypeSchema<T extends string = never> = {
   type: T
 }
 

@@ -3,6 +3,7 @@ import type { ComputedComponentSchema } from './computedComponents'
 import type { ComputedHoleSchema } from './computedHoles'
 import type { ComputedStitchLineSchema } from './computedStitchlines'
 import type { RectSchema } from './geometry'
+import type { AssemblyLimitsSchema } from './limits'
 
 export type HasComponentsSchema = {
   components: Record<string, ComputedComponentSchema>
@@ -20,6 +21,10 @@ export type HasViewBoxSchema = {
   viewBox: RectSchema
 }
 
+export type HasAssemblyLimitsSchema = {
+  limits: AssemblyLimitsSchema
+}
+
 export type ComputedAssemblyGeometrySchema = HasIdSchema &
   HasRootSchema &
   HasComponentsSchema &
@@ -27,7 +32,8 @@ export type ComputedAssemblyGeometrySchema = HasIdSchema &
   HasStitchLinesSchema &
   HasViewBoxSchema
 
-// TODO limits
-export type ComputedAssemblySchema = HasTypeSchema<'computed-assembly'> & ComputedAssemblyGeometrySchema
+export type ComputedAssemblySchema = HasTypeSchema<'computed-assembly'> &
+  ComputedAssemblyGeometrySchema &
+  HasAssemblyLimitsSchema
 
 export type ComputedSubProjectSchema = ComputedAssemblySchema
