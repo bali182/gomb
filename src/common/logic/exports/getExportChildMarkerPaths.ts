@@ -34,22 +34,31 @@ const getChildBoundingRects = (
   if (narrowers.is.computedRootPanel(component)) {
     const axisX = component.boundingRect.x.plus(component.boundingRect.width.dividedBy(2))
     return [
-      ...collectChildBoundingRects(component.frontFaceId, accessor),
-      ...collectChildBoundingRects(component.backFaceId, accessor).map((rect) => reflectRectHorizontally(rect, axisX)),
+      ...collectPhysicalChildBoundingRects(component.frontFaceId, accessor),
+      ...collectPhysicalChildBoundingRects(component.backFaceId, accessor).map((rect) =>
+        reflectRectHorizontally(rect, axisX),
+      ),
     ]
   }
 
-  return collectChildBoundingRects(component.componentId, accessor)
+  return collectPhysicalChildBoundingRects(component.componentId, accessor)
 }
 
-const collectChildBoundingRects = (componentId: string, accessor: ComputedComponentAccessorSchema): RectSchema[] =>
+const isPhysicalComponent = (component: ComputedComponentSchema): boolean =>
+  narrowers.is.computedRootPanel(component) ||
+  narrowers.is.computedPanel(component) ||
+  narrowers.is.computedFrontPocket(component) ||
+  narrowers.is.computedTPocket(component)
+
+const collectPhysicalChildBoundingRects = (
+  componentId: string,
+  accessor: ComputedComponentAccessorSchema,
+): RectSchema[] =>
   accessor.children(componentId).flatMap((child) => {
-    if (narrowers.is.computedGuide(child)) {
-      return collectChildBoundingRects(child.componentId, accessor)
+    if (isPhysicalComponent(child)) {
+      return [child.boundingRect]
     }
-    return narrowers.is.computedPocketCluster(child)
-      ? accessor.children(child.componentId).map((pocket) => pocket.boundingRect)
-      : [child.boundingRect]
+    return collectPhysicalChildBoundingRects(child.componentId, accessor)
   })
 
 const getBoundingRectMarkerLines = (boundingRect: RectSchema): LinePathSegment[] => {

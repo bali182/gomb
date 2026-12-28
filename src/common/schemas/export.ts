@@ -34,6 +34,7 @@ export type ExportFrontPocketSchema = HasTypeSchema<'export-front-pocket'> & {
   pocket: ComputedFrontPocketSchema
   cutHelper?: PathSchema
   cutHelperBoundingRect?: RectSchema
+  childMarkerPaths: PathSchema[]
   stitchLines: ExportStitchLineSchema[]
 }
 
@@ -44,6 +45,7 @@ export type ExportTPocketSchema = HasTypeSchema<'export-t-pocket'> & {
   pocket: ComputedTPocketSchema
   cutHelper?: PathSchema
   cutHelperBoundingRect?: RectSchema
+  childMarkerPaths: PathSchema[]
   stitchLines: ExportStitchLineSchema[]
 }
 
