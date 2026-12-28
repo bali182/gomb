@@ -1,4 +1,4 @@
-import type { HasCornerRadiusSchema, HasStretchSchema, HasTypeSchema } from './common'
+import type { HasCornerRadiusSchema, HasPocketStepSchema, HasStretchSchema, HasTypeSchema } from './common'
 import type { FrontPocketSchema, PanelSchema, TPocketSchema } from './components'
 import type { HoleSchema } from './hole'
 import type { NumericFieldLimitsSchema, NumericLimitsSchema } from './limitsCommon'
@@ -59,6 +59,8 @@ export type StitchLineLimitsSchema =
 export type CornerRadiusLimitsSchema = Partial<Record<keyof HasCornerRadiusSchema, NumericFieldLimitsSchema>>
 
 export type StretchLimitsSchema = Record<keyof HasStretchSchema, NumericFieldLimitsSchema>
+
+export type PocketStepLimitsSchema = NumericLimitsSchema<HasPocketStepSchema>
 
 export type AssemblyLimitsSchema = {
   pocketItems: Record<string, PocketItemLimitsSchema>

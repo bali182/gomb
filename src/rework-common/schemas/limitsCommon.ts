@@ -90,7 +90,7 @@ type NumericLimitValueSchema<T, Preserved extends object> = T extends unknown
  * `HasTypeSchema`. Their optionality and types are preserved, keeping discriminated unions
  * narrowable. Only the keys of `Preserved` are used, not its field types.
  */
-export type NumericLimitsSchema<T, Preserved extends object> = T extends readonly unknown[]
+export type NumericLimitsSchema<T, Preserved extends object = object> = T extends readonly unknown[]
   ? never
   : T extends object
     ? Pick<T, Extract<keyof T, keyof Preserved>> &
