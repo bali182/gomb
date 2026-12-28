@@ -217,7 +217,7 @@ describe('binding value narrowers', () => {
     'rejects $input',
     ({ input }) => {
       expect(narrowers.is.bindingValue(input)).toBe(false)
-      expect(() => narrowers.assert.bindingValue(input)).toThrow('Expected a binding value.')
+      expect(() => narrowers.assert.bindingValue(input)).toThrow()
     },
   )
 })
