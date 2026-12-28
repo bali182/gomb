@@ -169,6 +169,7 @@ describe('export page layout', () => {
         cornerRadius: ZERO_CORNER_RADIUS,
         children: [],
       },
+      childMarkerPaths: [],
       stitchLines: [],
     }
     const result = layout([element], { layout: 'stacked' })

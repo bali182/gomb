@@ -38,6 +38,10 @@ export const ExportTPocket: FC<ExportTPocketProps> = ({ element, isOversized }) 
         strokeWidth={preview.isPreview ? preview.strokeWidth : componentStyles.getBorderThickness(styleParams)}
       />
 
+      {element.childMarkerPaths.map((path, index) => (
+        <ExportMarkerPath key={index} path={path} />
+      ))}
+
       {element.stitchLines.map((stitchLine) => (
         <ExportStitchLine key={stitchLine.stitchLine.id} stitchLine={stitchLine} />
       ))}

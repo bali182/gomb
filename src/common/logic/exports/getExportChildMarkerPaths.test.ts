@@ -42,6 +42,9 @@ const lineKeys = (paths: PathSchema[]): string[] =>
     })
     .sort()
 
+const edgeKeys = (...edges: readonly [string, string][]): string[] =>
+  edges.map(([start, end]) => [start, end].sort().join(':')).sort()
+
 describe('getExportChildMarkerPaths', () => {
   it('combines front markers and reflected back markers around an offset root center', () => {
     const computed = createFixture()
@@ -135,6 +138,84 @@ describe('getExportChildMarkerPaths', () => {
 
     expect(lineKeys(getExportChildMarkerPaths(parent, computed))).toEqual(
       ['20,30:50,30', '50,30:50,70', '20,70:50,70', '20,30:20,70'].sort(),
+    )
+  })
+
+  it('marks a front pocket only with its nearest physical children across nested wrappers', () => {
+    const source = d.assembly({
+      id: 'assembly',
+      root: d.rootPanel({ id: 'root', width: 160, height: 120 }),
+      frontFace: d.rootPanelFace({ id: 'root-front', children: ['outer-cluster'] }),
+      components: [
+        d.pocketCluster({ id: 'outer-cluster', children: ['outer-pocket'] }),
+        d.frontPocket({ id: 'outer-pocket', children: ['guide'] }),
+        d.guide({ id: 'guide', children: ['inner-cluster'] }),
+        d.pocketCluster({ id: 'inner-cluster', children: ['inner-t', 'inner-front'] }),
+        d.tPocket({ id: 'inner-t' }),
+        d.frontPocket({ id: 'inner-front' }),
+      ],
+    })
+    const computed = getComputedAssembly(source, defaultStitchingSettings)
+    const accessor = accessors.computedAssembly(computed).component
+    accessor.rootPanel().boundingRect = rect(0, 0, 160, 120)
+    accessor.frontPocket('outer-pocket').boundingRect = rect(20, 20, 80, 60)
+    accessor.tPocket('inner-t').boundingRect = rect(30, 30, 20, 20)
+    accessor.frontPocket('inner-front').boundingRect = rect(30, 50, 20, 20)
+
+    expect(lineKeys(getExportChildMarkerPaths(accessor.rootPanel(), computed))).toEqual(
+      edgeKeys(['20,20', '100,20'], ['100,20', '100,80'], ['100,80', '20,80'], ['20,80', '20,20']),
+    )
+    expect(lineKeys(getExportChildMarkerPaths(accessor.frontPocket('outer-pocket'), computed))).toEqual(
+      edgeKeys(
+        ['30,30', '50,30'],
+        ['50,30', '50,50'],
+        ['50,50', '30,50'],
+        ['30,50', '30,30'],
+        ['50,50', '50,70'],
+        ['50,70', '30,70'],
+        ['30,70', '30,50'],
+      ),
+    )
+    expect(getExportChildMarkerPaths(accessor.tPocket('inner-t'), computed)).toEqual([])
+    expect(getExportChildMarkerPaths(accessor.frontPocket('inner-front'), computed)).toEqual([])
+  })
+
+  it('marks a panel with a nested physical panel but not that panel’s children', () => {
+    const source = d.assembly({
+      id: 'assembly',
+      root: d.rootPanel({ id: 'root', width: 160, height: 120 }),
+      frontFace: d.rootPanelFace({ id: 'root-front', children: ['outer-panel'] }),
+      components: [
+        d.panel({ id: 'outer-panel', children: ['guide'] }),
+        d.guide({ id: 'guide', children: ['inner-panel'] }),
+        d.panel({ id: 'inner-panel', children: ['inner-guide'] }),
+        d.guide({ id: 'inner-guide', children: ['inner-cluster'] }),
+        d.pocketCluster({ id: 'inner-cluster', children: ['inner-t', 'inner-front'] }),
+        d.tPocket({ id: 'inner-t' }),
+        d.frontPocket({ id: 'inner-front' }),
+      ],
+    })
+    const computed = getComputedAssembly(source, defaultStitchingSettings)
+    const accessor = accessors.computedAssembly(computed).component
+    accessor.rootPanel().boundingRect = rect(0, 0, 160, 120)
+    accessor.panel('outer-panel').boundingRect = rect(10, 10, 140, 100)
+    accessor.panel('inner-panel').boundingRect = rect(20, 20, 100, 80)
+    accessor.tPocket('inner-t').boundingRect = rect(30, 30, 20, 20)
+    accessor.frontPocket('inner-front').boundingRect = rect(30, 50, 20, 20)
+
+    expect(lineKeys(getExportChildMarkerPaths(accessor.panel('outer-panel'), computed))).toEqual(
+      edgeKeys(['20,20', '120,20'], ['120,20', '120,100'], ['120,100', '20,100'], ['20,100', '20,20']),
+    )
+    expect(lineKeys(getExportChildMarkerPaths(accessor.panel('inner-panel'), computed))).toEqual(
+      edgeKeys(
+        ['30,30', '50,30'],
+        ['50,30', '50,50'],
+        ['50,50', '30,50'],
+        ['30,50', '30,30'],
+        ['50,50', '50,70'],
+        ['50,70', '30,70'],
+        ['30,70', '30,50'],
+      ),
     )
   })
 })

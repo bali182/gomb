@@ -75,6 +75,7 @@ const getExportElement = (
       component,
       pocket: computed,
       stitchLines,
+      childMarkerPaths: getExportChildMarkerPaths(computed, computedAssembly),
     }
     return element
   }
@@ -86,6 +87,7 @@ const getExportElement = (
       component,
       pocket: computed,
       stitchLines,
+      childMarkerPaths: [],
     }
     return element
   }

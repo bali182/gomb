@@ -17,13 +17,10 @@ export const applyExportContentSettings = (
     const cutHelper = isDefined(cutHelperBoundingRect)
       ? calculateRectPath(cutHelperBoundingRect, ZERO_CORNER_RADIUS)
       : undefined
-    if (element.type === 'export-panel') {
-      return {
-        ...element,
-        cutHelper,
-        cutHelperBoundingRect,
-        childMarkerPaths: settings.childMarkers ? element.childMarkerPaths : [],
-      }
+    return {
+      ...element,
+      cutHelper,
+      cutHelperBoundingRect,
+      childMarkerPaths: settings.childMarkers ? element.childMarkerPaths : [],
     }
-    return { ...element, cutHelper, cutHelperBoundingRect }
   })

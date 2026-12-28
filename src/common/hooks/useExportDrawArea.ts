@@ -16,6 +16,7 @@ import { ExportSettingsSchema } from '../schemas/settings'
 import type { StitchLineCommonConfigSchema } from '../schemas/stitching'
 import { accessors } from '../utils/accessors'
 import { isDefined } from '../utils/isDefined'
+import { narrowers } from '../utils/narrowers'
 import { produce } from '../utils/produce'
 import { useTranslation } from './useTranslation'
 
@@ -76,7 +77,13 @@ export const useExportDrawArea = (
         if (!settings.showParentNames) {
           return undefined
         }
-        const parent = accessors.assembly(element.assembly).optional.component.parent(element.component.id)
+        const parent = accessors
+          .assembly(element.assembly)
+          .optional.component.ancestors(element.component.id)
+          .find(
+            (ancestor) =>
+              narrowers.is.rootPanel(ancestor) || narrowers.is.panel(ancestor) || narrowers.is.pocket(ancestor),
+          )
         return isDefined(parent) ? parent.name : undefined
       },
       getNameText: (element) => {
