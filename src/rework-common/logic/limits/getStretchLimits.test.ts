@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { POSITION_EPSILON } from '../../constants/layout'
 import type { HasStretchSchema } from '../../schemas/common'
 import type { RectSchema } from '../../schemas/geometry'
-import { getStretchLimits } from './getStretchLimits.internal'
+import { getStretchLimits } from './getStretchLimits'
 
 type StretchPairTestCase = {
   name: string

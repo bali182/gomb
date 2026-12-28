@@ -1,5 +1,5 @@
-import { getPocketStepLimits } from './getPocketStepLimits.internal'
-import { getStretchLimits } from './getStretchLimits.internal'
+import { getPocketStepLimits } from './getPocketStepLimits'
+import { getStretchLimits } from './getStretchLimits'
 
 export const partialLimits = {
   stretch: getStretchLimits,

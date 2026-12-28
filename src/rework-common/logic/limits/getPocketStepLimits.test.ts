@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { PocketOrientationSchema } from '../../schemas/common'
 import type { PocketClusterLayoutSchema } from '../../schemas/layouts'
 import { d } from '../../testData'
-import { getPocketStepLimits } from './getPocketStepLimits.internal'
+import { getPocketStepLimits } from './getPocketStepLimits'
 
 describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])('getPocketStepLimits: %s', (orientation) => {
   it.each([0, 1, 3, 8])('uses %i children without changing source data', (count) => {
