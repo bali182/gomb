@@ -56,3 +56,5 @@ export type TPocketSchema = HasTypeSchema<'t-pocket'> &
   HasTPocketTaperSchema
 
 export type ComponentSchema = PanelSchema | FrontPocketSchema | TPocketSchema
+
+export type PocketSchema = FrontPocketSchema | TPocketSchema

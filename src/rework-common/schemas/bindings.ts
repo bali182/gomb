@@ -240,6 +240,8 @@ export type BindingFieldSchema =
   | TPocketStitchLineBindingFieldSchema
   | PocketClusterStitchLineBindingFieldSchema
 
+export type BindingFieldTypeSchema = BindingFieldSchema['type']
+
 export type BindingValueSchema = string | number | boolean | undefined | string[]
 
 export type BindingSchema = HasIdSchema & HasTypeSchema<'binding'> & HasBindingFieldsSchema
