@@ -1,4 +1,3 @@
-import { isRecord } from '../../common/utils/isRecord'
 import type { BindingSchema, BindingValueSchema } from '../schemas/bindings'
 import type { HasTypeSchema } from '../schemas/common'
 import type {
@@ -34,6 +33,7 @@ import type {
 } from '../schemas/stitching'
 import type { StitchLineVisualsSchema } from '../schemas/stitchingVisuals'
 import type { AssemblySchema, SubProjectSchema } from '../schemas/subProjects'
+import { isRecord } from './isRecord'
 
 export const narrowers = {
   is: {

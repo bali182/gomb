@@ -1,0 +1,536 @@
+import type {
+  BindingFieldSchema,
+  BindingSchema,
+  ComponentBoundsStitchLineBindingFieldSchema,
+  FrontPocketBindingFieldSchema,
+  HasModelIdSchema,
+  HoleBindingFieldSchema,
+  OpticalIllusionPocketOpeningBindingFieldSchema,
+  PanelBindingFieldSchema,
+  PocketClusterStitchLineBindingFieldSchema,
+  PocketItemBindingFieldSchema,
+  RecessedPocketOpeningBindingFieldSchema,
+  SlantedPocketOpeningBindingFieldSchema,
+  TPocketBindingFieldSchema,
+  TPocketStitchLineBindingFieldSchema,
+} from './schemas/bindings'
+import type {
+  ComponentBoundsStitchLineTargetSchema,
+  ComponentFaceReferenceSchema,
+  ComponentReferenceSchema,
+  HasIdSchema,
+  HasRootSchema,
+} from './schemas/common'
+import type { ComponentSchema, FrontPocketSchema, PanelSchema, TPocketSchema } from './schemas/components'
+import type { ComponentFaceSchema } from './schemas/face'
+import type { HoleSchema } from './schemas/hole'
+import type { PocketItemSchema } from './schemas/pocketItem'
+import type {
+  OpticalIllusionPocketOpeningSchema,
+  PocketOpeningSchema,
+  RecessedPocketOpeningSchema,
+  SlantedPocketOpeningSchema,
+  StraightPocketOpeningSchema,
+} from './schemas/pocketOpenings'
+import type {
+  ComponentBoundsStitchLineSchema,
+  PocketClusterStitchLineSchema,
+  StitchLineSchema,
+  TPocketStitchLineSchema,
+} from './schemas/stitching'
+import type { StitchLineVisualsSchema } from './schemas/stitchingVisuals'
+import type { AssemblySchema } from './schemas/subProjects'
+import { isDefined } from './utils/isDefined'
+
+export type CreateTestAssemblyConfigSchema = HasIdSchema &
+  HasRootSchema & {
+    defaultPocketOpening?: string
+    components?: ComponentSchema[]
+    pocketItems?: PocketItemSchema[]
+    pocketOpenings?: PocketOpeningSchema[]
+    holes?: HoleSchema[]
+    stitchLines?: StitchLineSchema[]
+    stitchLineVisuals?: StitchLineVisualsSchema[]
+    bindings?: Record<string, BindingSchema>
+  }
+
+export type CreateTestBindingFieldConfigSchema<Field extends BindingFieldSchema> = Partial<Field> &
+  HasIdSchema &
+  HasModelIdSchema & {
+    path: Field['path']
+  }
+
+export type CreateTestComponentBoundsStitchLineConfigSchema = Partial<ComponentBoundsStitchLineSchema> &
+  HasIdSchema & {
+    target: ComponentBoundsStitchLineTargetSchema
+  }
+
+export type CreateTestTPocketStitchLineConfigSchema = Partial<TPocketStitchLineSchema> &
+  HasIdSchema & {
+    target: ComponentReferenceSchema
+  }
+
+export type CreateTestPocketClusterStitchLineConfigSchema = Partial<PocketClusterStitchLineSchema> &
+  HasIdSchema & {
+    target: ComponentFaceReferenceSchema
+  }
+
+export type CreateTestStitchLineVisualsConfigSchema = Partial<StitchLineVisualsSchema> & HasIdSchema
+
+export type CreateTestBindingConfigSchema = Partial<BindingSchema> & HasIdSchema
+
+const toRecord = <T extends { id: string }>(values: readonly T[]): Record<string, T> => {
+  return Object.fromEntries(values.map((value) => [value.id, value]))
+}
+
+export const d = {
+  face: (config: Partial<ComponentFaceSchema> = {}): ComponentFaceSchema => {
+    return {
+      layout: { type: 'horizontal-layout', gap: 0, autoGap: false, anchor: 'start' },
+      children: [],
+      ...config,
+    }
+  },
+
+  assembly: ({
+    id,
+    root,
+    defaultPocketOpening = 'opening',
+    components = [],
+    pocketItems = [],
+    pocketOpenings = [],
+    holes = [],
+    stitchLines = [],
+    stitchLineVisuals = [],
+    bindings = {},
+  }: CreateTestAssemblyConfigSchema): AssemblySchema => {
+    return {
+      type: 'assembly',
+      id,
+      ...(isDefined(root) ? { root } : {}),
+      defaultPocketOpening,
+      bindings,
+      components: toRecord(components),
+      pocketItems: toRecord(pocketItems),
+      pocketOpenings: toRecord(pocketOpenings),
+      holes: toRecord(holes),
+      stitchLines: toRecord(stitchLines),
+      stitchLineVisuals: toRecord(stitchLineVisuals),
+    }
+  },
+
+  panel: ({ id, ...rest }: Partial<PanelSchema> & HasIdSchema): PanelSchema => {
+    return {
+      name: id,
+      front: d.face(),
+      topLeftRadius: 0,
+      topRightRadius: 0,
+      bottomLeftRadius: 0,
+      bottomRightRadius: 0,
+      width: 0,
+      height: 0,
+      autoWidth: false,
+      autoHeight: false,
+      topStretch: 0,
+      rightStretch: 0,
+      bottomStretch: 0,
+      leftStretch: 0,
+      material: true,
+      ...rest,
+      type: 'panel',
+      id,
+    }
+  },
+
+  frontPocket: ({ id, ...rest }: Partial<FrontPocketSchema> & HasIdSchema): FrontPocketSchema => {
+    return {
+      name: id,
+      front: d.face(),
+      topLeftRadius: 0,
+      topRightRadius: 0,
+      bottomLeftRadius: 0,
+      bottomRightRadius: 0,
+      openingId: 'opening',
+      itemIds: [],
+      itemCrossAxisOffset: 0,
+      itemOpeningOffset: 0,
+      ...rest,
+      type: 'front-pocket',
+      id,
+    }
+  },
+
+  tPocket: ({ id, ...rest }: Partial<TPocketSchema> & HasIdSchema): TPocketSchema => {
+    return {
+      name: id,
+      front: d.face(),
+      openingId: 'opening',
+      itemIds: [],
+      itemCrossAxisOffset: 0,
+      itemOpeningOffset: 0,
+      tPocketTabWidth: 0,
+      tPocketTaper: 0,
+      ...rest,
+      type: 't-pocket',
+      id,
+    }
+  },
+
+  hole: ({ id, ...rest }: Partial<HoleSchema> & HasIdSchema): HoleSchema => {
+    return {
+      name: id,
+      xAnchor: 'start',
+      yAnchor: 'start',
+      xOffset: 0,
+      yOffset: 0,
+      width: 0,
+      height: 0,
+      autoWidth: false,
+      autoHeight: false,
+      topStretch: 0,
+      rightStretch: 0,
+      bottomStretch: 0,
+      leftStretch: 0,
+      topLeftRadius: 0,
+      topRightRadius: 0,
+      bottomLeftRadius: 0,
+      bottomRightRadius: 0,
+      target: { type: 'component-face', id: 'component', face: 'front' },
+      ...rest,
+      type: 'hole',
+      id,
+    }
+  },
+
+  pocketItem: ({ id, ...rest }: Partial<PocketItemSchema> & HasIdSchema): PocketItemSchema => {
+    return {
+      name: id,
+      width: 0,
+      height: 0,
+      topLeftRadius: 0,
+      topRightRadius: 0,
+      bottomLeftRadius: 0,
+      bottomRightRadius: 0,
+      ...rest,
+      type: 'pocket-item',
+      id,
+    }
+  },
+
+  straightPocketOpening: ({
+    id,
+    ...rest
+  }: Partial<StraightPocketOpeningSchema> & HasIdSchema): StraightPocketOpeningSchema => {
+    return {
+      name: id,
+      ...rest,
+      type: 'straight',
+      id,
+    }
+  },
+
+  recessedPocketOpening: ({
+    id,
+    ...rest
+  }: Partial<RecessedPocketOpeningSchema> & HasIdSchema): RecessedPocketOpeningSchema => {
+    return {
+      name: id,
+      recessOuterInset: 0,
+      recessInnerOffset: 0,
+      recessDepth: 0,
+      recessOuterRadius: 0,
+      recessInnerRadius: 0,
+      ...rest,
+      type: 'recessed',
+      id,
+    }
+  },
+
+  slantedPocketOpening: ({
+    id,
+    ...rest
+  }: Partial<SlantedPocketOpeningSchema> & HasIdSchema): SlantedPocketOpeningSchema => {
+    return {
+      name: id,
+      slantOffset: 0,
+      slantSide: 'start',
+      ...rest,
+      type: 'slanted',
+      id,
+    }
+  },
+
+  opticalIllusionPocketOpening: ({
+    id,
+    ...rest
+  }: Partial<OpticalIllusionPocketOpeningSchema> & HasIdSchema): OpticalIllusionPocketOpeningSchema => {
+    return {
+      name: id,
+      illusionSide: 'start',
+      illusionStartInset: 0,
+      illusionEndInset: 0,
+      illusionLeadingRadius: 0,
+      illusionTrailingRadius: 0,
+      ...rest,
+      type: 'optical-illusion',
+      id,
+    }
+  },
+
+  componentBoundsStitchLine: ({
+    id,
+    target,
+    ...rest
+  }: CreateTestComponentBoundsStitchLineConfigSchema): ComponentBoundsStitchLineSchema => {
+    return {
+      name: id,
+      target,
+      startOffset: 0,
+      endOffset: 0,
+      topLeftRadius: 0,
+      topRightRadius: 0,
+      bottomRightRadius: 0,
+      bottomLeftRadius: 0,
+      autoCornerRadius: false,
+      top: true,
+      right: true,
+      bottom: true,
+      left: true,
+      topLeftCorner: true,
+      topRightCorner: true,
+      bottomRightCorner: true,
+      bottomLeftCorner: true,
+      entry: { type: 'component', face: 'front' },
+      stitchDirection: 'start-to-end',
+      visualsId: 'visuals',
+      ...rest,
+      type: 'component-bounds-stitch-line',
+      id,
+    }
+  },
+
+  tPocketStitchLine: ({ id, target, ...rest }: CreateTestTPocketStitchLineConfigSchema): TPocketStitchLineSchema => {
+    return {
+      name: id,
+      target,
+      startOffset: 0,
+      endOffset: 0,
+      entry: { type: 'component', face: 'front' },
+      stitchDirection: 'start-to-end',
+      visualsId: 'visuals',
+      ...rest,
+      type: 't-pocket-stitch-line',
+      id,
+    }
+  },
+
+  pocketClusterStitchLine: ({
+    id,
+    target,
+    ...rest
+  }: CreateTestPocketClusterStitchLineConfigSchema): PocketClusterStitchLineSchema => {
+    return {
+      name: id,
+      target,
+      startOffset: 0,
+      endOffset: 0,
+      entry: { type: 'component', face: 'front' },
+      stitchDirection: 'start-to-end',
+      visualsId: 'visuals',
+      ...rest,
+      type: 'pocket-cluster-stitch-line',
+      id,
+    }
+  },
+
+  stitchLineVisuals: ({ id, ...rest }: CreateTestStitchLineVisualsConfigSchema): StitchLineVisualsSchema => {
+    return {
+      name: id,
+      colors: {
+        stitchHoleColor: '#000000',
+        stitchLineColor: '#000000',
+        threadColor: '#000000',
+      },
+      geometry: { stitchMargin: 0, stitchHoleDistance: 0 },
+      appearance: { stitchLineThickness: 0, threadThickness: 0 },
+      style: { type: 'slanted', stitchHoleLength: 0, stitchHoleThickness: 0 },
+      ...rest,
+      type: 'stitch-line-visuals',
+      id,
+    }
+  },
+
+  binding: ({ id, ...rest }: CreateTestBindingConfigSchema): BindingSchema => {
+    return {
+      fields: [],
+      ...rest,
+      type: 'binding',
+      id,
+    }
+  },
+
+  pocketItemBindingField: ({
+    id,
+    modelId,
+    path,
+    ...rest
+  }: CreateTestBindingFieldConfigSchema<PocketItemBindingFieldSchema>): PocketItemBindingFieldSchema => {
+    return {
+      ...rest,
+      type: 'pocket-item-binding-field',
+      id,
+      modelId,
+      path,
+    }
+  },
+
+  holeBindingField: ({
+    id,
+    modelId,
+    path,
+    ...rest
+  }: CreateTestBindingFieldConfigSchema<HoleBindingFieldSchema>): HoleBindingFieldSchema => {
+    return {
+      ...rest,
+      type: 'hole-binding-field',
+      id,
+      modelId,
+      path,
+    }
+  },
+
+  panelBindingField: ({
+    id,
+    modelId,
+    path,
+    ...rest
+  }: CreateTestBindingFieldConfigSchema<PanelBindingFieldSchema>): PanelBindingFieldSchema => {
+    return {
+      ...rest,
+      type: 'panel-binding-field',
+      id,
+      modelId,
+      path,
+    }
+  },
+
+  frontPocketBindingField: ({
+    id,
+    modelId,
+    path,
+    ...rest
+  }: CreateTestBindingFieldConfigSchema<FrontPocketBindingFieldSchema>): FrontPocketBindingFieldSchema => {
+    return {
+      ...rest,
+      type: 'front-pocket-binding-field',
+      id,
+      modelId,
+      path,
+    }
+  },
+
+  tPocketBindingField: ({
+    id,
+    modelId,
+    path,
+    ...rest
+  }: CreateTestBindingFieldConfigSchema<TPocketBindingFieldSchema>): TPocketBindingFieldSchema => {
+    return {
+      ...rest,
+      type: 't-pocket-binding-field',
+      id,
+      modelId,
+      path,
+    }
+  },
+
+  recessedPocketOpeningBindingField: ({
+    id,
+    modelId,
+    path,
+    ...rest
+  }: CreateTestBindingFieldConfigSchema<RecessedPocketOpeningBindingFieldSchema>): RecessedPocketOpeningBindingFieldSchema => {
+    return {
+      ...rest,
+      type: 'recessed-binding-field',
+      id,
+      modelId,
+      path,
+    }
+  },
+
+  slantedPocketOpeningBindingField: ({
+    id,
+    modelId,
+    path,
+    ...rest
+  }: CreateTestBindingFieldConfigSchema<SlantedPocketOpeningBindingFieldSchema>): SlantedPocketOpeningBindingFieldSchema => {
+    return {
+      ...rest,
+      type: 'slanted-binding-field',
+      id,
+      modelId,
+      path,
+    }
+  },
+
+  opticalIllusionPocketOpeningBindingField: ({
+    id,
+    modelId,
+    path,
+    ...rest
+  }: CreateTestBindingFieldConfigSchema<OpticalIllusionPocketOpeningBindingFieldSchema>): OpticalIllusionPocketOpeningBindingFieldSchema => {
+    return {
+      ...rest,
+      type: 'optical-illusion-binding-field',
+      id,
+      modelId,
+      path,
+    }
+  },
+
+  componentBoundsStitchLineBindingField: ({
+    id,
+    modelId,
+    path,
+    ...rest
+  }: CreateTestBindingFieldConfigSchema<ComponentBoundsStitchLineBindingFieldSchema>): ComponentBoundsStitchLineBindingFieldSchema => {
+    return {
+      ...rest,
+      type: 'component-bounds-stitch-line-binding-field',
+      id,
+      modelId,
+      path,
+    }
+  },
+
+  tPocketStitchLineBindingField: ({
+    id,
+    modelId,
+    path,
+    ...rest
+  }: CreateTestBindingFieldConfigSchema<TPocketStitchLineBindingFieldSchema>): TPocketStitchLineBindingFieldSchema => {
+    return {
+      ...rest,
+      type: 't-pocket-stitch-line-binding-field',
+      id,
+      modelId,
+      path,
+    }
+  },
+
+  pocketClusterStitchLineBindingField: ({
+    id,
+    modelId,
+    path,
+    ...rest
+  }: CreateTestBindingFieldConfigSchema<PocketClusterStitchLineBindingFieldSchema>): PocketClusterStitchLineBindingFieldSchema => {
+    return {
+      ...rest,
+      type: 'pocket-cluster-stitch-line-binding-field',
+      id,
+      modelId,
+      path,
+    }
+  },
+}
