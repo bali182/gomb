@@ -2,6 +2,7 @@ import type BigNumber from 'bignumber.js'
 import type { ComputedComponentFaceSchema } from './computedComponents'
 import type { ComputedPocketItemSchema } from './computedPocketItems'
 import type { CornerRadiusSchema, LineSchema, PathSchema, PointSchema, RectSchema } from './geometry'
+import type { LayoutCalculationDataSchema } from './layoutCalculator'
 import type { StitchCornerSchema, StitchSideSchema } from './stitching'
 
 export type HasComponentReferenceSchema = {
@@ -48,6 +49,10 @@ export type HasComputedLayoutGapSchema = {
   computedLayoutGap: BigNumber
 }
 
+export type HasComputedPocketStepSchema = {
+  computedPocketStep: BigNumber
+}
+
 export type HasComputedFrontFaceSchema = {
   front: ComputedComponentFaceSchema
 }
@@ -90,4 +95,8 @@ export type HasStitchCornerSchema = {
 
 export type HasStitchCornerRadiusSchema = {
   radius: BigNumber
+}
+
+export type HasLayoutDataSchema = {
+  layoutData?: LayoutCalculationDataSchema
 }

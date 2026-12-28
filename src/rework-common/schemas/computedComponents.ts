@@ -5,16 +5,14 @@ import type {
   HasComputedBackFaceSchema,
   HasComputedCornerRadiusSchema,
   HasComputedFrontFaceSchema,
-  HasComputedLayoutGapSchema,
   HasComputedPocketItemSchema,
   HasLayoutBoundingRectSchema,
+  HasLayoutDataSchema,
   HasOpeningPathSchema,
   HasPathSchema,
 } from './computedCommon'
 
-export type ComputedComponentFaceSchema = HasChildrenSchema &
-  HasLayoutBoundingRectSchema &
-  Partial<HasComputedLayoutGapSchema>
+export type ComputedComponentFaceSchema = HasChildrenSchema & HasLayoutBoundingRectSchema & HasLayoutDataSchema
 
 export type ComputedPanelSchema = HasTypeSchema<'computed-panel'> &
   HasPathSchema &
