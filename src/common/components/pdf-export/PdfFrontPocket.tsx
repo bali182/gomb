@@ -32,6 +32,9 @@ export const PdfFrontPocket: FC<PdfFrontPocketProps> = ({ element }) => {
         stroke={componentStyles.getBorderColor(styleParams)}
         strokeWidth={componentStyles.getBorderThickness(styleParams)}
       />
+      {element.childMarkerPaths.map((path, index) => (
+        <PdfMarkerPath key={index} path={path} />
+      ))}
       {element.stitchLines.map((stitchLine) => (
         <PdfStitchLine key={stitchLine.stitchLine.id} stitchLine={stitchLine} />
       ))}

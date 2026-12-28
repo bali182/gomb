@@ -100,6 +100,7 @@ const translateExportFrontPocket = (
     ...(isDefined(element.cutHelperBoundingRect)
       ? { cutHelperBoundingRect: translateRect(element.cutHelperBoundingRect, translation) }
       : {}),
+    childMarkerPaths: element.childMarkerPaths.map((path) => translatePath(path, translation)),
     stitchLines: element.stitchLines.map((stitchLine) => translateExportStitchLine(stitchLine, translation)),
   }
 }
@@ -116,6 +117,7 @@ const translateExportTPocket = (element: ExportTPocketSchema, translation: Point
     ...(isDefined(element.cutHelperBoundingRect)
       ? { cutHelperBoundingRect: translateRect(element.cutHelperBoundingRect, translation) }
       : {}),
+    childMarkerPaths: element.childMarkerPaths.map((path) => translatePath(path, translation)),
     stitchLines: element.stitchLines.map((stitchLine) => translateExportStitchLine(stitchLine, translation)),
   }
 }
