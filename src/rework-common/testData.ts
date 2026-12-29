@@ -1,3 +1,6 @@
+import BigNumber from 'bignumber.js'
+
+import { ORIGIN, ZERO } from './constants/layout'
 import { defaultAnchoredPlacement, defaultHorizontalPlacement, defaultVerticalPlacement } from './defaultStates'
 import type {
   BindingFieldSchema,
@@ -24,6 +27,13 @@ import type {
 } from './schemas/common'
 import type { ComponentSchema, FrontPocketSchema, PanelSchema, TPocketSchema } from './schemas/components'
 import type { ComponentFaceSchema } from './schemas/face'
+import type {
+  CornerRadiusSchema,
+  NumberCornerRadiusSchema,
+  NumberRectSchema,
+  PointSchema,
+  RectSchema,
+} from './schemas/geometry'
 import type { HoleSchema } from './schemas/hole'
 import type {
   AnchoredLayoutSchema,
@@ -31,6 +41,8 @@ import type {
   PocketClusterLayoutSchema,
   VerticalLayoutSchema,
 } from './schemas/layouts'
+import type { ArcPathSegmentSchema, LinePathSegmentSchema, PathSegmentSchema } from './schemas/pathSegments'
+import type { CutoutPathSchema, OpenPathSchema, SolidPathSchema } from './schemas/paths'
 import type { AnchoredPlacementSchema, HorizontalPlacementSchema, VerticalPlacementSchema } from './schemas/placements'
 import type { PocketItemSchema } from './schemas/pocketItem'
 import type {
@@ -92,6 +104,69 @@ const toRecord = <T extends { id: string }>(values: readonly T[]): Record<string
 }
 
 export const d = {
+  point: (x: BigNumber.Value, y: BigNumber.Value): PointSchema => {
+    return { x: new BigNumber(x), y: new BigNumber(y) }
+  },
+
+  rect: (config: Partial<NumberRectSchema> = {}): RectSchema => {
+    const { x = 0, y = 0, width = 0, height = 0 } = config
+    return {
+      x: new BigNumber(x),
+      y: new BigNumber(y),
+      width: new BigNumber(width),
+      height: new BigNumber(height),
+    }
+  },
+
+  cornerRadius: (config: Partial<NumberCornerRadiusSchema> = {}): CornerRadiusSchema => {
+    const { topLeft = 0, topRight = 0, bottomLeft = 0, bottomRight = 0 } = config
+    return {
+      topLeft: new BigNumber(topLeft),
+      topRight: new BigNumber(topRight),
+      bottomLeft: new BigNumber(bottomLeft),
+      bottomRight: new BigNumber(bottomRight),
+    }
+  },
+
+  linePathSegment: (config: Partial<LinePathSegmentSchema> = {}): LinePathSegmentSchema => {
+    const { start = ORIGIN, end = ORIGIN, ...rest } = config
+    return { ...rest, start, end, type: 'line-path-segment' }
+  },
+
+  arcPathSegment: (config: Partial<ArcPathSegmentSchema> = {}): ArcPathSegmentSchema => {
+    const {
+      start = ORIGIN,
+      end = ORIGIN,
+      radius = ZERO,
+      reversed = false,
+      center = ORIGIN,
+      startAngle = 0,
+      sweepAngle = 0,
+    } = config
+    return {
+      type: 'arc-path-segment',
+      start,
+      end,
+      radius,
+      reversed,
+      center,
+      startAngle,
+      sweepAngle,
+    }
+  },
+
+  openPath: (segments: PathSegmentSchema[]): OpenPathSchema => {
+    return { type: 'open-path', segments }
+  },
+
+  solidPath: (segments: PathSegmentSchema[]): SolidPathSchema => {
+    return { type: 'solid-path', segments }
+  },
+
+  cutoutPath: (segments: PathSegmentSchema[], holes: SolidPathSchema[]): CutoutPathSchema => {
+    return { type: 'cutout-path', segments, holes }
+  },
+
   horizontalPlacement: (config: Partial<HorizontalPlacementSchema> = {}): Required<HorizontalPlacementSchema> => {
     return {
       ...defaultHorizontalPlacement,

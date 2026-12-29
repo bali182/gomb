@@ -3,20 +3,19 @@ import { describe, expect, it } from 'vitest'
 
 import type { PocketOrientationSchema } from '../../schemas/common'
 import type { PocketSchema } from '../../schemas/components'
-import type { RectSchema } from '../../schemas/geometry'
+import type { NumberRectSchema, RectSchema } from '../../schemas/geometry'
 import { d } from '../../testData'
-import type { ExpectedRectSchema } from '../../testHelpers'
 import { t } from '../../testHelpers'
 import { PocketClusterLayoutCalculator } from './PocketClusterLayoutCalculator'
 
 const createOwnerBounds = (orientation: PocketOrientationSchema): RectSchema => {
   const vertical = orientation === 'up' || orientation === 'down'
-  return {
-    x: new BigNumber(11),
-    y: new BigNumber(17),
-    width: new BigNumber(vertical ? 100 : 120),
-    height: new BigNumber(vertical ? 120 : 100),
-  }
+  return d.rect({
+    x: 11,
+    y: 17,
+    width: vertical ? 100 : 120,
+    height: vertical ? 120 : 100,
+  })
 }
 
 const createPockets = (count: number): PocketSchema[] =>
@@ -63,7 +62,7 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])(
       const pockets = createPockets(3)
       const ownerBounds = createOwnerBounds(orientation)
       const result = new PocketClusterLayoutCalculator(layout, pockets).calculate(ownerBounds)
-      const expectedRects: Record<string, ExpectedRectSchema> =
+      const expectedRects: Record<string, NumberRectSchema> =
         orientation === 'up'
           ? {
               '0': { x: 11, y: 17, width: 100, height: 40 },
@@ -122,7 +121,7 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])(
       const pockets = createPockets(2)
       const ownerBounds = createOwnerBounds(orientation)
       const result = new PocketClusterLayoutCalculator(layout, pockets).calculate(ownerBounds)
-      const expectedRect: ExpectedRectSchema = vertical
+      const expectedRect: NumberRectSchema = vertical
         ? { x: 11, y: 17, width: 100, height: 120 }
         : { x: 11, y: 17, width: 120, height: 100 }
 
@@ -142,7 +141,7 @@ describe.each<PocketOrientationSchema>(['up', 'right', 'down', 'left'])(
         width: new BigNumber(0),
         height: new BigNumber(0),
       })
-      const expectedRect: ExpectedRectSchema = { x: 0, y: 0, width: 0, height: 0 }
+      const expectedRect: NumberRectSchema = { x: 0, y: 0, width: 0, height: 0 }
 
       expect(result.data.computedPocketStep.isZero()).toBe(true)
       for (const id of ['0', '1', '2']) {

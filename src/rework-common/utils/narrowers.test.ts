@@ -224,6 +224,48 @@ const narrowerCases: NarrowerCase[] = [
     members: ['computed-t-pocket'],
     invalid: 'computed-panel',
   },
+  {
+    name: 'line path segment',
+    guard: narrowers.is.linePathSegment,
+    assert: narrowers.assert.linePathSegment,
+    members: ['line-path-segment'],
+    invalid: 'arc-path-segment',
+  },
+  {
+    name: 'arc path segment',
+    guard: narrowers.is.arcPathSegment,
+    assert: narrowers.assert.arcPathSegment,
+    members: ['arc-path-segment'],
+    invalid: 'line-path-segment',
+  },
+  {
+    name: 'open path',
+    guard: narrowers.is.openPath,
+    assert: narrowers.assert.openPath,
+    members: ['open-path'],
+    invalid: 'solid-path',
+  },
+  {
+    name: 'solid path',
+    guard: narrowers.is.solidPath,
+    assert: narrowers.assert.solidPath,
+    members: ['solid-path'],
+    invalid: 'open-path',
+  },
+  {
+    name: 'cutout path',
+    guard: narrowers.is.cutoutPath,
+    assert: narrowers.assert.cutoutPath,
+    members: ['cutout-path'],
+    invalid: 'solid-path',
+  },
+  {
+    name: 'closed path',
+    guard: narrowers.is.closedPath,
+    assert: narrowers.assert.closedPath,
+    members: ['solid-path', 'cutout-path'],
+    invalid: 'open-path',
+  },
 ]
 
 for (const tool of narrowerCases) {

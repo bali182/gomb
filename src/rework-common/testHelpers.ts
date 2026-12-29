@@ -1,16 +1,13 @@
 import { expect } from 'vitest'
 
-import type { RectSchema } from './schemas/geometry'
-
-export type ExpectedRectSchema = {
-  x: number
-  y: number
-  width: number
-  height: number
-}
+import type { NumberPointSchema, NumberRectSchema, PointSchema, RectSchema } from './schemas/geometry'
 
 export const t = {
-  expectRect: (actual: RectSchema, expected: ExpectedRectSchema): void => {
+  expectPoint: (actual: PointSchema, expected: NumberPointSchema): void => {
+    expect(actual.x.toNumber()).toBeCloseTo(expected.x, 10)
+    expect(actual.y.toNumber()).toBeCloseTo(expected.y, 10)
+  },
+  expectRect: (actual: RectSchema, expected: NumberRectSchema): void => {
     expect(actual.x.toNumber()).toBeCloseTo(expected.x, 10)
     expect(actual.y.toNumber()).toBeCloseTo(expected.y, 10)
     expect(actual.width.toNumber()).toBeCloseTo(expected.width, 10)

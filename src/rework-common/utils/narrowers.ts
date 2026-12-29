@@ -24,6 +24,8 @@ import type {
   VerticalLayoutSchema,
 } from '../schemas/layouts'
 import type { AssemblyItemSchema } from '../schemas/modelObject'
+import type { ArcPathSegmentSchema, LinePathSegmentSchema, PathSegmentSchema } from '../schemas/pathSegments'
+import type { ClosedPathSchema, CutoutPathSchema, OpenPathSchema, PathSchema, SolidPathSchema } from '../schemas/paths'
 import type {
   AnchoredPlacementSchema,
   ComponentPlacementSchema,
@@ -157,6 +159,24 @@ export const narrowers = {
     computedTPocket: (input: ComputedComponentSchema): input is ComputedTPocketSchema => {
       return hasType(input, 'computed-t-pocket')
     },
+    linePathSegment: (input: PathSegmentSchema): input is LinePathSegmentSchema => {
+      return hasType(input, 'line-path-segment')
+    },
+    arcPathSegment: (input: PathSegmentSchema): input is ArcPathSegmentSchema => {
+      return hasType(input, 'arc-path-segment')
+    },
+    openPath: (input: PathSchema): input is OpenPathSchema => {
+      return hasType(input, 'open-path')
+    },
+    solidPath: (input: PathSchema): input is SolidPathSchema => {
+      return hasType(input, 'solid-path')
+    },
+    cutoutPath: (input: PathSchema): input is CutoutPathSchema => {
+      return hasType(input, 'cutout-path')
+    },
+    closedPath: (input: PathSchema): input is ClosedPathSchema => {
+      return hasOneOfType(input, 'solid-path', 'cutout-path')
+    },
     issue: (input: unknown): input is IssueSchema => {
       return (
         isRecord(input) &&
@@ -267,6 +287,24 @@ export const narrowers = {
     },
     computedTPocket: (input: ComputedComponentSchema): ComputedTPocketSchema => {
       return assertType(input, 'computed-t-pocket')
+    },
+    linePathSegment: (input: PathSegmentSchema): LinePathSegmentSchema => {
+      return assertType(input, 'line-path-segment')
+    },
+    arcPathSegment: (input: PathSegmentSchema): ArcPathSegmentSchema => {
+      return assertType(input, 'arc-path-segment')
+    },
+    openPath: (input: PathSchema): OpenPathSchema => {
+      return assertType(input, 'open-path')
+    },
+    solidPath: (input: PathSchema): SolidPathSchema => {
+      return assertType(input, 'solid-path')
+    },
+    cutoutPath: (input: PathSchema): CutoutPathSchema => {
+      return assertType(input, 'cutout-path')
+    },
+    closedPath: (input: PathSchema): ClosedPathSchema => {
+      return assertOneOf(input, 'solid-path', 'cutout-path')
     },
   },
 }
