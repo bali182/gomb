@@ -3,7 +3,7 @@ import type { CornerRadiusSchema, RectSchema } from '../../schemas/geometry'
 import type { ArcPathSegmentSchema, LinePathSegmentSchema } from '../../schemas/pathSegments'
 import type { SolidPathSchema } from '../../schemas/paths'
 import { isDefined } from '../../utils/isDefined'
-import { pathConstruction } from './pathConstruction'
+import { pathSegments } from './pathSegments'
 
 export const rectPath = (rect: RectSchema, cornerRadius: CornerRadiusSchema): SolidPathSchema => {
   if (rect.width.isLessThanOrEqualTo(ZERO) || rect.height.isLessThanOrEqualTo(ZERO)) {
@@ -79,7 +79,7 @@ const topRightCorner = (rect: RectSchema, { topRight }: CornerRadiusSchema): Arc
     return undefined
   }
   const right = rect.x.plus(rect.width)
-  return pathConstruction.arc.fromCenter({
+  return pathSegments.arc.fromCenter({
     center: { x: right.minus(topRight), y: rect.y.plus(topRight) },
     radius: topRight,
     start: { x: right.minus(topRight), y: rect.y },
@@ -93,7 +93,7 @@ const bottomRightCorner = (rect: RectSchema, { bottomRight }: CornerRadiusSchema
   }
   const right = rect.x.plus(rect.width)
   const bottom = rect.y.plus(rect.height)
-  return pathConstruction.arc.fromCenter({
+  return pathSegments.arc.fromCenter({
     center: { x: right.minus(bottomRight), y: bottom.minus(bottomRight) },
     radius: bottomRight,
     start: { x: right, y: bottom.minus(bottomRight) },
@@ -106,7 +106,7 @@ const bottomLeftCorner = (rect: RectSchema, { bottomLeft }: CornerRadiusSchema):
     return undefined
   }
   const bottom = rect.y.plus(rect.height)
-  return pathConstruction.arc.fromCenter({
+  return pathSegments.arc.fromCenter({
     center: { x: rect.x.plus(bottomLeft), y: bottom.minus(bottomLeft) },
     radius: bottomLeft,
     start: { x: rect.x.plus(bottomLeft), y: bottom },
@@ -118,7 +118,7 @@ const topLeftCorner = (rect: RectSchema, { topLeft }: CornerRadiusSchema): ArcPa
   if (topLeft.isZero()) {
     return undefined
   }
-  return pathConstruction.arc.fromCenter({
+  return pathSegments.arc.fromCenter({
     center: { x: rect.x.plus(topLeft), y: rect.y.plus(topLeft) },
     radius: topLeft,
     start: { x: rect.x, y: rect.y.plus(topLeft) },

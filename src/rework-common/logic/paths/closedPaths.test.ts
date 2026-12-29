@@ -8,7 +8,7 @@ import type { ClosedPathSchema, SolidPathSchema } from '../../schemas/paths'
 import { d } from '../../testData'
 import { narrowers } from '../../utils/narrowers'
 import { closedPaths } from './closedPaths'
-import { pathConstruction } from './pathConstruction'
+import { pathSegments } from './pathSegments'
 import { rectPath } from './rectPath'
 
 type NearContactCase = {
@@ -208,13 +208,13 @@ describe('self-intersecting closed paths', () => {
           [0, 0],
         ].map(([x, y]) => d.point(x, y)),
       ),
-      pathConstruction.arc.fromCenter({
+      pathSegments.arc.fromCenter({
         center: d.point(5, 0),
         radius: 5,
         start: d.point(0, 0),
         sweepAngle: Math.PI,
       }),
-      pathConstruction.arc.fromCenter({
+      pathSegments.arc.fromCenter({
         center: d.point(5, 0),
         radius: 5,
         start: d.point(10, 0),
@@ -243,25 +243,25 @@ describe('self-intersecting closed paths', () => {
       const leftSweep = sweep(reversed)
       const rightSweep = sweep(reversed !== opposite)
       const source = d.solidPath([
-        pathConstruction.arc.fromCenter({
+        pathSegments.arc.fromCenter({
           center: d.point(-3, 0),
           radius: 5,
           start: d.point(0, 4),
           sweepAngle: leftSweep,
         }),
-        pathConstruction.arc.fromCenter({
+        pathSegments.arc.fromCenter({
           center: d.point(-3, 0),
           radius: 5,
           start: d.point(-6, -4),
           sweepAngle: leftSweep,
         }),
-        pathConstruction.arc.fromCenter({
+        pathSegments.arc.fromCenter({
           center: d.point(3, 0),
           radius: 5,
           start: d.point(0, 4),
           sweepAngle: rightSweep,
         }),
-        pathConstruction.arc.fromCenter({
+        pathSegments.arc.fromCenter({
           center: d.point(3, 0),
           radius: 5,
           start: d.point(6, -4),
@@ -309,7 +309,7 @@ describe('closed path boolean operations', () => {
 
   it('unites a contained path that shares an R15 arc in either order', () => {
     const circle = rectangle(-15, -15, 30, 30, 15)
-    const sharedArc = pathConstruction.arc.fromCenter({
+    const sharedArc = pathSegments.arc.fromCenter({
       center: d.point(0, 0),
       radius: 15,
       start: d.point(0, 15),

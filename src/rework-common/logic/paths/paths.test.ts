@@ -7,7 +7,7 @@ import { d } from '../../testData'
 import { t } from '../../testHelpers'
 import { narrowers } from '../../utils/narrowers'
 import { closedPaths } from './closedPaths'
-import { pathConstruction } from './pathConstruction'
+import { pathSegments } from './pathSegments'
 import { paths } from './paths'
 import { rectPath } from './rectPath'
 
@@ -81,7 +81,7 @@ describe('clipping paths to closed material', () => {
 
   it('clips an arc segment at rectangle boundaries', () => {
     const source = d.openPath([
-      pathConstruction.arc.fromCenter({
+      pathSegments.arc.fromCenter({
         center: d.point(0, 0),
         radius: 15,
         start: d.point(15, 0),
@@ -275,7 +275,7 @@ describe('horizontal path reflection', () => {
 describe('path translation', () => {
   it('translates line and arc geometry without changing arc angles or radius', () => {
     const line = d.linePathSegment({ start: d.point(0, 0), end: d.point(10, 0) })
-    const arc = pathConstruction.arc.fromCenter({
+    const arc = pathSegments.arc.fromCenter({
       center: d.point(10, 10),
       radius: 10,
       start: d.point(10, 0),
