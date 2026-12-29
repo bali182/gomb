@@ -1,8 +1,9 @@
-import { HALF_TURN, QUARTER_TURN, ZERO } from '../../constants/layout'
+import { QUARTER_TURN, ZERO } from '../../constants/layout'
 import type { CornerRadiusSchema, RectSchema } from '../../schemas/geometry'
 import type { ArcPathSegmentSchema, LinePathSegmentSchema } from '../../schemas/pathSegments'
 import type { SolidPathSchema } from '../../schemas/paths'
 import { isDefined } from '../../utils/isDefined'
+import { pathConstruction } from './pathConstruction'
 
 export const rectPath = (rect: RectSchema, cornerRadius: CornerRadiusSchema): SolidPathSchema => {
   if (rect.width.isLessThanOrEqualTo(ZERO) || rect.height.isLessThanOrEqualTo(ZERO)) {
@@ -78,16 +79,12 @@ const topRightCorner = (rect: RectSchema, { topRight }: CornerRadiusSchema): Arc
     return undefined
   }
   const right = rect.x.plus(rect.width)
-  return {
-    type: 'arc-path-segment',
-    start: { x: right.minus(topRight), y: rect.y },
-    end: { x: right, y: rect.y.plus(topRight) },
-    radius: topRight,
-    reversed: false,
+  return pathConstruction.arc.fromCenter({
     center: { x: right.minus(topRight), y: rect.y.plus(topRight) },
-    startAngle: -QUARTER_TURN,
+    radius: topRight,
+    start: { x: right.minus(topRight), y: rect.y },
     sweepAngle: QUARTER_TURN,
-  }
+  })
 }
 
 const bottomRightCorner = (rect: RectSchema, { bottomRight }: CornerRadiusSchema): ArcPathSegmentSchema | undefined => {
@@ -96,16 +93,12 @@ const bottomRightCorner = (rect: RectSchema, { bottomRight }: CornerRadiusSchema
   }
   const right = rect.x.plus(rect.width)
   const bottom = rect.y.plus(rect.height)
-  return {
-    type: 'arc-path-segment',
-    start: { x: right, y: bottom.minus(bottomRight) },
-    end: { x: right.minus(bottomRight), y: bottom },
-    radius: bottomRight,
-    reversed: false,
+  return pathConstruction.arc.fromCenter({
     center: { x: right.minus(bottomRight), y: bottom.minus(bottomRight) },
-    startAngle: 0,
+    radius: bottomRight,
+    start: { x: right, y: bottom.minus(bottomRight) },
     sweepAngle: QUARTER_TURN,
-  }
+  })
 }
 
 const bottomLeftCorner = (rect: RectSchema, { bottomLeft }: CornerRadiusSchema): ArcPathSegmentSchema | undefined => {
@@ -113,30 +106,22 @@ const bottomLeftCorner = (rect: RectSchema, { bottomLeft }: CornerRadiusSchema):
     return undefined
   }
   const bottom = rect.y.plus(rect.height)
-  return {
-    type: 'arc-path-segment',
-    start: { x: rect.x.plus(bottomLeft), y: bottom },
-    end: { x: rect.x, y: bottom.minus(bottomLeft) },
-    radius: bottomLeft,
-    reversed: false,
+  return pathConstruction.arc.fromCenter({
     center: { x: rect.x.plus(bottomLeft), y: bottom.minus(bottomLeft) },
-    startAngle: QUARTER_TURN,
+    radius: bottomLeft,
+    start: { x: rect.x.plus(bottomLeft), y: bottom },
     sweepAngle: QUARTER_TURN,
-  }
+  })
 }
 
 const topLeftCorner = (rect: RectSchema, { topLeft }: CornerRadiusSchema): ArcPathSegmentSchema | undefined => {
   if (topLeft.isZero()) {
     return undefined
   }
-  return {
-    type: 'arc-path-segment',
-    start: { x: rect.x, y: rect.y.plus(topLeft) },
-    end: { x: rect.x.plus(topLeft), y: rect.y },
-    radius: topLeft,
-    reversed: false,
+  return pathConstruction.arc.fromCenter({
     center: { x: rect.x.plus(topLeft), y: rect.y.plus(topLeft) },
-    startAngle: HALF_TURN,
+    radius: topLeft,
+    start: { x: rect.x, y: rect.y.plus(topLeft) },
     sweepAngle: QUARTER_TURN,
-  }
+  })
 }

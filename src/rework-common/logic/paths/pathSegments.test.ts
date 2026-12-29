@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { POSITION_EPSILON } from '../../constants/layout'
 import { d } from '../../testData'
 import { t } from '../../testHelpers'
+import { pathConstruction } from './pathConstruction'
 import { pathSegments } from './pathSegments'
-import { arcPathSegmentFromPoints } from './testHelpers'
 
 describe('path segment intersections', () => {
   it('intersects crossing lines', () => {
@@ -31,7 +31,12 @@ describe('path segment intersections', () => {
 
   it('intersects a line and an arc at two points and keeps progress consistent', () => {
     const line = d.linePathSegment({ start: d.point(-10, 0), end: d.point(10, 0) })
-    const arc = arcPathSegmentFromPoints(d.point(5, 0), d.point(-5, 0), d.point(0, 0), 5, Math.PI)
+    const arc = pathConstruction.arc.fromCenter({
+      center: d.point(0, 0),
+      radius: 5,
+      start: d.point(5, 0),
+      sweepAngle: Math.PI,
+    })
 
     const intersections = pathSegments.intersections(line, arc)
 
@@ -55,7 +60,12 @@ describe('path segment intersections', () => {
 
   it('keeps the first and second progresses when line and arc operands are swapped', () => {
     const line = d.linePathSegment({ start: d.point(-10, 0), end: d.point(10, 0) })
-    const arc = arcPathSegmentFromPoints(d.point(5, 0), d.point(-5, 0), d.point(0, 0), 5, Math.PI)
+    const arc = pathConstruction.arc.fromCenter({
+      center: d.point(0, 0),
+      radius: 5,
+      start: d.point(5, 0),
+      sweepAngle: Math.PI,
+    })
     const forward = pathSegments.intersections(line, arc)
     const swapped = pathSegments.intersections(arc, line)
 
@@ -68,7 +78,12 @@ describe('path segment intersections', () => {
   })
 
   it('intersects a tangent line and an arc and rejects a line that misses', () => {
-    const arc = arcPathSegmentFromPoints(d.point(5, 0), d.point(-5, 0), d.point(0, 0), 5, Math.PI)
+    const arc = pathConstruction.arc.fromCenter({
+      center: d.point(0, 0),
+      radius: 5,
+      start: d.point(5, 0),
+      sweepAngle: Math.PI,
+    })
     const tangent = d.linePathSegment({ start: d.point(-10, 5), end: d.point(10, 5) })
     const missing = d.linePathSegment({ start: d.point(-10, 6), end: d.point(10, 6) })
 
@@ -81,20 +96,18 @@ describe('path segment intersections', () => {
 
   it('intersects arcs at both circle crossings', () => {
     const offset = 5 * Math.SQRT1_2
-    const first = arcPathSegmentFromPoints(
-      d.point(-offset, -offset),
-      d.point(-offset, offset),
-      d.point(0, 0),
-      5,
-      (3 * Math.PI) / 2,
-    )
-    const second = arcPathSegmentFromPoints(
-      d.point(6 - offset, -offset),
-      d.point(6 - offset, offset),
-      d.point(6, 0),
-      5,
-      (3 * Math.PI) / 2,
-    )
+    const first = pathConstruction.arc.fromCenter({
+      center: d.point(0, 0),
+      radius: 5,
+      start: d.point(-offset, -offset),
+      sweepAngle: (3 * Math.PI) / 2,
+    })
+    const second = pathConstruction.arc.fromCenter({
+      center: d.point(6, 0),
+      radius: 5,
+      start: d.point(6 - offset, -offset),
+      sweepAngle: (3 * Math.PI) / 2,
+    })
 
     const intersections = pathSegments.intersections(first, second)
 
@@ -112,8 +125,18 @@ describe('path segment intersections', () => {
   })
 
   it('intersects arcs at one point when only one crossing lies on both arcs', () => {
-    const first = arcPathSegmentFromPoints(d.point(5, 0), d.point(-5, 0), d.point(0, 0), 5, Math.PI)
-    const second = arcPathSegmentFromPoints(d.point(11, 0), d.point(1, 0), d.point(6, 0), 5, Math.PI)
+    const first = pathConstruction.arc.fromCenter({
+      center: d.point(0, 0),
+      radius: 5,
+      start: d.point(5, 0),
+      sweepAngle: Math.PI,
+    })
+    const second = pathConstruction.arc.fromCenter({
+      center: d.point(6, 0),
+      radius: 5,
+      start: d.point(11, 0),
+      sweepAngle: Math.PI,
+    })
 
     const intersections = pathSegments.intersections(first, second)
 
@@ -122,8 +145,18 @@ describe('path segment intersections', () => {
   })
 
   it('returns no arc intersections when the circles are separate', () => {
-    const first = arcPathSegmentFromPoints(d.point(5, 0), d.point(-5, 0), d.point(0, 0), 5, Math.PI)
-    const second = arcPathSegmentFromPoints(d.point(25, 0), d.point(15, 0), d.point(20, 0), 5, Math.PI)
+    const first = pathConstruction.arc.fromCenter({
+      center: d.point(0, 0),
+      radius: 5,
+      start: d.point(5, 0),
+      sweepAngle: Math.PI,
+    })
+    const second = pathConstruction.arc.fromCenter({
+      center: d.point(20, 0),
+      radius: 5,
+      start: d.point(25, 0),
+      sweepAngle: Math.PI,
+    })
 
     expect(pathSegments.intersections(first, second)).toEqual([])
   })
@@ -163,7 +196,12 @@ describe('path segment splitting', () => {
   })
 
   it('splits arc angle and sweep and keeps the arc geometry', () => {
-    const segment = arcPathSegmentFromPoints(d.point(10, 0), d.point(-10, 0), d.point(0, 0), 10, Math.PI)
+    const segment = pathConstruction.arc.fromCenter({
+      center: d.point(0, 0),
+      radius: 10,
+      start: d.point(10, 0),
+      sweepAngle: Math.PI,
+    })
 
     const pieces = pathSegments.split(segment, [new BigNumber(0.25), new BigNumber(0.75)])
 
@@ -189,7 +227,12 @@ describe('path segment splitting', () => {
 
   it('creates line and arc subsegments', () => {
     const line = d.linePathSegment({ start: d.point(0, 0), end: d.point(10, 0) })
-    const arc = arcPathSegmentFromPoints(d.point(10, 0), d.point(0, 10), d.point(0, 0), 10, Math.PI / 2)
+    const arc = pathConstruction.arc.fromCenter({
+      center: d.point(0, 0),
+      radius: 10,
+      start: d.point(10, 0),
+      sweepAngle: Math.PI / 2,
+    })
 
     const linePart = pathSegments.subSegment(line, new BigNumber(0.2), new BigNumber(0.8))
     const arcPart = pathSegments.subSegment(arc, new BigNumber(0.25), new BigNumber(0.75))
@@ -214,7 +257,12 @@ describe('path segment splitting', () => {
   })
 
   it('allows a reversed subsegment range and a full range', () => {
-    const arc = arcPathSegmentFromPoints(d.point(10, 0), d.point(0, 10), d.point(0, 0), 10, Math.PI / 2)
+    const arc = pathConstruction.arc.fromCenter({
+      center: d.point(0, 0),
+      radius: 10,
+      start: d.point(10, 0),
+      sweepAngle: Math.PI / 2,
+    })
 
     const reversed = pathSegments.subSegment(arc, new BigNumber(0.75), new BigNumber(0.25))
     const full = pathSegments.subSegment(arc, new BigNumber(0), new BigNumber(1))
@@ -232,8 +280,18 @@ describe('path segment splitting', () => {
 describe('path segment points, tangents, and lengths', () => {
   it('interpolates line points and evaluates arcs in both directions', () => {
     const line = d.linePathSegment({ start: d.point(0, 0), end: d.point(10, 20) })
-    const positiveArc = arcPathSegmentFromPoints(d.point(10, 0), d.point(0, 10), d.point(0, 0), 10, Math.PI / 2)
-    const negativeArc = arcPathSegmentFromPoints(d.point(10, 0), d.point(0, -10), d.point(0, 0), 10, -Math.PI / 2)
+    const positiveArc = pathConstruction.arc.fromCenter({
+      center: d.point(0, 0),
+      radius: 10,
+      start: d.point(10, 0),
+      sweepAngle: Math.PI / 2,
+    })
+    const negativeArc = pathConstruction.arc.fromCenter({
+      center: d.point(0, 0),
+      radius: 10,
+      start: d.point(10, 0),
+      sweepAngle: -Math.PI / 2,
+    })
 
     t.expectPoint(pathSegments.pointAt(line, new BigNumber(0.25)), { x: 2.5, y: 5 })
     t.expectPoint(pathSegments.midPoint(line), { x: 5, y: 10 })
@@ -249,8 +307,18 @@ describe('path segment points, tangents, and lengths', () => {
 
   it('returns the line direction and the arc tangent for the sweep direction', () => {
     const line = d.linePathSegment({ start: d.point(0, 0), end: d.point(10, 20) })
-    const positiveArc = arcPathSegmentFromPoints(d.point(10, 0), d.point(0, 10), d.point(0, 0), 10, Math.PI / 2)
-    const negativeArc = arcPathSegmentFromPoints(d.point(10, 0), d.point(0, -10), d.point(0, 0), 10, -Math.PI / 2)
+    const positiveArc = pathConstruction.arc.fromCenter({
+      center: d.point(0, 0),
+      radius: 10,
+      start: d.point(10, 0),
+      sweepAngle: Math.PI / 2,
+    })
+    const negativeArc = pathConstruction.arc.fromCenter({
+      center: d.point(0, 0),
+      radius: 10,
+      start: d.point(10, 0),
+      sweepAngle: -Math.PI / 2,
+    })
 
     t.expectPoint(pathSegments.tangentAt(line, pathSegments.midPoint(line)), { x: 10, y: 20 })
     t.expectPoint(pathSegments.tangentAt(positiveArc, positiveArc.start), { x: 0, y: 10 })
@@ -259,7 +327,12 @@ describe('path segment points, tangents, and lengths', () => {
 
   it('measures line and arc lengths', () => {
     const line = d.linePathSegment({ start: d.point(0, 0), end: d.point(3, 4) })
-    const arc = arcPathSegmentFromPoints(d.point(5, 0), d.point(0, 5), d.point(0, 0), 5, (-3 * Math.PI) / 2)
+    const arc = pathConstruction.arc.fromCenter({
+      center: d.point(0, 0),
+      radius: 5,
+      start: d.point(5, 0),
+      sweepAngle: (-3 * Math.PI) / 2,
+    })
 
     expect(pathSegments.length(line).toNumber()).toBeCloseTo(5, 10)
     expect(pathSegments.length(arc).toNumber()).toBeCloseTo(5 * 1.5 * Math.PI, 10)
@@ -279,7 +352,12 @@ describe('path segment containment', () => {
   })
 
   it('contains arc points within the sweep and respects radial tolerance', () => {
-    const segment = arcPathSegmentFromPoints(d.point(5, 0), d.point(-5, 0), d.point(0, 0), 5, Math.PI)
+    const segment = pathConstruction.arc.fromCenter({
+      center: d.point(0, 0),
+      radius: 5,
+      start: d.point(5, 0),
+      sweepAngle: Math.PI,
+    })
     const epsilon = new BigNumber(POSITION_EPSILON)
     const acceptedRadius = segment.radius.plus(epsilon.dividedBy(2))
     const rejectedRadius = segment.radius.plus(epsilon.times(2))
@@ -304,7 +382,12 @@ describe('path segment containment', () => {
   })
 
   it('contains points on a negative-sweep arc', () => {
-    const segment = arcPathSegmentFromPoints(d.point(5, 0), d.point(0, -5), d.point(0, 0), 5, -Math.PI / 2)
+    const segment = pathConstruction.arc.fromCenter({
+      center: d.point(0, 0),
+      radius: 5,
+      start: d.point(5, 0),
+      sweepAngle: -Math.PI / 2,
+    })
 
     expect(
       pathSegments.containsPoint(segment, {

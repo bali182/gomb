@@ -8,8 +8,8 @@ import type { ClosedPathSchema, SolidPathSchema } from '../../schemas/paths'
 import { d } from '../../testData'
 import { narrowers } from '../../utils/narrowers'
 import { closedPaths } from './closedPaths'
+import { pathConstruction } from './pathConstruction'
 import { rectPath } from './rectPath'
-import { arcPathSegmentFromPoints } from './testHelpers'
 
 type NearContactCase = {
   radius: number
@@ -208,8 +208,18 @@ describe('self-intersecting closed paths', () => {
           [0, 0],
         ].map(([x, y]) => d.point(x, y)),
       ),
-      arcPathSegmentFromPoints(d.point(0, 0), d.point(10, 0), d.point(5, 0), 5, Math.PI),
-      arcPathSegmentFromPoints(d.point(10, 0), d.point(0, 0), d.point(5, 0), 5, -Math.PI),
+      pathConstruction.arc.fromCenter({
+        center: d.point(5, 0),
+        radius: 5,
+        start: d.point(0, 0),
+        sweepAngle: Math.PI,
+      }),
+      pathConstruction.arc.fromCenter({
+        center: d.point(5, 0),
+        radius: 5,
+        start: d.point(10, 0),
+        sweepAngle: -Math.PI,
+      }),
     ])
 
     const normalized = closedPaths.intersect([source], [enclosing])
@@ -233,10 +243,30 @@ describe('self-intersecting closed paths', () => {
       const leftSweep = sweep(reversed)
       const rightSweep = sweep(reversed !== opposite)
       const source = d.solidPath([
-        arcPathSegmentFromPoints(d.point(0, 4), d.point(-6, -4), d.point(-3, 0), 5, leftSweep),
-        arcPathSegmentFromPoints(d.point(-6, -4), d.point(0, 4), d.point(-3, 0), 5, leftSweep),
-        arcPathSegmentFromPoints(d.point(0, 4), d.point(6, -4), d.point(3, 0), 5, rightSweep),
-        arcPathSegmentFromPoints(d.point(6, -4), d.point(0, 4), d.point(3, 0), 5, rightSweep),
+        pathConstruction.arc.fromCenter({
+          center: d.point(-3, 0),
+          radius: 5,
+          start: d.point(0, 4),
+          sweepAngle: leftSweep,
+        }),
+        pathConstruction.arc.fromCenter({
+          center: d.point(-3, 0),
+          radius: 5,
+          start: d.point(-6, -4),
+          sweepAngle: leftSweep,
+        }),
+        pathConstruction.arc.fromCenter({
+          center: d.point(3, 0),
+          radius: 5,
+          start: d.point(0, 4),
+          sweepAngle: rightSweep,
+        }),
+        pathConstruction.arc.fromCenter({
+          center: d.point(3, 0),
+          radius: 5,
+          start: d.point(6, -4),
+          sweepAngle: rightSweep,
+        }),
       ])
       const normalized = closedPaths.intersect([source], [enclosing])
       const overlap = 50 * Math.acos(0.6) - 24
@@ -279,7 +309,12 @@ describe('closed path boolean operations', () => {
 
   it('unites a contained path that shares an R15 arc in either order', () => {
     const circle = rectangle(-15, -15, 30, 30, 15)
-    const sharedArc = arcPathSegmentFromPoints(d.point(0, 15), d.point(0, -15), d.point(0, 0), 15, -Math.PI)
+    const sharedArc = pathConstruction.arc.fromCenter({
+      center: d.point(0, 0),
+      radius: 15,
+      start: d.point(0, 15),
+      sweepAngle: -Math.PI,
+    })
     const halfDisk = d.solidPath([sharedArc, d.linePathSegment({ start: d.point(0, -15), end: d.point(0, 15) })])
     const expectedArea = Math.PI * 225
 

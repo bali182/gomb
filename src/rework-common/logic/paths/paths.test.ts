@@ -7,9 +7,9 @@ import { d } from '../../testData'
 import { t } from '../../testHelpers'
 import { narrowers } from '../../utils/narrowers'
 import { closedPaths } from './closedPaths'
+import { pathConstruction } from './pathConstruction'
 import { paths } from './paths'
 import { rectPath } from './rectPath'
-import { arcPathSegmentFromPoints } from './testHelpers'
 
 const rectanglePath = (x: number, y: number, width: number, height: number, radius = 0): SolidPathSchema => {
   return rectPath(
@@ -80,7 +80,14 @@ describe('clipping paths to closed material', () => {
   })
 
   it('clips an arc segment at rectangle boundaries', () => {
-    const source = d.openPath([arcPathSegmentFromPoints(d.point(15, 0), d.point(-15, 0), d.point(0, 0), 15, Math.PI)])
+    const source = d.openPath([
+      pathConstruction.arc.fromCenter({
+        center: d.point(0, 0),
+        radius: 15,
+        start: d.point(15, 0),
+        sweepAngle: Math.PI,
+      }),
+    ])
     const clippingPath = rectanglePath(-10, -20, 20, 40)
 
     const result = paths.clipToClosedPaths(source, [clippingPath])
@@ -268,7 +275,12 @@ describe('horizontal path reflection', () => {
 describe('path translation', () => {
   it('translates line and arc geometry without changing arc angles or radius', () => {
     const line = d.linePathSegment({ start: d.point(0, 0), end: d.point(10, 0) })
-    const arc = arcPathSegmentFromPoints(d.point(10, 0), d.point(20, 10), d.point(10, 10), 10, Math.PI / 2)
+    const arc = pathConstruction.arc.fromCenter({
+      center: d.point(10, 10),
+      radius: 10,
+      start: d.point(10, 0),
+      sweepAngle: Math.PI / 2,
+    })
     const source = d.openPath([line, arc])
     const translation = d.point(5, -3)
 
