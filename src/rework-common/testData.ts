@@ -1,3 +1,4 @@
+import { defaultAnchoredPlacement, defaultHorizontalPlacement, defaultVerticalPlacement } from './defaultStates'
 import type {
   BindingFieldSchema,
   BindingSchema,
@@ -24,6 +25,13 @@ import type {
 import type { ComponentSchema, FrontPocketSchema, PanelSchema, TPocketSchema } from './schemas/components'
 import type { ComponentFaceSchema } from './schemas/face'
 import type { HoleSchema } from './schemas/hole'
+import type {
+  AnchoredLayoutSchema,
+  HorizontalLayoutSchema,
+  PocketClusterLayoutSchema,
+  VerticalLayoutSchema,
+} from './schemas/layouts'
+import type { AnchoredPlacementSchema, HorizontalPlacementSchema, VerticalPlacementSchema } from './schemas/placements'
 import type { PocketItemSchema } from './schemas/pocketItem'
 import type {
   OpticalIllusionPocketOpeningSchema,
@@ -84,9 +92,69 @@ const toRecord = <T extends { id: string }>(values: readonly T[]): Record<string
 }
 
 export const d = {
+  horizontalPlacement: (config: Partial<HorizontalPlacementSchema> = {}): Required<HorizontalPlacementSchema> => {
+    return {
+      ...defaultHorizontalPlacement,
+      ...config,
+      type: 'horizontal-placement',
+    }
+  },
+
+  verticalPlacement: (config: Partial<VerticalPlacementSchema> = {}): Required<VerticalPlacementSchema> => {
+    return {
+      ...defaultVerticalPlacement,
+      ...config,
+      type: 'vertical-placement',
+    }
+  },
+
+  anchoredPlacement: (config: Partial<AnchoredPlacementSchema> = {}): Required<AnchoredPlacementSchema> => {
+    return {
+      ...defaultAnchoredPlacement,
+      ...config,
+      type: 'anchored-placement',
+    }
+  },
+
+  horizontalLayout: (config: Partial<HorizontalLayoutSchema> = {}): HorizontalLayoutSchema => {
+    return {
+      gap: 0,
+      autoGap: false,
+      anchor: 'start',
+      ...config,
+      type: 'horizontal-layout',
+    }
+  },
+
+  verticalLayout: (config: Partial<VerticalLayoutSchema> = {}): VerticalLayoutSchema => {
+    return {
+      gap: 0,
+      autoGap: false,
+      anchor: 'start',
+      ...config,
+      type: 'vertical-layout',
+    }
+  },
+
+  anchoredLayout: (config: Partial<AnchoredLayoutSchema> = {}): AnchoredLayoutSchema => {
+    return {
+      ...config,
+      type: 'anchored-layout',
+    }
+  },
+
+  pocketClusterLayout: (config: Partial<PocketClusterLayoutSchema> = {}): PocketClusterLayoutSchema => {
+    return {
+      pocketStep: 10,
+      pocketOrientation: 'up',
+      ...config,
+      type: 'pocket-cluster-layout',
+    }
+  },
+
   face: (config: Partial<ComponentFaceSchema> = {}): ComponentFaceSchema => {
     return {
-      layout: { type: 'horizontal-layout', gap: 0, autoGap: false, anchor: 'start' },
+      layout: d.horizontalLayout(),
       children: [],
       ...config,
     }
@@ -179,10 +247,7 @@ export const d = {
   hole: ({ id, ...rest }: Partial<HoleSchema> & HasIdSchema): HoleSchema => {
     return {
       name: id,
-      xAnchor: 'start',
-      yAnchor: 'start',
-      xOffset: 0,
-      yOffset: 0,
+      placement: d.anchoredPlacement(),
       width: 0,
       height: 0,
       autoWidth: false,

@@ -1,6 +1,8 @@
 import { HasTypeSchema } from './common'
+import { ComponentSchema } from './components'
 import { HasComputedLayoutGapSchema, HasComputedPocketStepSchema } from './computedCommon'
 import { RectSchema } from './geometry'
+import { HoleSchema } from './hole'
 import {
   AnchoredLayoutSchema,
   HorizontalLayoutSchema,
@@ -37,3 +39,5 @@ export type LayoutCalculationResultSchema<Data extends LayoutCalculationDataSche
 export type LayoutCalculatorSchema<Data extends LayoutCalculationDataSchema = LayoutCalculationDataSchema> = {
   calculate(ownerBounds: RectSchema): LayoutCalculationResultSchema<Data>
 }
+
+export type LayoutableSchema = ComponentSchema | HoleSchema
