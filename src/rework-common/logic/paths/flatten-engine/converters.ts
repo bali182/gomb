@@ -1,13 +1,13 @@
 import Flatten from '@flatten-js/core'
 import BigNumber from 'bignumber.js'
 
-import { FULL_TURN, POSITION_EPSILON } from '../../constants/layout'
-import type { PointSchema } from '../../schemas/geometry'
-import type { PathSegmentSchema } from '../../schemas/pathSegments'
-import type { ClosedPathSchema, CutoutPathSchema, SolidPathSchema } from '../../schemas/paths'
-import { isDefined } from '../../utils/isDefined'
-import { narrowers } from '../../utils/narrowers'
-import { pathSegments } from './pathSegments'
+import { FULL_TURN, POSITION_EPSILON } from '../../../constants/layout'
+import type { PointSchema } from '../../../schemas/geometry'
+import type { PathSegmentSchema } from '../../../schemas/pathSegments'
+import type { ClosedPathSchema, CutoutPathSchema, SolidPathSchema } from '../../../schemas/paths'
+import { isDefined } from '../../../utils/isDefined'
+import { narrowers } from '../../../utils/narrowers'
+import { pathSegments } from '../pathSegments'
 
 const toLibraryPoint = (point: PointSchema): Flatten.Point => {
   return new Flatten.Point(point.x.toNumber(), point.y.toNumber())
@@ -183,7 +183,7 @@ const fromLibraryPolygon = (polygon: Flatten.Polygon): ClosedPathSchema[] => {
   })
 }
 
-export const flattenConverters = {
+export const converters = {
   toLibraryPoint,
   fromLibraryPoint,
   toLibrarySegment,

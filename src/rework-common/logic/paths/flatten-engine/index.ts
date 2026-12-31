@@ -1,10 +1,10 @@
 import Flatten from '@flatten-js/core'
 
-import { POSITION_EPSILON } from '../../constants/layout'
-import type { BooleanPathsAdapterSchema } from '../../schemas/booleanPathsAdapter'
-import type { ClosedPathSchema, CombinedPathsSchema } from '../../schemas/paths'
-import { isDefined } from '../../utils/isDefined'
-import { flattenConverters } from './flattenConverters'
+import { POSITION_EPSILON } from '../../../constants/layout'
+import type { BooleanPathsAdapterSchema } from '../../../schemas/booleanPathsAdapter'
+import type { ClosedPathSchema, CombinedPathsSchema } from '../../../schemas/paths'
+import { isDefined } from '../../../utils/isDefined'
+import { converters } from './converters'
 
 const withFlattenTolerance = <T>(operation: () => T): T => {
   const tolerance = Flatten.Utils.getTolerance()
@@ -20,7 +20,7 @@ const toUnionPolygon = (paths: readonly ClosedPathSchema[]): Flatten.Polygon => 
   let result: Flatten.Polygon | undefined
 
   for (const path of paths) {
-    const polygon = flattenConverters.toLibraryPolygon(path)
+    const polygon = converters.toLibraryPolygon(path)
     if (polygon.isEmpty()) {
       continue
     }
@@ -34,12 +34,10 @@ const toUnionPolygon = (paths: readonly ClosedPathSchema[]): Flatten.Polygon => 
 const toOperandPolygon = (operand: ClosedPathSchema | CombinedPathsSchema<ClosedPathSchema>): Flatten.Polygon => {
   switch (operand.type) {
     case 'combined-paths':
-      return operand.paths.length === 1
-        ? flattenConverters.toLibraryPolygon(operand.paths[0])
-        : toUnionPolygon(operand.paths)
+      return operand.paths.length === 1 ? converters.toLibraryPolygon(operand.paths[0]) : toUnionPolygon(operand.paths)
     case 'solid-path':
     case 'cutout-path':
-      return flattenConverters.toLibraryPolygon(operand)
+      return converters.toLibraryPolygon(operand)
   }
 }
 
@@ -49,10 +47,10 @@ const subtractOne = (source: Flatten.Polygon, toRemove: Flatten.Polygon): Closed
   }
 
   if (toRemove.isEmpty()) {
-    return flattenConverters.fromLibraryPolygon(source)
+    return converters.fromLibraryPolygon(source)
   }
 
-  return flattenConverters.fromLibraryPolygon(Flatten.BooleanOperations.subtract(source, toRemove))
+  return converters.fromLibraryPolygon(Flatten.BooleanOperations.subtract(source, toRemove))
 }
 
 const intersectOne = (first: Flatten.Polygon, second: Flatten.Polygon): ClosedPathSchema[] => {
@@ -60,11 +58,11 @@ const intersectOne = (first: Flatten.Polygon, second: Flatten.Polygon): ClosedPa
     return []
   }
 
-  return flattenConverters.fromLibraryPolygon(Flatten.BooleanOperations.intersect(first, second))
+  return converters.fromLibraryPolygon(Flatten.BooleanOperations.intersect(first, second))
 }
 
 const union = (paths: readonly ClosedPathSchema[]): ClosedPathSchema[] => {
-  return withFlattenTolerance(() => flattenConverters.fromLibraryPolygon(toUnionPolygon(paths)))
+  return withFlattenTolerance(() => converters.fromLibraryPolygon(toUnionPolygon(paths)))
 }
 
 const subtract = (
@@ -81,7 +79,7 @@ const intersect = (
   return withFlattenTolerance(() => intersectOne(toOperandPolygon(first), toOperandPolygon(second)))
 }
 
-export const flattenAdapter: BooleanPathsAdapterSchema = {
+export const adapter: BooleanPathsAdapterSchema = {
   union,
   subtract,
   intersect,

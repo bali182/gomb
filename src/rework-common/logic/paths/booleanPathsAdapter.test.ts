@@ -7,7 +7,8 @@ import type { ClosedPathSchema, CombinedPathsSchema, CutoutPathSchema, SolidPath
 import { d } from '../../testData'
 import { narrowers } from '../../utils/narrowers'
 import { closedPaths } from './closedPaths'
-import { flattenAdapter } from './flattenAdapter'
+import { adapter as flattenAdapter } from './flatten-engine'
+import { adapter as internalAdapter } from './internal-engine'
 import { pathSegments } from './pathSegments'
 import { rectPath } from './rectPath'
 
@@ -16,7 +17,10 @@ type BooleanPathsAdapterCase = {
   adapter: BooleanPathsAdapterSchema
 }
 
-const adapters: readonly BooleanPathsAdapterCase[] = [{ name: 'flatten', adapter: flattenAdapter }]
+const adapters: readonly BooleanPathsAdapterCase[] = [
+  { name: 'flatten', adapter: flattenAdapter },
+  { name: 'own', adapter: internalAdapter },
+]
 
 type NearContactCase = {
   radius: number
