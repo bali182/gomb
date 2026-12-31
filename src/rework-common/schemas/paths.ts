@@ -10,11 +10,15 @@ import type { PathSegmentSchema } from './pathSegments'
  */
 
 export type HasPathSegmentsSchema = {
-  segments: PathSegmentSchema[]
+  readonly segments: PathSegmentSchema[]
 }
 
 export type HasHolePathSegmentsSchema = {
-  holes: SolidPathSchema[]
+  readonly holes: SolidPathSchema[]
+}
+
+export type HasPathsSchema<T extends PathSchema> = {
+  readonly paths: T[]
 }
 
 /** Non-closed path. */
@@ -29,3 +33,6 @@ export type CutoutPathSchema = HasTypeSchema<'cutout-path'> & HasPathSegmentsSch
 export type ClosedPathSchema = SolidPathSchema | CutoutPathSchema
 
 export type PathSchema = OpenPathSchema | ClosedPathSchema | CutoutPathSchema
+
+/** Represents a geometric concept that is composed by multiple shapes. Example: A panel cut in half by a hole. */
+export type CombinedPathsSchema<T extends PathSchema> = HasTypeSchema<'combined-paths'> & HasPathsSchema<T>
