@@ -15,10 +15,10 @@ export const unionPaths = (paths: readonly FilledPath[]): FilledPath[] => {
   for (const segment of uniqueSegments) {
     const [left, right] = segment.getLeftAndRightPoints()
     const leftFilled = paths.some((path) => {
-      return path.contains(left)
+      return path.containsInterior(left)
     })
     const rightFilled = paths.some((path) => {
-      return path.contains(right)
+      return path.containsInterior(right)
     })
 
     if (leftFilled === rightFilled) {

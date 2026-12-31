@@ -15,16 +15,16 @@ export const intersectPaths = (first: readonly FilledPath[], second: readonly Fi
   for (const segment of uniqueSegments) {
     const [left, right] = segment.getLeftAndRightPoints()
     const firstLeft = first.some((path) => {
-      return path.contains(left)
+      return path.containsInterior(left)
     })
     const firstRight = first.some((path) => {
-      return path.contains(right)
+      return path.containsInterior(right)
     })
     const secondLeft = second.some((path) => {
-      return path.contains(left)
+      return path.containsInterior(left)
     })
     const secondRight = second.some((path) => {
-      return path.contains(right)
+      return path.containsInterior(right)
     })
     const leftFilled = firstLeft && secondLeft
     const rightFilled = firstRight && secondRight

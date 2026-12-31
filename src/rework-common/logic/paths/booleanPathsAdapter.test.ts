@@ -1,5 +1,7 @@
+import BigNumber from 'bignumber.js'
 import { describe, expect, it } from 'vitest'
 
+import { EPSILON } from '../../constants/layout'
 import type { BooleanPathsAdapterSchema } from '../../schemas/booleanPathsAdapter'
 import type { PointSchema } from '../../schemas/geometry'
 import type { PathSegmentSchema } from '../../schemas/pathSegments'
@@ -570,5 +572,138 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
     expect(getClosedPathsArea(adapter.subtract(diamond, lowerRight))).toBeCloseTo(37.5, 8)
     expect(getClosedPathsArea(adapter.intersect(diamond, enclosing))).toBeCloseTo(50, 8)
     expect(getClosedPathsArea(adapter.subtract(enclosing, diamond))).toBeCloseTo(50, 8)
+  })
+
+  describe('point containment', () => {
+    it('contains points inside solid paths and on their boundaries, including arcs', () => {
+      const solid = rectangle(0, 0, 10, 10)
+      const rounded = circle(10)
+
+      expect(adapter.contains(solid, d.point(5, 5))).toBe(true)
+      expect(adapter.contains(solid, d.point(-1, 5))).toBe(false)
+      expect(adapter.contains(solid, d.point(0, 5))).toBe(true)
+      expect(adapter.contains(solid, d.point(10, 10))).toBe(true)
+
+      expect(adapter.contains(rounded, d.point(0, 0))).toBe(true)
+      expect(adapter.contains(rounded, d.point(10, 0))).toBe(true)
+      expect(adapter.contains(rounded, d.point(11, 0))).toBe(false)
+    })
+
+    it('excludes holes but counts their boundaries', () => {
+      const path = frame(0, 0, 10, 2)
+
+      expect(adapter.contains(path, d.point(1, 5))).toBe(true)
+      expect(adapter.contains(path, d.point(5, 5))).toBe(false)
+      expect(adapter.contains(path, d.point(2, 5))).toBe(true)
+      expect(adapter.contains(path, d.point(2, 2))).toBe(true)
+      expect(adapter.contains(path, d.point(-1, 5))).toBe(false)
+    })
+
+    it('treats combined paths as a union', () => {
+      const first = rectangle(0, 0, 10, 10)
+      const second = rectangle(20, 0, 10, 10)
+      const paths = combined(first, second)
+
+      expect(adapter.contains(paths, d.point(5, 5))).toBe(true)
+      expect(adapter.contains(paths, d.point(25, 5))).toBe(true)
+      expect(adapter.contains(paths, d.point(15, 5))).toBe(false)
+      expect(adapter.contains(paths, d.point(0, 0))).toBe(true)
+
+      const cutout = frame(0, 0, 10, 2)
+      const infill = rectangle(3, 3, 4, 4)
+      expect(adapter.contains(combined(cutout, infill), d.point(5, 5))).toBe(true)
+    })
+
+    it('contains no points for empty paths', () => {
+      const point = d.point(0, 0)
+
+      expect(adapter.contains(d.solidPath([]), point)).toBe(false)
+      expect(adapter.contains(combined(), point)).toBe(false)
+    })
+
+    it('counts a shared inner-arc junction once, before and after cutting a hole', () => {
+      const outer = rectangle(-10, -10, 20, 20, 10)
+      const hole = rectangle(-2, -2, 4, 4)
+      const cutout = d.cutoutPath(outer.segments, [d.solidPath(hole.segments)])
+      const point = d.point(0, 0)
+
+      expect(adapter.contains(outer, point)).toBe(true)
+      expect(adapter.contains(cutout, point)).toBe(false)
+    })
+
+    it('does not merge distinct intersections outside the coordinate tolerance', () => {
+      const width = EPSILON.times(4)
+      const target = rectPath(
+        {
+          x: new BigNumber(10),
+          y: new BigNumber(0),
+          width,
+          height: new BigNumber(10),
+        },
+        d.cornerRadius(),
+      )
+
+      expect(adapter.contains(target, d.point(0, 5))).toBe(false)
+      expect(
+        adapter.contains(target, {
+          x: new BigNumber(10).plus(width.dividedBy(2)),
+          y: new BigNumber(5),
+        }),
+      ).toBe(true)
+      expect(
+        adapter.contains(target, {
+          x: new BigNumber(10).plus(width.times(2)),
+          y: new BigNumber(5),
+        }),
+      ).toBe(false)
+    })
+
+    it.each(['0.0001', '1', '1000000'])('uses the same radial distance tolerance for radius %s', (value) => {
+      const radius = new BigNumber(value)
+      const target = rectPath(
+        {
+          x: radius.negated(),
+          y: radius.negated(),
+          width: radius.times(2),
+          height: radius.times(2),
+        },
+        {
+          topLeft: radius,
+          topRight: radius,
+          bottomLeft: radius,
+          bottomRight: radius,
+        },
+      )
+
+      expect(
+        adapter.contains(target, {
+          x: new BigNumber(0),
+          y: radius.plus(EPSILON.dividedBy(2)),
+        }),
+      ).toBe(true)
+      expect(
+        adapter.contains(target, {
+          x: new BigNumber(0),
+          y: radius.plus(EPSILON.times(2)),
+        }),
+      ).toBe(false)
+      expect(
+        adapter.contains(target, {
+          x: new BigNumber(0),
+          y: radius.minus(EPSILON.times(2)),
+        }),
+      ).toBe(true)
+    })
+
+    it('checks every region and treats boundary points as inside', () => {
+      const first = rectangle(0, 0, 10, 10)
+      const second = rectangle(20, 0, 10, 10)
+      const paths = combined(first, second)
+
+      expect(adapter.contains(paths, d.point(5, 5))).toBe(true)
+      expect(adapter.contains(paths, d.point(25, 5))).toBe(true)
+      expect(adapter.contains(paths, d.point(15, 5))).toBe(false)
+      expect(adapter.contains(paths, d.point(0, 0))).toBe(true)
+    })
   })
 })

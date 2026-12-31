@@ -1,18 +1,23 @@
 import Flatten from '@flatten-js/core'
 
-import { POSITION_EPSILON } from '../../../constants/layout'
+import { EPSILON } from '../../../constants/layout'
 import type { BooleanPathsAdapterSchema } from '../../../schemas/booleanPathsAdapter'
+import type { PointSchema } from '../../../schemas/geometry'
 import type { ClosedPathSchema, CombinedPathsSchema } from '../../../schemas/paths'
 import { isDefined } from '../../../utils/isDefined'
 import { converters } from './converters'
 
-const withFlattenTolerance = <T>(operation: () => T): T => {
-  const tolerance = Flatten.Utils.getTolerance()
-  Flatten.Utils.setTolerance(POSITION_EPSILON)
-  try {
-    return operation()
-  } finally {
-    Flatten.Utils.setTolerance(tolerance)
+Flatten.Utils.setTolerance(EPSILON.toNumber())
+
+const getOperandPaths = (
+  operand: ClosedPathSchema | CombinedPathsSchema<ClosedPathSchema>,
+): readonly ClosedPathSchema[] => {
+  switch (operand.type) {
+    case 'combined-paths':
+      return operand.paths
+    case 'solid-path':
+    case 'cutout-path':
+      return [operand]
   }
 }
 
@@ -62,25 +67,34 @@ const intersectOne = (first: Flatten.Polygon, second: Flatten.Polygon): ClosedPa
 }
 
 const union = (paths: readonly ClosedPathSchema[]): ClosedPathSchema[] => {
-  return withFlattenTolerance(() => converters.fromLibraryPolygon(toUnionPolygon(paths)))
+  return converters.fromLibraryPolygon(toUnionPolygon(paths))
 }
 
 const subtract = (
   source: ClosedPathSchema | CombinedPathsSchema<ClosedPathSchema>,
   toRemove: ClosedPathSchema | CombinedPathsSchema<ClosedPathSchema>,
 ): ClosedPathSchema[] => {
-  return withFlattenTolerance(() => subtractOne(toOperandPolygon(source), toOperandPolygon(toRemove)))
+  return subtractOne(toOperandPolygon(source), toOperandPolygon(toRemove))
 }
 
 const intersect = (
   first: ClosedPathSchema | CombinedPathsSchema<ClosedPathSchema>,
   second: ClosedPathSchema | CombinedPathsSchema<ClosedPathSchema>,
 ): ClosedPathSchema[] => {
-  return withFlattenTolerance(() => intersectOne(toOperandPolygon(first), toOperandPolygon(second)))
+  return intersectOne(toOperandPolygon(first), toOperandPolygon(second))
+}
+
+const contains = (path: ClosedPathSchema | CombinedPathsSchema<ClosedPathSchema>, point: PointSchema): boolean => {
+  const libraryPoint = converters.toLibraryPoint(point)
+
+  return getOperandPaths(path).some((operandPath) => {
+    return converters.toLibraryPolygon(operandPath).contains(libraryPoint)
+  })
 }
 
 export const adapter: BooleanPathsAdapterSchema = {
   union,
   subtract,
   intersect,
+  contains,
 }

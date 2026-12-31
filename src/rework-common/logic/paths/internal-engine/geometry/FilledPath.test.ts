@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { EPSILON } from '../../../../constants/layout'
 import { d } from '../../../../testData'
 import { FilledPath } from './FilledPath'
 import { LineSegment } from './LineSegment'
@@ -29,5 +30,20 @@ describe('FilledPath', () => {
 
   it('treats an empty outline as empty', () => {
     expect(new FilledPath([], []).contains(d.point(0, 0))).toBe(false)
+    expect(new FilledPath([], []).containsInterior(d.point(0, 0))).toBe(false)
+  })
+
+  it('counts outline and hole boundaries as contained by the public query', () => {
+    expect(path.contains(d.point(0, 5))).toBe(true)
+    expect(path.contains(d.point(3, 5))).toBe(true)
+    expect(path.contains(d.point(5, 5))).toBe(false)
+  })
+
+  it('keeps the interior-only query separate from boundary tolerance', () => {
+    const solid = new FilledPath(rectangle(0, 0, 10, 10), [])
+
+    expect(solid.contains(d.point(EPSILON.negated(), 5))).toBe(true)
+    expect(solid.containsInterior(d.point(EPSILON.negated(), 5))).toBe(false)
+    expect(solid.containsInterior(d.point(EPSILON, 5))).toBe(true)
   })
 })

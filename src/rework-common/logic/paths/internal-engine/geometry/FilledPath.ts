@@ -2,6 +2,7 @@ import BigNumber from 'bignumber.js'
 
 import { EPSILON, ONE, ZERO } from '../../../../constants/layout'
 import type { PointSchema } from '../../../../schemas/geometry'
+import { isDefined } from '../../../../utils/isDefined'
 import { LineSegment } from './LineSegment'
 import type { PathSegment } from './PathSegment'
 
@@ -22,30 +23,58 @@ export class FilledPath {
   }
 
   contains(point: PointSchema): boolean {
-    if (this.outline.length === 0 || !isPointInsideBoundary(this.outline, point)) {
-      return false
+    return this.containsPoint(point, true)
+  }
+
+  containsInterior(point: PointSchema): boolean {
+    return this.containsPoint(point, false)
+  }
+
+  private containsPoint(point: PointSchema, includeBoundary: boolean): boolean {
+    const boundaries = [this.outline, ...this.holes]
+    let outlineWinding = ZERO
+    let insideHole = false
+
+    for (let index = 0; index < boundaries.length; index += 1) {
+      const winding = getBoundaryWinding(boundaries[index], point, includeBoundary)
+
+      if (!isDefined(winding)) {
+        return true
+      }
+
+      if (index === 0) {
+        outlineWinding = winding
+        if (!includeBoundary && outlineWinding.isZero()) {
+          return false
+        }
+      } else if (!winding.isZero()) {
+        insideHole = true
+      }
     }
 
-    return !this.holes.some((hole) => {
-      return isPointInsideBoundary(hole, point)
-    })
+    return !outlineWinding.isZero() && !insideHole
   }
 }
 
-const isPointInsideBoundary = (boundary: readonly PathSegment[], point: PointSchema): boolean => {
+const getBoundaryWinding = (
+  boundary: readonly PathSegment[],
+  point: PointSchema,
+  includeBoundary: boolean,
+): BigNumber | undefined => {
   if (boundary.length === 0) {
-    return false
+    return ZERO
   }
 
-  const bounds = getBoundaryBounds(boundary)
+  const bounds = getSegmentsBounds(boundary)
+  const margin = includeBoundary ? EPSILON : ZERO
 
   if (
-    point.x.isLessThan(bounds.minX) ||
-    point.x.isGreaterThan(bounds.maxX) ||
-    point.y.isLessThan(bounds.minY) ||
-    point.y.isGreaterThan(bounds.maxY)
+    point.x.isLessThan(bounds.minX.minus(margin)) ||
+    point.x.isGreaterThan(bounds.maxX.plus(margin)) ||
+    point.y.isLessThan(bounds.minY.minus(margin)) ||
+    point.y.isGreaterThan(bounds.maxY.plus(margin))
   ) {
-    return false
+    return ZERO
   }
 
   const vertices = boundary.flatMap((segment) => {
@@ -64,6 +93,10 @@ const isPointInsideBoundary = (boundary: readonly PathSegment[], point: PointSch
   let winding = ZERO
 
   for (const segment of boundary) {
+    if (includeBoundary && segment.containsPoint(point)) {
+      return undefined
+    }
+
     for (const intersection of ray.getIntersections(segment)) {
       const tangent = segment.getTangentAt(intersection.secondProgress)
       const cross = direction.x.times(tangent.y).minus(direction.y.times(tangent.x))
@@ -77,17 +110,17 @@ const isPointInsideBoundary = (boundary: readonly PathSegment[], point: PointSch
     }
   }
 
-  return !winding.isZero()
+  return winding
 }
 
-const getBoundaryBounds = (boundary: readonly PathSegment[]): BoundaryBoundsSchema => {
-  const firstBounds = boundary[0].getBounds()
+const getSegmentsBounds = (segments: readonly PathSegment[]): BoundaryBoundsSchema => {
+  const firstBounds = segments[0].getBounds()
   let minX = firstBounds.x
   let minY = firstBounds.y
   let maxX = firstBounds.x.plus(firstBounds.width)
   let maxY = firstBounds.y.plus(firstBounds.height)
 
-  for (const segment of boundary.slice(1)) {
+  for (const segment of segments.slice(1)) {
     const bounds = segment.getBounds()
     const segmentMaxX = bounds.x.plus(bounds.width)
     const segmentMaxY = bounds.y.plus(bounds.height)

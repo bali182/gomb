@@ -1,7 +1,7 @@
 import Flatten from '@flatten-js/core'
 import BigNumber from 'bignumber.js'
 
-import { FULL_TURN, POSITION_EPSILON } from '../../../constants/layout'
+import { EPSILON, FULL_TURN } from '../../../constants/layout'
 import type { PointSchema } from '../../../schemas/geometry'
 import type { PathSegmentSchema } from '../../../schemas/pathSegments'
 import type { ClosedPathSchema, CutoutPathSchema, SolidPathSchema } from '../../../schemas/paths'
@@ -60,7 +60,7 @@ const normalizeFullCircleSegments = (segments: readonly PathSegmentSchema[]): Pa
   }
 
   const sign = Math.sign(totalSweep)
-  if (sign === 0 || Math.abs(Math.abs(totalSweep) - FULL_TURN) > POSITION_EPSILON) {
+  if (sign === 0 || Math.abs(Math.abs(totalSweep) - FULL_TURN) > EPSILON.toNumber()) {
     return undefined
   }
   if (
@@ -126,7 +126,7 @@ const fromLibrarySegment = (shape: Flatten.Segment | Flatten.Arc, startPoint: Po
     return { type: 'line-path-segment', start: startPoint, end: fromLibraryPoint(shape.end) }
   }
 
-  if (shape.sweep < Math.PI - POSITION_EPSILON) {
+  if (shape.sweep < Math.PI - EPSILON.toNumber()) {
     return pathSegments.arc.fromEndpoints({
       start: startPoint,
       end: fromLibraryPoint(shape.end),

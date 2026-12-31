@@ -39,7 +39,7 @@ export const createFilledPaths = (closedBoundaries: readonly (readonly PathSegme
         continue
       }
 
-      if (!new FilledPath(outline.boundary, []).contains(samplePoint)) {
+      if (!new FilledPath(outline.boundary, []).containsInterior(samplePoint)) {
         continue
       }
 

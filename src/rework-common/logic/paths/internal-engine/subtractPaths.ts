@@ -15,16 +15,16 @@ export const subtractPaths = (source: readonly FilledPath[], toRemove: readonly 
   for (const segment of uniqueSegments) {
     const [left, right] = segment.getLeftAndRightPoints()
     const sourceLeft = source.some((path) => {
-      return path.contains(left)
+      return path.containsInterior(left)
     })
     const sourceRight = source.some((path) => {
-      return path.contains(right)
+      return path.containsInterior(right)
     })
     const removeLeft = toRemove.some((path) => {
-      return path.contains(left)
+      return path.containsInterior(left)
     })
     const removeRight = toRemove.some((path) => {
-      return path.contains(right)
+      return path.containsInterior(right)
     })
     const leftFilled = sourceLeft && !removeLeft
     const rightFilled = sourceRight && !removeRight
