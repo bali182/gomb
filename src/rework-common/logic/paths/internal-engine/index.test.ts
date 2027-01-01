@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { d } from '../../../testData'
 import { rectPath } from '../rectPath'
 import { converters } from './converters'
-import { adapter } from './index'
+import { engine } from './index'
 
 describe('booleanEngineAdapter', () => {
   it('unites paths', () => {
-    const result = adapter.union([
+    const result = engine.union([
       rectPath(d.rect({ x: 0, y: 0, width: 10, height: 10 })),
       rectPath(d.rect({ x: 5, y: 0, width: 10, height: 10 })),
     ])
@@ -18,7 +18,7 @@ describe('booleanEngineAdapter', () => {
   })
 
   it('expands a combined subtracted operand', () => {
-    const result = adapter.subtract(
+    const result = engine.subtract(
       rectPath(d.rect({ x: 0, y: 0, width: 10, height: 10 })),
       d.combinedPaths({
         paths: [
@@ -37,7 +37,7 @@ describe('booleanEngineAdapter', () => {
   })
 
   it('expands a combined intersected operand', () => {
-    const result = adapter.intersect(
+    const result = engine.intersect(
       d.combinedPaths({
         paths: [
           rectPath(d.rect({ x: 0, y: 0, width: 10, height: 10 })),

@@ -1,4 +1,4 @@
-import { BooleanPathsAdapterSchema } from '../../../schemas/booleanPathsAdapter'
+import { BooleanEngineSchema } from '../../../schemas/booleanEngine'
 import type { PointSchema } from '../../../schemas/geometry'
 import { ClosedPathSchema, CombinedPathsSchema } from '../../../schemas/paths'
 import { converters } from './converters'
@@ -48,7 +48,7 @@ const contains = (path: ClosedPathSchema | CombinedPathsSchema<ClosedPathSchema>
   })
 }
 
-export const adapter: BooleanPathsAdapterSchema = {
+export const engine: BooleanEngineSchema = {
   union,
   subtract,
   intersect,

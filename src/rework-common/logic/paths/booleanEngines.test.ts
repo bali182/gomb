@@ -2,25 +2,25 @@ import BigNumber from 'bignumber.js'
 import { describe, expect, it } from 'vitest'
 
 import { EPSILON } from '../../constants/layout'
-import type { BooleanPathsAdapterSchema } from '../../schemas/booleanPathsAdapter'
+import type { BooleanEngineSchema } from '../../schemas/booleanEngine'
 import type { PointSchema } from '../../schemas/geometry'
 import type { PathSegmentSchema } from '../../schemas/pathSegments'
 import type { ClosedPathSchema, CutoutPathSchema, SolidPathSchema } from '../../schemas/paths'
 import { d } from '../../testData'
 import { narrowers } from '../../utils/narrowers'
-import { adapter as flattenAdapter } from './flatten-engine'
-import { adapter as internalAdapter } from './internal-engine'
+import { engine as flatten } from './flatten-engine'
+import { engine as internal } from './internal-engine'
 import { pathSegments } from './pathSegments'
 import { rectPath } from './rectPath'
 
 type BooleanPathsAdapterCase = {
   name: string
-  adapter: BooleanPathsAdapterSchema
+  engine: BooleanEngineSchema
 }
 
 const adapters: readonly BooleanPathsAdapterCase[] = [
-  { name: 'flatten', adapter: flattenAdapter },
-  { name: 'own', adapter: internalAdapter },
+  { name: 'flatten', engine: flatten },
+  { name: 'own', engine: internal },
 ]
 
 type NearContactCase = {
@@ -137,25 +137,25 @@ const getClosedPathsArea = (pathsToInspect: readonly ClosedPathSchema[]): number
   return pathsToInspect.reduce((area, path) => area + getClosedPathArea(path), 0)
 }
 
-describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
+describe.each(adapters)('$name boolean paths adapter', ({ engine }) => {
   it('unites overlapping rectangles and keeps disconnected islands', () => {
-    const overlapping = adapter.union([rectangle(0, 0, 10, 10), rectangle(5, 0, 10, 10)])
+    const overlapping = engine.union([rectangle(0, 0, 10, 10), rectangle(5, 0, 10, 10)])
 
     expect(overlapping).toHaveLength(1)
     expect(overlapping[0].type).toBe('solid-path')
     expect(getClosedPathsArea(overlapping)).toBeCloseTo(150, 8)
 
-    const result = adapter.union([rectangle(0, 0, 10, 10), rectangle(5, 0, 10, 10), rectangle(30, 0, 10, 10)])
+    const result = engine.union([rectangle(0, 0, 10, 10), rectangle(5, 0, 10, 10), rectangle(30, 0, 10, 10)])
 
     expect(result).toHaveLength(2)
     expect(getClosedPathsArea(result)).toBeCloseTo(250, 8)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(7, 5))).toBe(true)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(20, 5))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(35, 5))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(7, 5))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(20, 5))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(35, 5))).toBe(true)
   })
 
   it('unites overlapping frames and cleans their bridge artifacts', () => {
-    const result = adapter.union([frame(0, 0, 10, 2), frame(5, 0, 10, 2)])
+    const result = engine.union([frame(0, 0, 10, 2), frame(5, 0, 10, 2)])
     const first = result[0]
 
     expect(result).toHaveLength(1)
@@ -167,32 +167,32 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
     expect(
       first.holes.map((hole) => Math.abs(getSegmentsArea(hole.segments))).sort((area, other) => area - other),
     ).toEqual([expect.closeTo(6, 8), expect.closeTo(18, 8), expect.closeTo(18, 8)])
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(6, 5))).toBe(true)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(9, 5))).toBe(true)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(3, 5))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(12, 5))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(14, 5))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(6, 5))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(9, 5))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(3, 5))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(12, 5))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(14, 5))).toBe(true)
   })
 
   it('subtracts a bar through a frame and produces two solid pieces', () => {
-    const result = adapter.subtract(frame(0, 0, 10, 2), rectangle(4, -1, 2, 12))
+    const result = engine.subtract(frame(0, 0, 10, 2), rectangle(4, -1, 2, 12))
 
     expect(result).toHaveLength(2)
     for (const path of result) {
       expect(path.type).toBe('solid-path')
       expect(getClosedPathArea(path)).toBeCloseTo(28, 8)
     }
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(1, 5))).toBe(true)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(3, 9))).toBe(true)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(3, 5))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(5, 5))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(7, 5))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(7, 9))).toBe(true)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(9, 5))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(1, 5))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(3, 9))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(3, 5))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(5, 5))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(7, 5))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(7, 9))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(9, 5))).toBe(true)
   })
 
   it('subtracts overlapping holes without restoring an earlier hole', () => {
-    const result = adapter.subtract(
+    const result = engine.subtract(
       rectangle(0, 0, 10, 10),
       d.combinedPaths({ paths: [rectangle(2, 2, 4, 4), rectangle(4, 4, 4, 4)] }),
     )
@@ -200,10 +200,10 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
     expect(getClosedPathsArea(result)).toBeCloseTo(72, 8)
     expect(result).toHaveLength(1)
     expect(result[0].type).toBe('cutout-path')
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(3, 3))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(5, 5))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(7, 7))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(1, 1))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(3, 3))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(5, 5))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(7, 7))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(1, 1))).toBe(true)
   })
 
   it('handles a hole containing an earlier hole and one opening onto the outside', () => {
@@ -211,16 +211,16 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
     const first = rectangle(2, 2, 4, 4)
 
     expect(
-      getClosedPathsArea(adapter.subtract(subject, d.combinedPaths({ paths: [first, rectangle(1, 1, 6, 6)] }))),
+      getClosedPathsArea(engine.subtract(subject, d.combinedPaths({ paths: [first, rectangle(1, 1, 6, 6)] }))),
     ).toBeCloseTo(64, 8)
-    const opened = adapter.subtract(subject, d.combinedPaths({ paths: [first, rectangle(4, -1, 4, 8)] }))
+    const opened = engine.subtract(subject, d.combinedPaths({ paths: [first, rectangle(4, -1, 4, 8)] }))
     expect(getClosedPathsArea(opened)).toBeCloseTo(64, 8)
-    expect(adapter.contains(d.combinedPaths({ paths: opened }), d.point(5, 0.5))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: opened }), d.point(3, 3))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: opened }), d.point(5, 0.5))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: opened }), d.point(3, 3))).toBe(false)
   })
 
   it('preserves a material island enclosed by several holes including a later cut through it', () => {
-    const result = adapter.subtract(
+    const result = engine.subtract(
       rectangle(0, 0, 100, 100),
       d.combinedPaths({
         paths: [
@@ -236,25 +236,25 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
     expect(result.some(narrowers.is.cutoutPath)).toBe(true)
     expect(result.some(narrowers.is.solidPath)).toBe(true)
     expect(getClosedPathsArea(result)).toBeCloseTo(5200, 8)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(50, 50))).toBe(true)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(20, 50))).toBe(false)
-    const split = adapter.subtract(d.combinedPaths({ paths: result }), rectangle(45, -10, 10, 120))
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(50, 50))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(20, 50))).toBe(false)
+    const split = engine.subtract(d.combinedPaths({ paths: result }), rectangle(45, -10, 10, 120))
     expect(getClosedPathsArea(split)).toBeCloseTo(4600, 8)
-    expect(adapter.contains(d.combinedPaths({ paths: split }), d.point(50, 50))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: split }), d.point(40, 50))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: split }), d.point(50, 50))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: split }), d.point(40, 50))).toBe(true)
   })
 
   it('fills an existing hole during union and keeps holes during intersection', () => {
-    const frameResult = adapter.subtract(rectangle(0, 0, 10, 10), rectangle(2, 2, 6, 6))
-    const filled = adapter.union([...frameResult, rectangle(1, 1, 8, 8)])
+    const frameResult = engine.subtract(rectangle(0, 0, 10, 10), rectangle(2, 2, 6, 6))
+    const filled = engine.union([...frameResult, rectangle(1, 1, 8, 8)])
 
     expect(getClosedPathsArea(filled)).toBeCloseTo(100, 8)
-    expect(adapter.contains(d.combinedPaths({ paths: filled }), d.point(5, 5))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: filled }), d.point(5, 5))).toBe(true)
 
-    const clipped = adapter.intersect(frameResult[0], rectangle(0, 0, 5, 10))
+    const clipped = engine.intersect(frameResult[0], rectangle(0, 0, 5, 10))
     expect(getClosedPathsArea(clipped)).toBeCloseTo(32, 8)
-    expect(adapter.contains(d.combinedPaths({ paths: clipped }), d.point(3, 5))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: clipped }), d.point(1, 5))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: clipped }), d.point(3, 5))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: clipped }), d.point(1, 5))).toBe(true)
   })
 
   it('uses the explicit outer and hole roles regardless of segment direction', () => {
@@ -270,7 +270,7 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
       [8, 8],
       [8, 2],
     ])
-    const clipped = adapter.intersect(
+    const clipped = engine.intersect(
       d.cutoutPath({ segments: outer.segments, holes: [hole] }),
       rectangle(-1, -1, 12, 12),
     )
@@ -278,8 +278,8 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
     expect(getClosedPathsArea(clipped)).toBeCloseTo(64, 8)
     expect(clipped).toHaveLength(1)
     expect(clipped[0].type).toBe('cutout-path')
-    expect(adapter.contains(d.combinedPaths({ paths: clipped }), d.point(5, 5))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: clipped }), d.point(1, 5))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: clipped }), d.point(5, 5))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: clipped }), d.point(1, 5))).toBe(true)
   })
 
   it('round-trips a cutout with multiple holes', () => {
@@ -287,7 +287,7 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
       segments: rectangle(0, 0, 100, 100).segments,
       holes: [rectangle(10, 10, 20, 20), rectangle(60, 60, 20, 20)],
     })
-    const result = adapter.intersect(subject, rectangle(-10, -10, 120, 120))
+    const result = engine.intersect(subject, rectangle(-10, -10, 120, 120))
 
     expect(getClosedPathsArea(result)).toBeCloseTo(9200, 8)
     expect(result).toHaveLength(1)
@@ -295,10 +295,10 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
       throw new Error('Expected a cutout path')
     }
     expect(result[0].holes).toHaveLength(2)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(15, 15))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(65, 65))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(5, 5))).toBe(true)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(50, 50))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(15, 15))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(65, 65))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(5, 5))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(50, 50))).toBe(true)
   })
 
   it('keeps a material island inside a hole and a hole inside that island', () => {
@@ -310,7 +310,7 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
       segments: rectangle(30, 30, 40, 40).segments,
       holes: [rectangle(45, 45, 10, 10)],
     })
-    const result = adapter.union([outerFrame, islandFrame])
+    const result = engine.union([outerFrame, islandFrame])
 
     expect(result).toHaveLength(2)
     expect(result.every(narrowers.is.cutoutPath)).toBe(true)
@@ -319,34 +319,34 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
       expect.closeTo(1500, 8),
       expect.closeTo(3600, 8),
     ])
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(5, 5))).toBe(true)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(20, 50))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(40, 50))).toBe(true)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(50, 50))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(50, 60))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(5, 5))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(20, 50))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(40, 50))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(50, 50))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(50, 60))).toBe(true)
   })
 
   it('clips disconnected islands independently', () => {
-    const islands = adapter.union([rectangle(0, 0, 20, 20), rectangle(40, 0, 20, 20)])
+    const islands = engine.union([rectangle(0, 0, 20, 20), rectangle(40, 0, 20, 20)])
     const strip = rectangle(10, -10, 40, 40)
 
-    expect(getClosedPathsArea(adapter.intersect(d.combinedPaths({ paths: islands }), strip))).toBeCloseTo(400, 8)
-    expect(getClosedPathsArea(adapter.subtract(d.combinedPaths({ paths: islands }), strip))).toBeCloseTo(400, 8)
+    expect(getClosedPathsArea(engine.intersect(d.combinedPaths({ paths: islands }), strip))).toBeCloseTo(400, 8)
+    expect(getClosedPathsArea(engine.subtract(d.combinedPaths({ paths: islands }), strip))).toBeCloseTo(400, 8)
   })
 
   it('handles empty and identical operands', () => {
     const subject = rectangle(0, 0, 10, 10)
 
-    expect(adapter.subtract(subject, subject)).toEqual([])
-    expect(adapter.intersect(subject, d.solidPath())).toEqual([])
-    expect(adapter.intersect(d.combinedPaths<ClosedPathSchema>(), subject)).toEqual([])
-    expect(adapter.union([])).toEqual([])
-    expect(getClosedPathsArea(adapter.union([subject]))).toBeCloseTo(100, 8)
-    expect(getClosedPathsArea(adapter.union([subject, subject]))).toBeCloseTo(100, 8)
-    expect(getClosedPathsArea(adapter.union([d.solidPath(), subject]))).toBeCloseTo(100, 8)
-    expect(getClosedPathsArea(adapter.subtract(subject, d.solidPath()))).toBeCloseTo(100, 8)
-    expect(getClosedPathsArea(adapter.subtract(subject, d.combinedPaths<ClosedPathSchema>()))).toBeCloseTo(100, 8)
-    expect(getClosedPathsArea(adapter.intersect(subject, subject))).toBeCloseTo(100, 8)
+    expect(engine.subtract(subject, subject)).toEqual([])
+    expect(engine.intersect(subject, d.solidPath())).toEqual([])
+    expect(engine.intersect(d.combinedPaths<ClosedPathSchema>(), subject)).toEqual([])
+    expect(engine.union([])).toEqual([])
+    expect(getClosedPathsArea(engine.union([subject]))).toBeCloseTo(100, 8)
+    expect(getClosedPathsArea(engine.union([subject, subject]))).toBeCloseTo(100, 8)
+    expect(getClosedPathsArea(engine.union([d.solidPath(), subject]))).toBeCloseTo(100, 8)
+    expect(getClosedPathsArea(engine.subtract(subject, d.solidPath()))).toBeCloseTo(100, 8)
+    expect(getClosedPathsArea(engine.subtract(subject, d.combinedPaths<ClosedPathSchema>()))).toBeCloseTo(100, 8)
+    expect(getClosedPathsArea(engine.intersect(subject, subject))).toBeCloseTo(100, 8)
   })
 
   it('supports every combined and single operand combination', () => {
@@ -355,23 +355,23 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
     const removeSingle = rectangle(2, 2, 2, 2)
     const removeCombined = d.combinedPaths({ paths: [removeSingle, rectangle(26, 2, 2, 2)] })
 
-    expect(getClosedPathsArea(adapter.subtract(firstSingle, removeSingle))).toBeCloseTo(96, 8)
-    expect(getClosedPathsArea(adapter.subtract(firstCombined, removeSingle))).toBeCloseTo(196, 8)
-    expect(getClosedPathsArea(adapter.subtract(firstSingle, removeCombined))).toBeCloseTo(96, 8)
-    expect(getClosedPathsArea(adapter.subtract(firstCombined, removeCombined))).toBeCloseTo(192, 8)
+    expect(getClosedPathsArea(engine.subtract(firstSingle, removeSingle))).toBeCloseTo(96, 8)
+    expect(getClosedPathsArea(engine.subtract(firstCombined, removeSingle))).toBeCloseTo(196, 8)
+    expect(getClosedPathsArea(engine.subtract(firstSingle, removeCombined))).toBeCloseTo(96, 8)
+    expect(getClosedPathsArea(engine.subtract(firstCombined, removeCombined))).toBeCloseTo(192, 8)
 
     const secondSingle = rectangle(5, 0, 10, 10)
     const secondCombined = d.combinedPaths({ paths: [secondSingle, rectangle(25, 0, 10, 10)] })
 
-    expect(getClosedPathsArea(adapter.intersect(firstSingle, secondSingle))).toBeCloseTo(50, 8)
-    expect(getClosedPathsArea(adapter.intersect(firstCombined, secondSingle))).toBeCloseTo(50, 8)
-    expect(getClosedPathsArea(adapter.intersect(firstSingle, secondCombined))).toBeCloseTo(50, 8)
-    expect(getClosedPathsArea(adapter.intersect(firstCombined, secondCombined))).toBeCloseTo(100, 8)
+    expect(getClosedPathsArea(engine.intersect(firstSingle, secondSingle))).toBeCloseTo(50, 8)
+    expect(getClosedPathsArea(engine.intersect(firstCombined, secondSingle))).toBeCloseTo(50, 8)
+    expect(getClosedPathsArea(engine.intersect(firstSingle, secondCombined))).toBeCloseTo(50, 8)
+    expect(getClosedPathsArea(engine.intersect(firstCombined, secondCombined))).toBeCloseTo(100, 8)
   })
 
   it('subtracts a half-plane from an arc ring and retains the radii', () => {
     const ring = d.cutoutPath({ segments: circle(10).segments, holes: [circle(4)] })
-    const result = adapter.subtract(ring, rectangle(0, -20, 20, 40))
+    const result = engine.subtract(ring, rectangle(0, -20, 20, 40))
 
     expect(result).toHaveLength(1)
     expect(result[0].type).toBe('solid-path')
@@ -385,8 +385,8 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
         return Math.abs(radius - 4) < 1e-7 || Math.abs(radius - 10) < 1e-7
       }),
     ).toBe(true)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(-5, 0))).toBe(true)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(5, 0))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(-5, 0))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(5, 0))).toBe(false)
   })
 
   it.each([Math.PI * 1.5, -Math.PI * 1.5])(
@@ -400,9 +400,9 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
       const expectedArea = (3 * Math.PI * 100) / 4 + 50
       const enclosing = rectangle(-20, -20, 40, 40)
 
-      expect(getClosedPathsArea(adapter.union([source, rectangle(20, 20, 2, 2)]))).toBeCloseTo(expectedArea + 4, 7)
-      expect(getClosedPathsArea(adapter.intersect(source, enclosing))).toBeCloseTo(expectedArea, 7)
-      expect(getClosedPathsArea(adapter.subtract(enclosing, source))).toBeCloseTo(1600 - expectedArea, 7)
+      expect(getClosedPathsArea(engine.union([source, rectangle(20, 20, 2, 2)]))).toBeCloseTo(expectedArea + 4, 7)
+      expect(getClosedPathsArea(engine.intersect(source, enclosing))).toBeCloseTo(expectedArea, 7)
+      expect(getClosedPathsArea(engine.subtract(enclosing, source))).toBeCloseTo(1600 - expectedArea, 7)
     },
   )
 
@@ -412,15 +412,15 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
       const subject = rectangle(0, 0, 100, 100)
       const first = rectangle(20, 20, 20, 20)
       const second = orientation === 'horizontal' ? rectangle(40 + gap, 25, 20, 10) : rectangle(25, 40 + gap, 10, 20)
-      const result = adapter.subtract(subject, d.combinedPaths({ paths: [first, second] }))
+      const result = engine.subtract(subject, d.combinedPaths({ paths: [first, second] }))
 
       expect(getClosedPathsArea(result)).toBeCloseTo(9400 + Math.max(-gap, 0) * 10, 8)
       if (gap !== 0) {
         const x = orientation === 'horizontal' ? 40 + gap / 2 : 30
         const y = orientation === 'vertical' ? 40 + gap / 2 : 30
-        expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(x, y))).toBe(gap > 0)
+        expect(engine.contains(d.combinedPaths({ paths: result }), d.point(x, y))).toBe(gap > 0)
       }
-      expect(getClosedPathsArea(adapter.subtract(subject, d.combinedPaths({ paths: [second, first] })))).toBeCloseTo(
+      expect(getClosedPathsArea(engine.subtract(subject, d.combinedPaths({ paths: [second, first] })))).toBeCloseTo(
         getClosedPathsArea(result),
         8,
       )
@@ -435,7 +435,7 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
         orientation === 'horizontal'
           ? rectangle(position + 20.000001, 25, 20, 10)
           : rectangle(position + 5, 40.000001, 10, 20)
-      const result = adapter.subtract(rectangle(0, 0, 100, 100, 10), d.combinedPaths({ paths: [first, second] }))
+      const result = engine.subtract(rectangle(0, 0, 100, 100, 10), d.combinedPaths({ paths: [first, second] }))
 
       expect(getClosedPathsArea(result)).toBeCloseTo(9400 - (4 - Math.PI) * 100, 7)
     },
@@ -449,7 +449,7 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
       orientation === 'horizontal'
         ? rectangle(position + 20 + gap, 25, 20, 10, Math.min(radius, 5))
         : rectangle(position + 5, 40 + gap, 10, 20, Math.min(radius, 5))
-    const result = adapter.subtract(subject, d.combinedPaths({ paths: [first, second] }))
+    const result = engine.subtract(subject, d.combinedPaths({ paths: [first, second] }))
     const resultArea = getClosedPathsArea(result)
     const subjectArea = 10000 - (4 - Math.PI) * 100
     const firstArea = 400 - (4 - Math.PI) * radius ** 2
@@ -460,12 +460,12 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
     if (gap >= 0) {
       expect(resultArea).toBeCloseTo(subjectArea - firstArea - secondArea, 7)
     }
-    expect(getClosedPathsArea(adapter.subtract(subject, d.combinedPaths({ paths: [second, first] })))).toBeCloseTo(
+    expect(getClosedPathsArea(engine.subtract(subject, d.combinedPaths({ paths: [second, first] })))).toBeCloseTo(
       resultArea,
       7,
     )
-    expect(getClosedPathsArea(adapter.union([...result, first, second]))).toBeCloseTo(subjectArea, 7)
-    expect(getClosedPathsArea(adapter.intersect(d.combinedPaths({ paths: result }), first))).toBeCloseTo(0, 7)
+    expect(getClosedPathsArea(engine.union([...result, first, second]))).toBeCloseTo(subjectArea, 7)
+    expect(getClosedPathsArea(engine.intersect(d.combinedPaths({ paths: result }), first))).toBeCloseTo(0, 7)
   })
 
   it.each([34.999999, 34.9999999, 35, 35.0000001, 35.000001])(
@@ -477,11 +477,11 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
       const leftArea = (Math.PI * 225) / 2 + offset * Math.sqrt(225 - offset ** 2) + 225 * Math.asin(offset / 15)
       const rightArea = Math.PI * 225 - leftArea
 
-      expect(getClosedPathsArea(adapter.union([circle, strip]))).toBeCloseTo(2100 + leftArea, 7)
-      expect(getClosedPathsArea(adapter.union([strip, circle]))).toBeCloseTo(2100 + leftArea, 7)
-      expect(getClosedPathsArea(adapter.intersect(circle, strip))).toBeCloseTo(rightArea, 7)
-      expect(getClosedPathsArea(adapter.subtract(circle, strip))).toBeCloseTo(leftArea, 7)
-      expect(getClosedPathsArea(adapter.subtract(strip, circle))).toBeCloseTo(2100 - rightArea, 7)
+      expect(getClosedPathsArea(engine.union([circle, strip]))).toBeCloseTo(2100 + leftArea, 7)
+      expect(getClosedPathsArea(engine.union([strip, circle]))).toBeCloseTo(2100 + leftArea, 7)
+      expect(getClosedPathsArea(engine.intersect(circle, strip))).toBeCloseTo(rightArea, 7)
+      expect(getClosedPathsArea(engine.subtract(circle, strip))).toBeCloseTo(leftArea, 7)
+      expect(getClosedPathsArea(engine.subtract(strip, circle))).toBeCloseTo(2100 - rightArea, 7)
     },
   )
 
@@ -496,21 +496,21 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
     const halfDisk = d.solidPath({
       segments: [sharedArc, d.linePathSegment({ start: d.point(0, -15), end: d.point(0, 15) })],
     })
-    const forward = adapter.union([circle, halfDisk])
-    const reverse = adapter.union([halfDisk, circle])
+    const forward = engine.union([circle, halfDisk])
+    const reverse = engine.union([halfDisk, circle])
 
     expect(getClosedPathsArea(forward)).toBeCloseTo(Math.PI * 225, 7)
     expect(getClosedPathsArea(reverse)).toBeCloseTo(Math.PI * 225, 7)
     expect(forward).toHaveLength(1)
     expect(forward[0].type).toBe('solid-path')
-    expect(adapter.subtract(halfDisk, circle)).toEqual([])
+    expect(engine.subtract(halfDisk, circle)).toEqual([])
   })
 
   it.each([15, 30])('subtracts two radius-15 circles with center distance %s, retaining their radii', (distance) => {
     const radius = 15
     const first = rectangle(20, 35, 30, 30, radius)
     const second = rectangle(20 + distance, 35, 30, 30, radius)
-    const result = adapter.subtract(rectangle(0, 0, 100, 100), d.combinedPaths({ paths: [first, second] }))
+    const result = engine.subtract(rectangle(0, 0, 100, 100), d.combinedPaths({ paths: [first, second] }))
     const lens =
       2 * radius ** 2 * Math.acos(distance / (2 * radius)) - (distance * Math.sqrt(4 * radius ** 2 - distance ** 2)) / 2
 
@@ -526,16 +526,16 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
       holes: [rectangle(20, 20, 20, 20)],
     })
     const source = rectangle(0, 0, 100, 100)
-    const removed = adapter.subtract(source, d.combinedPaths({ paths: [frameResult, rectangle(80, 80, 10, 10)] }))
+    const removed = engine.subtract(source, d.combinedPaths({ paths: [frameResult, rectangle(80, 80, 10, 10)] }))
 
     expect(getClosedPathsArea(removed)).toBeCloseTo(6700, 8)
     expect(removed).toHaveLength(2)
-    expect(adapter.contains(d.combinedPaths({ paths: removed }), d.point(5, 5))).toBe(true)
-    expect(adapter.contains(d.combinedPaths({ paths: removed }), d.point(15, 15))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: removed }), d.point(30, 30))).toBe(true)
-    expect(adapter.contains(d.combinedPaths({ paths: removed }), d.point(85, 85))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: removed }), d.point(5, 5))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: removed }), d.point(15, 15))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: removed }), d.point(30, 30))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: removed }), d.point(85, 85))).toBe(false)
 
-    const intersected = adapter.intersect(
+    const intersected = engine.intersect(
       d.combinedPaths({ paths: [frameResult, rectangle(80, 80, 10, 10)] }),
       rectangle(0, 0, 75, 75),
     )
@@ -545,8 +545,8 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
   it('treats overlapping combined source paths as one region', () => {
     const source = d.combinedPaths({ paths: [rectangle(0, 0, 10, 10), rectangle(5, 0, 10, 10)] })
 
-    expect(getClosedPathsArea(adapter.subtract(source, rectangle(0, 0, 1, 1)))).toBeCloseTo(149, 8)
-    expect(getClosedPathsArea(adapter.intersect(source, rectangle(7, 0, 1, 10)))).toBeCloseTo(10, 8)
+    expect(getClosedPathsArea(engine.subtract(source, rectangle(0, 0, 1, 1)))).toBeCloseTo(149, 8)
+    expect(getClosedPathsArea(engine.intersect(source, rectangle(7, 0, 1, 10)))).toBeCloseTo(10, 8)
   })
 
   it('handles a cutout with three input holes', () => {
@@ -554,7 +554,7 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
       segments: rectangle(0, 0, 100, 100).segments,
       holes: [rectangle(10, 10, 10, 10), rectangle(40, 10, 10, 10), rectangle(70, 10, 10, 10)],
     })
-    const result = adapter.intersect(subject, rectangle(-10, -10, 120, 120))
+    const result = engine.intersect(subject, rectangle(-10, -10, 120, 120))
 
     expect(getClosedPathsArea(result)).toBeCloseTo(9700, 8)
     expect(result).toHaveLength(1)
@@ -562,14 +562,14 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
       throw new Error('Expected a cutout path')
     }
     expect(result[0].holes).toHaveLength(3)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(15, 15))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(45, 15))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(75, 15))).toBe(false)
-    expect(adapter.contains(d.combinedPaths({ paths: result }), d.point(5, 5))).toBe(true)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(15, 15))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(45, 15))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(75, 15))).toBe(false)
+    expect(engine.contains(d.combinedPaths({ paths: result }), d.point(5, 5))).toBe(true)
   })
 
   it('merges shapes that touch along an edge during union', () => {
-    const result = adapter.union([rectangle(0, 0, 10, 10), rectangle(10, 0, 10, 10)])
+    const result = engine.union([rectangle(0, 0, 10, 10), rectangle(10, 0, 10, 10)])
 
     expect(result).toHaveLength(1)
     expect(result[0].type).toBe('solid-path')
@@ -586,11 +586,11 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
     const lowerRight = rectangle(5, 0, 5, 5)
     const enclosing = rectangle(0, 0, 10, 10)
 
-    expect(getClosedPathsArea(adapter.union([diamond, lowerRight]))).toBeCloseTo(62.5, 8)
-    expect(getClosedPathsArea(adapter.intersect(diamond, lowerRight))).toBeCloseTo(12.5, 8)
-    expect(getClosedPathsArea(adapter.subtract(diamond, lowerRight))).toBeCloseTo(37.5, 8)
-    expect(getClosedPathsArea(adapter.intersect(diamond, enclosing))).toBeCloseTo(50, 8)
-    expect(getClosedPathsArea(adapter.subtract(enclosing, diamond))).toBeCloseTo(50, 8)
+    expect(getClosedPathsArea(engine.union([diamond, lowerRight]))).toBeCloseTo(62.5, 8)
+    expect(getClosedPathsArea(engine.intersect(diamond, lowerRight))).toBeCloseTo(12.5, 8)
+    expect(getClosedPathsArea(engine.subtract(diamond, lowerRight))).toBeCloseTo(37.5, 8)
+    expect(getClosedPathsArea(engine.intersect(diamond, enclosing))).toBeCloseTo(50, 8)
+    expect(getClosedPathsArea(engine.subtract(enclosing, diamond))).toBeCloseTo(50, 8)
   })
 
   describe('point containment', () => {
@@ -598,24 +598,24 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
       const solid = rectangle(0, 0, 10, 10)
       const rounded = circle(10)
 
-      expect(adapter.contains(solid, d.point(5, 5))).toBe(true)
-      expect(adapter.contains(solid, d.point(-1, 5))).toBe(false)
-      expect(adapter.contains(solid, d.point(0, 5))).toBe(true)
-      expect(adapter.contains(solid, d.point(10, 10))).toBe(true)
+      expect(engine.contains(solid, d.point(5, 5))).toBe(true)
+      expect(engine.contains(solid, d.point(-1, 5))).toBe(false)
+      expect(engine.contains(solid, d.point(0, 5))).toBe(true)
+      expect(engine.contains(solid, d.point(10, 10))).toBe(true)
 
-      expect(adapter.contains(rounded, d.point(0, 0))).toBe(true)
-      expect(adapter.contains(rounded, d.point(10, 0))).toBe(true)
-      expect(adapter.contains(rounded, d.point(11, 0))).toBe(false)
+      expect(engine.contains(rounded, d.point(0, 0))).toBe(true)
+      expect(engine.contains(rounded, d.point(10, 0))).toBe(true)
+      expect(engine.contains(rounded, d.point(11, 0))).toBe(false)
     })
 
     it('excludes holes but counts their boundaries', () => {
       const path = frame(0, 0, 10, 2)
 
-      expect(adapter.contains(path, d.point(1, 5))).toBe(true)
-      expect(adapter.contains(path, d.point(5, 5))).toBe(false)
-      expect(adapter.contains(path, d.point(2, 5))).toBe(true)
-      expect(adapter.contains(path, d.point(2, 2))).toBe(true)
-      expect(adapter.contains(path, d.point(-1, 5))).toBe(false)
+      expect(engine.contains(path, d.point(1, 5))).toBe(true)
+      expect(engine.contains(path, d.point(5, 5))).toBe(false)
+      expect(engine.contains(path, d.point(2, 5))).toBe(true)
+      expect(engine.contains(path, d.point(2, 2))).toBe(true)
+      expect(engine.contains(path, d.point(-1, 5))).toBe(false)
     })
 
     it('treats combined paths as a union', () => {
@@ -623,21 +623,21 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
       const second = rectangle(20, 0, 10, 10)
       const paths = d.combinedPaths({ paths: [first, second] })
 
-      expect(adapter.contains(paths, d.point(5, 5))).toBe(true)
-      expect(adapter.contains(paths, d.point(25, 5))).toBe(true)
-      expect(adapter.contains(paths, d.point(15, 5))).toBe(false)
-      expect(adapter.contains(paths, d.point(0, 0))).toBe(true)
+      expect(engine.contains(paths, d.point(5, 5))).toBe(true)
+      expect(engine.contains(paths, d.point(25, 5))).toBe(true)
+      expect(engine.contains(paths, d.point(15, 5))).toBe(false)
+      expect(engine.contains(paths, d.point(0, 0))).toBe(true)
 
       const cutout = frame(0, 0, 10, 2)
       const infill = rectangle(3, 3, 4, 4)
-      expect(adapter.contains(d.combinedPaths({ paths: [cutout, infill] }), d.point(5, 5))).toBe(true)
+      expect(engine.contains(d.combinedPaths({ paths: [cutout, infill] }), d.point(5, 5))).toBe(true)
     })
 
     it('contains no points for empty paths', () => {
       const point = d.point(0, 0)
 
-      expect(adapter.contains(d.solidPath(), point)).toBe(false)
-      expect(adapter.contains(d.combinedPaths<ClosedPathSchema>(), point)).toBe(false)
+      expect(engine.contains(d.solidPath(), point)).toBe(false)
+      expect(engine.contains(d.combinedPaths<ClosedPathSchema>(), point)).toBe(false)
     })
 
     it('counts a shared inner-arc junction once, before and after cutting a hole', () => {
@@ -649,8 +649,8 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
       })
       const point = d.point(0, 0)
 
-      expect(adapter.contains(outer, point)).toBe(true)
-      expect(adapter.contains(cutout, point)).toBe(false)
+      expect(engine.contains(outer, point)).toBe(true)
+      expect(engine.contains(cutout, point)).toBe(false)
     })
 
     it('does not merge distinct intersections outside the coordinate tolerance', () => {
@@ -665,15 +665,15 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
         d.cornerRadius(),
       )
 
-      expect(adapter.contains(target, d.point(0, 5))).toBe(false)
+      expect(engine.contains(target, d.point(0, 5))).toBe(false)
       expect(
-        adapter.contains(target, {
+        engine.contains(target, {
           x: new BigNumber(10).plus(width.dividedBy(2)),
           y: new BigNumber(5),
         }),
       ).toBe(true)
       expect(
-        adapter.contains(target, {
+        engine.contains(target, {
           x: new BigNumber(10).plus(width.times(2)),
           y: new BigNumber(5),
         }),
@@ -698,19 +698,19 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
       )
 
       expect(
-        adapter.contains(target, {
+        engine.contains(target, {
           x: new BigNumber(0),
           y: radius.plus(EPSILON.dividedBy(2)),
         }),
       ).toBe(true)
       expect(
-        adapter.contains(target, {
+        engine.contains(target, {
           x: new BigNumber(0),
           y: radius.plus(EPSILON.times(2)),
         }),
       ).toBe(false)
       expect(
-        adapter.contains(target, {
+        engine.contains(target, {
           x: new BigNumber(0),
           y: radius.minus(EPSILON.times(2)),
         }),
@@ -722,10 +722,10 @@ describe.each(adapters)('$name boolean paths adapter', ({ adapter }) => {
       const second = rectangle(20, 0, 10, 10)
       const paths = d.combinedPaths({ paths: [first, second] })
 
-      expect(adapter.contains(paths, d.point(5, 5))).toBe(true)
-      expect(adapter.contains(paths, d.point(25, 5))).toBe(true)
-      expect(adapter.contains(paths, d.point(15, 5))).toBe(false)
-      expect(adapter.contains(paths, d.point(0, 0))).toBe(true)
+      expect(engine.contains(paths, d.point(5, 5))).toBe(true)
+      expect(engine.contains(paths, d.point(25, 5))).toBe(true)
+      expect(engine.contains(paths, d.point(15, 5))).toBe(false)
+      expect(engine.contains(paths, d.point(0, 0))).toBe(true)
     })
   })
 })

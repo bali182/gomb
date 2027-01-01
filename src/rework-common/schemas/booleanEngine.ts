@@ -1,7 +1,7 @@
 import { PointSchema } from './geometry'
 import type { ClosedPathSchema, CombinedPathsSchema } from './paths'
 
-export type BooleanPathsAdapterSchema = {
+export type BooleanEngineSchema = {
   union(paths: readonly ClosedPathSchema[]): ClosedPathSchema[]
 
   subtract(source: ClosedPathSchema, toRemove: ClosedPathSchema): ClosedPathSchema[]

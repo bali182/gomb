@@ -1,7 +1,7 @@
 import Flatten from '@flatten-js/core'
 
 import { EPSILON } from '../../../constants/layout'
-import type { BooleanPathsAdapterSchema } from '../../../schemas/booleanPathsAdapter'
+import type { BooleanEngineSchema } from '../../../schemas/booleanEngine'
 import type { PointSchema } from '../../../schemas/geometry'
 import type { ClosedPathSchema, CombinedPathsSchema } from '../../../schemas/paths'
 import { isDefined } from '../../../utils/isDefined'
@@ -92,7 +92,7 @@ const contains = (path: ClosedPathSchema | CombinedPathsSchema<ClosedPathSchema>
   })
 }
 
-export const adapter: BooleanPathsAdapterSchema = {
+export const engine: BooleanEngineSchema = {
   union,
   subtract,
   intersect,
