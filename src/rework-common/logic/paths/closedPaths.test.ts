@@ -26,7 +26,7 @@ const rectangle = (x: number, y: number, width: number, height: number, radius =
 }
 
 const polygon = (points: readonly (readonly [number, number])[]): SolidPathSchema => {
-  return d.solidPath(getClosedLineSegments(points.map(([x, y]) => d.point(x, y))))
+  return d.solidPath({ segments: getClosedLineSegments(points.map(([x, y]) => d.point(x, y))) })
 }
 
 const getSegments = (pathsToInspect: readonly ClosedPathSchema[]): PathSegmentSchema[] => {
@@ -198,29 +198,31 @@ describe('self-intersecting closed paths', () => {
   })
 
   it('removes a retraced circular arc without filling the space next to it', () => {
-    const source = d.solidPath([
-      ...getClosedLineSegments(
-        [
-          [0, 0],
-          [10, 0],
-          [10, 10],
-          [0, 10],
-          [0, 0],
-        ].map(([x, y]) => d.point(x, y)),
-      ),
-      pathSegments.arc.fromCenter({
-        center: d.point(5, 0),
-        radius: 5,
-        start: d.point(0, 0),
-        sweepAngle: Math.PI,
-      }),
-      pathSegments.arc.fromCenter({
-        center: d.point(5, 0),
-        radius: 5,
-        start: d.point(10, 0),
-        sweepAngle: -Math.PI,
-      }),
-    ])
+    const source = d.solidPath({
+      segments: [
+        ...getClosedLineSegments(
+          [
+            [0, 0],
+            [10, 0],
+            [10, 10],
+            [0, 10],
+            [0, 0],
+          ].map(([x, y]) => d.point(x, y)),
+        ),
+        pathSegments.arc.fromCenter({
+          center: d.point(5, 0),
+          radius: 5,
+          start: d.point(0, 0),
+          sweepAngle: Math.PI,
+        }),
+        pathSegments.arc.fromCenter({
+          center: d.point(5, 0),
+          radius: 5,
+          start: d.point(10, 0),
+          sweepAngle: -Math.PI,
+        }),
+      ],
+    })
 
     const normalized = closedPaths.intersect([source], [enclosing])
 
@@ -242,32 +244,34 @@ describe('self-intersecting closed paths', () => {
       }
       const leftSweep = sweep(reversed)
       const rightSweep = sweep(reversed !== opposite)
-      const source = d.solidPath([
-        pathSegments.arc.fromCenter({
-          center: d.point(-3, 0),
-          radius: 5,
-          start: d.point(0, 4),
-          sweepAngle: leftSweep,
-        }),
-        pathSegments.arc.fromCenter({
-          center: d.point(-3, 0),
-          radius: 5,
-          start: d.point(-6, -4),
-          sweepAngle: leftSweep,
-        }),
-        pathSegments.arc.fromCenter({
-          center: d.point(3, 0),
-          radius: 5,
-          start: d.point(0, 4),
-          sweepAngle: rightSweep,
-        }),
-        pathSegments.arc.fromCenter({
-          center: d.point(3, 0),
-          radius: 5,
-          start: d.point(6, -4),
-          sweepAngle: rightSweep,
-        }),
-      ])
+      const source = d.solidPath({
+        segments: [
+          pathSegments.arc.fromCenter({
+            center: d.point(-3, 0),
+            radius: 5,
+            start: d.point(0, 4),
+            sweepAngle: leftSweep,
+          }),
+          pathSegments.arc.fromCenter({
+            center: d.point(-3, 0),
+            radius: 5,
+            start: d.point(-6, -4),
+            sweepAngle: leftSweep,
+          }),
+          pathSegments.arc.fromCenter({
+            center: d.point(3, 0),
+            radius: 5,
+            start: d.point(0, 4),
+            sweepAngle: rightSweep,
+          }),
+          pathSegments.arc.fromCenter({
+            center: d.point(3, 0),
+            radius: 5,
+            start: d.point(6, -4),
+            sweepAngle: rightSweep,
+          }),
+        ],
+      })
       const normalized = closedPaths.intersect([source], [enclosing])
       const overlap = 50 * Math.acos(0.6) - 24
       const area = 50 * Math.PI - overlap * (opposite ? 2 : 1)
@@ -315,7 +319,9 @@ describe('closed path boolean operations', () => {
       start: d.point(0, 15),
       sweepAngle: -Math.PI,
     })
-    const halfDisk = d.solidPath([sharedArc, d.linePathSegment({ start: d.point(0, -15), end: d.point(0, 15) })])
+    const halfDisk = d.solidPath({
+      segments: [sharedArc, d.linePathSegment({ start: d.point(0, -15), end: d.point(0, 15) })],
+    })
     const expectedArea = Math.PI * 225
 
     const forward = closedPaths.union([circle, halfDisk])
@@ -403,7 +409,7 @@ describe('closed path boolean operations', () => {
       [8, 8],
       [8, 2],
     ])
-    const frame = d.cutoutPath(outer.segments, [hole])
+    const frame = d.cutoutPath({ segments: outer.segments, holes: [hole] })
 
     const clipped = closedPaths.intersect([frame], [rectangle(-1, -1, 12, 12)])
 
@@ -439,10 +445,10 @@ describe('closed path boolean operations', () => {
     expect(closedPaths.isContainedBy(empty, [subject])).toBe(true)
     expect(closedPaths.isContainedBy([subject], empty)).toBe(false)
     expect(closedPaths.union([])).toEqual([])
-    expect(getClosedPathsArea(closedPaths.union([d.solidPath([]), subject]))).toBeCloseTo(100, 8)
-    expect(closedPaths.intersect([subject], [d.solidPath([])])).toEqual([])
-    expect(getClosedPathsArea(closedPaths.subtract([subject], [d.solidPath([])]))).toBeCloseTo(100, 8)
-    expect(closedPaths.isContainedBy([d.solidPath([])], [subject])).toBe(true)
+    expect(getClosedPathsArea(closedPaths.union([d.solidPath(), subject]))).toBeCloseTo(100, 8)
+    expect(closedPaths.intersect([subject], [d.solidPath()])).toEqual([])
+    expect(getClosedPathsArea(closedPaths.subtract([subject], [d.solidPath()]))).toBeCloseTo(100, 8)
+    expect(closedPaths.isContainedBy([d.solidPath()], [subject])).toBe(true)
   })
 })
 
@@ -535,8 +541,8 @@ describe('closed path point containment', () => {
   it('contains no points when the contour is empty', () => {
     expect(closedPaths.isPointInside(d.point(0, 0), [])).toBe(false)
     expect(closedPaths.isPointInside(d.point(50, 40), [])).toBe(false)
-    expect(closedPaths.isPointInside(d.point(0, 0), [d.solidPath([])])).toBe(false)
-    expect(closedPaths.isPointInside(d.point(50, 40), [d.solidPath([])])).toBe(false)
+    expect(closedPaths.isPointInside(d.point(0, 0), [d.solidPath()])).toBe(false)
+    expect(closedPaths.isPointInside(d.point(50, 40), [d.solidPath()])).toBe(false)
   })
 
   it('counts a shared inner-arc junction once, before and after cutting a hole', () => {
@@ -545,7 +551,14 @@ describe('closed path point containment', () => {
     const probe = d.point(0, 0)
 
     expect(closedPaths.isPointInside(probe, [circle])).toBe(true)
-    expect(closedPaths.isPointInside(probe, [d.cutoutPath(circle.segments, [d.solidPath(hole.segments)])])).toBe(false)
+    expect(
+      closedPaths.isPointInside(probe, [
+        d.cutoutPath({
+          segments: circle.segments,
+          holes: [d.solidPath({ segments: hole.segments })],
+        }),
+      ]),
+    ).toBe(false)
   })
 
   it('does not merge distinct intersections outside the coordinate tolerance', () => {

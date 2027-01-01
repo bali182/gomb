@@ -41,8 +41,14 @@ import type {
   PocketClusterLayoutSchema,
   VerticalLayoutSchema,
 } from './schemas/layouts'
-import type { ArcPathSegmentSchema, LinePathSegmentSchema, PathSegmentSchema } from './schemas/pathSegments'
-import type { CutoutPathSchema, OpenPathSchema, SolidPathSchema } from './schemas/paths'
+import type { ArcPathSegmentSchema, LinePathSegmentSchema } from './schemas/pathSegments'
+import type {
+  CombinedPathsSchema,
+  CutoutPathSchema,
+  OpenPathSchema,
+  PathSchema,
+  SolidPathSchema,
+} from './schemas/paths'
 import type { AnchoredPlacementSchema, HorizontalPlacementSchema, VerticalPlacementSchema } from './schemas/placements'
 import type { PocketItemSchema } from './schemas/pocketItem'
 import type {
@@ -155,16 +161,24 @@ export const d = {
     }
   },
 
-  openPath: (segments: PathSegmentSchema[]): OpenPathSchema => {
-    return { type: 'open-path', segments }
+  openPath: (config: Partial<OpenPathSchema> = {}): OpenPathSchema => {
+    const { segments = [], ...rest } = config
+    return { ...rest, segments, type: 'open-path' }
   },
 
-  solidPath: (segments: PathSegmentSchema[]): SolidPathSchema => {
-    return { type: 'solid-path', segments }
+  solidPath: (config: Partial<SolidPathSchema> = {}): SolidPathSchema => {
+    const { segments = [], ...rest } = config
+    return { ...rest, segments, type: 'solid-path' }
   },
 
-  cutoutPath: (segments: PathSegmentSchema[], holes: SolidPathSchema[]): CutoutPathSchema => {
-    return { type: 'cutout-path', segments, holes }
+  cutoutPath: (config: Partial<CutoutPathSchema> = {}): CutoutPathSchema => {
+    const { segments = [], holes = [], ...rest } = config
+    return { ...rest, segments, holes, type: 'cutout-path' }
+  },
+
+  combinedPaths: <T extends PathSchema>(config: Partial<CombinedPathsSchema<T>> = {}): CombinedPathsSchema<T> => {
+    const { paths = [], ...rest } = config
+    return { ...rest, paths, type: 'combined-paths' }
   },
 
   horizontalPlacement: (config: Partial<HorizontalPlacementSchema> = {}): Required<HorizontalPlacementSchema> => {

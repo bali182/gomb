@@ -24,7 +24,9 @@ const reflectedPoint = (point: PointSchema, axisX: BigNumber): PointSchema => {
 
 describe('clipping paths to closed material', () => {
   it('keeps an open path that is fully inside the clipping shape', () => {
-    const source = d.openPath([d.linePathSegment({ start: d.point(10, 10), end: d.point(90, 90) })])
+    const source = d.openPath({
+      segments: [d.linePathSegment({ start: d.point(10, 10), end: d.point(90, 90) })],
+    })
     const clippingPath = rectanglePath(0, 0, 100, 100)
 
     const result = paths.clipToClosedPaths(source, [clippingPath])
@@ -36,14 +38,18 @@ describe('clipping paths to closed material', () => {
   })
 
   it('returns no pieces for a path fully outside the clipping shapes', () => {
-    const source = d.openPath([d.linePathSegment({ start: d.point(110, 10), end: d.point(120, 10) })])
+    const source = d.openPath({
+      segments: [d.linePathSegment({ start: d.point(110, 10), end: d.point(120, 10) })],
+    })
     const clippingPath = rectanglePath(0, 0, 100, 100)
 
     expect(paths.clipToClosedPaths(source, [clippingPath])).toEqual([])
   })
 
   it('cuts an open line at the clipping boundary and keeps the inside piece', () => {
-    const source = d.openPath([d.linePathSegment({ start: d.point(-10, 50), end: d.point(110, 50) })])
+    const source = d.openPath({
+      segments: [d.linePathSegment({ start: d.point(-10, 50), end: d.point(110, 50) })],
+    })
     const clippingPath = rectanglePath(0, 0, 100, 100)
 
     const result = paths.clipToClosedPaths(source, [clippingPath])
@@ -55,7 +61,9 @@ describe('clipping paths to closed material', () => {
   })
 
   it('returns separate pieces for separate clipping shapes', () => {
-    const source = d.openPath([d.linePathSegment({ start: d.point(-10, 10), end: d.point(110, 10) })])
+    const source = d.openPath({
+      segments: [d.linePathSegment({ start: d.point(-10, 10), end: d.point(110, 10) })],
+    })
     const clippingPaths = [rectanglePath(0, 0, 20, 20), rectanglePath(40, 0, 20, 20)]
 
     const result = paths.clipToClosedPaths(source, clippingPaths)
@@ -68,7 +76,9 @@ describe('clipping paths to closed material', () => {
   })
 
   it('clips a line against a circular clipping shape', () => {
-    const source = d.openPath([d.linePathSegment({ start: d.point(-20, 0), end: d.point(20, 0) })])
+    const source = d.openPath({
+      segments: [d.linePathSegment({ start: d.point(-20, 0), end: d.point(20, 0) })],
+    })
     const clippingPath = rectanglePath(-10, -10, 20, 20, 10)
 
     const result = paths.clipToClosedPaths(source, [clippingPath])
@@ -80,14 +90,16 @@ describe('clipping paths to closed material', () => {
   })
 
   it('clips an arc segment at rectangle boundaries', () => {
-    const source = d.openPath([
-      pathSegments.arc.fromCenter({
-        center: d.point(0, 0),
-        radius: 15,
-        start: d.point(15, 0),
-        sweepAngle: Math.PI,
-      }),
-    ])
+    const source = d.openPath({
+      segments: [
+        pathSegments.arc.fromCenter({
+          center: d.point(0, 0),
+          radius: 15,
+          start: d.point(15, 0),
+          sweepAngle: Math.PI,
+        }),
+      ],
+    })
     const clippingPath = rectanglePath(-10, -20, 20, 40)
 
     const result = paths.clipToClosedPaths(source, [clippingPath])
@@ -103,8 +115,10 @@ describe('clipping paths to closed material', () => {
   it('removes the part of a path inside a clipping hole', () => {
     const outer = rectanglePath(0, 0, 100, 100)
     const hole = rectanglePath(40, 40, 20, 20)
-    const clippingPath = d.cutoutPath(outer.segments, [d.solidPath(hole.segments)])
-    const source = d.openPath([d.linePathSegment({ start: d.point(10, 50), end: d.point(90, 50) })])
+    const clippingPath = d.cutoutPath({ segments: outer.segments, holes: [d.solidPath({ segments: hole.segments })] })
+    const source = d.openPath({
+      segments: [d.linePathSegment({ start: d.point(10, 50), end: d.point(90, 50) })],
+    })
 
     const result = paths.clipToClosedPaths(source, [clippingPath])
 
@@ -139,7 +153,7 @@ describe('clipping paths to closed material', () => {
   it('processes the outline and holes of a cutout input separately', () => {
     const outer = rectanglePath(0, 0, 100, 100)
     const hole = rectanglePath(20, 20, 20, 20)
-    const source = d.cutoutPath(outer.segments, [d.solidPath(hole.segments)])
+    const source = d.cutoutPath({ segments: outer.segments, holes: [d.solidPath({ segments: hole.segments })] })
     const clippingPath = rectanglePath(-10, -10, 120, 120)
 
     const result = paths.clipToClosedPaths(source, [clippingPath])
@@ -149,12 +163,14 @@ describe('clipping paths to closed material', () => {
   })
 
   it('returns no pieces without clipping shapes or input segments', () => {
-    const source = d.openPath([d.linePathSegment({ start: d.point(0, 0), end: d.point(10, 0) })])
+    const source = d.openPath({
+      segments: [d.linePathSegment({ start: d.point(0, 0), end: d.point(10, 0) })],
+    })
     const clippingPath = rectanglePath(0, 0, 100, 100)
 
     expect(paths.clipToClosedPaths(source, [])).toEqual([])
-    expect(paths.clipToClosedPaths(d.openPath([]), [clippingPath])).toEqual([])
-    expect(paths.clipToClosedPaths(source, [d.solidPath([])])).toEqual([])
+    expect(paths.clipToClosedPaths(d.openPath(), [clippingPath])).toEqual([])
+    expect(paths.clipToClosedPaths(source, [d.solidPath()])).toEqual([])
   })
 })
 
@@ -246,7 +262,7 @@ describe('horizontal path reflection', () => {
   it('reflects cutout holes and preserves the path variants', () => {
     const outer = rectanglePath(-10, -10, 20, 20)
     const hole = rectanglePath(-5, -5, 10, 10)
-    const source = d.cutoutPath(outer.segments, [d.solidPath(hole.segments)])
+    const source = d.cutoutPath({ segments: outer.segments, holes: [d.solidPath({ segments: hole.segments })] })
     const axisX = new BigNumber(5)
 
     const reflected = paths.reflectHorizontally(source, axisX)
@@ -258,7 +274,9 @@ describe('horizontal path reflection', () => {
       expect(reflectedHoleStart.x.toNumber()).toBeCloseTo(10 - hole.segments[0].start.x.toNumber(), 10)
       t.expectPoint(reflected.segments[0].start, { x: 20, y: -10 })
     }
-    const open = d.openPath([d.linePathSegment({ start: d.point(0, 0), end: d.point(10, 0) })])
+    const open = d.openPath({
+      segments: [d.linePathSegment({ start: d.point(0, 0), end: d.point(10, 0) })],
+    })
     const reflectedOpen = paths.reflectHorizontally(open, axisX)
     expect(reflectedOpen.type).toBe('open-path')
   })
@@ -266,9 +284,9 @@ describe('horizontal path reflection', () => {
   it('handles empty paths of every variant', () => {
     const axisX = new BigNumber(50)
 
-    expect(paths.reflectHorizontally(d.openPath([]), axisX)).toEqual(d.openPath([]))
-    expect(paths.reflectHorizontally(d.solidPath([]), axisX)).toEqual(d.solidPath([]))
-    expect(paths.reflectHorizontally(d.cutoutPath([], []), axisX)).toEqual(d.cutoutPath([], []))
+    expect(paths.reflectHorizontally(d.openPath(), axisX)).toEqual(d.openPath())
+    expect(paths.reflectHorizontally(d.solidPath(), axisX)).toEqual(d.solidPath())
+    expect(paths.reflectHorizontally(d.cutoutPath(), axisX)).toEqual(d.cutoutPath())
   })
 })
 
@@ -281,7 +299,7 @@ describe('path translation', () => {
       start: d.point(10, 0),
       sweepAngle: Math.PI / 2,
     })
-    const source = d.openPath([line, arc])
+    const source = d.openPath({ segments: [line, arc] })
     const translation = d.point(5, -3)
 
     const translated = paths.translate(source, translation)
@@ -307,7 +325,7 @@ describe('path translation', () => {
   it('translates every segment of a cutout path', () => {
     const outer = rectanglePath(0, 0, 20, 20)
     const hole = rectanglePath(5, 5, 10, 10)
-    const source = d.cutoutPath(outer.segments, [d.solidPath(hole.segments)])
+    const source = d.cutoutPath({ segments: outer.segments, holes: [d.solidPath({ segments: hole.segments })] })
 
     const translated = paths.translate(source, d.point(7, 11))
 
@@ -325,7 +343,7 @@ describe('path translation', () => {
     const translatedSolid = paths.translate(solid, d.point(1, 2))
     expect(translatedSolid.type).toBe('solid-path')
     t.expectPoint(translatedSolid.segments[0].start, { x: 1, y: 2 })
-    expect(paths.translate(d.openPath([]), d.point(1, 2))).toEqual(d.openPath([]))
+    expect(paths.translate(d.openPath(), d.point(1, 2))).toEqual(d.openPath())
   })
 })
 

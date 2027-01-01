@@ -5,17 +5,12 @@ import { rectPath } from '../rectPath'
 import { converters } from './converters'
 import { adapter } from './index'
 
-const rectangle = (x: number, y: number, width: number, height: number) => {
-  return rectPath(d.rect({ x, y, width, height }), d.cornerRadius({}))
-}
-
-const combined = (...paths: ReturnType<typeof rectangle>[]) => {
-  return { type: 'combined-paths' as const, paths }
-}
-
 describe('booleanEngineAdapter', () => {
   it('unites paths', () => {
-    const result = adapter.union([rectangle(0, 0, 10, 10), rectangle(5, 0, 10, 10)])
+    const result = adapter.union([
+      rectPath(d.rect({ x: 0, y: 0, width: 10, height: 10 })),
+      rectPath(d.rect({ x: 5, y: 0, width: 10, height: 10 })),
+    ])
 
     expect(result).toHaveLength(1)
     expect(result[0].type).toBe('solid-path')
@@ -23,7 +18,15 @@ describe('booleanEngineAdapter', () => {
   })
 
   it('expands a combined subtracted operand', () => {
-    const result = adapter.subtract(rectangle(0, 0, 10, 10), combined(rectangle(2, 2, 2, 2), rectangle(6, 2, 2, 2)))
+    const result = adapter.subtract(
+      rectPath(d.rect({ x: 0, y: 0, width: 10, height: 10 })),
+      d.combinedPaths({
+        paths: [
+          rectPath(d.rect({ x: 2, y: 2, width: 2, height: 2 })),
+          rectPath(d.rect({ x: 6, y: 2, width: 2, height: 2 })),
+        ],
+      }),
+    )
     const path = result[0]
 
     expect(result).toHaveLength(1)
@@ -35,8 +38,13 @@ describe('booleanEngineAdapter', () => {
 
   it('expands a combined intersected operand', () => {
     const result = adapter.intersect(
-      combined(rectangle(0, 0, 10, 10), rectangle(20, 0, 10, 10)),
-      rectangle(5, 0, 10, 10),
+      d.combinedPaths({
+        paths: [
+          rectPath(d.rect({ x: 0, y: 0, width: 10, height: 10 })),
+          rectPath(d.rect({ x: 20, y: 0, width: 10, height: 10 })),
+        ],
+      }),
+      rectPath(d.rect({ x: 5, y: 0, width: 10, height: 10 })),
     )
 
     expect(result).toHaveLength(1)

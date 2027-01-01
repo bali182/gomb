@@ -1,11 +1,11 @@
-import { QUARTER_TURN, ZERO } from '../../constants/layout'
+import { QUARTER_TURN, ZERO, ZERO_CORNER_RADIUS } from '../../constants/layout'
 import type { CornerRadiusSchema, RectSchema } from '../../schemas/geometry'
 import type { ArcPathSegmentSchema, LinePathSegmentSchema } from '../../schemas/pathSegments'
 import type { SolidPathSchema } from '../../schemas/paths'
 import { isDefined } from '../../utils/isDefined'
 import { pathSegments } from './pathSegments'
 
-export const rectPath = (rect: RectSchema, cornerRadius: CornerRadiusSchema): SolidPathSchema => {
+export const rectPath = (rect: RectSchema, cornerRadius: CornerRadiusSchema = ZERO_CORNER_RADIUS): SolidPathSchema => {
   if (rect.width.isLessThanOrEqualTo(ZERO) || rect.height.isLessThanOrEqualTo(ZERO)) {
     return { type: 'solid-path', segments: [] }
   }

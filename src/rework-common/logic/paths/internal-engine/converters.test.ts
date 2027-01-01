@@ -8,11 +8,7 @@ import { ArcSegment } from './geometry/ArcSegment'
 import { FilledPath } from './geometry/FilledPath'
 import { LineSegment } from './geometry/LineSegment'
 
-const lineSchema = (startX: number, startY: number, endX: number, endY: number) => {
-  return d.linePathSegment({ start: d.point(startX, startY), end: d.point(endX, endY) })
-}
-
-describe('booleanEngineConverters', () => {
+describe('converters', () => {
   it('converts stored lines and arcs into engine segments', () => {
     const arc = d.arcPathSegment({
       center: d.point(0, 0),
@@ -23,7 +19,11 @@ describe('booleanEngineConverters', () => {
       startAngle: 0,
       sweepAngle: Math.PI / 2,
     })
-    const path = converters.toFilledPath(d.solidPath([lineSchema(0, 0, 10, 0), arc]))
+    const path = converters.toFilledPath(
+      d.solidPath({
+        segments: [d.linePathSegment({ start: d.point(0, 0), end: d.point(10, 0) }), arc],
+      }),
+    )
     const engineArc = path.outline[1]
 
     expect(path.outline[0]).toBeInstanceOf(LineSegment)
@@ -90,7 +90,15 @@ describe('booleanEngineConverters', () => {
       radius: new BigNumber(10),
       sweepAngle: 0,
     })
-    const path = converters.toFilledPath(d.solidPath([lineSchema(0, 0, 0, 0), degenerateArc, lineSchema(0, 0, 10, 0)]))
+    const path = converters.toFilledPath(
+      d.solidPath({
+        segments: [
+          d.linePathSegment({ start: d.point(0, 0), end: d.point(0, 0) }),
+          degenerateArc,
+          d.linePathSegment({ start: d.point(0, 0), end: d.point(10, 0) }),
+        ],
+      }),
+    )
 
     expect(path.outline).toHaveLength(1)
     expect(path.outline[0]).toBeInstanceOf(LineSegment)
@@ -98,13 +106,18 @@ describe('booleanEngineConverters', () => {
 
   it('converts a cutout with holes', () => {
     const outer = [
-      lineSchema(0, 0, 10, 0),
-      lineSchema(10, 0, 10, 10),
-      lineSchema(10, 10, 0, 10),
-      lineSchema(0, 10, 0, 0),
+      d.linePathSegment({ start: d.point(0, 0), end: d.point(10, 0) }),
+      d.linePathSegment({ start: d.point(10, 0), end: d.point(10, 10) }),
+      d.linePathSegment({ start: d.point(10, 10), end: d.point(0, 10) }),
+      d.linePathSegment({ start: d.point(0, 10), end: d.point(0, 0) }),
     ]
-    const hole = [lineSchema(2, 2, 8, 2), lineSchema(8, 2, 8, 8), lineSchema(8, 8, 2, 8), lineSchema(2, 8, 2, 2)]
-    const path = converters.toFilledPath(d.cutoutPath(outer, [d.solidPath(hole)]))
+    const hole = [
+      d.linePathSegment({ start: d.point(2, 2), end: d.point(8, 2) }),
+      d.linePathSegment({ start: d.point(8, 2), end: d.point(8, 8) }),
+      d.linePathSegment({ start: d.point(8, 8), end: d.point(2, 8) }),
+      d.linePathSegment({ start: d.point(2, 8), end: d.point(2, 2) }),
+    ]
+    const path = converters.toFilledPath(d.cutoutPath({ segments: outer, holes: [d.solidPath({ segments: hole })] }))
 
     expect(path.holes).toHaveLength(1)
     expect(path.contains(d.point(1, 1))).toBe(true)
