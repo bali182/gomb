@@ -16,6 +16,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit && tsc --project tsconfig.node.json --noEmit",
     "pretty": "npx prettier --write .",
+    "pretty:file": "npx prettier --write",
     "test": "vitest run"
   },
   "dependencies": {
