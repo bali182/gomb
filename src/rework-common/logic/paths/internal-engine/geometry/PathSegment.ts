@@ -1,10 +1,8 @@
 import BigNumber from 'bignumber.js'
 
-import { EPSILON, ONE, ZERO } from '../../../../constants/layout'
+import { EPSILON, HALF, ONE, ORIGIN, ZERO } from '../../../../constants/layout'
 import type { PointSchema, RectSchema } from '../../../../schemas/geometry'
 import type { PathSegmentIntersectionSchema } from '../../../../schemas/pathSegments'
-
-const HALF = new BigNumber(0.5)
 
 export abstract class PathSegment {
   readonly start: PointSchema
@@ -29,7 +27,7 @@ export abstract class PathSegment {
   getLeftAndRightPoints(): readonly [PointSchema, PointSchema] {
     const midpoint = this.getPointAt(HALF)
     const tangent = this.getTangentAt(HALF)
-    const tangentLength = this.getPointDistance(tangent, ZERO_POINT)
+    const tangentLength = this.getPointDistance(tangent, ORIGIN)
 
     if (tangentLength.isZero()) {
       throw new Error('A path segment must have a tangent.')
@@ -85,5 +83,3 @@ export abstract class PathSegment {
     return deltaX.pow(2).plus(deltaY.pow(2)).sqrt()
   }
 }
-
-const ZERO_POINT: PointSchema = { x: ZERO, y: ZERO }
