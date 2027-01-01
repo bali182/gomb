@@ -6,7 +6,7 @@ import type { SolidPathSchema } from '../../schemas/paths'
 import { d } from '../../testData'
 import { t } from '../../testHelpers'
 import { narrowers } from '../../utils/narrowers'
-import { closedPaths } from './closedPaths'
+import { booleanEngine } from './booleanEngine'
 import { pathSegments } from './pathSegments'
 import { paths } from './paths'
 import { rectPath } from './rectPath'
@@ -255,7 +255,7 @@ describe('horizontal path reflection', () => {
     ]) {
       const point = d.point(x, y)
       const reflectedProbe = d.point(140 - x, y)
-      expect(closedPaths.isPointInside(reflectedProbe, [reflected])).toBe(closedPaths.isPointInside(point, [source]))
+      expect(booleanEngine.contains(reflected, reflectedProbe)).toBe(booleanEngine.contains(source, point))
     }
   })
 

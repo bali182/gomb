@@ -6,7 +6,7 @@ import type { ClosedPathSchema, OpenPathSchema, PathSchema, SolidPathSchema } fr
 import { isDefined } from '../../utils/isDefined'
 import { narrowers } from '../../utils/narrowers'
 import { points } from '../../utils/points'
-import { closedPaths } from './closedPaths'
+import { booleanEngine } from './booleanEngine'
 import { pathSegments } from './pathSegments'
 
 const clipToClosedPaths = (
@@ -23,7 +23,10 @@ const clipToClosedPaths = (
       })
 
       return pathSegments.split(segment, progresses).filter((piece) => {
-        return closedPaths.isPointInside(pathSegments.midPoint(piece), clippingPaths)
+        const midpoint = pathSegments.midPoint(piece)
+        return clippingPaths.some((clippingPath) => {
+          return booleanEngine.contains(clippingPath, midpoint)
+        })
       })
     })
 
