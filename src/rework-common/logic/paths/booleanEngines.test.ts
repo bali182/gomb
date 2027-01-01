@@ -7,6 +7,7 @@ import type { PointSchema } from '../../schemas/geometry'
 import type { PathSegmentSchema } from '../../schemas/pathSegments'
 import type { ClosedPathSchema, CutoutPathSchema, SolidPathSchema } from '../../schemas/paths'
 import { d } from '../../testData'
+import { t } from '../../testHelpers'
 import { narrowers } from '../../utils/narrowers'
 import { engine as flatten } from './flatten-engine'
 import { engine as internal } from './internal-engine'
@@ -591,6 +592,164 @@ describe.each(adapters)('$name boolean paths adapter', ({ engine }) => {
     expect(getClosedPathsArea(engine.subtract(diamond, lowerRight))).toBeCloseTo(37.5, 8)
     expect(getClosedPathsArea(engine.intersect(diamond, enclosing))).toBeCloseTo(50, 8)
     expect(getClosedPathsArea(engine.subtract(enclosing, diamond))).toBeCloseTo(50, 8)
+  })
+
+  describe('clipping paths to closed material', () => {
+    it('keeps an open path that is fully inside the clipping shape', () => {
+      const source = d.openPath({
+        segments: [d.linePathSegment({ start: d.point(10, 10), end: d.point(90, 90) })],
+      })
+      const clippingPath = rectangle(0, 0, 100, 100)
+
+      const result = engine.clip(source, d.combinedPaths({ paths: [clippingPath] }))
+
+      expect(result).toHaveLength(1)
+      expect(result[0].type).toBe('open-path')
+      t.expectPoint(result[0].segments[0].start, { x: 10, y: 10 })
+      t.expectPoint(result[0].segments[0].end, { x: 90, y: 90 })
+    })
+
+    it('returns no pieces for a path fully outside the clipping shapes', () => {
+      const source = d.openPath({
+        segments: [d.linePathSegment({ start: d.point(110, 10), end: d.point(120, 10) })],
+      })
+      const clippingPath = rectangle(0, 0, 100, 100)
+
+      expect(engine.clip(source, d.combinedPaths({ paths: [clippingPath] }))).toEqual([])
+    })
+
+    it('cuts an open line at the clipping boundary and keeps the inside piece', () => {
+      const source = d.openPath({
+        segments: [d.linePathSegment({ start: d.point(-10, 50), end: d.point(110, 50) })],
+      })
+      const clippingPath = rectangle(0, 0, 100, 100)
+
+      const result = engine.clip(source, d.combinedPaths({ paths: [clippingPath] }))
+
+      expect(result).toHaveLength(1)
+      expect(result[0].type).toBe('open-path')
+      t.expectPoint(result[0].segments[0].start, { x: 0, y: 50 })
+      t.expectPoint(result[0].segments[0].end, { x: 100, y: 50 })
+    })
+
+    it('returns separate pieces for separate clipping shapes', () => {
+      const source = d.openPath({
+        segments: [d.linePathSegment({ start: d.point(-10, 10), end: d.point(110, 10) })],
+      })
+
+      const result = engine.clip(
+        source,
+        d.combinedPaths({ paths: [rectangle(0, 0, 20, 20), rectangle(40, 0, 20, 20)] }),
+      )
+
+      expect(result).toHaveLength(2)
+      t.expectPoint(result[0].segments[0].start, { x: 0, y: 10 })
+      t.expectPoint(result[0].segments[0].end, { x: 20, y: 10 })
+      t.expectPoint(result[1].segments[0].start, { x: 40, y: 10 })
+      t.expectPoint(result[1].segments[0].end, { x: 60, y: 10 })
+    })
+
+    it('clips a line against a circular clipping shape', () => {
+      const source = d.openPath({
+        segments: [d.linePathSegment({ start: d.point(-20, 0), end: d.point(20, 0) })],
+      })
+      const clippingPath = rectangle(-10, -10, 20, 20, 10)
+
+      const result = engine.clip(source, d.combinedPaths({ paths: [clippingPath] }))
+
+      expect(result).toHaveLength(1)
+      expect(result[0].type).toBe('open-path')
+      t.expectPoint(result[0].segments[0].start, { x: -10, y: 0 })
+      t.expectPoint(result[0].segments[0].end, { x: 10, y: 0 })
+    })
+
+    it('clips an arc segment at rectangle boundaries', () => {
+      const source = d.openPath({
+        segments: [
+          pathSegments.arc.fromCenter({
+            center: d.point(0, 0),
+            radius: 15,
+            start: d.point(15, 0),
+            sweepAngle: Math.PI,
+          }),
+        ],
+      })
+      const clippingPath = rectangle(-10, -20, 20, 40)
+
+      const result = engine.clip(source, d.combinedPaths({ paths: [clippingPath] }))
+
+      expect(result).toHaveLength(1)
+      expect(result[0].segments).toHaveLength(1)
+      const segment = result[0].segments[0]
+      expect(segment.type).toBe('arc-path-segment')
+      t.expectPoint(segment.start, { x: 10, y: Math.sqrt(125) })
+      t.expectPoint(segment.end, { x: -10, y: Math.sqrt(125) })
+    })
+
+    it('removes the part of a path inside a clipping hole', () => {
+      const outer = rectangle(0, 0, 100, 100)
+      const hole = rectangle(40, 40, 20, 20)
+      const clippingPath = d.cutoutPath({
+        segments: outer.segments,
+        holes: [d.solidPath({ segments: hole.segments })],
+      })
+      const source = d.openPath({
+        segments: [d.linePathSegment({ start: d.point(10, 50), end: d.point(90, 50) })],
+      })
+
+      const result = engine.clip(source, d.combinedPaths({ paths: [clippingPath] }))
+
+      expect(result).toHaveLength(2)
+      t.expectPoint(result[0].segments[0].start, { x: 10, y: 50 })
+      t.expectPoint(result[0].segments[0].end, { x: 40, y: 50 })
+      t.expectPoint(result[1].segments[0].start, { x: 60, y: 50 })
+      t.expectPoint(result[1].segments[0].end, { x: 90, y: 50 })
+    })
+
+    it('returns a solid path when a closed input remains closed', () => {
+      const source = rectangle(20, 20, 60, 60)
+      const clippingPath = rectangle(0, 0, 100, 100)
+
+      const result = engine.clip(source, d.combinedPaths({ paths: [clippingPath] }))
+
+      expect(result).toHaveLength(1)
+      expect(result[0].type).toBe('solid-path')
+      expect(result[0].segments).toHaveLength(4)
+    })
+
+    it('returns an open path when clipping opens a closed input', () => {
+      const source = rectangle(-10, -10, 20, 20)
+      const clippingPath = rectangle(0, 0, 100, 100)
+
+      const result = engine.clip(source, d.combinedPaths({ paths: [clippingPath] }))
+
+      expect(result).toHaveLength(1)
+      expect(result[0].type).toBe('open-path')
+    })
+
+    it('processes the outline and holes of a cutout input separately', () => {
+      const outer = rectangle(0, 0, 100, 100)
+      const hole = rectangle(20, 20, 20, 20)
+      const source = d.cutoutPath({
+        segments: outer.segments,
+        holes: [d.solidPath({ segments: hole.segments })],
+      })
+
+      const result = engine.clip(source, d.combinedPaths({ paths: [rectangle(-10, -10, 120, 120)] }))
+
+      expect(result).toHaveLength(2)
+      expect(result.every((piece) => piece.type === 'solid-path')).toBe(true)
+    })
+
+    it('returns no pieces without clipping shapes or input segments', () => {
+      const source = d.openPath({
+        segments: [d.linePathSegment({ start: d.point(0, 0), end: d.point(10, 0) })],
+      })
+
+      expect(engine.clip(source, d.combinedPaths<ClosedPathSchema>())).toEqual([])
+      expect(engine.clip(d.openPath(), d.combinedPaths({ paths: [rectangle(0, 0, 100, 100)] }))).toEqual([])
+      expect(engine.clip(source, d.combinedPaths({ paths: [d.solidPath()] }))).toEqual([])
+    })
   })
 
   describe('point containment', () => {

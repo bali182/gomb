@@ -2,9 +2,10 @@ import BigNumber from 'bignumber.js'
 
 import { EPSILON } from '../../../constants/layout'
 import type { ArcPathSegmentSchema, LinePathSegmentSchema, PathSegmentSchema } from '../../../schemas/pathSegments'
-import type { ClosedPathSchema, CutoutPathSchema } from '../../../schemas/paths'
+import type { ClosedPathSchema, CutoutPathSchema, PathSchema } from '../../../schemas/paths'
 import { isDefined } from '../../../utils/isDefined'
 import { narrowers } from '../../../utils/narrowers'
+import { points } from '../../../utils/points'
 import { ArcSegment } from './geometry/ArcSegment'
 import { FilledPath } from './geometry/FilledPath'
 import { LineSegment } from './geometry/LineSegment'
@@ -37,6 +38,29 @@ const fromFilledPath = (path: FilledPath): ClosedPathSchema => {
   }
 
   return cutout
+}
+
+const toPathChains = (path: PathSchema): PathSegment[][] => {
+  const chains = narrowers.is.cutoutPath(path)
+    ? [path.segments, ...path.holes.map((hole) => hole.segments)]
+    : [path.segments]
+
+  return chains.flatMap((segments) => {
+    const engineSegments = toEngineSegments(segments)
+    return engineSegments.length > 0 ? [engineSegments] : []
+  })
+}
+
+const fromPathChain = (segments: readonly PathSegment[]): PathSchema => {
+  const schemaSegments = segments.map(fromEngineSegment)
+  const firstSegment = segments[0]
+  const lastSegment = segments[segments.length - 1]
+
+  if (points.equals(firstSegment.start, lastSegment.end)) {
+    return { type: 'solid-path', segments: schemaSegments }
+  }
+
+  return { type: 'open-path', segments: schemaSegments }
 }
 
 const toEngineSegments = (segments: readonly PathSegmentSchema[]): PathSegment[] => {
@@ -97,5 +121,9 @@ const fromEngineSegment = (segment: PathSegment): PathSegmentSchema => {
 
 export const converters = {
   toFilledPath,
+  toPathChains,
+  fromPathChain,
   fromFilledPath,
+  toEngineSegments,
+  fromEngineSegment,
 }

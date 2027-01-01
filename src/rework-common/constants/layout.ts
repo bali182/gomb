@@ -3,6 +3,7 @@ import BigNumber from 'bignumber.js'
 import type { CornerRadiusSchema, PointSchema } from '../schemas/geometry'
 
 export const ZERO = new BigNumber(0)
+export const HALF = new BigNumber(0.5)
 export const ONE = new BigNumber(1)
 export const TWO = new BigNumber(2)
 export const EPSILON = new BigNumber(1e-8)

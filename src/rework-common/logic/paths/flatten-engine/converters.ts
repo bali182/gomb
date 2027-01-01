@@ -4,9 +4,10 @@ import BigNumber from 'bignumber.js'
 import { EPSILON, FULL_TURN } from '../../../constants/layout'
 import type { PointSchema } from '../../../schemas/geometry'
 import type { PathSegmentSchema } from '../../../schemas/pathSegments'
-import type { ClosedPathSchema, CutoutPathSchema, SolidPathSchema } from '../../../schemas/paths'
+import type { ClosedPathSchema, CutoutPathSchema, PathSchema, SolidPathSchema } from '../../../schemas/paths'
 import { isDefined } from '../../../utils/isDefined'
 import { narrowers } from '../../../utils/narrowers'
+import { points } from '../../../utils/points'
 import { pathSegments } from '../pathSegments'
 
 const toLibraryPoint = (point: PointSchema): Flatten.Point => {
@@ -183,6 +184,39 @@ const fromLibraryPolygon = (polygon: Flatten.Polygon): ClosedPathSchema[] => {
   })
 }
 
+const toPathChains = (path: PathSchema): Flatten.Multiline[] => {
+  const chains = narrowers.is.cutoutPath(path)
+    ? [path.segments, ...path.holes.map((hole) => hole.segments)]
+    : [path.segments]
+
+  return chains.flatMap((segments) => {
+    if (segments.length === 0) {
+      return []
+    }
+
+    return [new Flatten.Multiline(segments.map(toLibrarySegment))]
+  })
+}
+
+const fromPathChain = (chain: Flatten.Multiline): PathSchema => {
+  const segments = chain.edges.flatMap((edge) => {
+    const shape = edge.shape
+    if (!(shape instanceof Flatten.Segment) && !(shape instanceof Flatten.Arc)) {
+      return []
+    }
+
+    return [fromLibrarySegment(shape, fromLibraryPoint(shape.start))]
+  })
+
+  const firstSegment = segments[0]
+  const lastSegment = segments[segments.length - 1]
+  if (points.equals(firstSegment.start, lastSegment.end)) {
+    return { type: 'solid-path', segments }
+  }
+
+  return { type: 'open-path', segments }
+}
+
 export const converters = {
   toLibraryPoint,
   fromLibraryPoint,
@@ -190,4 +224,6 @@ export const converters = {
   fromLibrarySegment,
   toLibraryPolygon,
   fromLibraryPolygon,
+  toPathChains,
+  fromPathChain,
 }

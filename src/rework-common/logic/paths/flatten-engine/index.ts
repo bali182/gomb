@@ -3,9 +3,13 @@ import Flatten from '@flatten-js/core'
 import { EPSILON } from '../../../constants/layout'
 import type { BooleanEngineSchema } from '../../../schemas/booleanEngine'
 import type { PointSchema } from '../../../schemas/geometry'
-import type { ClosedPathSchema, CombinedPathsSchema } from '../../../schemas/paths'
-import { isDefined } from '../../../utils/isDefined'
+import type { ClosedPathSchema, CombinedPathsSchema, PathSchema } from '../../../schemas/paths'
+import { clipPath } from './clipPath'
+import { containsPaths } from './contains'
 import { converters } from './converters'
+import { intersectPaths } from './intersectPaths'
+import { subtractPaths } from './subtractPaths'
+import { unionPaths } from './unionPaths'
 
 Flatten.Utils.setTolerance(EPSILON.toNumber())
 
@@ -21,75 +25,45 @@ const getOperandPaths = (
   }
 }
 
-const toUnionPolygon = (paths: readonly ClosedPathSchema[]): Flatten.Polygon => {
-  let result: Flatten.Polygon | undefined
-
-  for (const path of paths) {
-    const polygon = converters.toLibraryPolygon(path)
-    if (polygon.isEmpty()) {
-      continue
-    }
-
-    result = isDefined(result) ? Flatten.BooleanOperations.unify(result, polygon) : polygon
-  }
-
-  return result ?? new Flatten.Polygon()
-}
-
 const toOperandPolygon = (operand: ClosedPathSchema | CombinedPathsSchema<ClosedPathSchema>): Flatten.Polygon => {
   switch (operand.type) {
     case 'combined-paths':
-      return operand.paths.length === 1 ? converters.toLibraryPolygon(operand.paths[0]) : toUnionPolygon(operand.paths)
+      return unionPaths(operand.paths.map(converters.toLibraryPolygon))
     case 'solid-path':
     case 'cutout-path':
       return converters.toLibraryPolygon(operand)
   }
 }
 
-const subtractOne = (source: Flatten.Polygon, toRemove: Flatten.Polygon): ClosedPathSchema[] => {
-  if (source.isEmpty()) {
-    return []
-  }
-
-  if (toRemove.isEmpty()) {
-    return converters.fromLibraryPolygon(source)
-  }
-
-  return converters.fromLibraryPolygon(Flatten.BooleanOperations.subtract(source, toRemove))
-}
-
-const intersectOne = (first: Flatten.Polygon, second: Flatten.Polygon): ClosedPathSchema[] => {
-  if (first.isEmpty() || second.isEmpty()) {
-    return []
-  }
-
-  return converters.fromLibraryPolygon(Flatten.BooleanOperations.intersect(first, second))
-}
-
 const union = (paths: readonly ClosedPathSchema[]): ClosedPathSchema[] => {
-  return converters.fromLibraryPolygon(toUnionPolygon(paths))
+  return converters.fromLibraryPolygon(unionPaths(paths.map(converters.toLibraryPolygon)))
 }
 
 const subtract = (
   source: ClosedPathSchema | CombinedPathsSchema<ClosedPathSchema>,
   toRemove: ClosedPathSchema | CombinedPathsSchema<ClosedPathSchema>,
 ): ClosedPathSchema[] => {
-  return subtractOne(toOperandPolygon(source), toOperandPolygon(toRemove))
+  return converters.fromLibraryPolygon(subtractPaths(toOperandPolygon(source), toOperandPolygon(toRemove)))
 }
 
 const intersect = (
   first: ClosedPathSchema | CombinedPathsSchema<ClosedPathSchema>,
   second: ClosedPathSchema | CombinedPathsSchema<ClosedPathSchema>,
 ): ClosedPathSchema[] => {
-  return intersectOne(toOperandPolygon(first), toOperandPolygon(second))
+  return converters.fromLibraryPolygon(intersectPaths(toOperandPolygon(first), toOperandPolygon(second)))
 }
 
 const contains = (path: ClosedPathSchema | CombinedPathsSchema<ClosedPathSchema>, point: PointSchema): boolean => {
-  const libraryPoint = converters.toLibraryPoint(point)
+  return containsPaths(getOperandPaths(path).map(converters.toLibraryPolygon), converters.toLibraryPoint(point))
+}
 
-  return getOperandPaths(path).some((operandPath) => {
-    return converters.toLibraryPolygon(operandPath).contains(libraryPoint)
-  })
+const clip = (path: PathSchema, clippingRegion: CombinedPathsSchema<ClosedPathSchema>): PathSchema[] => {
+  return clipPath(
+    converters.toPathChains(path),
+    clippingRegion.paths.map((clippingPath) => {
+      return converters.toLibraryPolygon(clippingPath)
+    }),
+  ).map(converters.fromPathChain)
 }
 
 export const engine: BooleanEngineSchema = {
@@ -97,4 +71,5 @@ export const engine: BooleanEngineSchema = {
   subtract,
   intersect,
   contains,
+  clip,
 }

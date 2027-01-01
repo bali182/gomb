@@ -1,6 +1,8 @@
 import { BooleanEngineSchema } from '../../../schemas/booleanEngine'
 import type { PointSchema } from '../../../schemas/geometry'
-import { ClosedPathSchema, CombinedPathsSchema } from '../../../schemas/paths'
+import { ClosedPathSchema, CombinedPathsSchema, PathSchema } from '../../../schemas/paths'
+import { clipPath } from './clipPath'
+import { containsPaths } from './contains'
 import { converters } from './converters'
 import { intersectPaths } from './intersectPaths'
 import { subtractPaths } from './subtractPaths'
@@ -43,9 +45,21 @@ const intersect = (
 }
 
 const contains = (path: ClosedPathSchema | CombinedPathsSchema<ClosedPathSchema>, point: PointSchema): boolean => {
-  return getOperandPaths(path).some((operandPath) => {
-    return converters.toFilledPath(operandPath).contains(point)
-  })
+  return containsPaths(
+    getOperandPaths(path).map((operandPath) => {
+      return converters.toFilledPath(operandPath)
+    }),
+    point,
+  )
+}
+
+const clip = (path: PathSchema, clippingRegion: CombinedPathsSchema<ClosedPathSchema>): PathSchema[] => {
+  return clipPath(
+    converters.toPathChains(path),
+    clippingRegion.paths.map((clippingPath) => {
+      return converters.toFilledPath(clippingPath)
+    }),
+  ).map(converters.fromPathChain)
 }
 
 export const engine: BooleanEngineSchema = {
@@ -53,4 +67,5 @@ export const engine: BooleanEngineSchema = {
   subtract,
   intersect,
   contains,
+  clip,
 }
