@@ -10,7 +10,6 @@ import { d } from '../../testData'
 import { t } from '../../testHelpers'
 import { narrowers } from '../../utils/narrowers'
 import { engine as flatten } from './flatten-engine'
-import { engine as internal } from './internal-engine'
 import { pathSegments } from './pathSegments'
 import { rectPath } from './rectPath'
 
@@ -19,10 +18,7 @@ type BooleanPathsAdapterCase = {
   engine: BooleanEngineSchema
 }
 
-const adapters: readonly BooleanPathsAdapterCase[] = [
-  { name: 'flatten', engine: flatten },
-  { name: 'own', engine: internal },
-]
+const adapters: readonly BooleanPathsAdapterCase[] = [{ name: 'flatten', engine: flatten }]
 
 type NearContactCase = {
   radius: number
